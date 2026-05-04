@@ -64,3 +64,40 @@ extension AdaptiveAlgorithmService {
         return .pass
     }
 }
+
+extension AdaptiveAlgorithmService {
+    static let maxAdjustmentPerWeek: Double = 150
+    static let quantizationStep: Double = 25
+
+    struct AdjustmentResult: Equatable {
+        let newTarget: Double          // Quantized, clamped
+        let adjustment: Double         // Clamped (always in [-150, 150])
+        let rawAdjustment: Double      // Pre-clamp
+        let multiWeekConvergence: Bool // True if rawAdjustment exceeded cap
+    }
+
+    /// Compute weekly target adjustment. Caller passes already-validated TDEE estimate
+    /// and current target. Output is always 25-kcal-quantized.
+    static func computeAdjustment(
+        tdeeEstimate: Double,
+        currentTarget: Double,
+        goalRateKgPerWeek: Double
+    ) -> AdjustmentResult {
+        let rawTarget = tdeeEstimate + (goalRateKgPerWeek * kcalPerKg) / 7
+        let rawAdjustment = rawTarget - currentTarget
+        let clampedAdjustment = max(-maxAdjustmentPerWeek, min(maxAdjustmentPerWeek, rawAdjustment))
+        let newTargetUnquantized = currentTarget + clampedAdjustment
+        let quantized = quantizeTo25(newTargetUnquantized)
+        return AdjustmentResult(
+            newTarget: quantized,
+            adjustment: quantized - currentTarget,
+            rawAdjustment: rawAdjustment,
+            multiWeekConvergence: abs(rawAdjustment) > maxAdjustmentPerWeek
+        )
+    }
+
+    /// Round to nearest 25-kcal step.
+    static func quantizeTo25(_ value: Double) -> Double {
+        return (value / quantizationStep).rounded() * quantizationStep
+    }
+}

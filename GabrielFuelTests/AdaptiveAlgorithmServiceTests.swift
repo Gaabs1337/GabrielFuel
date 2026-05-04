@@ -122,3 +122,54 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertEqual(result, .fail(.insufficientWeighings))
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    // MARK: Weekly adjustment
+
+    func test_adjustment_zero_when_on_track() {
+        let result = AdaptiveAlgorithmService.computeAdjustment(
+            tdeeEstimate: 2750, currentTarget: 2200, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result.newTarget, 2200, accuracy: 0.01)
+        XCTAssertEqual(result.adjustment, 0, accuracy: 0.01)
+        XCTAssertFalse(result.multiWeekConvergence)
+    }
+
+    func test_adjustment_clamped_at_minus_150() {
+        let result = AdaptiveAlgorithmService.computeAdjustment(
+            tdeeEstimate: 2475, currentTarget: 2200, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result.newTarget, 2050, accuracy: 0.01)
+        XCTAssertEqual(result.adjustment, -150, accuracy: 0.01)
+        XCTAssertTrue(result.multiWeekConvergence)
+    }
+
+    func test_adjustment_clamped_at_plus_150() {
+        let result = AdaptiveAlgorithmService.computeAdjustment(
+            tdeeEstimate: 3000, currentTarget: 2200, goalRateKgPerWeek: 0.5
+        )
+        XCTAssertEqual(result.newTarget, 2350, accuracy: 0.01)
+        XCTAssertTrue(result.multiWeekConvergence)
+    }
+
+    func test_adjustment_quantized_to_25() {
+        let result = AdaptiveAlgorithmService.computeAdjustment(
+            tdeeEstimate: 2520, currentTarget: 2200, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result.newTarget.truncatingRemainder(dividingBy: 25), 0, accuracy: 0.01)
+    }
+
+    func test_adjustment_quantization_rounds_correctly() {
+        let result = AdaptiveAlgorithmService.computeAdjustment(
+            tdeeEstimate: 2530, currentTarget: 2213, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result.newTarget, 2075, accuracy: 0.01)
+    }
+
+    func test_quantize_to_25() {
+        XCTAssertEqual(AdaptiveAlgorithmService.quantizeTo25(2050), 2050)
+        XCTAssertEqual(AdaptiveAlgorithmService.quantizeTo25(2061), 2050)
+        XCTAssertEqual(AdaptiveAlgorithmService.quantizeTo25(2063), 2075)
+        XCTAssertEqual(AdaptiveAlgorithmService.quantizeTo25(2075), 2075)
+    }
+}
