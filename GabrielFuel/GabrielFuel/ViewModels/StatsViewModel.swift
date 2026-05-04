@@ -1,0 +1,116 @@
+import Foundation
+import SwiftData
+
+/// Segmented control options for the stats time range picker.
+enum TimeRange: String, CaseIterable {
+    case week = "7T"
+    case month = "30T"
+    case quarter = "90T"
+    case custom = "Eigener"
+}
+
+/// Aggregated nutrition totals for a single calendar day — used as the data point type for all charts.
+struct DailyStats {
+    let date: Date
+    let calories: Double
+    let protein: Double
+    let carbs: Double
+    let fat: Double
+}
+
+/// Drives the StatsView. Owns the time range selection and exposes computed analytics
+/// (moving averages, streaks, weekday patterns, consistency score).
+@Observable
+class StatsViewModel {
+    var timeRange: TimeRange = .week
+    var customStart: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+    var customEnd: Date = Date()
+
+    var startDate: Date {
+        switch timeRange {
+        case .week: return DateHelper.addDays(-7, to: Date())
+        case .month: return DateHelper.addDays(-30, to: Date())
+        case .quarter: return DateHelper.addDays(-90, to: Date())
+        case .custom: return customStart
+        }
+    }
+
+    var endDate: Date { timeRange == .custom ? customEnd : Date() }
+
+    /// Builds a `DailyStats` for every day in the selected range, including days with zero entries
+    /// (calories = 0) so charts always have a continuous X-axis.
+    func dailyStats(from entries: [LogEntry]) -> [DailyStats] {
+        let dates = DateHelper.datesInRange(from: startDate, to: endDate)
+        return dates.map { date in
+            let dayEntries = entries.filter { DateHelper.isSameDay($0.date, date) }
+            return DailyStats(
+                date: date,
+                calories: NutritionCalculator.totalCalories(from: dayEntries),
+                protein: NutritionCalculator.totalProtein(from: dayEntries),
+                carbs: NutritionCalculator.totalCarbs(from: dayEntries),
+                fat: NutritionCalculator.totalFat(from: dayEntries)
+            )
+        }
+    }
+
+    /// Average kcal/day over days that actually have entries (skips zero-calorie days).
+    func averageCalories(stats: [DailyStats]) -> Double {
+        let logged = stats.filter { $0.calories > 0 }
+        guard !logged.isEmpty else { return 0 }
+        return logged.reduce(0) { $0 + $1.calories } / Double(logged.count)
+    }
+
+    /// Centred moving average with the given window size. For window=7 this smooths out
+    /// weekly fluctuations in the macro trend chart.
+    func movingAverage(values: [Double], window: Int = 7) -> [Double] {
+        values.enumerated().map { i, _ in
+            let start = max(0, i - window + 1)
+            let slice = values[start...i]
+            return slice.reduce(0, +) / Double(slice.count)
+        }
+    }
+
+    /// Counts consecutive days ending today that have at least one log entry.
+    func streak(entries: [LogEntry]) -> Int {
+        var count = 0
+        var date = Calendar.current.startOfDay(for: Date())
+        while true {
+            let dayEntries = entries.filter { DateHelper.isSameDay($0.date, date) }
+            if dayEntries.isEmpty { break }
+            count += 1
+            date = DateHelper.addDays(-1, to: date)
+        }
+        return count
+    }
+
+    /// Average calories per weekday over the filtered entry set.
+    /// Returns Mon…Sun order (weekday component: Mon=2…Sat=7, Sun=1).
+    func weekdayAverages(entries: [LogEntry]) -> [(String, Double)] {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "de_DE")
+        formatter.dateFormat = "EEE"
+        var grouped: [Int: [Double]] = [:]
+        for entry in entries {
+            let weekday = Calendar.current.component(.weekday, from: entry.date)
+            grouped[weekday, default: []].append(entry.calories)
+        }
+        // German week starts on Monday: 2, 3, 4, 5, 6, 7, 1 (Sun last)
+        let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
+        return weekdayOrder.map { wd in
+            let refDate = Calendar.current.date(from: DateComponents(weekday: wd)) ?? Date()
+            let label = formatter.string(from: refDate)
+            let values = grouped[wd] ?? []
+            let avg = values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
+            return (label, avg)
+        }
+    }
+
+    /// Percentage of logged days where calories landed within ±10% of the daily goal.
+    func consistencyScore(stats: [DailyStats], goal: Double) -> Double {
+        guard !stats.isEmpty, goal > 0 else { return 0 }
+        let logged = stats.filter { $0.calories > 0 }
+        guard !logged.isEmpty else { return 0 }
+        let inRange = logged.filter { abs($0.calories - goal) / goal <= 0.1 }
+        return Double(inRange.count) / Double(logged.count) * 100
+    }
+}

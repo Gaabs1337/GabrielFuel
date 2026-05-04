@@ -1,0 +1,352 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Date Navigation Row
+
+struct DateNavigationRow: View {
+    let date: Date
+    let isToday: Bool
+    let onPrevious: () -> Void
+    let onNext: () -> Void
+    let onToday: () -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: onPrevious) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary.opacity(0.45))
+                    .frame(width: 38, height: 38)
+                    .background(Color.primary.opacity(0.07))
+                    .clipShape(Circle())
+            }
+
+            Spacer()
+
+            Button(action: onToday) {
+                VStack(spacing: 2) {
+                    Text(date, format: .dateTime.weekday(.wide))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    Text(date, format: .dateTime.day().month(.wide))
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(isToday ? .primary : Color(hex: "#FF9A00"))
+                }
+            }
+
+            Spacer()
+
+            Button(action: onNext) {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.primary.opacity(isToday ? 0.15 : 0.45))
+                    .frame(width: 38, height: 38)
+                    .background(Color.primary.opacity(isToday ? 0.03 : 0.07))
+                    .clipShape(Circle())
+            }
+            .disabled(isToday)
+        }
+    }
+}
+
+// MARK: - Empty Day Prompt
+
+struct EmptyDayPrompt: View {
+    let onAdd: () -> Void
+    @State private var appear = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(Color.orange.opacity(0.06))
+                    .frame(width: 110, height: 110)
+                Circle()
+                    .fill(Color.orange.opacity(0.1))
+                    .frame(width: 80, height: 80)
+                Image(systemName: "fork.knife")
+                    .font(.system(size: 32, weight: .light))
+                    .foregroundStyle(.orange.opacity(0.55))
+            }
+            .scaleEffect(appear ? 1 : 0.7)
+            .opacity(appear ? 1 : 0)
+
+            VStack(spacing: 6) {
+                Text("Noch nichts geloggt")
+                    .font(.headline)
+                    .foregroundStyle(.primary.opacity(0.7))
+                Text("Starte deinen Tag und\nlogge deine erste Mahlzeit.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .opacity(appear ? 1 : 0)
+            .offset(y: appear ? 0 : 8)
+
+            Button(action: onAdd) {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 13, weight: .bold))
+                    Text("Erste Mahlzeit eintragen")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 12)
+                .background(
+                    LinearGradient(
+                        colors: [Color(hex: "#FF9A00"), Color(hex: "#FF6B00")],
+                        startPoint: .leading, endPoint: .trailing
+                    )
+                )
+                .clipShape(Capsule())
+                .shadow(color: Color(hex: "#FF9A00").opacity(0.35), radius: 8, y: 4)
+            }
+            .opacity(appear ? 1 : 0)
+            .offset(y: appear ? 0 : 12)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.05)) {
+                appear = true
+            }
+        }
+        .onDisappear { appear = false }
+    }
+}
+
+// MARK: - Undo Toast
+
+struct UndoDeleteToast: View {
+    let name: String
+    let onUndo: () -> Void
+    @State private var progress: Double = 1.0
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "trash")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            Text("\"\(name)\" gelöscht")
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+
+            Spacer()
+
+            Button(action: onUndo) {
+                Text("Rückgängig")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color(hex: "#FF9A00"))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            GeometryReader { geo in
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+            }
+        )
+        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+        .padding(.horizontal, 16)
+        .onAppear {
+            withAnimation(.linear(duration: 4.0)) {
+                progress = 0
+            }
+        }
+    }
+}
+
+// MARK: - No Goal Banner
+
+struct NoGoalBanner: View {
+    let onTapSettings: () -> Void
+
+    var body: some View {
+        Button(action: onTapSettings) {
+            HStack(spacing: 10) {
+                Image(systemName: "target")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.orange)
+                Text("Kein Tagesziel gesetzt")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                Spacer()
+                Text("Einstellungen →")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.orange)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .background(Color.orange.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.orange.opacity(0.2), lineWidth: 1)
+            )
+        }
+    }
+}
+
+// MARK: - Home View
+
+struct HomeView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var entries: [LogEntry]
+    @Query private var settings: [UserSettings]
+    @State private var viewModel = HomeViewModel()
+    @State private var showAddFood: Bool = false
+    @State private var selectedMealType: MealType = .breakfast
+    @State private var pendingDeleteEntry: LogEntry? = nil
+    @State private var deleteTask: Task<Void, Never>? = nil
+    @State private var showSettings = false
+
+    private var currentSettings: UserSettings { settings.first ?? UserSettings() }
+    private var hasGoal: Bool { currentSettings.dailyCalorieGoal > 0 }
+
+    private var dayEntries: [LogEntry] {
+        entries.filter {
+            DateHelper.isSameDay($0.date, viewModel.selectedDate)
+            && $0.id != pendingDeleteEntry?.id
+        }
+    }
+
+    private func handleDelete(_ entry: LogEntry) {
+        // Commit any previously pending delete immediately
+        if let prev = pendingDeleteEntry, prev.id != entry.id {
+            modelContext.delete(prev)
+        }
+        deleteTask?.cancel()
+        pendingDeleteEntry = entry
+        viewModel.triggerImpactHaptic()
+        deleteTask = Task {
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                if let e = pendingDeleteEntry {
+                    modelContext.delete(e)
+                    pendingDeleteEntry = nil
+                }
+            }
+        }
+    }
+
+    private func undoDelete() {
+        deleteTask?.cancel()
+        deleteTask = nil
+        pendingDeleteEntry = nil
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 0) {
+                    // ── Hero section: gradient backdrop + date nav + ring ──
+                    VStack(spacing: 10) {
+                        DateNavigationRow(
+                            date: viewModel.selectedDate,
+                            isToday: viewModel.isToday(),
+                            onPrevious: viewModel.previousDay,
+                            onNext: viewModel.nextDay,
+                            onToday: viewModel.goToToday
+                        )
+
+                        DaySummaryHeader(
+                            entries: dayEntries,
+                            goal: currentSettings.dailyCalorieGoal,
+                            useKJ: currentSettings.useKilojoules
+                        )
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 4)
+                    .background(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: "#FF9A00").opacity(0.09),
+                                Color(hex: "#FF9A00").opacity(0.03),
+                                Color(.systemBackground).opacity(0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+
+                    // ── Content cards ──
+                    VStack(spacing: 12) {
+                        if !hasGoal {
+                            NoGoalBanner {
+                                showSettings = true
+                            }
+                        }
+
+                        if dayEntries.isEmpty {
+                            EmptyDayPrompt {
+                                selectedMealType = .breakfast
+                                showAddFood = true
+                            }
+                        } else {
+                            MacroBarView(
+                                entries: dayEntries,
+                                proteinGoal: currentSettings.proteinGoal,
+                                carbsGoal: currentSettings.carbsGoal,
+                                fatGoal: currentSettings.fatGoal
+                            )
+                        }
+
+                        ForEach(MealType.allCases, id: \.self) { mealType in
+                            MealSlotView(
+                                mealType: mealType,
+                                entries: viewModel.entries(for: mealType, from: dayEntries),
+                                useKJ: currentSettings.useKilojoules
+                            ) {
+                                selectedMealType = mealType
+                                showAddFood = true
+                            } onDelete: { entry in
+                                handleDelete(entry)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 14)
+                    .padding(.bottom, 24)
+                }
+            }
+            .navigationTitle("")
+            .toolbar(.hidden, for: .navigationBar)
+            .gesture(
+                DragGesture(minimumDistance: 50)
+                    .onEnded { value in
+                        if value.translation.width < 0 && !viewModel.isToday() {
+                            viewModel.nextDay()
+                        } else if value.translation.width > 0 {
+                            viewModel.previousDay()
+                        }
+                    }
+            )
+            .overlay(alignment: .bottom) {
+                if let entry = pendingDeleteEntry {
+                    UndoDeleteToast(name: entry.foodName) {
+                        undoDelete()
+                    }
+                    .padding(.bottom, 90)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: pendingDeleteEntry?.id)
+            .sheet(isPresented: $showAddFood) {
+                AddFoodSheet(mealType: selectedMealType, date: viewModel.selectedDate)
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
+            }
+        }
+    }
+}
