@@ -101,3 +101,13 @@ extension AdaptiveAlgorithmService {
         return (value / quantizationStep).rounded() * quantizationStep
     }
 }
+
+extension AdaptiveAlgorithmService {
+    /// Plateau = no trend movement over 28d while user is actively cutting/bulking.
+    /// Maintain mode never triggers plateau (no movement is the goal).
+    static func isPlateau(trendChange28d: Double, mode: GoalMode, hasFullHistory: Bool) -> Bool {
+        guard hasFullHistory else { return false }
+        guard mode != .maintain else { return false }
+        return abs(trendChange28d) < 0.1
+    }
+}

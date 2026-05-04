@@ -173,3 +173,44 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertEqual(AdaptiveAlgorithmService.quantizeTo25(2075), 2075)
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    func test_plateau_false_when_history_under_28d() {
+        let result = AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: -0.05, mode: .cut, hasFullHistory: false
+        )
+        XCTAssertFalse(result)
+    }
+
+    func test_plateau_false_in_maintain_mode() {
+        let result = AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: 0.0, mode: .maintain, hasFullHistory: true
+        )
+        XCTAssertFalse(result)
+    }
+
+    func test_plateau_true_when_cut_and_no_movement() {
+        let result = AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: -0.05, mode: .cut, hasFullHistory: true
+        )
+        XCTAssertTrue(result)
+    }
+
+    func test_plateau_false_when_cut_and_losing() {
+        let result = AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: -0.4, mode: .cut, hasFullHistory: true
+        )
+        XCTAssertFalse(result)
+    }
+
+    func test_plateau_threshold_exact_boundary() {
+        let plateau = AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: 0.099, mode: .cut, hasFullHistory: true
+        )
+        let notPlateau = AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: 0.1, mode: .cut, hasFullHistory: true
+        )
+        XCTAssertTrue(plateau)
+        XCTAssertFalse(notPlateau)
+    }
+}
