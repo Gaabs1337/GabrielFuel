@@ -44,3 +44,23 @@ extension AdaptiveAlgorithmService {
         return bmr * 1.5
     }
 }
+
+extension AdaptiveAlgorithmService {
+    enum ConfidenceResult: Equatable {
+        case pass
+        case fail(ReasonCode)
+    }
+
+    /// Returns .pass when all three data-quality thresholds are met. On failure, returns
+    /// the FIRST failing condition (priority: weighings → log days → variance).
+    static func confidenceGate(
+        weighingsCount7d: Int,
+        logDaysCount7d: Int,
+        trendStddev7d: Double?
+    ) -> ConfidenceResult {
+        if weighingsCount7d < 4 { return .fail(.insufficientWeighings) }
+        if logDaysCount7d < 5 { return .fail(.insufficientLogDays) }
+        if let stddev = trendStddev7d, stddev >= 1.5 { return .fail(.highVariance) }
+        return .pass
+    }
+}

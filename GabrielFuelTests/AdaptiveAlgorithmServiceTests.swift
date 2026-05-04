@@ -82,3 +82,43 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertEqual(tdee, 2670, accuracy: 0.01)
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    // MARK: Confidence gate
+
+    func test_confidence_gate_passes_when_all_three_thresholds_met() {
+        let result = AdaptiveAlgorithmService.confidenceGate(
+            weighingsCount7d: 4, logDaysCount7d: 5, trendStddev7d: 1.0
+        )
+        XCTAssertEqual(result, .pass)
+    }
+
+    func test_confidence_gate_fails_on_few_weighings() {
+        let result = AdaptiveAlgorithmService.confidenceGate(
+            weighingsCount7d: 3, logDaysCount7d: 5, trendStddev7d: 1.0
+        )
+        XCTAssertEqual(result, .fail(.insufficientWeighings))
+    }
+
+    func test_confidence_gate_fails_on_few_log_days() {
+        let result = AdaptiveAlgorithmService.confidenceGate(
+            weighingsCount7d: 4, logDaysCount7d: 4, trendStddev7d: 1.0
+        )
+        XCTAssertEqual(result, .fail(.insufficientLogDays))
+    }
+
+    func test_confidence_gate_fails_on_high_variance() {
+        let result = AdaptiveAlgorithmService.confidenceGate(
+            weighingsCount7d: 4, logDaysCount7d: 5, trendStddev7d: 1.6
+        )
+        XCTAssertEqual(result, .fail(.highVariance))
+    }
+
+    func test_confidence_gate_priority_weighings_first() {
+        // All three fail — first-failure wins (weighings is checked first)
+        let result = AdaptiveAlgorithmService.confidenceGate(
+            weighingsCount7d: 0, logDaysCount7d: 0, trendStddev7d: 5.0
+        )
+        XCTAssertEqual(result, .fail(.insufficientWeighings))
+    }
+}
