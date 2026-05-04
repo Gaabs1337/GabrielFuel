@@ -37,6 +37,7 @@
 		EB6C9AA0B77F48079A5DDF27 /* OpenFoodFactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */; };
 		0C82DED8D64D47CC8B3003CE /* HealthKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47CFF60252974DE19A3395DD /* HealthKitService.swift */; };
 		0E722CB6B87442C5BAF9AF8C /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */; };
+		AAA001AAAAAAAAAAAAAAAAAA /* AdaptiveAlgorithmService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */; };
 		40E642FF7EFF43DDA8AE1BA3 /* DateHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F89E7FD551F492BB1E1022E /* DateHelper.swift */; };
 		1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
@@ -75,6 +76,7 @@
 		DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenFoodFactsService.swift; sourceTree = "<group>"; };
 		47CFF60252974DE19A3395DD /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
 		16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveAlgorithmService.swift; sourceTree = "<group>"; };
 		8F89E7FD551F492BB1E1022E /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelper.swift; sourceTree = "<group>"; };
 		63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCalculator.swift; sourceTree = "<group>"; };
 		AD4A434768544391BF5816C1 /* CSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporter.swift; sourceTree = "<group>"; };
@@ -215,6 +217,7 @@
 				DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */,
 				47CFF60252974DE19A3395DD /* HealthKitService.swift */,
 				16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */,
+				BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -329,6 +332,7 @@
 				EB6C9AA0B77F48079A5DDF27 /* OpenFoodFactsService.swift in Sources */,
 				0C82DED8D64D47CC8B3003CE /* HealthKitService.swift in Sources */,
 				0E722CB6B87442C5BAF9AF8C /* NetworkMonitor.swift in Sources */,
+				AAA001AAAAAAAAAAAAAAAAAA /* AdaptiveAlgorithmService.swift in Sources */,
 				40E642FF7EFF43DDA8AE1BA3 /* DateHelper.swift in Sources */,
 				1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */,
 				704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */,
