@@ -146,3 +146,13 @@ extension AdaptiveAlgorithmService {
         return .eta(weeks: etaWeeks, kgPerWeek: effectiveRate)
     }
 }
+
+extension AdaptiveAlgorithmService {
+    static let driftThreshold: Double = 300
+
+    /// True when |current − previous| exceeds drift threshold; false when previous is nil.
+    static func tdeeDriftDetected(current: Double, previous: Double?) -> Bool {
+        guard let previous = previous else { return false }
+        return abs(current - previous) > driftThreshold
+    }
+}

@@ -261,3 +261,19 @@ extension AdaptiveAlgorithmServiceTests {
         }
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    func test_drift_false_when_within_300() {
+        XCTAssertFalse(AdaptiveAlgorithmService.tdeeDriftDetected(current: 2475, previous: 2275))
+        XCTAssertFalse(AdaptiveAlgorithmService.tdeeDriftDetected(current: 2475, previous: 2200))
+    }
+
+    func test_drift_true_when_exceeds_300() {
+        XCTAssertTrue(AdaptiveAlgorithmService.tdeeDriftDetected(current: 2475, previous: 2150))
+        XCTAssertTrue(AdaptiveAlgorithmService.tdeeDriftDetected(current: 2200, previous: 2600))
+    }
+
+    func test_drift_false_when_no_previous() {
+        XCTAssertFalse(AdaptiveAlgorithmService.tdeeDriftDetected(current: 2475, previous: nil))
+    }
+}
