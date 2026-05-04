@@ -18,3 +18,29 @@ enum AdaptiveAlgorithmService {
         return avgCal - (trendChange14d * kcalPerKg) / 14.0
     }
 }
+
+extension AdaptiveAlgorithmService {
+    /// Tier 2: Apple Watch energy data. Both arrays must have ≥14 daily samples.
+    static func tdeeFromHealthKitEnergy(basal14d: [Double], active14d: [Double]) -> Double? {
+        guard basal14d.count >= 14, active14d.count >= 14 else { return nil }
+        let basalMean = basal14d.suffix(14).reduce(0, +) / 14
+        let activeMean = active14d.suffix(14).reduce(0, +) / 14
+        return basalMean + activeMean
+    }
+
+    /// Tier 3: BMR × step-based multiplier.
+    static func tdeeFromSteps(
+        sex: Sex, weightKg: Double, heightCm: Double, ageYears: Int, medianSteps: Int
+    ) -> Double {
+        let bmr = MifflinStJeor.bmr(sex: sex, weightKg: weightKg, heightCm: heightCm, ageYears: ageYears)
+        return bmr * StepMultiplier.multiplier(for: medianSteps)
+    }
+
+    /// Tier 4: Pure Mifflin × 1.5 generic activity factor.
+    static func tdeeFallbackMifflin(
+        sex: Sex, weightKg: Double, heightCm: Double, ageYears: Int
+    ) -> Double {
+        let bmr = MifflinStJeor.bmr(sex: sex, weightKg: weightKg, heightCm: heightCm, ageYears: ageYears)
+        return bmr * 1.5
+    }
+}

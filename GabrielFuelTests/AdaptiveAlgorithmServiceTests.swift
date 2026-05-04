@@ -42,3 +42,43 @@ enum TestDates {
         Calendar.current.startOfDay(for: Date().addingTimeInterval(TimeInterval(-daysAgo * 86_400)))
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    // MARK: TDEE Tier 2 (Apple Watch)
+
+    func test_tdee_tier2_sums_basal_and_active() {
+        // 14d × 1700 basal + 14d × 500 active → mean = 2200
+        let basal = Array(repeating: 1700.0, count: 14)
+        let active = Array(repeating: 500.0, count: 14)
+        let tdee = AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active)
+        XCTAssertEqual(tdee, 2200, accuracy: 0.01)
+    }
+
+    func test_tdee_tier2_returns_nil_with_fewer_than_14d() {
+        let basal = Array(repeating: 1700.0, count: 13)
+        let active = Array(repeating: 500.0, count: 13)
+        let tdee = AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active)
+        XCTAssertNil(tdee)
+    }
+
+    // MARK: TDEE Tier 3 (steps + BMR)
+
+    func test_tdee_tier3_male_8000_steps() {
+        // BMR(male, 80kg, 180cm, 30y) = 1780
+        // 8000 steps → multiplier 1.50 → TDEE = 2670
+        let tdee = AdaptiveAlgorithmService.tdeeFromSteps(
+            sex: .male, weightKg: 80, heightCm: 180, ageYears: 30, medianSteps: 8000
+        )
+        XCTAssertEqual(tdee, 2670, accuracy: 0.01)
+    }
+
+    // MARK: TDEE Tier 4 (Mifflin × 1.5 fallback)
+
+    func test_tdee_tier4_male_pure_mifflin_15x() {
+        // BMR(male, 80kg, 180cm, 30y) = 1780, × 1.5 = 2670
+        let tdee = AdaptiveAlgorithmService.tdeeFallbackMifflin(
+            sex: .male, weightKg: 80, heightCm: 180, ageYears: 30
+        )
+        XCTAssertEqual(tdee, 2670, accuracy: 0.01)
+    }
+}
