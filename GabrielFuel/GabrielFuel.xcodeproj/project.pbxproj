@@ -41,6 +41,10 @@
 		40E642FF7EFF43DDA8AE1BA3 /* DateHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F89E7FD551F492BB1E1022E /* DateHelper.swift */; };
 		1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
+		AAA002AAAAAAAAAAAAAAAAAA /* AdaptiveTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB002BBBBBBBBBBBBBBBBBB /* AdaptiveTypes.swift */; };
+		AAA003AAAAAAAAAAAAAAAAAA /* MifflinStJeor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */; };
+		AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */; };
+		AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -80,6 +84,10 @@
 		8F89E7FD551F492BB1E1022E /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelper.swift; sourceTree = "<group>"; };
 		63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCalculator.swift; sourceTree = "<group>"; };
 		AD4A434768544391BF5816C1 /* CSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporter.swift; sourceTree = "<group>"; };
+		BBB002BBBBBBBBBBBBBBBBBB /* AdaptiveTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveTypes.swift; sourceTree = "<group>"; };
+		BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MifflinStJeor.swift; sourceTree = "<group>"; };
+		BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepMultiplier.swift; sourceTree = "<group>"; };
+		BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendWeightCalculator.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -132,6 +140,7 @@
 				F63D212F07E74AC5B21AC91B /* LogEntry.swift */,
 				1D0A69A5F85848B896030FA7 /* WeightEntry.swift */,
 				A2D003795B6B4AFB8921B2DE /* UserSettings.swift */,
+				BBB002BBBBBBBBBBBBBBBBBB /* AdaptiveTypes.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -228,6 +237,9 @@
 				8F89E7FD551F492BB1E1022E /* DateHelper.swift */,
 				63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */,
 				AD4A434768544391BF5816C1 /* CSVExporter.swift */,
+				BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */,
+				BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */,
+				BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -336,6 +348,10 @@
 				40E642FF7EFF43DDA8AE1BA3 /* DateHelper.swift in Sources */,
 				1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */,
 				704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */,
+				AAA002AAAAAAAAAAAAAAAAAA /* AdaptiveTypes.swift in Sources */,
+				AAA003AAAAAAAAAAAAAAAAAA /* MifflinStJeor.swift in Sources */,
+				AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */,
+				AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
