@@ -214,3 +214,50 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertFalse(notPlateau)
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    // MARK: Forecast
+
+    func test_forecast_unavailable_with_short_history() {
+        let result = AdaptiveAlgorithmService.computeForecast(
+            trendToday: 80, trend14dAgo: nil, targetWeight: 75, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result, .historyTooShort)
+    }
+
+    func test_forecast_stable_when_rate_near_zero() {
+        let result = AdaptiveAlgorithmService.computeForecast(
+            trendToday: 80, trend14dAgo: 80, targetWeight: 75, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result, .trendStable)
+    }
+
+    func test_forecast_opposed_when_signs_differ() {
+        let result = AdaptiveAlgorithmService.computeForecast(
+            trendToday: 80.4, trend14dAgo: 80.0, targetWeight: 75, goalRateKgPerWeek: -0.5
+        )
+        XCTAssertEqual(result, .trendOpposed)
+    }
+
+    func test_forecast_returns_eta_when_on_track() {
+        let result = AdaptiveAlgorithmService.computeForecast(
+            trendToday: 79.16, trend14dAgo: 80.0, targetWeight: 75, goalRateKgPerWeek: -0.5
+        )
+        if case .eta(let weeks, _) = result {
+            XCTAssertEqual(weeks, 5.0 / 0.42, accuracy: 0.5)
+        } else {
+            XCTFail("Expected .eta, got \(result)")
+        }
+    }
+
+    func test_forecast_rate_only_when_no_target_weight() {
+        let result = AdaptiveAlgorithmService.computeForecast(
+            trendToday: 79.16, trend14dAgo: 80.0, targetWeight: nil, goalRateKgPerWeek: -0.5
+        )
+        if case .rateOnly(let kgPerWeek) = result {
+            XCTAssertEqual(kgPerWeek, -0.42, accuracy: 0.01)
+        } else {
+            XCTFail("Expected .rateOnly, got \(result)")
+        }
+    }
+}

@@ -111,3 +111,38 @@ extension AdaptiveAlgorithmService {
         return abs(trendChange28d) < 0.1
     }
 }
+
+extension AdaptiveAlgorithmService {
+    enum Forecast: Equatable {
+        case historyTooShort                 // <14d trend
+        case trendStable                     // |effective_rate| < 0.05 kg/wk
+        case trendOpposed                    // Sign mismatch with goal
+        case rateOnly(kgPerWeek: Double)     // No target_weight set
+        case eta(weeks: Double, kgPerWeek: Double)
+    }
+
+    /// Forecast for display only — uses effective rate (last 14d slope), not goal rate.
+    /// Returns .historyTooShort when trend14dAgo is nil.
+    static func computeForecast(
+        trendToday: Double,
+        trend14dAgo: Double?,
+        targetWeight: Double?,
+        goalRateKgPerWeek: Double
+    ) -> Forecast {
+        guard let trend14dAgo = trend14dAgo else { return .historyTooShort }
+        let effectiveRate = (trendToday - trend14dAgo) / 2.0  // 14d = 2wk
+
+        if abs(effectiveRate) < 0.05 { return .trendStable }
+        if effectiveRate.sign != goalRateKgPerWeek.sign && goalRateKgPerWeek != 0 {
+            return .trendOpposed
+        }
+
+        guard let target = targetWeight else {
+            return .rateOnly(kgPerWeek: effectiveRate)
+        }
+
+        let weightDelta = abs(trendToday - target)
+        let etaWeeks = weightDelta / abs(effectiveRate)
+        return .eta(weeks: etaWeeks, kgPerWeek: effectiveRate)
+    }
+}
