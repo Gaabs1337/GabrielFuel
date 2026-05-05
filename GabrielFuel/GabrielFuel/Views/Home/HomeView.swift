@@ -231,8 +231,11 @@ struct HomeView: View {
     private var targetReached: Bool {
         guard currentSettings.adaptiveModeEnabled,
               let target = currentSettings.targetWeightKg,
-              let mode = currentSettings.goalMode else { return false }
-        let trend = TrendWeightCalculator.computeTrend(weighings: allWeighings).last?.trend ?? 0
+              let mode = currentSettings.goalMode,
+              // Require an actual trend value — without ≥5 weighings TrendWeightCalculator
+              // returns empty and we'd otherwise default to 0 and fire a false positive.
+              let trend = TrendWeightCalculator.computeTrend(weighings: allWeighings).last?.trend
+        else { return false }
         switch mode {
         case .cut: return trend <= target
         case .bulk: return trend >= target
@@ -331,6 +334,28 @@ struct HomeView: View {
                             )
                         }
 
+                        // Phase 2: Adaptive cards appear BEFORE meal slots so they stay visible
+                        // without scrolling. Order: target-reached celebration > weekly check-in
+                        // (call to action) > forecast (passive info) > meal slots (logging UI).
+                        if targetReached {
+                            TargetReachedCard(settings: currentSettings)
+                        }
+
+                        if currentSettings.adaptiveModeEnabled {
+                            if shouldShowCheckinCard {
+                                let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
+                                    weighings: allWeighings,
+                                    logs: entries,
+                                    currentTarget: currentSettings.dailyCalorieGoal,
+                                    goalRateKgPerWeek: currentSettings.weeklyRateKg ?? 0,
+                                    mode: currentSettings.goalMode ?? .maintain
+                                )
+                                WeeklyCheckinCard(settings: currentSettings, suggestion: suggestion)
+                            }
+
+                            ForecastCard(settings: currentSettings)
+                        }
+
                         ForEach(MealType.allCases, id: \.self) { mealType in
                             MealSlotView(
                                 mealType: mealType,
@@ -341,26 +366,6 @@ struct HomeView: View {
                                 showAddFood = true
                             } onDelete: { entry in
                                 handleDelete(entry)
-                            }
-                        }
-
-                        if targetReached {
-                            TargetReachedCard(settings: currentSettings)
-                        }
-
-                        // Phase 2: Adaptive cards (only when adaptive mode is on)
-                        if currentSettings.adaptiveModeEnabled {
-                            ForecastCard(settings: currentSettings)
-
-                            if shouldShowCheckinCard {
-                                let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
-                                    weighings: allWeighings,
-                                    logs: entries,
-                                    currentTarget: currentSettings.dailyCalorieGoal,
-                                    goalRateKgPerWeek: currentSettings.weeklyRateKg ?? 0,
-                                    mode: currentSettings.goalMode ?? .maintain
-                                )
-                                WeeklyCheckinCard(settings: currentSettings, suggestion: suggestion)
                             }
                         }
                     }

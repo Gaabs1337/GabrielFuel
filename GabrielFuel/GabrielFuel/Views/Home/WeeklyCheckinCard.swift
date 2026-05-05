@@ -75,7 +75,7 @@ struct WeeklyCheckinCard: View {
                     Button("Editieren") { showEditSheet = true }
                         .buttonStyle(.bordered)
                     Spacer()
-                    Button("Skip") { skip() }
+                    Button("Überspringen") { skip() }
                         .buttonStyle(.bordered)
                         .tint(.secondary)
                 }

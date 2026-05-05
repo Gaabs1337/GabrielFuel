@@ -30,7 +30,7 @@ struct ForecastCard: View {
             HStack {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .foregroundStyle(.blue)
-                Text("Forecast").font(.headline)
+                Text("Prognose").font(.headline)
             }
             content
         }
@@ -42,7 +42,7 @@ struct ForecastCard: View {
     private var content: some View {
         switch forecast {
         case .historyTooShort:
-            Text("Forecast verfügbar nach 14 Tagen Trend-Daten.")
+            Text("Prognose verfügbar nach 14 Tagen Trend-Daten.")
                 .foregroundStyle(.secondary)
                 .font(.subheadline)
         case .trendStable:

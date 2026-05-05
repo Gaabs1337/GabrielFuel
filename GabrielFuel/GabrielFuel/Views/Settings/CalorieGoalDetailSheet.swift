@@ -22,6 +22,14 @@ struct CalorieGoalDetailSheet: View {
         return logDays >= 14 && weighings.count >= 5
     }
 
+    /// True when the user has previously completed onboarding — used to skip re-onboarding
+    /// on toggle-off-then-on.
+    private var hasAdaptiveConfig: Bool {
+        settings.goalMode != nil
+            && settings.weeklyRateKg != nil
+            && settings.tdeeSource != nil
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -30,7 +38,13 @@ struct CalorieGoalDetailSheet: View {
                         get: { settings.adaptiveModeEnabled ? "adaptive" : "static" },
                         set: { newValue in
                             if newValue == "adaptive" {
-                                showOnboarding = true
+                                // If goal already configured (user just toggled off and back on),
+                                // re-enable without forcing them through onboarding again.
+                                if hasAdaptiveConfig {
+                                    settings.adaptiveModeEnabled = true
+                                } else {
+                                    showOnboarding = true
+                                }
                             } else {
                                 deactivateAdaptive()
                             }
