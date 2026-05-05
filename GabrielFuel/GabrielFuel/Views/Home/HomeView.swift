@@ -228,6 +228,18 @@ struct HomeView: View {
         return !allCheckins.contains { $0.date == sundayDay }
     }
 
+    private var targetReached: Bool {
+        guard currentSettings.adaptiveModeEnabled,
+              let target = currentSettings.targetWeightKg,
+              let mode = currentSettings.goalMode else { return false }
+        let trend = TrendWeightCalculator.computeTrend(weighings: allWeighings).last?.trend ?? 0
+        switch mode {
+        case .cut: return trend <= target
+        case .bulk: return trend >= target
+        case .maintain: return false
+        }
+    }
+
     private var dayEntries: [LogEntry] {
         entries.filter {
             DateHelper.isSameDay($0.date, viewModel.selectedDate)
@@ -330,6 +342,10 @@ struct HomeView: View {
                             } onDelete: { entry in
                                 handleDelete(entry)
                             }
+                        }
+
+                        if targetReached {
+                            TargetReachedCard(settings: currentSettings)
                         }
 
                         // Phase 2: Adaptive cards (only when adaptive mode is on)
