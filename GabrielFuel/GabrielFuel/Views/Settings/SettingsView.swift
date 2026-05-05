@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var showDeleteConfirmation = false
     @State private var showDeleteDoubleConfirmation = false
     @State private var syncStatus: String = ""
+    @State private var showGoalSheet = false
 
     private var currentSettings: UserSettings {
         if let s = settings.first { return s }
@@ -23,18 +24,25 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Tagesziel") {
-                    HStack {
-                        Text("Kalorien")
-                        Spacer()
-                        TextField("2000", value: Binding(
-                            get: { currentSettings.dailyCalorieGoal },
-                            set: { currentSettings.dailyCalorieGoal = $0 }
-                        ), format: .number)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.trailing)
-                        .frame(width: 80)
-                        Text("kcal").foregroundStyle(.secondary)
+                    Button(action: { showGoalSheet = true }) {
+                        HStack {
+                            if currentSettings.adaptiveModeEnabled {
+                                Text("Kalorienziel")
+                                Spacer()
+                                Text("\(Int(currentSettings.dailyCalorieGoal)) · Adaptiv")
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text("Tägliches Kalorienziel")
+                                Spacer()
+                                Text("\(Int(currentSettings.dailyCalorieGoal)) kcal")
+                                    .foregroundStyle(.secondary)
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
                     }
+                    .foregroundStyle(.primary)
                 }
 
                 Section("Makro-Ziele (optional)") {
@@ -120,6 +128,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Einstellungen")
+            .sheet(isPresented: $showGoalSheet) {
+                CalorieGoalDetailSheet(settings: currentSettings)
+            }
             .confirmationDialog("Alle Daten löschen?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
                 Button("Weiter", role: .destructive) { showDeleteDoubleConfirmation = true }
                 Button("Abbrechen", role: .cancel) {}
