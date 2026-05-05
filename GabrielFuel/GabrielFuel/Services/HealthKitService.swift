@@ -28,7 +28,8 @@ class HealthKitService: ObservableObject {
         [
             HKQuantityType(.bodyMass),
             HKQuantityType(.stepCount),
-            HKQuantityType(.activeEnergyBurned)
+            HKQuantityType(.activeEnergyBurned),
+            HKQuantityType(.basalEnergyBurned)   // Phase 2 Tier 2 TDEE
         ]
     }
 
@@ -109,5 +110,58 @@ class HealthKitService: ObservableObject {
         } catch {
             return []
         }
+    }
+}
+
+extension HealthKitService {
+    /// Returns daily-summed values of `quantityType` for the last `days` days.
+    /// Days with no samples produce a 0 entry. Returns empty when HealthKit is unavailable
+    /// or query fails — caller falls back to a lower TDEE tier.
+    func dailySums(of quantityType: HKQuantityTypeIdentifier, days: Int, unit: HKUnit) async -> [Double] {
+        guard isAvailable else { return [] }
+        let type = HKQuantityType(quantityType)
+        let calendar = Calendar.current
+        let endDate = calendar.startOfDay(for: Date())
+        guard let startDate = calendar.date(byAdding: .day, value: -days, to: endDate) else { return [] }
+
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: type, predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
+        )
+        do {
+            let samples = try await descriptor.result(for: store)
+            // Bucket by day
+            var perDay: [Date: Double] = [:]
+            for sample in samples {
+                let day = calendar.startOfDay(for: sample.startDate)
+                perDay[day, default: 0] += sample.quantity.doubleValue(for: unit)
+            }
+            // Build dense array: one entry per day
+            return (0..<days).map { offset in
+                let date = calendar.date(byAdding: .day, value: offset, to: startDate)!
+                return perDay[calendar.startOfDay(for: date)] ?? 0
+            }
+        } catch {
+            return []
+        }
+    }
+
+    /// Convenience: 14-day basal energy in kcal/day.
+    func basalEnergy14d() async -> [Double] {
+        await dailySums(of: .basalEnergyBurned, days: 14, unit: .kilocalorie())
+    }
+
+    /// Convenience: 14-day active energy in kcal/day.
+    func activeEnergy14d() async -> [Double] {
+        await dailySums(of: .activeEnergyBurned, days: 14, unit: .kilocalorie())
+    }
+
+    /// Median of last 14 days of step counts. Returns 0 when no data.
+    func medianSteps14d() async -> Int {
+        let arr = await dailySums(of: .stepCount, days: 14, unit: .count())
+        guard !arr.isEmpty else { return 0 }
+        let sorted = arr.sorted()
+        return Int(sorted[sorted.count / 2])
     }
 }
