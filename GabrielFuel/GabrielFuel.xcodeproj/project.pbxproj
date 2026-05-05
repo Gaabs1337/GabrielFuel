@@ -53,6 +53,7 @@
 		AAA011AAAAAAAAAAAAAAAAAA /* ForecastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */; };
 		AAA012AAAAAAAAAAAAAAAAAA /* WeeklyCheckinCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB012BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCard.swift */; };
 		AAA013AAAAAAAAAAAAAAAAAA /* EditTargetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB013BBBBBBBBBBBBBBBBBB /* EditTargetSheet.swift */; };
+		AAA014AAAAAAAAAAAAAAAAAA /* AdjustmentHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -104,6 +105,7 @@
 		BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastCard.swift; sourceTree = "<group>"; };
 		BBB012BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyCheckinCard.swift; sourceTree = "<group>"; };
 		BBB013BBBBBBBBBBBBBBBBBB /* EditTargetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditTargetSheet.swift; sourceTree = "<group>"; };
+		BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentHistoryView.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -201,6 +203,7 @@
 				530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */,
 				CD373629CD8447ADAB00A1C0 /* InsightsView.swift */,
 				BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */,
+				BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */,
 			);
 			path = Stats;
 			sourceTree = "<group>";
@@ -384,6 +387,7 @@
 				AAA011AAAAAAAAAAAAAAAAAA /* ForecastCard.swift in Sources */,
 				AAA012AAAAAAAAAAAAAAAAAA /* WeeklyCheckinCard.swift in Sources */,
 				AAA013AAAAAAAAAAAAAAAAAA /* EditTargetSheet.swift in Sources */,
+				AAA014AAAAAAAAAAAAAAAAAA /* AdjustmentHistoryView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
