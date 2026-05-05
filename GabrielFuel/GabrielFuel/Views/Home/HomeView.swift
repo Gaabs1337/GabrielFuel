@@ -200,6 +200,8 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var entries: [LogEntry]
     @Query private var settings: [UserSettings]
+    @Query private var allWeighings: [WeightEntry]
+    @Query(sort: \WeeklyCheckin.date, order: .reverse) private var allCheckins: [WeeklyCheckin]
     @State private var viewModel = HomeViewModel()
     @State private var showAddFood: Bool = false
     @State private var selectedMealType: MealType = .breakfast
@@ -209,6 +211,22 @@ struct HomeView: View {
 
     private var currentSettings: UserSettings { settings.first ?? UserSettings() }
     private var hasGoal: Bool { currentSettings.dailyCalorieGoal > 0 }
+
+    /// Show the check-in card on the most recent Sunday OR later if no checkin row
+    /// exists yet for that Sunday. Hides once the user has acted on it.
+    private var shouldShowCheckinCard: Bool {
+        guard currentSettings.adaptiveModeEnabled else { return false }
+        let calendar = Calendar.current
+        let today = Date()
+        let weekday = calendar.component(.weekday, from: today)
+        // Calendar.weekday: 1=Sun, 2=Mon, ..., 7=Sat → days back to most recent Sunday
+        let daysBack = weekday - 1
+        guard let mostRecentSunday = calendar.date(byAdding: .day, value: -daysBack, to: today) else {
+            return false
+        }
+        let sundayDay = calendar.startOfDay(for: mostRecentSunday)
+        return !allCheckins.contains { $0.date == sundayDay }
+    }
 
     private var dayEntries: [LogEntry] {
         entries.filter {
@@ -311,6 +329,22 @@ struct HomeView: View {
                                 showAddFood = true
                             } onDelete: { entry in
                                 handleDelete(entry)
+                            }
+                        }
+
+                        // Phase 2: Adaptive cards (only when adaptive mode is on)
+                        if currentSettings.adaptiveModeEnabled {
+                            ForecastCard(settings: currentSettings)
+
+                            if shouldShowCheckinCard {
+                                let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
+                                    weighings: allWeighings,
+                                    logs: entries,
+                                    currentTarget: currentSettings.dailyCalorieGoal,
+                                    goalRateKgPerWeek: currentSettings.weeklyRateKg ?? 0,
+                                    mode: currentSettings.goalMode ?? .maintain
+                                )
+                                WeeklyCheckinCard(settings: currentSettings, suggestion: suggestion)
                             }
                         }
                     }
