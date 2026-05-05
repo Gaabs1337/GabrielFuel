@@ -24,6 +24,13 @@ struct StatsView: View {
                 VStack(spacing: 16) {
                     TimeRangePickerView(viewModel: viewModel)
 
+                    if currentSettings.adaptiveModeEnabled {
+                        AdjustmentHistoryView()
+                            .padding()
+                            .background(Color(.secondarySystemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                    }
+
                     CalorieChartView(
                         stats: viewModel.dailyStats(from: filteredEntries),
                         goal: currentSettings.dailyCalorieGoal,
