@@ -48,6 +48,8 @@
 		AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */; };
 		AAA007AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier1View.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB007BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier1View.swift */; };
 		AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */; };
+		AAA009AAAAAAAAAAAAAAAAAA /* CalorieGoalDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */; };
+		AAA010AAAAAAAAAAAAAAAAAA /* AllAdjustmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -94,6 +96,8 @@
 		BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyCheckin.swift; sourceTree = "<group>"; };
 		BBB007BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier1View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveOnboardingTier1View.swift; sourceTree = "<group>"; };
 		BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveOnboardingTier2View.swift; sourceTree = "<group>"; };
+		BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieGoalDetailSheet.swift; sourceTree = "<group>"; };
+		BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllAdjustmentsView.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -187,6 +191,7 @@
 				0BA359BE71984832B6A621B4 /* WeightChartView.swift */,
 				530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */,
 				CD373629CD8447ADAB00A1C0 /* InsightsView.swift */,
+				BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */,
 			);
 			path = Stats;
 			sourceTree = "<group>";
@@ -215,6 +220,7 @@
 				816E0DD4C7624222B0A90F41 /* SettingsView.swift */,
 				BBB007BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier1View.swift */,
 				BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */,
+				BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -364,6 +370,8 @@
 				AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */,
 				AAA007AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier1View.swift in Sources */,
 				AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */,
+				AAA009AAAAAAAAAAAAAAAAAA /* CalorieGoalDetailSheet.swift in Sources */,
+				AAA010AAAAAAAAAAAAAAAAAA /* AllAdjustmentsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
