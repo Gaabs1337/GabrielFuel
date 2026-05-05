@@ -277,3 +277,32 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertFalse(AdaptiveAlgorithmService.tdeeDriftDetected(current: 2475, previous: nil))
     }
 }
+
+extension AdaptiveAlgorithmServiceTests {
+    // MARK: Statistics helpers
+
+    func test_stddev_of_constant_is_zero() {
+        XCTAssertEqual(AdaptiveAlgorithmService.standardDeviation([80, 80, 80, 80]), 0, accuracy: 0.001)
+    }
+
+    func test_stddev_population() {
+        // Population stddev of [78, 80, 82] = sqrt(((-2)² + 0 + 2²)/3) = sqrt(8/3) ≈ 1.633
+        let stddev = AdaptiveAlgorithmService.standardDeviation([78, 80, 82])
+        XCTAssertEqual(stddev, 1.633, accuracy: 0.01)
+    }
+
+    func test_stddev_empty_returns_zero() {
+        XCTAssertEqual(AdaptiveAlgorithmService.standardDeviation([]), 0, accuracy: 0.001)
+    }
+
+    func test_unique_log_days_counts_distinct_dates() {
+        let date1 = TestDates.dateFor(daysAgo: 1)
+        let date2 = TestDates.dateFor(daysAgo: 2)
+        let logs = [
+            LogEntry(foodName: "x", calories: 100, mealType: .breakfast, date: date1),
+            LogEntry(foodName: "y", calories: 200, mealType: .lunch, date: date1),
+            LogEntry(foodName: "z", calories: 300, mealType: .dinner, date: date2)
+        ]
+        XCTAssertEqual(AdaptiveAlgorithmService.uniqueLogDays(logs), 2)
+    }
+}

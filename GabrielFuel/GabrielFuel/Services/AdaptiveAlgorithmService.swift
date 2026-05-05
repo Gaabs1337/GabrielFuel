@@ -156,3 +156,20 @@ extension AdaptiveAlgorithmService {
         return abs(current - previous) > driftThreshold
     }
 }
+
+extension AdaptiveAlgorithmService {
+    /// Population standard deviation. Returns 0 for empty arrays (avoids NaN propagation).
+    static func standardDeviation(_ values: [Double]) -> Double {
+        guard !values.isEmpty else { return 0 }
+        let mean = values.reduce(0, +) / Double(values.count)
+        let variance = values.reduce(0.0) { $0 + ($1 - mean) * ($1 - mean) } / Double(values.count)
+        return variance.squareRoot()
+    }
+
+    /// Counts distinct calendar days (start-of-day normalized) in a log array.
+    static func uniqueLogDays(_ logs: [LogEntry]) -> Int {
+        let calendar = Calendar.current
+        let days = Set(logs.map { calendar.startOfDay(for: $0.date) })
+        return days.count
+    }
+}
