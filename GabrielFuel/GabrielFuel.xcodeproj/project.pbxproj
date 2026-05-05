@@ -50,6 +50,7 @@
 		AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */; };
 		AAA009AAAAAAAAAAAAAAAAAA /* CalorieGoalDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */; };
 		AAA010AAAAAAAAAAAAAAAAAA /* AllAdjustmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */; };
+		AAA011AAAAAAAAAAAAAAAAAA /* ForecastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -98,6 +99,7 @@
 		BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveOnboardingTier2View.swift; sourceTree = "<group>"; };
 		BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieGoalDetailSheet.swift; sourceTree = "<group>"; };
 		BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllAdjustmentsView.swift; sourceTree = "<group>"; };
+		BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastCard.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -177,6 +179,7 @@
 				CF55933B61054740A196CD17 /* MealSlotView.swift */,
 				377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */,
 				AB57305632554FECAB851FC5 /* NewFoodItemView.swift */,
+				BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -372,6 +375,7 @@
 				AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */,
 				AAA009AAAAAAAAAAAAAAAAAA /* CalorieGoalDetailSheet.swift in Sources */,
 				AAA010AAAAAAAAAAAAAAAAAA /* AllAdjustmentsView.swift in Sources */,
+				AAA011AAAAAAAAAAAAAAAAAA /* ForecastCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
