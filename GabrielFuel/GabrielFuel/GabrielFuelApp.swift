@@ -9,7 +9,7 @@ struct GabrielFuelApp: App {
 
     init() {
         do {
-            container = try ModelContainer(for: FoodItem.self, LogEntry.self, WeightEntry.self, UserSettings.self)
+            container = try ModelContainer(for: FoodItem.self, LogEntry.self, WeightEntry.self, UserSettings.self, WeeklyCheckin.self)
         } catch {
             fatalError("Failed to initialize ModelContainer: \(error)")
         }

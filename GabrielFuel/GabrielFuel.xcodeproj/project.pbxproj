@@ -45,6 +45,7 @@
 		AAA003AAAAAAAAAAAAAAAAAA /* MifflinStJeor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */; };
 		AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */; };
 		AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */; };
+		AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -88,6 +89,7 @@
 		BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MifflinStJeor.swift; sourceTree = "<group>"; };
 		BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepMultiplier.swift; sourceTree = "<group>"; };
 		BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendWeightCalculator.swift; sourceTree = "<group>"; };
+		BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyCheckin.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -141,6 +143,7 @@
 				1D0A69A5F85848B896030FA7 /* WeightEntry.swift */,
 				A2D003795B6B4AFB8921B2DE /* UserSettings.swift */,
 				BBB002BBBBBBBBBBBBBBBBBB /* AdaptiveTypes.swift */,
+				BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -352,6 +355,7 @@
 				AAA003AAAAAAAAAAAAAAAAAA /* MifflinStJeor.swift in Sources */,
 				AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */,
 				AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */,
+				AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
