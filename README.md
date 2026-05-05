@@ -1,0 +1,234 @@
+# GabrielFuel
+
+Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, keine sozialen Features, keine Abo-Upsells — nur schnelles, friktionsloses Logging mit einem adaptiven Algorithmus, der wöchentlich deine Targets anpasst.
+
+> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) sind implementiert. Build erfolgreich auf iOS 26.4 Simulator. Test-Target manuell hinzuzufügen (siehe [NEXT_STEPS.md](./NEXT_STEPS.md)).
+
+---
+
+## Was die App kann
+
+### Tagesübersicht (Home)
+- Kreisdiagramm: Kalorien gegessen vs. Tagesziel
+- Makro-Übersicht (Protein / Carbs / Fett)
+- Vier Mahlzeiten-Slots (Frühstück / Mittag / Abend / Snacks)
+- Wischen nach links/rechts navigiert zwischen Tagen
+
+### Lebensmittel hinzufügen — drei Wege
+1. **Suche** — durchsucht zuerst lokale DB, dann OpenFoodFacts API (DACH-Raum bevorzugt)
+2. **Barcode-Scanner** — AVFoundation-basiert, EAN-8/13/UPC-A/E
+3. **Quick-Add** — nur kcal eingeben für friktionsloses Logging
+
+OpenFoodFacts-Treffer werden automatisch in die lokale DB kopiert (offline-fähig beim nächsten Mal).
+
+### Eigene Lebensmittel-Datenbank
+- Editierbar, löschbar, mit Favoriten-Markierung
+- Lokal gespeichert via SwiftData (kein Backend)
+
+### Statistiken
+- Frei wählbarer Zeitraum (7T / 30T / 90T / Custom)
+- Kalorien-Balkendiagramm vs. Ziel-Linie
+- Makro-Trends mit gleitendem Durchschnitt
+- Gewichtsverlauf mit Trend-Linie
+- Insights: Streak, bester/schlechtester Tag, Wochentag-Heatmap, Konsistenz-Score
+
+### Apple Health
+- Schreibt Kalorien, Makros und Gewicht
+- Liest Gewicht (Auto-Import aus anderen Apps), Schritte, Energieumsatz
+- Optional, App funktioniert komplett ohne
+
+### Adaptiver Modus *(Phase 2 Feature)*
+Siehe nächste Sektion — das ist der Game-Changer.
+
+---
+
+## Adaptiver Modus
+
+Inspiriert von MacroFactor: Statt eines statischen Kalorienziels passt der Algorithmus dein Target wöchentlich an, basierend auf deinem realen Gewichtsverlauf und Logging-Verhalten.
+
+### Wie es funktioniert
+
+```
+Du wiegst dich + loggst dein Essen
+       ↓
+EWMA-Trend-Weight (geglättet)
+       ↓
+14-Tage-rolling TDEE-Schätzung
+       ↓
+Sonntag: Wöchentlicher Check-in
+       ↓
+Empfehlung mit Forecast
+       ↓
+Du: Übernehmen / Editieren / Überspringen
+```
+
+### Drei Schutzschichten
+
+1. **Confidence Gate** — Algorithmus schweigt, wenn Daten unzulänglich (< 4 Wiegungen oder < 5 Log-Tage in der Woche, oder hohe Trend-Schwankung). Lieber keine Empfehlung als eine schlechte.
+2. **Forecast** — Zeigt vor jedem Adjustment, wie sich dein Verlauf ändern würde. ETA bis Zielgewicht basiert auf *aktueller* Rate, nicht auf der Setup-Rate.
+3. **Editierbar + Skip** — Du kannst die Vorschlagszahl ändern, oder die Woche komplett skippen (Krankheit, Reise, Periode).
+
+### Die Mathematik
+
+Alle Konstanten sind nicht magisch, sondern aus publizierten Studien (Hall et al., Stronger By Science):
+
+- **EWMA mit adaptivem α** = `1 − 0.9^days_gap` — funktioniert sowohl für tägliches als auch wöchentliches Wiegen
+- **TDEE-Backout** = `mean(cal_logged_14d) − (trend_change × 7700) / 14`
+- **Target** = `TDEE + (goal_rate × 7700) / 7`, gecappt auf ±150 kcal/Woche, quantisiert auf 25-kcal-Schritte
+- **Plateau-Detection** = Trend-Änderung < 0.1 kg über 28 Tage (in Cut/Bulk)
+
+Konstante 7700 kcal/kg in Backout *und* Forward — mathematisch konsistent, second-order Effekte werden vom wöchentlichen Loop absorbiert.
+
+### Initial-TDEE (vor 14 Tagen Daten)
+
+Beim Aktivieren wählt die App automatisch die beste verfügbare Quelle:
+
+| Tier | Quelle | Bedingung |
+|------|--------|-----------|
+| 1 | Eigene App-Daten | ≥14 Log-Tage + ≥5 Wiegungen vorhanden |
+| 2 | Apple Watch (basal + active) | HealthKit Energy-Daten verfügbar |
+| 3 | Schritt-basiert × Mifflin-BMR | Nur Schrittdaten verfügbar |
+| 4 | Mifflin × 1.5 | Pure Fallback (kein HealthKit) |
+
+Activity-Picker gibt's nicht — Selbstauskunft ist unzuverlässiger als echte Daten.
+
+---
+
+## Tech Stack
+
+- **Sprache:** Swift 5.9+
+- **UI:** SwiftUI (iOS 17 `@Observable`, kein UIKit)
+- **Persistenz:** SwiftData (rein lokal, kein Backend)
+- **Charts:** Swift Charts
+- **Kamera:** AVFoundation (Barcode-Scanner)
+- **Health:** HealthKit
+- **Min. iOS:** 17.0
+- **Externe Dependencies:** keine
+
+---
+
+## Quickstart
+
+```bash
+# Projekt öffnen
+open GabrielFuel/GabrielFuel.xcodeproj
+
+# Build & Run
+# Cmd+R in Xcode auf iOS Simulator (z.B. iPhone 17)
+
+# Per CLI bauen
+cd GabrielFuel
+xcodebuild -project GabrielFuel.xcodeproj \
+  -scheme GabrielFuel \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  build
+```
+
+**Vor dem ersten Run nötig:**
+1. Xcode → `GabrielFuel` Target → Signing & Capabilities → Apple Developer Team setzen
+2. HealthKit Capability ist bereits aktiviert
+3. App-Icon in `Assets.xcassets/AppIcon.appiconset` hinzufügen (1024×1024 PNG)
+
+**Test-Target hinzufügen** (für Unit-Tests):
+1. Xcode → File → New → Target → iOS Unit Testing Bundle
+2. Product Name: `GabrielFuelTests`, Host App: `GabrielFuel`
+3. Im Project Navigator: rechtsklick auf `GabrielFuelTests`-Gruppe → Add Files → wähle alle .swift-Files aus dem `GabrielFuelTests/`-Ordner
+4. ⌘U für Tests (~50 Tests, alle grün erwartet)
+
+---
+
+## Projektstruktur
+
+```
+Calory_tracker/
+├── GabrielFuel/
+│   ├── GabrielFuel.xcodeproj
+│   └── GabrielFuel/
+│       ├── GabrielFuelApp.swift        # Entry point, ModelContainer, Schema
+│       ├── Models/                      # SwiftData @Model classes
+│       │   ├── FoodItem.swift
+│       │   ├── LogEntry.swift
+│       │   ├── WeightEntry.swift
+│       │   ├── UserSettings.swift       # Erweitert mit Phase-2-Feldern
+│       │   ├── WeeklyCheckin.swift      # Phase 2: Adjustment-History
+│       │   └── AdaptiveTypes.swift      # Phase 2: Enums + Suggestion struct
+│       ├── Services/
+│       │   ├── OpenFoodFactsService.swift
+│       │   ├── HealthKitService.swift   # Erweitert mit basalEnergy + Aggregator
+│       │   ├── NetworkMonitor.swift
+│       │   └── AdaptiveAlgorithmService.swift  # Phase 2: Pure-functional Mathe
+│       ├── Helpers/
+│       │   ├── DateHelper.swift
+│       │   ├── NutritionCalculator.swift
+│       │   ├── CSVExporter.swift
+│       │   ├── MifflinStJeor.swift             # Phase 2
+│       │   ├── StepMultiplier.swift            # Phase 2
+│       │   └── TrendWeightCalculator.swift     # Phase 2: EWMA
+│       ├── ViewModels/
+│       └── Views/
+│           ├── Home/         # Tagesübersicht, ForecastCard, WeeklyCheckinCard
+│           ├── Stats/        # Charts, AdjustmentHistory
+│           ├── Settings/     # Einstellungen, CalorieGoalDetailSheet, Onboarding
+│           ├── FoodDatabase/
+│           └── Scanner/
+├── GabrielFuelTests/         # Unit-Tests (auf Disk, Test-Target manuell anzulegen)
+├── docs/
+│   └── superpowers/
+│       ├── specs/            # Design-Spec für Phase 2
+│       └── plans/            # Implementation-Plan für Phase 2
+├── kalorientracker-brief.md  # Original v1 Spec (Phase 1 MVP)
+├── NEXT_STEPS.md             # Phase 1 Hand-off Notes
+└── README.md                 # Du bist hier
+```
+
+---
+
+## Phase-Status
+
+### ✅ Phase 1 — MVP
+Vollständig: Tagesübersicht · Lebensmittel-DB · OpenFoodFacts · Barcode-Scanner · Statistiken · Gewichtsverlauf · Apple Health · CSV-Export.
+
+### ✅ Phase 2 — Adaptiver Algorithmus
+Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchentliche Adjustments · Forecast · Plateau-Detection · TDEE-Drift-Erkennung · Edit/Skip · Audit-Trail.
+
+### ⏳ Phase 3 — Geplant, nicht gebaut
+- Tägliche variable Kalorienziele (Trainingstag = mehr kcal aus Apple Watch)
+- Auto-applied Re-Feed-Wochen
+- Push-Notifications für Check-in-Erinnerungen
+- Confidence-Bands im Forecast
+- MAD-basierte Outlier-Detection statt STDEV
+- Diet-Break-Coach
+- Body-Recomp-Modus (rate=0 + Lean-Mass-Tracking)
+
+### ⛔ Bewusst nicht im Scope
+Cloud-Sync · Rezepte · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachigkeit · AI-Food-Scanner · Intermittent Fasting Tracker
+
+---
+
+## Bekannte Limits & Quirks
+
+| Bereich | Issue | Wo gefixt werden würde |
+|---------|-------|------------------------|
+| Erste Aktivierung Adaptiv | Wenn Phase-1-DB existiert, crasht die App ohne den Migrations-Fallback. Aktuell wipe-on-mismatch (siehe `GabrielFuelApp.init()`). Vor Production: echtes `SchemaMigrationPlan` schreiben. | `GabrielFuelApp.swift` |
+| Tier-1-Onboarding-Schwellwert | `≥14 Log-Tage` in den letzten 14 Tagen ist sehr streng (= jeden Tag geloggt). Lockern auf `≥10` wäre user-friendly. | `CalorieGoalDetailSheet.swift` `useTier1Onboarding` |
+| Tier-2-Onboarding-Reihenfolge | Demografie wird vor HealthKit-Prompt gefragt. Bessere UX: HealthKit zuerst (wenn Apple Watch → Demografie unnötig). | `AdaptiveOnboardingTier2View.swift` |
+| Sunday-Trigger ohne BGTask | Check-in-Card erscheint erst beim nächsten App-Open am Sonntag oder später, nicht automatisch. Push-Notifications sind Phase 3. | `HomeView.shouldShowCheckinCard` |
+
+---
+
+## Design-Prinzipien
+
+- **Speed first** — Mahlzeit loggen in unter 10 Sekunden
+- **Offline-First** — App funktioniert komplett ohne Internet, ohne Apple Health
+- **Pure-functional Algorithmus** — `AdaptiveAlgorithmService` ist ein `enum`-Namespace mit `static func`, ohne State, ohne SwiftData-Zugriffe. Komplett unit-testbar.
+- **Transparent über Datenquellen** — App zeigt immer, woher der TDEE-Wert kommt (eigene Daten / Apple Watch / Schritte / Schätzung)
+- **Mathematisch ehrlich** — Konstanten sind publiziert, Edge-Cases dokumentiert (siehe Spec-File)
+
+---
+
+## Weiterführende Dokumentation
+
+- [Phase 2 Design-Spec](./docs/superpowers/specs/2026-05-04-adaptive-algorithm-design.md) — vollständige Mathematik, alle Edge-Cases, UI-Architektur, Decision-Rationale
+- [Phase 2 Implementation-Plan](./docs/superpowers/plans/2026-05-04-adaptive-algorithm.md) — 27 Tasks, alle TDD-Patterns, exakte Code-Snippets
+- [Phase 1 Original-Brief](./kalorientracker-brief.md) — ursprüngliche v1 Spec
+- [Phase 1 Hand-off](./NEXT_STEPS.md) — Setup-Schritte und Test-Checklisten für den MVP
