@@ -173,3 +173,104 @@ extension AdaptiveAlgorithmService {
         return days.count
     }
 }
+
+extension AdaptiveAlgorithmService {
+    /// Top-level orchestrator. Pulls in raw data, runs confidence gate, computes
+    /// adjustment, attaches reason code. Caller passes already-fetched arrays —
+    /// the function is still pure.
+    static func computeWeeklyCheckin(
+        weighings: [WeightEntry],
+        logs: [LogEntry],
+        currentTarget: Double,
+        goalRateKgPerWeek: Double,
+        mode: GoalMode
+    ) -> AdjustmentSuggestion {
+        let calendar = Calendar.current
+        let today = Date()
+        let cutoff7d = calendar.date(byAdding: .day, value: -7, to: today)!
+        let cutoff14d = calendar.date(byAdding: .day, value: -14, to: today)!
+
+        // Slice the windows
+        let weighings7d = weighings.filter { $0.date >= cutoff7d }
+        let logs14d = logs.filter { $0.date >= cutoff14d }
+        let weighings7dValues = weighings7d.map(\.weight)
+        let logDays7d = uniqueLogDays(logs.filter { $0.date >= cutoff7d })
+        let stddev7d = standardDeviation(weighings7dValues)
+
+        // Compute trend points and find 14d-ago value
+        let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
+        let trendToday = trendPoints.last?.trend
+        let trendAt14dAgo = trendPoints.last(where: { $0.date <= cutoff14d })?.trend
+        let trendChange14d: Double? = (trendToday != nil && trendAt14dAgo != nil)
+            ? (trendToday! - trendAt14dAgo!) : nil
+
+        let snapshot = DataSnapshot(
+            trendWeight: trendToday,
+            trendChange14d: trendChange14d,
+            avgCaloriesLogged14d: logs14d.isEmpty ? nil : logs14d.reduce(0.0) { $0 + $1.calories } / Double(logs14d.count),
+            tdeeEstimate: nil,
+            weighingsCount7d: weighings7d.count,
+            logDaysCount7d: logDays7d,
+            trendStddev7d: weighings7dValues.count >= 2 ? stddev7d : nil
+        )
+
+        // Confidence gate
+        let gate = confidenceGate(
+            weighingsCount7d: weighings7d.count,
+            logDaysCount7d: logDays7d,
+            trendStddev7d: snapshot.trendStddev7d
+        )
+        if case .fail(let reason) = gate {
+            return AdjustmentSuggestion(
+                suggestedTarget: nil,
+                oldTarget: currentTarget,
+                kcalDiff: nil,
+                reasonCode: reason,
+                multiWeekConvergence: false,
+                dataSnapshot: snapshot
+            )
+        }
+
+        // TDEE Tier 1
+        guard let tdeeEstimate = tdeeFromUserData(logs14d: logs14d, trendChange14d: trendChange14d ?? 0) else {
+            return AdjustmentSuggestion(
+                suggestedTarget: nil, oldTarget: currentTarget, kcalDiff: nil,
+                reasonCode: .insufficientLogDays,
+                multiWeekConvergence: false, dataSnapshot: snapshot
+            )
+        }
+
+        let snapshotWithTDEE = DataSnapshot(
+            trendWeight: snapshot.trendWeight,
+            trendChange14d: snapshot.trendChange14d,
+            avgCaloriesLogged14d: snapshot.avgCaloriesLogged14d,
+            tdeeEstimate: tdeeEstimate,
+            weighingsCount7d: snapshot.weighingsCount7d,
+            logDaysCount7d: snapshot.logDaysCount7d,
+            trendStddev7d: snapshot.trendStddev7d
+        )
+
+        // Compute adjustment
+        let adj = computeAdjustment(
+            tdeeEstimate: tdeeEstimate,
+            currentTarget: currentTarget,
+            goalRateKgPerWeek: goalRateKgPerWeek
+        )
+
+        // Reason code: classify based on rawAdjustment direction & magnitude
+        let reason: ReasonCode = {
+            if abs(adj.rawAdjustment) < 25 { return .trendOnTrack }
+            if adj.rawAdjustment < 0 { return .trendLag }
+            return .trendOverpace
+        }()
+
+        return AdjustmentSuggestion(
+            suggestedTarget: adj.newTarget,
+            oldTarget: currentTarget,
+            kcalDiff: adj.adjustment,
+            reasonCode: reason,
+            multiWeekConvergence: adj.multiWeekConvergence,
+            dataSnapshot: snapshotWithTDEE
+        )
+    }
+}
