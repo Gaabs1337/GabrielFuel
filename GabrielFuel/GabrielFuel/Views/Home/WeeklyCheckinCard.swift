@@ -7,7 +7,31 @@ struct WeeklyCheckinCard: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var settings: UserSettings
     let suggestion: AdjustmentSuggestion
+    @Query private var allWeighings: [WeightEntry]
+    @Query(sort: \WeeklyCheckin.date, order: .reverse) private var checkins: [WeeklyCheckin]
     @State private var showEditSheet = false
+
+    private var plateauActive: Bool {
+        let trendPoints = TrendWeightCalculator.computeTrend(weighings: allWeighings)
+        let cutoff28d = Calendar.current.date(byAdding: .day, value: -28, to: Date())!
+        let trendNow = trendPoints.last?.trend ?? 0
+        let trend28dAgo = trendPoints.last(where: { $0.date <= cutoff28d })?.trend
+        let hasFullHistory = trend28dAgo != nil
+        let change = (trendNow - (trend28dAgo ?? trendNow))
+        return AdaptiveAlgorithmService.isPlateau(
+            trendChange28d: change,
+            mode: settings.goalMode ?? .maintain,
+            hasFullHistory: hasFullHistory
+        )
+    }
+
+    private var driftDetected: Bool {
+        let prev = checkins.first(where: { $0.tdeeEstimate != nil })?.tdeeEstimate
+        return AdaptiveAlgorithmService.tdeeDriftDetected(
+            current: suggestion.dataSnapshot.tdeeEstimate ?? 0,
+            previous: prev
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -32,6 +56,18 @@ struct WeeklyCheckinCard: View {
                 Text(reasonText(for: suggestion.reasonCode))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if plateauActive {
+                    Label("Plateau seit 4+ Wochen — Re-Feed oder TDEE-Recalibration erwägen.",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+                if driftDetected {
+                    Label("TDEE-Schätzung hat sich deutlich verschoben — möglicher Logging-Wechsel. Anpassung konservativ.",
+                          systemImage: "info.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.blue)
+                }
                 Divider()
                 HStack(spacing: 12) {
                     Button("Übernehmen") { apply(suggested) }
