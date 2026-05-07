@@ -67,6 +67,7 @@
 		AAA026AAAAAAAAAAAAAAAAAA /* WaterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */; };
 		AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */; };
 		AAA028AAAAAAAAAAAAAAAAAA /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */; };
+		AAA029AAAAAAAAAAAAAAAAAA /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -133,6 +134,7 @@
 		BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterCard.swift; sourceTree = "<group>"; };
 		BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWaterSheet.swift; sourceTree = "<group>"; };
 		BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
+		BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recipe.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -190,6 +192,7 @@
 				BBB002BBBBBBBBBBBBBBBBBB /* AdaptiveTypes.swift */,
 				BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */,
 				BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */,
+				BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -452,6 +455,7 @@
 				AAA026AAAAAAAAAAAAAAAAAA /* WaterCard.swift in Sources */,
 				AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */,
 				AAA028AAAAAAAAAAAAAAAAAA /* NotificationSettingsView.swift in Sources */,
+				AAA029AAAAAAAAAAAAAAAAAA /* Recipe.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

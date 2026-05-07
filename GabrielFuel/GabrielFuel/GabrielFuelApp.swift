@@ -15,7 +15,9 @@ struct GabrielFuelApp: App {
             WeightEntry.self,
             UserSettings.self,
             WeeklyCheckin.self,
-            WaterEntry.self
+            WaterEntry.self,
+            Recipe.self,
+            RecipeIngredient.self
         ])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
