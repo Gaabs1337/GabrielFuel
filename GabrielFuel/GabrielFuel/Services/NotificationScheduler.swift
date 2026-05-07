@@ -1,0 +1,68 @@
+import Foundation
+import UserNotifications
+
+/// Schedules / cancels local notifications based on current `UserSettings`.
+/// Idempotent: `applyCurrentSettings(...)` always cancels our existing notifications first
+/// and re-schedules from scratch. Call it whenever settings change OR on app launch.
+enum NotificationScheduler {
+    private static let dailyLoggingId = "GabrielFuel.dailyLogging"
+    private static let sundayCheckinId = "GabrielFuel.sundayCheckin"
+
+    /// All identifiers we manage. Used for cancellation.
+    private static let allIds: [String] = [dailyLoggingId, sundayCheckinId]
+
+    /// Cancel + reschedule based on the user's current preferences. Safe to call repeatedly.
+    /// Call this on app launch and whenever notification preferences change.
+    static func applyCurrentSettings(
+        wantsLoggingReminder: Bool,
+        loggingHour: Int?,
+        wantsCheckinReminder: Bool,
+        adaptiveModeEnabled: Bool
+    ) async {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: allIds)
+
+        // Verify permission. If denied or not-yet-determined, schedule nothing —
+        // the permission prompt is handled in onboarding / settings UI.
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
+
+        if wantsLoggingReminder, let hour = loggingHour {
+            await scheduleDailyLoggingReminder(at: hour)
+        }
+        if wantsCheckinReminder && adaptiveModeEnabled {
+            await scheduleSundayCheckinReminder()
+        }
+    }
+
+    private static func scheduleDailyLoggingReminder(at hour: Int) async {
+        let content = UNMutableNotificationContent()
+        content.title = "GabrielFuel"
+        content.body = "Vergiss nicht, heute deine Mahlzeiten zu loggen 🍽️"
+        content.sound = .default
+
+        var dateComponents = DateComponents()
+        dateComponents.hour = hour
+        dateComponents.minute = 0
+        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+
+        let request = UNNotificationRequest(identifier: dailyLoggingId, content: content, trigger: trigger)
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+
+    private static func scheduleSundayCheckinReminder() async {
+        let content = UNMutableNotificationContent()
+        content.title = "Wöchentlicher Check-in"
+        content.body = "Schau dir die Empfehlung deines adaptiven Algorithmus für die kommende Woche an."
+        content.sound = .default
+
+        var dateComponents = DateComponents()
+        dateComponents.weekday = 1   // Sunday in iOS Calendar
+        dateComponents.hour = 10
+        dateComponents.minute = 0
+        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+
+        let request = UNNotificationRequest(identifier: sundayCheckinId, content: content, trigger: trigger)
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+}
