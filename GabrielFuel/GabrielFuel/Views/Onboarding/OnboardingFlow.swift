@@ -325,5 +325,19 @@ struct OnboardingFlow: View {
         settings.dailyCalorieGoal = initialGoal
         settings.hasSeenOnboarding = true
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+
+        // Schedule notifications now that user prefs are written
+        let want = settings.wantsLoggingReminder
+        let hour = settings.loggingReminderHour
+        let wantCheckin = settings.wantsCheckinReminder
+        let adaptive = settings.adaptiveModeEnabled
+        Task {
+            await NotificationScheduler.applyCurrentSettings(
+                wantsLoggingReminder: want,
+                loggingHour: hour,
+                wantsCheckinReminder: wantCheckin,
+                adaptiveModeEnabled: adaptive
+            )
+        }
     }
 }

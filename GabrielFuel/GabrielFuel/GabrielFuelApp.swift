@@ -60,6 +60,19 @@ struct GabrielFuelApp: App {
                 .environmentObject(networkMonitor)
                 .environmentObject(healthKitService)
                 .environmentObject(workoutService)
+                .task {
+                    // Re-sync local notifications on app launch from current UserSettings.
+                    let context = container.mainContext
+                    let descriptor = FetchDescriptor<UserSettings>()
+                    if let settings = (try? context.fetch(descriptor))?.first {
+                        await NotificationScheduler.applyCurrentSettings(
+                            wantsLoggingReminder: settings.wantsLoggingReminder,
+                            loggingHour: settings.loggingReminderHour,
+                            wantsCheckinReminder: settings.wantsCheckinReminder,
+                            adaptiveModeEnabled: settings.adaptiveModeEnabled
+                        )
+                    }
+                }
         }
         .modelContainer(container)
     }
