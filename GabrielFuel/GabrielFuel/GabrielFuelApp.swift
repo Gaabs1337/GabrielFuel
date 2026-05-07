@@ -6,6 +6,7 @@ struct GabrielFuelApp: App {
     let container: ModelContainer
     @StateObject private var networkMonitor = NetworkMonitor()
     @StateObject private var healthKitService = HealthKitService()
+    @StateObject private var workoutService = WorkoutService()
 
     init() {
         let schema = Schema([
@@ -57,6 +58,7 @@ struct GabrielFuelApp: App {
             ContentView()
                 .environmentObject(networkMonitor)
                 .environmentObject(healthKitService)
+                .environmentObject(workoutService)
         }
         .modelContainer(container)
     }
