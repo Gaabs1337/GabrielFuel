@@ -100,6 +100,26 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Benachrichtigungen") {
+                    NavigationLink {
+                        NotificationSettingsView(settings: currentSettings)
+                    } label: {
+                        HStack {
+                            Image(systemName: "bell.fill")
+                                .foregroundStyle(.blue)
+                            Text("Erinnerungen")
+                            Spacer()
+                            if currentSettings.wantsLoggingReminder {
+                                Text("Täglich \(String(format: "%02d:00", currentSettings.loggingReminderHour ?? 19))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text("Aus").font(.caption).foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                }
+
                 Section("Export") {
                     ShareLink(
                         item: CSVExporter.exportLogEntries(allEntries),

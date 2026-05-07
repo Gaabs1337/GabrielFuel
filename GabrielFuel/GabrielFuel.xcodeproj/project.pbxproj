@@ -66,6 +66,7 @@
 		AAA025AAAAAAAAAAAAAAAAAA /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB025BBBBBBBBBBBBBBBBBB /* NotificationScheduler.swift */; };
 		AAA026AAAAAAAAAAAAAAAAAA /* WaterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */; };
 		AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */; };
+		AAA028AAAAAAAAAAAAAAAAAA /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -131,6 +132,7 @@
 		BBB025BBBBBBBBBBBBBBBBBB /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
 		BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterCard.swift; sourceTree = "<group>"; };
 		BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWaterSheet.swift; sourceTree = "<group>"; };
+		BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -278,6 +280,7 @@
 				BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */,
 				BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */,
 				BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */,
+				BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -448,6 +451,7 @@
 				AAA025AAAAAAAAAAAAAAAAAA /* NotificationScheduler.swift in Sources */,
 				AAA026AAAAAAAAAAAAAAAAAA /* WaterCard.swift in Sources */,
 				AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */,
+				AAA028AAAAAAAAAAAAAAAAAA /* NotificationSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
