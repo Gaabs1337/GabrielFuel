@@ -5,6 +5,7 @@ enum AddFoodTab: String, CaseIterable {
     case search = "Suche"
     case barcode = "Barcode"
     case quickAdd = "Quick-Add"
+    case recipe = "Rezept"
 }
 
 struct AddFoodSheet: View {
@@ -77,6 +78,10 @@ struct AddFoodSheet: View {
                     QuickAddView(mealType: mealType, date: date) {
                         dismiss()
                     }
+                case .recipe:
+                    RecipeListView(logContext: (mealType, date), onLogged: {
+                        dismiss()
+                    })
                 }
             }
             .navigationTitle("Lebensmittel hinzufügen")
