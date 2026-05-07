@@ -25,6 +25,17 @@ struct LogRecipeSheet: View {
 
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
+    /// Human-readable explanation of the recipe yield, formatted in clean German.
+    private var yieldExplanation: String {
+        if recipe.servingsYield <= 1.05 {
+            return "Das Rezept ergibt eine Portion — wenn du alles isst, gib 1.0 ein. Bei der Hälfte: 0.5."
+        }
+        let yieldStr = recipe.servingsYield.truncatingRemainder(dividingBy: 1) == 0
+            ? "\(Int(recipe.servingsYield))"
+            : String(format: "%.1f", recipe.servingsYield)
+        return "Das Rezept ergibt \(yieldStr) Portionen. Eine 1.0-Portion entspricht einem dieser Anteile — bei zwei Portionen tippe 2.0."
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -47,7 +58,7 @@ struct LogRecipeSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    Text("Das Rezept ergibt \(String(format: "%.1f", recipe.servingsYield)) Portionen — eine 1.0-Portion entspricht ein\(recipe.servingsYield == 1 ? "em" : "er") \(recipe.servingsYield == 1 ? "" : "von \(Int(recipe.servingsYield)) ")Anteil\(recipe.servingsYield == 1 ? "" : "en") des Rezepts.")
+                    Text(yieldExplanation)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }

@@ -2,7 +2,7 @@
 
 Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, keine sozialen Features, keine Abo-Upsells — nur schnelles, friktionsloses Logging mit einem adaptiven Algorithmus, der wöchentlich deine Targets anpasst.
 
-> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) implementiert. TestFlight-vorbereitet (PrivacyManifest, Privacy-Strings, HealthKit-Dedup). Build erfolgreich auf iOS 26.4 Simulator. Test-Target manuell hinzuzufügen (siehe [NEXT_STEPS.md](./NEXT_STEPS.md)).
+> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) + V1 Feature-Erweiterungen (Edit, Onboarding, Workouts, Wasser, Notifications, Rezepte) implementiert. TestFlight-vorbereitet (PrivacyManifest, Privacy-Strings, HealthKit-Dedup). Build erfolgreich auf iOS 26.4 Simulator.
 
 ---
 
@@ -14,12 +14,38 @@ Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, kei
 - Vier Mahlzeiten-Slots (Frühstück / Mittag / Abend / Snacks)
 - Wischen nach links/rechts navigiert zwischen Tagen
 
-### Lebensmittel hinzufügen — drei Wege
+### Lebensmittel hinzufügen — vier Wege
 1. **Suche** — durchsucht zuerst lokale DB, dann OpenFoodFacts API (DACH-Raum bevorzugt)
 2. **Barcode-Scanner** — AVFoundation-basiert, EAN-8/13/UPC-A/E
 3. **Quick-Add** — nur kcal eingeben für friktionsloses Logging
+4. **Rezept** — gespeichertes Meal-Template mit einem Tap loggen
 
 OpenFoodFacts-Treffer werden automatisch in die lokale DB kopiert (offline-fähig beim nächsten Mal).
+
+### Editier- & Lösch-Aktionen
+- Tap auf Eintrag → Edit-Sheet (Portionen, Kalorien, Makros anpassen)
+- Swipe links → Löschen mit 4-Sekunden-Undo
+
+### Rezepte / Meal-Templates
+- Speichere wiederkehrende Mahlzeiten als Rezept (Name + Zutaten + Portionen)
+- Logge mit einem Tap, optional mit Portion-Faktor (z.B. ½ Portion)
+- Editierbar nachträglich (Zutaten ändern, Mengen anpassen)
+
+### Workout-Tracking *(Hybrid)*
+- **Auto-Read** aus Apple Health (Apple Watch / Strava / Whoop / etc.)
+- **Smart Dedup** — wenn Strava + Whoop denselben Lauf loggen, wird nur einer gezählt (>50% Overlap → höhere Energie wins)
+- **Manuell ergänzen** für Workouts ohne Tracker (MET-basiert × Körpergewicht)
+- Konflikt-Warnung wenn manuelle Eingabe ein Apple-Health-Workout überlappt
+
+### Wasser-Tracking
+- Schnellwahl-Buttons (200ml / 330ml / 500ml) + Eigene Menge
+- Tagesziel konfigurierbar (default 2L)
+- Fortschrittsbalken auf Home
+
+### Erinnerungen
+- Tägliche Logging-Erinnerung (konfigurierbare Uhrzeit)
+- Sonntag 10:00 — adaptiver Check-in-Reminder (nur wenn adaptiver Modus aktiv)
+- Lokale Notifications, kein Backend nötig
 
 ### Eigene Lebensmittel-Datenbank
 - Editierbar, löschbar, mit Favoriten-Markierung
@@ -191,17 +217,25 @@ Vollständig: Tagesübersicht · Lebensmittel-DB · OpenFoodFacts · Barcode-Sca
 ### ✅ Phase 2 — Adaptiver Algorithmus
 Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchentliche Adjustments · Forecast · Plateau-Detection · TDEE-Drift-Erkennung · Edit/Skip · Audit-Trail.
 
+### ✅ V1 Feature-Erweiterungen (post-Phase 2)
+- Edit Log-Entry (Tap auf Eintrag → bearbeiten)
+- First-Launch-Onboarding (6-Screen Flow mit HK + Push Permission)
+- Workout-Tracking Hybrid + Smart Dedup
+- Wasser-Tracking
+- Push-Notifications (Daily-Reminder + Sunday-Check-in)
+- Rezepte / Meal-Templates
+
 ### ⏳ Phase 3 — Geplant, nicht gebaut
-- Tägliche variable Kalorienziele (Trainingstag = mehr kcal aus Apple Watch)
+- Tägliche variable Kalorienziele (Trainingstag = mehr kcal aus Apple Watch — bisher nur Anzeige, kein Goal-Adjustment)
 - Auto-applied Re-Feed-Wochen
-- Push-Notifications für Check-in-Erinnerungen
 - Confidence-Bands im Forecast
 - MAD-basierte Outlier-Detection statt STDEV
 - Diet-Break-Coach
 - Body-Recomp-Modus (rate=0 + Lean-Mass-Tracking)
+- Echte SwiftData-`SchemaMigrationPlan` (statt wipe-on-mismatch Fallback)
 
 ### ⛔ Bewusst nicht im Scope
-Cloud-Sync · Rezepte · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachigkeit · AI-Food-Scanner · Intermittent Fasting Tracker
+Cloud-Sync · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachigkeit · AI-Food-Scanner · Intermittent Fasting Tracker
 
 ---
 
