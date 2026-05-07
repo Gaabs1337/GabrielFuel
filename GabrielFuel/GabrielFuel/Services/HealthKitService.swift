@@ -20,7 +20,8 @@ class HealthKitService: ObservableObject {
             HKQuantityType(.dietaryEnergyConsumed),
             HKQuantityType(.dietaryProtein),
             HKQuantityType(.dietaryCarbohydrates),
-            HKQuantityType(.dietaryFatTotal)
+            HKQuantityType(.dietaryFatTotal),
+            HKObjectType.workoutType()           // Wave C: manual workout entry
         ]
     }
 
@@ -29,7 +30,8 @@ class HealthKitService: ObservableObject {
             HKQuantityType(.bodyMass),
             HKQuantityType(.stepCount),
             HKQuantityType(.activeEnergyBurned),
-            HKQuantityType(.basalEnergyBurned)   // Phase 2 Tier 2 TDEE
+            HKQuantityType(.basalEnergyBurned),  // Phase 2 Tier 2 TDEE
+            HKObjectType.workoutType()           // Wave C: workout dedup
         ]
     }
 

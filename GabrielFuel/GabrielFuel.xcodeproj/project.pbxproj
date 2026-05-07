@@ -39,6 +39,9 @@
 		0E722CB6B87442C5BAF9AF8C /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */; };
 		AAA001AAAAAAAAAAAAAAAAAA /* AdaptiveAlgorithmService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */; };
 		AAA020AAAAAAAAAAAAAAAAAA /* WorkoutService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB020BBBBBBBBBBBBBBBBBB /* WorkoutService.swift */; };
+		AAA021AAAAAAAAAAAAAAAAAA /* WorkoutSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB021BBBBBBBBBBBBBBBBBB /* WorkoutSummaryCard.swift */; };
+		AAA022AAAAAAAAAAAAAAAAAA /* WorkoutDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB022BBBBBBBBBBBBBBBBBB /* WorkoutDetailSheet.swift */; };
+		AAA023AAAAAAAAAAAAAAAAAA /* LogWorkoutSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB023BBBBBBBBBBBBBBBBBB /* LogWorkoutSheet.swift */; };
 		40E642FF7EFF43DDA8AE1BA3 /* DateHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F89E7FD551F492BB1E1022E /* DateHelper.swift */; };
 		1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
@@ -97,6 +100,9 @@
 		16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveAlgorithmService.swift; sourceTree = "<group>"; };
 		BBB020BBBBBBBBBBBBBBBBBB /* WorkoutService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutService.swift; sourceTree = "<group>"; };
+		BBB021BBBBBBBBBBBBBBBBBB /* WorkoutSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSummaryCard.swift; sourceTree = "<group>"; };
+		BBB022BBBBBBBBBBBBBBBBBB /* WorkoutDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutDetailSheet.swift; sourceTree = "<group>"; };
+		BBB023BBBBBBBBBBBBBBBBBB /* LogWorkoutSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogWorkoutSheet.swift; sourceTree = "<group>"; };
 		8F89E7FD551F492BB1E1022E /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelper.swift; sourceTree = "<group>"; };
 		63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCalculator.swift; sourceTree = "<group>"; };
 		AD4A434768544391BF5816C1 /* CSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporter.swift; sourceTree = "<group>"; };
@@ -212,6 +218,9 @@
 				BBB013BBBBBBBBBBBBBBBBBB /* EditTargetSheet.swift */,
 				BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */,
 				BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */,
+				BBB021BBBBBBBBBBBBBBBBBB /* WorkoutSummaryCard.swift */,
+				BBB022BBBBBBBBBBBBBBBBBB /* WorkoutDetailSheet.swift */,
+				BBB023BBBBBBBBBBBBBBBBBB /* LogWorkoutSheet.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -400,6 +409,9 @@
 				0E722CB6B87442C5BAF9AF8C /* NetworkMonitor.swift in Sources */,
 				AAA001AAAAAAAAAAAAAAAAAA /* AdaptiveAlgorithmService.swift in Sources */,
 				AAA020AAAAAAAAAAAAAAAAAA /* WorkoutService.swift in Sources */,
+				AAA021AAAAAAAAAAAAAAAAAA /* WorkoutSummaryCard.swift in Sources */,
+				AAA022AAAAAAAAAAAAAAAAAA /* WorkoutDetailSheet.swift in Sources */,
+				AAA023AAAAAAAAAAAAAAAAAA /* LogWorkoutSheet.swift in Sources */,
 				40E642FF7EFF43DDA8AE1BA3 /* DateHelper.swift in Sources */,
 				1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */,
 				704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */,
