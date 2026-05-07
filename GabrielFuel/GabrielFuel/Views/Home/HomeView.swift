@@ -337,6 +337,8 @@ struct HomeView: View {
 
                         WorkoutSummaryCard(date: viewModel.selectedDate)
 
+                        WaterCard(date: viewModel.selectedDate)
+
                         // Phase 2: Adaptive cards appear BEFORE meal slots so they stay visible
                         // without scrolling. Order: target-reached celebration > weekly check-in
                         // (call to action) > forecast (passive info) > meal slots (logging UI).

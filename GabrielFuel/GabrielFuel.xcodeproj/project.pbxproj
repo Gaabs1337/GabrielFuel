@@ -64,6 +64,8 @@
 		AAA019AAAAAAAAAAAAAAAAAA /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */; };
 		AAA024AAAAAAAAAAAAAAAAAA /* WaterEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */; };
 		AAA025AAAAAAAAAAAAAAAAAA /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB025BBBBBBBBBBBBBBBBBB /* NotificationScheduler.swift */; };
+		AAA026AAAAAAAAAAAAAAAAAA /* WaterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */; };
+		AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -127,6 +129,8 @@
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterEntry.swift; sourceTree = "<group>"; };
 		BBB025BBBBBBBBBBBBBBBBBB /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
+		BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterCard.swift; sourceTree = "<group>"; };
+		BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWaterSheet.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -226,6 +230,8 @@
 				BBB021BBBBBBBBBBBBBBBBBB /* WorkoutSummaryCard.swift */,
 				BBB022BBBBBBBBBBBBBBBBBB /* WorkoutDetailSheet.swift */,
 				BBB023BBBBBBBBBBBBBBBBBB /* LogWorkoutSheet.swift */,
+				BBB026BBBBBBBBBBBBBBBBBB /* WaterCard.swift */,
+				BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -440,6 +446,8 @@
 				AAA019AAAAAAAAAAAAAAAAAA /* OnboardingFlow.swift in Sources */,
 				AAA024AAAAAAAAAAAAAAAAAA /* WaterEntry.swift in Sources */,
 				AAA025AAAAAAAAAAAAAAAAAA /* NotificationScheduler.swift in Sources */,
+				AAA026AAAAAAAAAAAAAAAAAA /* WaterCard.swift in Sources */,
+				AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
