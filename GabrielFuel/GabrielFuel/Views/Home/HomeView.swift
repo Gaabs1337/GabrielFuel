@@ -206,6 +206,7 @@ struct HomeView: View {
     @State private var showAddFood: Bool = false
     @State private var selectedMealType: MealType = .breakfast
     @State private var pendingDeleteEntry: LogEntry? = nil
+    @State private var editingEntry: LogEntry? = nil
     @State private var deleteTask: Task<Void, Never>? = nil
     @State private var showSettings = false
 
@@ -360,13 +361,18 @@ struct HomeView: View {
                             MealSlotView(
                                 mealType: mealType,
                                 entries: viewModel.entries(for: mealType, from: dayEntries),
-                                useKJ: currentSettings.useKilojoules
-                            ) {
-                                selectedMealType = mealType
-                                showAddFood = true
-                            } onDelete: { entry in
-                                handleDelete(entry)
-                            }
+                                useKJ: currentSettings.useKilojoules,
+                                onAdd: {
+                                    selectedMealType = mealType
+                                    showAddFood = true
+                                },
+                                onDelete: { entry in
+                                    handleDelete(entry)
+                                },
+                                onEdit: { entry in
+                                    editingEntry = entry
+                                }
+                            )
                         }
                     }
                     .padding(.horizontal, 16)
@@ -398,6 +404,9 @@ struct HomeView: View {
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: pendingDeleteEntry?.id)
             .sheet(isPresented: $showAddFood) {
                 AddFoodSheet(mealType: selectedMealType, date: viewModel.selectedDate)
+            }
+            .sheet(item: $editingEntry) { entry in
+                EditLogEntrySheet(entry: entry)
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()

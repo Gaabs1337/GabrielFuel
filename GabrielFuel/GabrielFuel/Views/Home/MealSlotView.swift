@@ -17,6 +17,7 @@ struct MealSlotView: View {
     let useKJ: Bool
     let onAdd: () -> Void
     let onDelete: (LogEntry) -> Void
+    let onEdit: (LogEntry) -> Void
 
     private var totalCalories: Double { NutritionCalculator.totalCalories(from: entries) }
 
@@ -74,14 +75,19 @@ struct MealSlotView: View {
                         .padding(.leading, 14)
 
                     ForEach(entries) { entry in
-                        LogEntryRow(entry: entry, useKJ: useKJ, accentColor: mealType.accentColor)
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    onDelete(entry)
-                                } label: {
-                                    Label("Löschen", systemImage: "trash")
-                                }
+                        Button {
+                            onEdit(entry)
+                        } label: {
+                            LogEntryRow(entry: entry, useKJ: useKJ, accentColor: mealType.accentColor)
+                        }
+                        .buttonStyle(.plain)
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                onDelete(entry)
+                            } label: {
+                                Label("Löschen", systemImage: "trash")
                             }
+                        }
                     }
                 }
             }
