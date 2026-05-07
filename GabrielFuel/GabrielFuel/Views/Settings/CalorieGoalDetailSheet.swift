@@ -12,14 +12,18 @@ struct CalorieGoalDetailSheet: View {
     @Query(sort: \WeeklyCheckin.date, order: .reverse) private var checkins: [WeeklyCheckin]
 
     @State private var showOnboarding = false
+    @State private var showIntroSheet = false
     @State private var showAdjustmentHistory = false
 
-    /// Tier 1 (≥14d logs + ≥5 weighings) → single-sheet; otherwise → multi-step
+    /// Tier 1 (≥7 log days in the last 14d + ≥5 weighings) → single-sheet onboarding;
+    /// otherwise → multi-step. The 7-day threshold means "at least half-active user" —
+    /// strict enough that initial TDEE estimate is reasonable, lax enough that real users
+    /// who skip a few days don't get bumped to demographics-asking flow.
     private var useTier1Onboarding: Bool {
         let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date())!
         let logsIn14d = logs.filter { $0.date >= cutoff14d }
         let logDays = AdaptiveAlgorithmService.uniqueLogDays(logsIn14d)
-        return logDays >= 14 && weighings.count >= 5
+        return logDays >= 7 && weighings.count >= 5
     }
 
     /// True when the user has previously completed onboarding — used to skip re-onboarding
@@ -43,7 +47,9 @@ struct CalorieGoalDetailSheet: View {
                                 if hasAdaptiveConfig {
                                     settings.adaptiveModeEnabled = true
                                 } else {
-                                    showOnboarding = true
+                                    // First-time activation: show intro/explainer FIRST,
+                                    // then onboarding. Avoids dropping user into Setup blind.
+                                    showIntroSheet = true
                                 }
                             } else {
                                 deactivateAdaptive()
@@ -67,6 +73,11 @@ struct CalorieGoalDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fertig") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showIntroSheet) {
+                AdaptiveModeIntroSheet {
+                    showOnboarding = true
                 }
             }
             .sheet(isPresented: $showOnboarding) {

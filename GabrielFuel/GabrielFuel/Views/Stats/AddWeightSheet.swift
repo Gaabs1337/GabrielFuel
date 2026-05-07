@@ -49,8 +49,9 @@ struct AddWeightSheet: View {
                         let entry = WeightEntry(weight: v, date: date, note: note.isEmpty ? nil : note)
                         modelContext.insert(entry)
                         if syncEnabled {
+                            let entryId = entry.id
                             Task {
-                                try? await healthKitService.writeWeight(v, date: date)
+                                try? await healthKitService.writeWeight(v, date: date, externalId: entryId)
                                 await MainActor.run { settings.first?.healthKitLastSync = Date() }
                             }
                         }

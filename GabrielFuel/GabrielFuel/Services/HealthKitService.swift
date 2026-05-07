@@ -47,11 +47,19 @@ class HealthKitService: ObservableObject {
         try await store.save(sample)
     }
 
-    func writeWeight(_ kg: Double, date: Date) async throws {
+    func writeWeight(_ kg: Double, date: Date, externalId: UUID? = nil) async throws {
         guard isAvailable else { return }
         let type = HKQuantityType(.bodyMass)
         let quantity = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg)
-        let sample = HKQuantitySample(type: type, quantity: quantity, start: date, end: date)
+        // Tag with external UUID for traceability — lets us link back to our own
+        // WeightEntry record on subsequent reads if needed.
+        var metadata: [String: Any]? = nil
+        if let externalId {
+            metadata = [HKMetadataKeyExternalUUID: externalId.uuidString]
+        }
+        let sample = HKQuantitySample(
+            type: type, quantity: quantity, start: date, end: date, metadata: metadata
+        )
         try await store.save(sample)
     }
 
@@ -88,8 +96,10 @@ class HealthKitService: ObservableObject {
         }
     }
 
-    /// Fetches body mass samples from the last `days` days. Used at app start to pre-populate
-    /// the weight chart with data entered in other apps (e.g. Apple Health, Withings).
+    /// Fetches body mass samples from the last `days` days. Filters out samples written
+    /// by GabrielFuel itself — otherwise our own writes round-trip back as duplicates.
+    /// Used at app start to pre-populate the weight chart with data entered in OTHER apps
+    /// (Apple Health manual entry, Withings, smart scales, etc.).
     func fetchRecentWeights(days: Int = 7) async -> [WeightEntry] {
         guard isAvailable else { return [] }
         let type = HKQuantityType(.bodyMass)
@@ -101,12 +111,19 @@ class HealthKitService: ObservableObject {
         )
         do {
             let results = try await descriptor.result(for: store)
-            return results.map { sample in
-                WeightEntry(
-                    weight: sample.quantity.doubleValue(for: .gramUnit(with: .kilo)),
-                    date: sample.startDate
-                )
-            }
+            // Get our own bundle ID once so we can identify our own samples
+            let ownBundleId = Bundle.main.bundleIdentifier
+            return results
+                .filter { sample in
+                    // Reject samples we wrote ourselves to prevent duplicate import
+                    sample.sourceRevision.source.bundleIdentifier != ownBundleId
+                }
+                .map { sample in
+                    WeightEntry(
+                        weight: sample.quantity.doubleValue(for: .gramUnit(with: .kilo)),
+                        date: sample.startDate
+                    )
+                }
         } catch {
             return []
         }

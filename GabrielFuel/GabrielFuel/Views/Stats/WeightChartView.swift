@@ -254,7 +254,9 @@ struct WeightChartView: View {
         entry.weight = newWeight
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         if syncEnabled {
-            Task { try? await healthKitService.writeWeight(newWeight, date: entry.date) }
+            let entryId = entry.id
+            let entryDate = entry.date
+            Task { try? await healthKitService.writeWeight(newWeight, date: entryDate, externalId: entryId) }
         }
     }
 }

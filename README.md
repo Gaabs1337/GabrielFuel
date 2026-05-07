@@ -2,7 +2,7 @@
 
 Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, keine sozialen Features, keine Abo-Upsells — nur schnelles, friktionsloses Logging mit einem adaptiven Algorithmus, der wöchentlich deine Targets anpasst.
 
-> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) sind implementiert. Build erfolgreich auf iOS 26.4 Simulator. Test-Target manuell hinzuzufügen (siehe [NEXT_STEPS.md](./NEXT_STEPS.md)).
+> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) implementiert. TestFlight-vorbereitet (PrivacyManifest, Privacy-Strings, HealthKit-Dedup). Build erfolgreich auf iOS 26.4 Simulator. Test-Target manuell hinzuzufügen (siehe [NEXT_STEPS.md](./NEXT_STEPS.md)).
 
 ---
 
@@ -209,10 +209,10 @@ Cloud-Sync · Rezepte · Soziale Features · iPad · Apple Watch · Widgets · M
 
 | Bereich | Issue | Wo gefixt werden würde |
 |---------|-------|------------------------|
-| Erste Aktivierung Adaptiv | Wenn Phase-1-DB existiert, crasht die App ohne den Migrations-Fallback. Aktuell wipe-on-mismatch (siehe `GabrielFuelApp.init()`). Vor Production: echtes `SchemaMigrationPlan` schreiben. | `GabrielFuelApp.swift` |
-| Tier-1-Onboarding-Schwellwert | `≥14 Log-Tage` in den letzten 14 Tagen ist sehr streng (= jeden Tag geloggt). Lockern auf `≥10` wäre user-friendly. | `CalorieGoalDetailSheet.swift` `useTier1Onboarding` |
+| Erste Aktivierung Adaptiv | Wenn Phase-1-DB existiert, fällt die App auf wipe-on-mismatch zurück (User-Daten gehen verloren). Vor Production: echtes `SchemaMigrationPlan` schreiben. | `GabrielFuelApp.swift` |
 | Tier-2-Onboarding-Reihenfolge | Demografie wird vor HealthKit-Prompt gefragt. Bessere UX: HealthKit zuerst (wenn Apple Watch → Demografie unnötig). | `AdaptiveOnboardingTier2View.swift` |
 | Sunday-Trigger ohne BGTask | Check-in-Card erscheint erst beim nächsten App-Open am Sonntag oder später, nicht automatisch. Push-Notifications sind Phase 3. | `HomeView.shouldShowCheckinCard` |
+| Log-Entry-Delete | Geloggter Eintrag löschen entfernt ihn nicht aus HealthKit. Resultat: HK zeigt leicht inflationierte Kalorien wenn User viel löscht. | Phase 3 Polish |
 
 ---
 

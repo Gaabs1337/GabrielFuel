@@ -77,13 +77,21 @@ In **Signing & Capabilities** → click **+** → add **HealthKit**. Without thi
 
 ## Known Limitations
 
-| Area | Issue | Fix |
-|------|-------|-----|
-| Barcode scanner | `AVCaptureVideoPreviewLayer` frame is set once at `makeUIView` — rotation may clip the preview | Override `layoutSubviews` in `ScannerRepresentable.makeUIView` to update `layer.frame` |
-| HealthKit sync | Writes calories/macros but does not debounce per-entry writes — multiple rapid logs trigger multiple HK writes | Add a `DispatchWorkItem` debounce (1 min) in `AddFoodSheet` before calling `writeCalories` |
-| HealthKit dedup | Imported weight entries from other apps are indistinguishable from GabrielFuel entries at the model level | Tag saves with a `HKMetadataKeyExternalUUID` keyed to the `WeightEntry.id` and filter on read |
-| Off-by-one | `weekdayAverages` uses weekday=1…7 (Sun…Sat, US convention). German users expect Mon first | Remap output array to start from weekday=2 (Mon) and wrap Sun to the end |
-| No HealthKit write trigger | `HealthKitService.writeCalories` is implemented but never called after a log entry is saved | Call it from `PortionPickerView` / `OFFPortionPickerView` / `QuickAddView` after `modelContext.insert` |
+> Many entries below were superseded during the Phase 2 work — see status column.
+
+| Area | Issue | Status |
+|------|-------|--------|
+| Barcode scanner | `AVCaptureVideoPreviewLayer` frame on rotation | ✅ Fixed via `ScannerContainerView.layoutSubviews` |
+| HealthKit sync | Multiple rapid logs trigger multiple HK writes | ⚠️ By design — HealthKit stores discrete samples per food intake; this is correct UX |
+| HealthKit dedup | Imported weight entries indistinguishable from app's own | ✅ Fixed — `fetchRecentWeights` now filters out own-source samples; `writeWeight` tags with `HKMetadataKeyExternalUUID` |
+| Off-by-one | `weekdayAverages` Mon-first ordering | ✅ Fixed in `StatsViewModel.swift:98` (`weekdayOrder = [2, 3, 4, 5, 6, 7, 1]`) |
+| HealthKit write trigger | `writeCalories` never called after log entry saved | ✅ Fixed — called from QuickAdd, PortionPicker, OFFPortionPicker after `modelContext.insert` |
+| Log-entry deletion | Deleting a log entry leaves stale HealthKit calorie data | ⏳ Open — not critical; HK shows extra entries but no incorrect totals if user double-checks. Phase 3 cleanup. |
+
+### Still open (Phase 3 candidates)
+- Log-entry edit/delete sync to HealthKit
+- Push notifications for Sunday check-in
+- Real `SchemaMigrationPlan` (currently wipe-on-mismatch fallback)
 
 ---
 
