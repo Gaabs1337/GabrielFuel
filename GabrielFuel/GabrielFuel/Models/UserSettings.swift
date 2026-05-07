@@ -41,6 +41,14 @@ class UserSettings {
     // Last static target before switching to adaptive (for clean revert on toggle off)
     var lastStaticGoal: Double?
 
+    // Onboarding state
+    var hasSeenOnboarding: Bool = false
+
+    // Notification preferences (scheduling implemented in Wave D)
+    var wantsLoggingReminder: Bool = false
+    var loggingReminderHour: Int? = nil    // 0-23, e.g. 19 = 7pm daily reminder
+    var wantsCheckinReminder: Bool = false // Sunday adaptive check-in reminder
+
     var sex: Sex? {
         get { sexRaw.flatMap(Sex.init) }
         set { sexRaw = newValue?.rawValue }
@@ -62,7 +70,8 @@ class UserSettings {
         fatGoal: Double? = nil,
         useKilojoules: Bool = false,
         healthKitSyncEnabled: Bool = false,
-        adaptiveModeEnabled: Bool = false
+        adaptiveModeEnabled: Bool = false,
+        hasSeenOnboarding: Bool = false
     ) {
         self.id = id
         self.dailyCalorieGoal = dailyCalorieGoal
@@ -72,5 +81,6 @@ class UserSettings {
         self.useKilojoules = useKilojoules
         self.healthKitSyncEnabled = healthKitSyncEnabled
         self.adaptiveModeEnabled = adaptiveModeEnabled
+        self.hasSeenOnboarding = hasSeenOnboarding
     }
 }

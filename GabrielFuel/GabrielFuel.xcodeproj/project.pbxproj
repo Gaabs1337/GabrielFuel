@@ -57,6 +57,7 @@
 		AAA015AAAAAAAAAAAAAAAAAA /* TargetReachedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */; };
 		AAA017AAAAAAAAAAAAAAAAAA /* AdaptiveModeIntroSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */; };
 		AAA018AAAAAAAAAAAAAAAAAA /* EditLogEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */; };
+		AAA019AAAAAAAAAAAAAAAAAA /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -113,6 +114,7 @@
 		BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetReachedCard.swift; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
+		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -181,8 +183,17 @@
 				F7A23BF1F0DC46418AA506E0 /* Scanner */,
 				FCA30B6BF2424E3E879EC3A5 /* FoodDatabase */,
 				8C2E9FC848B747B885FBE706 /* Settings */,
+				9F1A2B3C4D5E6F7890ABCDEF /* Onboarding */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		9F1A2B3C4D5E6F7890ABCDEF /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */,
+			);
+			path = Onboarding;
 			sourceTree = "<group>";
 		};
 		C03BD487032546BF8EE997D3 /* Home */ = {
@@ -404,6 +415,7 @@
 				AAA015AAAAAAAAAAAAAAAAAA /* TargetReachedCard.swift in Sources */,
 				AAA017AAAAAAAAAAAAAAAAAA /* AdaptiveModeIntroSheet.swift in Sources */,
 				AAA018AAAAAAAAAAAAAAAAAA /* EditLogEntrySheet.swift in Sources */,
+				AAA019AAAAAAAAAAAAAAAAAA /* OnboardingFlow.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
