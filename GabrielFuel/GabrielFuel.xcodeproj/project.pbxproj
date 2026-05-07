@@ -56,6 +56,7 @@
 		AAA014AAAAAAAAAAAAAAAAAA /* AdjustmentHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */; };
 		AAA015AAAAAAAAAAAAAAAAAA /* TargetReachedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
+		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -109,6 +110,7 @@
 		BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentHistoryView.swift; sourceTree = "<group>"; };
 		BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetReachedCard.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +135,7 @@
 				627CFC0B63AB4591AACAC8BC /* Services */,
 				8DF140447FE04EFB927859E0 /* Helpers */,
 				59C22F0CA5134E1C928F9474 /* Assets.xcassets */,
+				BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */,
 			);
 			path = GabrielFuel;
 			sourceTree = "<group>";
@@ -334,6 +337,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */,
+				AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -409,7 +413,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "GabrielFuel benötigt Kamerazugriff um Barcodes auf Lebensmittelverpackungen zu scannen.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "GabrielFuel liest dein Gewicht und deine Aktivitätsdaten aus Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "GabrielFuel liest dein Gewicht, deine Schritte und deinen Energieumsatz aus Apple Health, um deinen Kalorienbedarf präzise zu schätzen.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "GabrielFuel speichert deine Kalorien- und Gewichtsdaten in Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -437,7 +441,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "GabrielFuel ben\U00f6tigt Kamerazugriff um Barcodes auf Lebensmittelverpackungen zu scannen.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "GabrielFuel liest dein Gewicht und deine Aktivit\U00e4tsdaten aus Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "GabrielFuel liest dein Gewicht, deine Schritte und deinen Energieumsatz aus Apple Health, um deinen Kalorienbedarf pr\U00e4zise zu sch\U00e4tzen.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "GabrielFuel speichert deine Kalorien- und Gewichtsdaten in Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
