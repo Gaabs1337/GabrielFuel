@@ -62,6 +62,7 @@
 		AAA017AAAAAAAAAAAAAAAAAA /* AdaptiveModeIntroSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */; };
 		AAA018AAAAAAAAAAAAAAAAAA /* EditLogEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */; };
 		AAA019AAAAAAAAAAAAAAAAAA /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */; };
+		AAA024AAAAAAAAAAAAAAAAAA /* WaterEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -123,6 +124,7 @@
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
+		BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterEntry.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -179,6 +181,7 @@
 				A2D003795B6B4AFB8921B2DE /* UserSettings.swift */,
 				BBB002BBBBBBBBBBBBBBBBBB /* AdaptiveTypes.swift */,
 				BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */,
+				BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -432,6 +435,7 @@
 				AAA017AAAAAAAAAAAAAAAAAA /* AdaptiveModeIntroSheet.swift in Sources */,
 				AAA018AAAAAAAAAAAAAAAAAA /* EditLogEntrySheet.swift in Sources */,
 				AAA019AAAAAAAAAAAAAAAAAA /* OnboardingFlow.swift in Sources */,
+				AAA024AAAAAAAAAAAAAAAAAA /* WaterEntry.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

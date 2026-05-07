@@ -49,6 +49,9 @@ class UserSettings {
     var loggingReminderHour: Int? = nil    // 0-23, e.g. 19 = 7pm daily reminder
     var wantsCheckinReminder: Bool = false // Sunday adaptive check-in reminder
 
+    // Water tracking (Wave D)
+    var dailyWaterGoalMl: Int = 2000
+
     var sex: Sex? {
         get { sexRaw.flatMap(Sex.init) }
         set { sexRaw = newValue?.rawValue }
