@@ -68,6 +68,7 @@
 		AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */; };
 		AAA028AAAAAAAAAAAAAAAAAA /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */; };
 		AAA029AAAAAAAAAAAAAAAAAA /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */; };
+		AAA031AAAAAAAAAAAAAAAAAA /* RecipeBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -135,6 +136,7 @@
 		BBB027BBBBBBBBBBBBBBBBBB /* AddWaterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWaterSheet.swift; sourceTree = "<group>"; };
 		BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
 		BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recipe.swift; sourceTree = "<group>"; };
+		BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBuilderView.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -271,6 +273,7 @@
 			children = (
 				3F0EC09BB33049C9A7345B14 /* FoodDatabaseView.swift */,
 				D15BE08294A5493A9E3400A9 /* FoodItemDetailView.swift */,
+				BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */,
 			);
 			path = FoodDatabase;
 			sourceTree = "<group>";
@@ -456,6 +459,7 @@
 				AAA027AAAAAAAAAAAAAAAAAA /* AddWaterSheet.swift in Sources */,
 				AAA028AAAAAAAAAAAAAAAAAA /* NotificationSettingsView.swift in Sources */,
 				AAA029AAAAAAAAAAAAAAAAAA /* Recipe.swift in Sources */,
+				AAA031AAAAAAAAAAAAAAAAAA /* RecipeBuilderView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
