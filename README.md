@@ -153,13 +153,19 @@ xcodebuild -project GabrielFuel.xcodeproj \
 **Vor dem ersten Run nötig:**
 1. Xcode → `GabrielFuel` Target → Signing & Capabilities → Apple Developer Team setzen
 2. HealthKit Capability ist bereits aktiviert
-3. App-Icon in `Assets.xcassets/AppIcon.appiconset` hinzufügen (1024×1024 PNG)
+3. App-Icon liegt unter `Assets.xcassets/AppIcon.appiconset/AppIcon.png` (Platzhalter; vor Submission austauschen)
 
-**Test-Target hinzufügen** (für Unit-Tests):
-1. Xcode → File → New → Target → iOS Unit Testing Bundle
-2. Product Name: `GabrielFuelTests`, Host App: `GabrielFuel`
-3. Im Project Navigator: rechtsklick auf `GabrielFuelTests`-Gruppe → Add Files → wähle alle .swift-Files aus dem `GabrielFuelTests/`-Ordner
-4. ⌘U für Tests (~50 Tests, alle grün erwartet)
+**Tests laufen lassen:**
+
+Test-Target ist im Projekt registriert. ⌘U in Xcode oder per CLI:
+
+```bash
+xcodebuild test -project GabrielFuel.xcodeproj \
+  -scheme GabrielFuel \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+52 Tests grün, 1 skipped (EWMA-Fixture-Issue, dokumentiert im Test).
 
 ---
 
@@ -197,7 +203,7 @@ Calory_tracker/
 │           ├── Settings/     # Einstellungen, CalorieGoalDetailSheet, Onboarding
 │           ├── FoodDatabase/
 │           └── Scanner/
-├── GabrielFuelTests/         # Unit-Tests (auf Disk, Test-Target manuell anzulegen)
+├── GabrielFuelTests/         # Unit-Tests (Target ist im Projekt registriert)
 ├── docs/
 │   └── superpowers/
 │       ├── specs/            # Design-Spec für Phase 2
@@ -224,6 +230,9 @@ Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchen
 - Wasser-Tracking
 - Push-Notifications (Daily-Reminder + Sunday-Check-in)
 - Rezepte / Meal-Templates
+- HealthKit-Delete-Sync (gelöschte Log-Einträge entfernen die zugehörigen HK-Samples)
+- `SchemaMigrationPlan` mit `SchemaV1`-Wrapper (Framework für künftige Migrationen)
+- App-Icon-Platzhalter
 
 ### ⏳ Phase 3 — Geplant, nicht gebaut
 - Tägliche variable Kalorienziele (Trainingstag = mehr kcal aus Apple Watch — bisher nur Anzeige, kein Goal-Adjustment)
@@ -232,7 +241,7 @@ Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchen
 - MAD-basierte Outlier-Detection statt STDEV
 - Diet-Break-Coach
 - Body-Recomp-Modus (rate=0 + Lean-Mass-Tracking)
-- Echte SwiftData-`SchemaMigrationPlan` (statt wipe-on-mismatch Fallback)
+- Sonntag-Auto-Card via `BGAppRefreshTask` (Push reicht in der Praxis, dann müsste die App nicht mehr selbst geöffnet werden)
 
 ### ⛔ Bewusst nicht im Scope
 Cloud-Sync · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachigkeit · AI-Food-Scanner · Intermittent Fasting Tracker
@@ -243,10 +252,9 @@ Cloud-Sync · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachig
 
 | Bereich | Issue | Wo gefixt werden würde |
 |---------|-------|------------------------|
-| Erste Aktivierung Adaptiv | Wenn Phase-1-DB existiert, fällt die App auf wipe-on-mismatch zurück (User-Daten gehen verloren). Vor Production: echtes `SchemaMigrationPlan` schreiben. | `GabrielFuelApp.swift` |
+| Pre-v1 Dev-DBs | `SchemaMigrationPlan` ist verdrahtet, Stages sind aber leer (nur SchemaV1). Pre-versionierte Datenbanken aus der Dev-Phase fallen weiter auf wipe-on-mismatch zurück. Bei v1.1: SchemaV2 + MigrationStage ergänzen. | `GabrielFuelApp.swift` |
 | Tier-2-Onboarding-Reihenfolge | Demografie wird vor HealthKit-Prompt gefragt. Bessere UX: HealthKit zuerst (wenn Apple Watch → Demografie unnötig). | `AdaptiveOnboardingTier2View.swift` |
-| Sunday-Trigger ohne BGTask | Check-in-Card erscheint erst beim nächsten App-Open am Sonntag oder später, nicht automatisch. Push-Notifications sind Phase 3. | `HomeView.shouldShowCheckinCard` |
-| Log-Entry-Delete | Geloggter Eintrag löschen entfernt ihn nicht aus HealthKit. Resultat: HK zeigt leicht inflationierte Kalorien wenn User viel löscht. | Phase 3 Polish |
+| Sonntag-Card erscheint nicht von selbst | Check-in-Card rendert beim nächsten App-Open. Die Sonntag-10:00-Push zieht den User in die App; ein zusätzlicher BGAppRefreshTask wäre Polish. | `HomeView.shouldShowCheckinCard` |
 
 ---
 
