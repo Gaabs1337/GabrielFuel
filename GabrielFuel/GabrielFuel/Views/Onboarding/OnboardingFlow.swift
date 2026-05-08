@@ -101,11 +101,15 @@ struct OnboardingFlow: View {
     }
 
     private var loggingPage: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text("Mahlzeiten loggen — drei Wege")
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Mahlzeiten loggen")
                 .font(.title.bold())
                 .padding(.horizontal, 24)
-            VStack(spacing: 16) {
+            Text("Tippe auf der Startseite auf eine Mahlzeit (Frühstück, Mittag, Abend, Snacks) oder den orangen Button.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 24)
+            VStack(spacing: 14) {
                 bulletRow(icon: "magnifyingglass", color: .blue,
                           title: "Suche",
                           text: "Lokale Datenbank + OpenFoodFacts (DACH-Raum bevorzugt)")
@@ -115,6 +119,9 @@ struct OnboardingFlow: View {
                 bulletRow(icon: "plus.circle", color: .orange,
                           title: "Quick-Add",
                           text: "Nur Kalorien eingeben, in 5 Sekunden geloggt")
+                bulletRow(icon: "book.closed", color: .green,
+                          title: "Rezept",
+                          text: "Wiederkehrende Mahlzeiten als Template speichern und mit einem Tap loggen")
             }
             .padding(.horizontal, 24)
             Spacer()

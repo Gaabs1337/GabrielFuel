@@ -75,7 +75,7 @@ struct EmptyDayPrompt: View {
                 Text("Noch nichts geloggt")
                     .font(.headline)
                     .foregroundStyle(.primary.opacity(0.7))
-                Text("Starte deinen Tag und\nlogge deine erste Mahlzeit.")
+                Text("Tippe auf den Button — oder direkt\nauf eine Mahlzeit weiter unten.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -198,6 +198,7 @@ struct NoGoalBanner: View {
 
 struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var entries: [LogEntry]
     @Query private var settings: [UserSettings]
     @Query private var allWeighings: [WeightEntry]
@@ -254,7 +255,7 @@ struct HomeView: View {
     private func handleDelete(_ entry: LogEntry) {
         // Commit any previously pending delete immediately
         if let prev = pendingDeleteEntry, prev.id != entry.id {
-            modelContext.delete(prev)
+            commitDelete(prev)
         }
         deleteTask?.cancel()
         pendingDeleteEntry = entry
@@ -264,9 +265,21 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 if let e = pendingDeleteEntry {
-                    modelContext.delete(e)
+                    commitDelete(e)
                     pendingDeleteEntry = nil
                 }
+            }
+        }
+    }
+
+    /// Removes the entry from SwiftData and (if HK sync is on) the matching HealthKit samples.
+    private func commitDelete(_ entry: LogEntry) {
+        let entryId = entry.id
+        let syncEnabled = currentSettings.healthKitSyncEnabled
+        modelContext.delete(entry)
+        if syncEnabled {
+            Task {
+                await healthKitService.deleteLogEntrySamples(externalId: entryId)
             }
         }
     }

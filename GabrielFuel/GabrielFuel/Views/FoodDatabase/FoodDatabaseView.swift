@@ -72,19 +72,37 @@ struct FoodDatabaseView: View {
                         }
                     }
 
-                    Section(viewModel.searchText.isEmpty ? "Alle Lebensmittel" : "Ergebnisse") {
-                        ForEach(searchResults.filter { !$0.isFavorite || !viewModel.searchText.isEmpty }) { item in
-                            FoodItemDatabaseRow(item: item) {
-                                itemToEdit = item
-                            } onToggleFavorite: {
-                                item.isFavorite.toggle()
-                                item.updatedAt = Date()
+                    let visible = searchResults.filter { !$0.isFavorite || !viewModel.searchText.isEmpty }
+                    if visible.isEmpty && !viewModel.searchText.isEmpty {
+                        Section {
+                            VStack(spacing: 6) {
+                                Text("Keine Treffer für \u{201E}\(viewModel.searchText)\u{201C}")
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                Text("Über das + auf der Startseite kannst du online suchen, scannen oder eigene Einträge anlegen.")
+                                    .font(.caption)
+                                    .foregroundStyle(.tertiary)
+                                    .multilineTextAlignment(.center)
                             }
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    modelContext.delete(item)
-                                } label: {
-                                    Label("Löschen", systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 24)
+                            .listRowBackground(Color.clear)
+                        }
+                    } else {
+                        Section(viewModel.searchText.isEmpty ? "Alle Lebensmittel" : "Ergebnisse") {
+                            ForEach(visible) { item in
+                                FoodItemDatabaseRow(item: item) {
+                                    itemToEdit = item
+                                } onToggleFavorite: {
+                                    item.isFavorite.toggle()
+                                    item.updatedAt = Date()
+                                }
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) {
+                                        modelContext.delete(item)
+                                    } label: {
+                                        Label("Löschen", systemImage: "trash")
+                                    }
                                 }
                             }
                         }
@@ -131,13 +149,14 @@ struct FoodDatabaseEmptyState: View {
             .opacity(appear ? 1 : 0)
 
             VStack(spacing: 6) {
-                Text("Noch keine Lebensmittel")
+                Text("Deine Lebensmittel-Sammlung")
                     .font(.headline)
                     .foregroundStyle(.primary.opacity(0.7))
-                Text("Lege dein erstes Lebensmittel an\noder scanne einen Barcode.")
+                Text("Was du auf der Startseite suchst oder scannst, landet automatisch hier.\n\nEigene Einträge kannst du auch jederzeit manuell anlegen.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
             }
             .opacity(appear ? 1 : 0)
             .offset(y: appear ? 0 : 8)
@@ -146,7 +165,7 @@ struct FoodDatabaseEmptyState: View {
                 HStack(spacing: 6) {
                     Image(systemName: "plus")
                         .font(.system(size: 13, weight: .bold))
-                    Text("Lebensmittel anlegen")
+                    Text("Eigenes anlegen")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(.white)
