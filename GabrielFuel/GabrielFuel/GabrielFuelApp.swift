@@ -1,15 +1,13 @@
 import SwiftUI
 import SwiftData
 
-@main
-struct GabrielFuelApp: App {
-    let container: ModelContainer
-    @StateObject private var networkMonitor = NetworkMonitor()
-    @StateObject private var healthKitService = HealthKitService()
-    @StateObject private var workoutService = WorkoutService()
-
-    init() {
-        let schema = Schema([
+/// Versioned schema for v1 (App Store launch). When changing models, snapshot the v1
+/// types into a `SchemaV1` enum below and add a new `SchemaV2` with the new shape, then
+/// register a `MigrationStage` in `AppMigrationPlan.stages`.
+enum SchemaV1: VersionedSchema {
+    static let versionIdentifier = Schema.Version(1, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        [
             FoodItem.self,
             LogEntry.self,
             WeightEntry.self,
@@ -18,20 +16,44 @@ struct GabrielFuelApp: App {
             WaterEntry.self,
             Recipe.self,
             RecipeIngredient.self
-        ])
+        ]
+    }
+}
+
+enum AppMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
+
+@main
+struct GabrielFuelApp: App {
+    let container: ModelContainer
+    @StateObject private var networkMonitor = NetworkMonitor()
+    @StateObject private var healthKitService = HealthKitService()
+    @StateObject private var workoutService = WorkoutService()
+
+    init() {
+        let schema = Schema(versionedSchema: SchemaV1.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {
-            container = try ModelContainer(for: schema, configurations: [config])
+            container = try ModelContainer(
+                for: schema,
+                migrationPlan: AppMigrationPlan.self,
+                configurations: [config]
+            )
         } catch {
-            // Schema mismatch from a previous app version — typically because SwiftData
-            // can't automatically migrate when many fields are added at once.
-            // Strategy: wipe the local store on disk and rebuild a fresh one.
-            // Acceptable in dev / pre-launch; before production we'd write a SchemaMigrationPlan.
+            // Pre-v1 dev databases may still exist on simulators / TestFlight builds without
+            // a registered migration. Wipe + retry stays as last-resort fallback. Once v1 ships
+            // and SchemaV2 is added, this branch should rarely fire (migrations handle it).
             print("ModelContainer init failed (\(error)) — wiping store and retrying.")
             Self.wipeLocalStore()
             do {
-                container = try ModelContainer(for: schema, configurations: [config])
+                container = try ModelContainer(
+                    for: schema,
+                    migrationPlan: AppMigrationPlan.self,
+                    configurations: [config]
+                )
             } catch {
                 fatalError("Failed to initialize ModelContainer even after store wipe: \(error)")
             }
