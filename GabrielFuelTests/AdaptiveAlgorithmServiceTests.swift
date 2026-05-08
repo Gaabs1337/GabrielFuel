@@ -4,7 +4,7 @@ import XCTest
 final class AdaptiveAlgorithmServiceTests: XCTestCase {
     // MARK: TDEE estimation (Tier 1)
 
-    func test_tdee_tier1_simple_no_weight_change() {
+    func test_tdee_tier1_simple_no_weight_change() throws {
         // User logs 2200 kcal/day for 14 days, no weight change → TDEE = 2200
         let logs = (0..<14).map { i in
             LogEntry(foodName: "x", calories: 2200, mealType: .breakfast,
@@ -12,22 +12,22 @@ final class AdaptiveAlgorithmServiceTests: XCTestCase {
         }
         let trend14dAgo = 80.0
         let trendToday = 80.0
-        let tdee = AdaptiveAlgorithmService.tdeeFromUserData(
+        let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
             logs14d: logs, trendChange14d: trendToday - trend14dAgo
-        )
-        XCTAssertEqual(tdee, 2200, accuracy: 1)
+        ))
+        XCTAssertEqual(tdee, 2200.0, accuracy: 1)
     }
 
-    func test_tdee_tier1_500g_loss_in_14d_at_2200kcal() {
+    func test_tdee_tier1_500g_loss_in_14d_at_2200kcal() throws {
         // 14d × 2200 logged, lost 0.5 kg → TDEE = 2200 + (0.5 * 7700)/14 = 2475
         let logs = (0..<14).map { i in
             LogEntry(foodName: "x", calories: 2200, mealType: .breakfast,
                      date: TestDates.dateFor(daysAgo: 14 - i))
         }
-        let tdee = AdaptiveAlgorithmService.tdeeFromUserData(
+        let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
             logs14d: logs, trendChange14d: -0.5
-        )
-        XCTAssertEqual(tdee, 2475, accuracy: 1)
+        ))
+        XCTAssertEqual(tdee, 2475.0, accuracy: 1)
     }
 
     func test_tdee_tier1_returns_nil_with_too_few_logs() {
@@ -46,12 +46,12 @@ enum TestDates {
 extension AdaptiveAlgorithmServiceTests {
     // MARK: TDEE Tier 2 (Apple Watch)
 
-    func test_tdee_tier2_sums_basal_and_active() {
+    func test_tdee_tier2_sums_basal_and_active() throws {
         // 14d × 1700 basal + 14d × 500 active → mean = 2200
         let basal = Array(repeating: 1700.0, count: 14)
         let active = Array(repeating: 500.0, count: 14)
-        let tdee = AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active)
-        XCTAssertEqual(tdee, 2200, accuracy: 0.01)
+        let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active))
+        XCTAssertEqual(tdee, 2200.0, accuracy: 0.01)
     }
 
     func test_tdee_tier2_returns_nil_with_fewer_than_14d() {
@@ -244,7 +244,8 @@ extension AdaptiveAlgorithmServiceTests {
             trendToday: 79.16, trend14dAgo: 80.0, targetWeight: 75, goalRateKgPerWeek: -0.5
         )
         if case .eta(let weeks, _) = result {
-            XCTAssertEqual(weeks, 5.0 / 0.42, accuracy: 0.5)
+            // remaining = trendToday - targetWeight = 4.16 kg, rate = 0.84/14*7 = 0.42 kg/wk → ~9.9 wk
+            XCTAssertEqual(weeks, 4.16 / 0.42, accuracy: 0.5)
         } else {
             XCTFail("Expected .eta, got \(result)")
         }
