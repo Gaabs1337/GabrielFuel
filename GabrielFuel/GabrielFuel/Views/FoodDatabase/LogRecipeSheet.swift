@@ -129,9 +129,10 @@ struct LogRecipeSheet: View {
             let c = loggedCarbs
             let f = loggedFat
             let entryDate = date
+            let entryId = entry.id
             Task {
-                try? await healthKitService.writeCalories(kcal, date: entryDate)
-                try? await healthKitService.writeMacros(protein: p, carbs: c, fat: f, date: entryDate)
+                try? await healthKitService.writeCalories(kcal, date: entryDate, externalId: entryId)
+                try? await healthKitService.writeMacros(protein: p, carbs: c, fat: f, date: entryDate, externalId: entryId)
             }
         }
 

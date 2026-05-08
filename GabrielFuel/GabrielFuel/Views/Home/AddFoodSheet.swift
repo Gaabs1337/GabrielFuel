@@ -264,8 +264,9 @@ struct QuickAddView: View {
                 )
                 modelContext.insert(entry)
                 if syncEnabled {
+                    let entryId = entry.id
                     Task {
-                        try? await healthKitService.writeCalories(kcal, date: date)
+                        try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
                         await MainActor.run { settings.first?.healthKitLastSync = Date() }
                     }
                 }
@@ -337,9 +338,10 @@ struct PortionPickerView: View {
                         foodItem.updatedAt = Date()
                         modelContext.insert(entry)
                         if syncEnabled {
+                            let entryId = entry.id
                             Task {
-                                try? await healthKitService.writeCalories(kcal, date: date)
-                                try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date)
+                                try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
+                                try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
                                 await MainActor.run { settings.first?.healthKitLastSync = Date() }
                             }
                         }
@@ -430,9 +432,10 @@ struct OFFPortionPickerView: View {
                         )
                         modelContext.insert(entry)
                         if syncEnabled {
+                            let entryId = entry.id
                             Task {
-                                try? await healthKitService.writeCalories(kcal, date: date)
-                                try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date)
+                                try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
+                                try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
                                 await MainActor.run { settings.first?.healthKitLastSync = Date() }
                             }
                         }

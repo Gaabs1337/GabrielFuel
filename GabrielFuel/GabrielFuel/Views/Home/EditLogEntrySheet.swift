@@ -139,16 +139,18 @@ struct EditLogEntrySheet: View {
             let pDelta = (protein ?? 0) - (oldProtein ?? 0)
             let cDelta = (carbs ?? 0) - (oldCarbs ?? 0)
             let fDelta = (fat ?? 0) - (oldFat ?? 0)
+            let entryId = entry.id
             Task {
                 if abs(calDelta) > 0.5 {
-                    try? await healthKitService.writeCalories(calDelta, date: entryDate)
+                    try? await healthKitService.writeCalories(calDelta, date: entryDate, externalId: entryId)
                 }
                 if abs(pDelta) > 0.1 || abs(cDelta) > 0.1 || abs(fDelta) > 0.1 {
                     try? await healthKitService.writeMacros(
                         protein: pDelta != 0 ? pDelta : nil,
                         carbs: cDelta != 0 ? cDelta : nil,
                         fat: fDelta != 0 ? fDelta : nil,
-                        date: entryDate
+                        date: entryDate,
+                        externalId: entryId
                     )
                 }
             }

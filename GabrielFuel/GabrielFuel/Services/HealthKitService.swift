@@ -41,11 +41,17 @@ class HealthKitService: ObservableObject {
         try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
     }
 
-    func writeCalories(_ kcal: Double, date: Date) async throws {
+    func writeCalories(_ kcal: Double, date: Date, externalId: UUID? = nil) async throws {
         guard isAvailable else { return }
         let type = HKQuantityType(.dietaryEnergyConsumed)
         let quantity = HKQuantity(unit: .kilocalorie(), doubleValue: kcal)
-        let sample = HKQuantitySample(type: type, quantity: quantity, start: date, end: date)
+        var metadata: [String: Any]? = nil
+        if let externalId {
+            metadata = [HKMetadataKeyExternalUUID: externalId.uuidString]
+        }
+        let sample = HKQuantitySample(
+            type: type, quantity: quantity, start: date, end: date, metadata: metadata
+        )
         try await store.save(sample)
     }
 
@@ -66,14 +72,18 @@ class HealthKitService: ObservableObject {
     }
 
     /// Writes all three macros in a single batch save.
-    func writeMacros(protein: Double?, carbs: Double?, fat: Double?, date: Date) async throws {
+    func writeMacros(protein: Double?, carbs: Double?, fat: Double?, date: Date, externalId: UUID? = nil) async throws {
         guard isAvailable else { return }
         var samples: [HKQuantitySample] = []
+        var metadata: [String: Any]? = nil
+        if let externalId {
+            metadata = [HKMetadataKeyExternalUUID: externalId.uuidString]
+        }
         if let p = protein {
             let s = HKQuantitySample(
                 type: HKQuantityType(.dietaryProtein),
                 quantity: HKQuantity(unit: .gram(), doubleValue: p),
-                start: date, end: date
+                start: date, end: date, metadata: metadata
             )
             samples.append(s)
         }
@@ -81,7 +91,7 @@ class HealthKitService: ObservableObject {
             let s = HKQuantitySample(
                 type: HKQuantityType(.dietaryCarbohydrates),
                 quantity: HKQuantity(unit: .gram(), doubleValue: c),
-                start: date, end: date
+                start: date, end: date, metadata: metadata
             )
             samples.append(s)
         }
@@ -89,12 +99,31 @@ class HealthKitService: ObservableObject {
             let s = HKQuantitySample(
                 type: HKQuantityType(.dietaryFatTotal),
                 quantity: HKQuantity(unit: .gram(), doubleValue: f),
-                start: date, end: date
+                start: date, end: date, metadata: metadata
             )
             samples.append(s)
         }
         if !samples.isEmpty {
             try await store.save(samples)
+        }
+    }
+
+    /// Deletes all dietary samples (calories + macros) tagged with the given LogEntry UUID.
+    /// Silent on failure — HK denial or missing samples are non-fatal.
+    func deleteLogEntrySamples(externalId: UUID) async {
+        guard isAvailable else { return }
+        let predicate = HKQuery.predicateForObjects(
+            withMetadataKey: HKMetadataKeyExternalUUID,
+            allowedValues: [externalId.uuidString]
+        )
+        let types: [HKQuantityType] = [
+            HKQuantityType(.dietaryEnergyConsumed),
+            HKQuantityType(.dietaryProtein),
+            HKQuantityType(.dietaryCarbohydrates),
+            HKQuantityType(.dietaryFatTotal),
+        ]
+        for type in types {
+            _ = try? await store.deleteObjects(of: type, predicate: predicate)
         }
     }
 
