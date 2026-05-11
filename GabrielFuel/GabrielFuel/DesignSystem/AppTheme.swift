@@ -1,0 +1,95 @@
+import SwiftUI
+
+// MARK: - Adaptive Color Helpers
+
+private extension UIColor {
+    static func adaptive(light: String, dark: String) -> UIColor {
+        UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
+    }
+
+    convenience init(hex: String) {
+        let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let r = CGFloat((int >> 16) & 0xFF) / 255
+        let g = CGFloat((int >> 8)  & 0xFF) / 255
+        let b = CGFloat(int         & 0xFF) / 255
+        self.init(red: r, green: g, blue: b, alpha: 1)
+    }
+}
+
+// MARK: - Design Tokens
+
+extension Color {
+    static let bgPrimary     = Color(UIColor.adaptive(light: "FFFFFF", dark: "0A0A0A"))
+    static let bgSecondary   = Color(UIColor.adaptive(light: "F2F2F7", dark: "141414"))
+    static let bgTertiary    = Color(UIColor.adaptive(light: "E5E5EA", dark: "1E1E1E"))
+    /// Sea Glass Teal — primary brand tint for GabrielFuel.
+    static let seaGlass      = Color(UIColor.adaptive(light: "0E9F8A", dark: "3FCBAE"))
+    static let seaGlassDim   = Color.seaGlass.opacity(0.12)
+    /// Apple Health signature red — used for HealthKit-related UI so the
+    /// brand association is immediately recognisable.
+    static let healthKitRed  = Color(hex: "FB2D54")
+    /// Warning / destructive accent (softer than HealthKit red) for
+    /// confirmation prompts and out-of-bounds states.
+    static let warningRed    = Color(UIColor.adaptive(light: "E04B5C", dark: "F26B7A"))
+    static let themeBorder   = Color(UIColor.adaptive(light: "D1D1D6", dark: "2A2A2A"))
+    static let textPrimary   = Color(UIColor.adaptive(light: "1C1C1E", dark: "F5F5F5"))
+    static let textSecondary = Color(UIColor.adaptive(light: "6C6C70", dark: "888888"))
+    static let textTertiary  = Color(UIColor.adaptive(light: "AEAEB2", dark: "444444"))
+
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let r = Double((int >> 16) & 0xFF) / 255
+        let g = Double((int >> 8)  & 0xFF) / 255
+        let b = Double(int         & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
+    }
+}
+
+// MARK: - Typography Tokens
+//
+// Centralised so the rest of the app can stop reaching for `.font(.title)`
+// directly. All display surfaces use SF Pro Rounded + Heavy/Bold to echo
+// the ExerciseThumbnail's letter-tile DNA.
+
+extension Font {
+    /// Hero-screen title (Onboarding, big page titles).
+    static let appHero        = Font.system(size: 34, weight: .heavy, design: .rounded)
+    /// Active-Workout / centred screen title.
+    static let appTitle       = Font.system(size: 22, weight: .heavy, design: .rounded)
+    /// Section-header / card title.
+    static let appHeadline    = Font.system(size: 17, weight: .bold,  design: .rounded)
+    /// Body in onboarding subtitles, longer copy.
+    static let appBody        = Font.system(size: 15, weight: .medium, design: .rounded)
+    /// Big mono digits used in timers and headline stats.
+    static let appNumericLg   = Font.system(size: 28, weight: .heavy,  design: .rounded).monospacedDigit()
+    /// Inline mono digits (set rows, ghost-prev).
+    static let appNumericSm   = Font.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit()
+    /// Pill / chip / muscle-tag label.
+    static let appPill        = Font.system(size: 11, weight: .heavy,  design: .rounded)
+    /// Caption-equivalent (helper text).
+    static let appCaption     = Font.system(size: 12, weight: .medium, design: .rounded)
+}
+
+// MARK: - Card Modifier
+
+struct PremiumCard: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(Color.bgSecondary)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.themeBorder, lineWidth: 0.5)
+            )
+    }
+}
+
+extension View {
+    func premiumCard() -> some View {
+        modifier(PremiumCard())
+    }
+}

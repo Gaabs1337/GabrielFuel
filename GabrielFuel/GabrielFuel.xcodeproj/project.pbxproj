@@ -69,6 +69,7 @@
 		AAA030AAAAAAAAAAAAAAAAAA /* RecipeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB030BBBBBBBBBBBBBBBBBB /* RecipeListView.swift */; };
 		AAA031AAAAAAAAAAAAAAAAAA /* RecipeBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */; };
 		AAA032AAAAAAAAAAAAAAAAAA /* LogRecipeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB032BBBBBBBBBBBBBBBBBB /* LogRecipeSheet.swift */; };
+		AAA033AAAAAAAAAAAAAAAAAA /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB033BBBBBBBBBBBBBBBBBB /* AppTheme.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -153,6 +154,7 @@
 		BBB030BBBBBBBBBBBBBBBBBB /* RecipeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeListView.swift; sourceTree = "<group>"; };
 		BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBuilderView.swift; sourceTree = "<group>"; };
 		BBB032BBBBBBBBBBBBBBBBBB /* LogRecipeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRecipeSheet.swift; sourceTree = "<group>"; };
+		BBB033BBBBBBBBBBBBBBBBBB /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		CD373629CD8447ADAB00A1C0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
@@ -252,6 +254,7 @@
 				1CBC260370A4426FAFDB0986 /* ViewModels */,
 				627CFC0B63AB4591AACAC8BC /* Services */,
 				8DF140447FE04EFB927859E0 /* Helpers */,
+				DDD001DDDDDDDDDDDDDDDDDD /* DesignSystem */,
 				59C22F0CA5134E1C928F9474 /* Assets.xcassets */,
 				BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */,
 			);
@@ -282,6 +285,14 @@
 				BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */,
 			);
 			path = Helpers;
+			sourceTree = "<group>";
+		};
+		DDD001DDDDDDDDDDDDDDDDDD /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				BBB033BBBBBBBBBBBBBBBBBB /* AppTheme.swift */,
+			);
+			path = DesignSystem;
 			sourceTree = "<group>";
 		};
 		9F1A2B3C4D5E6F7890ABCDEF /* Onboarding */ = {
@@ -569,6 +580,7 @@
 				AAA030AAAAAAAAAAAAAAAAAA /* RecipeListView.swift in Sources */,
 				AAA031AAAAAAAAAAAAAAAAAA /* RecipeBuilderView.swift in Sources */,
 				AAA032AAAAAAAAAAAAAAAAAA /* LogRecipeSheet.swift in Sources */,
+				AAA033AAAAAAAAAAAAAAAAAA /* AppTheme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
