@@ -78,6 +78,7 @@
 		AAA039AAAAAAAAAAAAAAAAAA /* MacroPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB039BBBBBBBBBBBBBBBBBB /* MacroPalette.swift */; };
 		AAA040AAAAAAAAAAAAAAAAAA /* MealPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB040BBBBBBBBBBBBBBBBBB /* MealPill.swift */; };
 		AAA041AAAAAAAAAAAAAAAAAA /* MacroPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB041BBBBBBBBBBBBBBBBBB /* MacroPill.swift */; };
+		AAA042AAAAAAAAAAAAAAAAAA /* FoodThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB042BBBBBBBBBBBBBBBBBB /* FoodThumbnail.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -171,6 +172,7 @@
 		BBB039BBBBBBBBBBBBBBBBBB /* MacroPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroPalette.swift; sourceTree = "<group>"; };
 		BBB040BBBBBBBBBBBBBBBBBB /* MealPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPill.swift; sourceTree = "<group>"; };
 		BBB041BBBBBBBBBBBBBBBBBB /* MacroPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroPill.swift; sourceTree = "<group>"; };
+		BBB042BBBBBBBBBBBBBBBBBB /* FoodThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodThumbnail.swift; sourceTree = "<group>"; };
 		CD373629CD8447ADAB00A1C0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
@@ -315,6 +317,7 @@
 				BBB039BBBBBBBBBBBBBBBBBB /* MacroPalette.swift */,
 				BBB040BBBBBBBBBBBBBBBBBB /* MealPill.swift */,
 				BBB041BBBBBBBBBBBBBBBBBB /* MacroPill.swift */,
+				BBB042BBBBBBBBBBBBBBBBBB /* FoodThumbnail.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -613,6 +616,7 @@
 				AAA039AAAAAAAAAAAAAAAAAA /* MacroPalette.swift in Sources */,
 				AAA040AAAAAAAAAAAAAAAAAA /* MealPill.swift in Sources */,
 				AAA041AAAAAAAAAAAAAAAAAA /* MacroPill.swift in Sources */,
+				AAA042AAAAAAAAAAAAAAAAAA /* FoodThumbnail.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
