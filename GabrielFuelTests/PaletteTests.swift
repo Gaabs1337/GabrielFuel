@@ -1,0 +1,163 @@
+import XCTest
+import SwiftUI
+@testable import GabrielFuel
+
+// MARK: - Palette exhaustiveness
+
+final class PaletteTests: XCTestCase {
+
+    func test_mealPalette_hasNonDefaultPairForEveryCase() {
+        for meal in MealType.allCases {
+            let pair = meal.pair
+            XCTAssertNotEqual(pair.bg, Color.clear, "MealType.\(meal) bg should not be Color.clear")
+            XCTAssertNotEqual(pair.fg, Color.clear, "MealType.\(meal) fg should not be Color.clear")
+        }
+    }
+
+    func test_macroPalette_hasNonDefaultPairForEveryCase() {
+        for macro in Macro.allCases {
+            let pair = macro.pair
+            XCTAssertNotEqual(pair.bg, Color.clear, "Macro.\(macro) bg should not be Color.clear")
+            XCTAssertNotEqual(pair.fg, Color.clear, "Macro.\(macro) fg should not be Color.clear")
+        }
+    }
+
+    func test_macroLabels_areNonEmpty() {
+        for macro in Macro.allCases {
+            XCTAssertFalse(macro.label.isEmpty, "Macro.\(macro) label should not be empty")
+        }
+    }
+}
+
+// MARK: - FoodThumbnail.smartInitial fixtures
+
+final class FoodThumbnailInitialTests: XCTestCase {
+
+    // Single significant word → single letter
+    func test_singleSignificantWord_Quark() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Quark"), "Q")
+    }
+
+    func test_singleSignificantWord_Apfel() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Apfel"), "A")
+    }
+
+    func test_singleSignificantWord_Müsli() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Müsli"), "M")
+    }
+
+    func test_singleSignificantWord_Brot() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Brot"), "B")
+    }
+
+    // Two significant words → two letters
+    func test_twoSignificantWords_HähnchenBrust() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Hähnchen Brust"), "HB")
+    }
+
+    func test_twoSignificantWords_LachsFilet() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Lachs Filet"), "LF")
+    }
+
+    func test_twoSignificantWords_RoggenBrot() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Roggen Brot"), "RB")
+    }
+
+    // Stop-words are filtered
+    func test_stopWordsFiltered_BioApfel() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Bio Apfel"), "A")
+    }
+
+    func test_stopWordsFiltered_BioVollfettJoghurt() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Bio Vollfett Joghurt"), "J")
+    }
+
+    func test_stopWordsFiltered_FettarmerJoghurt() {
+        // "fettarmer" ≠ "fettarm" — not in stop-words
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Fettarmer Joghurt"), "FJ")
+    }
+
+    func test_stopWordsFiltered_ZuckerfreieLimo() {
+        // "zuckerfreie" ≠ "zuckerfrei" — not in stop-words
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Zuckerfreie Limo"), "ZL")
+    }
+
+    func test_stopWordsFiltered_VeganBurger() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Vegan Burger"), "B")
+    }
+
+    func test_stopWordsFiltered_PremiumSchinken() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Premium Schinken"), "S")
+    }
+
+    func test_stopWordsFiltered_FrischGekochtSpaghetti() {
+        // both "frisch" + "gekocht" filter out
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Frisch Gekocht Spaghetti"), "S")
+    }
+
+    // All-stop-words → fallback dot
+    func test_allStopWords_Bio() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Bio"), "·")
+    }
+
+    func test_allStopWords_bio_lowercase() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "bio"), "·")
+    }
+
+    func test_allStopWords_BIO_uppercase() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "BIO"), "·")
+    }
+
+    func test_allStopWords_BioPremiumOriginal() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Bio Premium Original"), "·")
+    }
+
+    func test_allStopWords_FrischVegan() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Frisch Vegan"), "·")
+    }
+
+    // Empty / no-letter input → fallback dot
+    func test_emptyInput() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: ""), "·")
+    }
+
+    func test_whitespaceOnlyInput() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "   "), "·")
+    }
+
+    func test_digitsOnlyInput() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "123"), "·")
+    }
+
+    func test_punctuationOnlyInput() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "!@#"), "·")
+    }
+
+    func test_hyphensOnlyInput() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "--"), "·")
+    }
+
+    // Non-letter chars are separators
+    func test_hyphenSeparatorWithStopWordFiltering() {
+        // "vollfett" filtered, "Joghurt" kept
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Vollfett-Joghurt"), "J")
+    }
+
+    func test_digitsAsSeparators() {
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Apfel123Saft"), "AS")
+    }
+
+    // Custom stopWords parameter works
+    func test_customStopWords_filtersProvidedWord() {
+        let custom: Set<String> = ["banana"]
+        XCTAssertEqual(
+            FoodThumbnail.smartInitial(for: "Banana Bread", stopWords: custom),
+            "B"
+        )
+    }
+
+    func test_customStopWords_defaultDoesNotFilterBanana() {
+        // With default stop-words, neither word is filtered.
+        XCTAssertEqual(FoodThumbnail.smartInitial(for: "Banana Bread"), "BB")
+    }
+}
