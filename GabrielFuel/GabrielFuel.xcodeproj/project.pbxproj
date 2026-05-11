@@ -70,6 +70,10 @@
 		AAA031AAAAAAAAAAAAAAAAAA /* RecipeBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */; };
 		AAA032AAAAAAAAAAAAAAAAAA /* LogRecipeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB032BBBBBBBBBBBBBBBBBB /* LogRecipeSheet.swift */; };
 		AAA033AAAAAAAAAAAAAAAAAA /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB033BBBBBBBBBBBBBBBBBB /* AppTheme.swift */; };
+		AAA034AAAAAAAAAAAAAAAAAA /* ConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB034BBBBBBBBBBBBBBBBBB /* ConfirmSheet.swift */; };
+		AAA035AAAAAAAAAAAAAAAAAA /* SelectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB035BBBBBBBBBBBBBBBBBB /* SelectionSheet.swift */; };
+		AAA036AAAAAAAAAAAAAAAAAA /* SearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB036BBBBBBBBBBBBBBBBBB /* SearchField.swift */; };
+		AAA037AAAAAAAAAAAAAAAAAA /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB037BBBBBBBBBBBBBBBBBB /* EmptyStateView.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -155,6 +159,10 @@
 		BBB031BBBBBBBBBBBBBBBBBB /* RecipeBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBuilderView.swift; sourceTree = "<group>"; };
 		BBB032BBBBBBBBBBBBBBBBBB /* LogRecipeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRecipeSheet.swift; sourceTree = "<group>"; };
 		BBB033BBBBBBBBBBBBBBBBBB /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		BBB034BBBBBBBBBBBBBBBBBB /* ConfirmSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmSheet.swift; sourceTree = "<group>"; };
+		BBB035BBBBBBBBBBBBBBBBBB /* SelectionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionSheet.swift; sourceTree = "<group>"; };
+		BBB036BBBBBBBBBBBBBBBBBB /* SearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchField.swift; sourceTree = "<group>"; };
+		BBB037BBBBBBBBBBBBBBBBBB /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		CD373629CD8447ADAB00A1C0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
@@ -291,6 +299,10 @@
 			isa = PBXGroup;
 			children = (
 				BBB033BBBBBBBBBBBBBBBBBB /* AppTheme.swift */,
+				BBB034BBBBBBBBBBBBBBBBBB /* ConfirmSheet.swift */,
+				BBB035BBBBBBBBBBBBBBBBBB /* SelectionSheet.swift */,
+				BBB036BBBBBBBBBBBBBBBBBB /* SearchField.swift */,
+				BBB037BBBBBBBBBBBBBBBBBB /* EmptyStateView.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -581,6 +593,10 @@
 				AAA031AAAAAAAAAAAAAAAAAA /* RecipeBuilderView.swift in Sources */,
 				AAA032AAAAAAAAAAAAAAAAAA /* LogRecipeSheet.swift in Sources */,
 				AAA033AAAAAAAAAAAAAAAAAA /* AppTheme.swift in Sources */,
+				AAA034AAAAAAAAAAAAAAAAAA /* ConfirmSheet.swift in Sources */,
+				AAA035AAAAAAAAAAAAAAAAAA /* SelectionSheet.swift in Sources */,
+				AAA036AAAAAAAAAAAAAAAAAA /* SearchField.swift in Sources */,
+				AAA037AAAAAAAAAAAAAAAAAA /* EmptyStateView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
