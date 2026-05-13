@@ -3,7 +3,7 @@ import SwiftUI
 struct CalorieRingHero: View {
     let calories: Int
     let goal: Int
-    var size: CGFloat = 160
+    var size: CGFloat = 140
 
     private var progress: Double {
         guard goal > 0 else { return 0 }
@@ -22,14 +22,19 @@ struct CalorieRingHero: View {
 
     var body: some View {
         ZStack {
+            // Backdrop disk — gives the ring visual substance even at 0% progress,
+            // and visually aligns with the MacroStatStrip card surface below.
             Circle()
-                .stroke(Color.themeBorder, lineWidth: 12)
+                .fill(Color.bgSecondary)
+
+            Circle()
+                .stroke(Color.themeBorder, lineWidth: 14)
 
             Circle()
                 .trim(from: 0, to: clampedFraction)
                 .stroke(
                     ringColor,
-                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
+                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
                 .animation(.easeInOut(duration: 0.4), value: clampedFraction)
