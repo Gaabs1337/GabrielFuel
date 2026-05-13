@@ -250,16 +250,20 @@ struct HomeView: View {
     /// Localized German label for the selected date: "Heute" / "Gestern" /
     /// "Morgen" for nearby days; otherwise short weekday + day + month
     /// (e.g. "Mi, 13. Mai").
-    private var headerDateString: String {
-        let cal = Calendar.current
-        let date = viewModel.selectedDate
-        if cal.isDateInToday(date) { return "Heute" }
-        if cal.isDateInYesterday(date) { return "Gestern" }
-        if cal.isDateInTomorrow(date) { return "Morgen" }
+    private static let germanShortFormatter: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "de_DE")
         f.dateFormat = "EE, d. MMM"
-        return f.string(from: date)
+        return f
+    }()
+
+    private var headerDateString: String {
+        let calendar = Calendar.current
+        let date = viewModel.selectedDate
+        if calendar.isDateInToday(date) { return "Heute" }
+        if calendar.isDateInYesterday(date) { return "Gestern" }
+        if calendar.isDateInTomorrow(date) { return "Morgen" }
+        return Self.germanShortFormatter.string(from: date)
     }
 
     private func handleDelete(_ entry: LogEntry) {
@@ -320,7 +324,7 @@ struct HomeView: View {
                         )
 
                         VStack(spacing: 4) {
-                            Text("HEUTE")
+                            Text("TAGESÜBERSICHT")
                                 .font(.appPill).tracking(1.5)
                                 .foregroundStyle(Color.seaGlass)
                             Text(headerDateString)
