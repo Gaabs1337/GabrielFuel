@@ -1,16 +1,5 @@
 import SwiftUI
 
-extension MealType {
-    var accentColor: Color {
-        switch self {
-        case .breakfast: return Color(hex: "#FFB830")
-        case .lunch:     return Color(hex: "#FF7A35")
-        case .dinner:    return Color(hex: "#5B6FE8")
-        case .snack:     return Color(hex: "#2CC59A")
-        }
-    }
-}
-
 struct MealSlotView: View {
     let mealType: MealType
     let entries: [LogEntry]
@@ -19,111 +8,110 @@ struct MealSlotView: View {
     let onDelete: (LogEntry) -> Void
     let onEdit: (LogEntry) -> Void
 
-    private var totalCalories: Double { NutritionCalculator.totalCalories(from: entries) }
+    private var totalCalories: Double {
+        NutritionCalculator.totalCalories(from: entries)
+    }
 
     var body: some View {
-        HStack(spacing: 0) {
-            // Colored left accent bar
-            Rectangle()
-                .fill(mealType.accentColor)
-                .frame(width: 4)
-
-            VStack(alignment: .leading, spacing: 0) {
-                // Slot header
-                HStack(spacing: 10) {
-                    Image(systemName: mealType.icon)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(mealType.accentColor)
-                        .frame(width: 32, height: 32)
-                        .background(mealType.accentColor.opacity(0.13))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(mealType.rawValue)
-                            .font(.headline)
-                        if !entries.isEmpty {
-                            Text("\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
-                        }
-                    }
-
-                    Spacer()
-
-                    if !entries.isEmpty {
-                        Text(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary.opacity(0.75))
-                            .contentTransition(.numericText())
-                            .animation(.easeInOut(duration: 0.25), value: totalCalories)
-                    }
-
-                    Button(action: onAdd) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(mealType.accentColor)
-                            .frame(width: 30, height: 30)
-                            .background(mealType.accentColor.opacity(0.13))
-                            .clipShape(Circle())
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 13)
+        let pair = mealType.pair
+        VStack(alignment: .leading, spacing: 0) {
+            // Header row
+            HStack(spacing: 10) {
+                MealPill(meal: mealType, compact: true)
 
                 if !entries.isEmpty {
-                    Divider()
-                        .padding(.leading, 14)
+                    Text("\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
 
-                    ForEach(entries) { entry in
-                        Button {
-                            onEdit(entry)
+                Spacer()
+
+                if !entries.isEmpty {
+                    Text(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textPrimary.opacity(0.75))
+                        .contentTransition(.numericText())
+                        .animation(.easeInOut(duration: 0.25), value: totalCalories)
+                }
+
+                Button(action: onAdd) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Color.seaGlass)
+                        .frame(width: 30, height: 30)
+                        .background(Color.seaGlass.opacity(0.13))
+                        .clipShape(Circle())
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 13)
+
+            if !entries.isEmpty {
+                Rectangle()
+                    .fill(Color.themeBorder)
+                    .frame(height: 0.5)
+                    .padding(.leading, 14)
+
+                ForEach(entries) { entry in
+                    Button {
+                        onEdit(entry)
+                    } label: {
+                        LogEntryRow(entry: entry, useKJ: useKJ, mealContext: mealType)
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            onDelete(entry)
                         } label: {
-                            LogEntryRow(entry: entry, useKJ: useKJ, accentColor: mealType.accentColor)
-                        }
-                        .buttonStyle(.plain)
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                onDelete(entry)
-                            } label: {
-                                Label("Löschen", systemImage: "trash")
-                            }
+                            Label("Löschen", systemImage: "trash")
                         }
                     }
                 }
             }
         }
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [pair.bg.opacity(0.12), pair.bg.opacity(0.05)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                )
+        )
     }
 }
 
 struct LogEntryRow: View {
     let entry: LogEntry
     let useKJ: Bool
-    let accentColor: Color
+    let mealContext: MealType
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(accentColor.opacity(0.3))
-                .frame(width: 5, height: 5)
+            FoodThumbnail(foodName: entry.foodName, mealContext: mealContext, size: 36)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.foodName)
-                    .font(.subheadline)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textPrimary)
                 Text(entry.servings == 1.0
                     ? "1 Portion"
                     : String(format: "%.1f Portionen", entry.servings)
                 )
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.appCaption)
+                .foregroundStyle(Color.textTertiary)
             }
 
             Spacer()
 
             Text(NutritionCalculator.formatCalories(entry.calories, useKJ: useKJ))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
+                .font(.appNumericSm)
+                .foregroundStyle(Color.textSecondary)
                 .contentTransition(.numericText())
         }
         .padding(.horizontal, 14)
