@@ -15,9 +15,9 @@ struct DateNavigationRow: View {
             Button(action: onPrevious) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.primary.opacity(0.45))
+                    .foregroundStyle(Color.textPrimary.opacity(0.45))
                     .frame(width: 38, height: 38)
-                    .background(Color.primary.opacity(0.07))
+                    .background(Color.bgTertiary)
                     .clipShape(Circle())
             }
 
@@ -26,11 +26,11 @@ struct DateNavigationRow: View {
             Button(action: onToday) {
                 VStack(spacing: 2) {
                     Text(date, format: .dateTime.weekday(.wide))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textPrimary.opacity(0.55))
                     Text(date, format: .dateTime.day().month(.wide))
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(isToday ? .primary : Color(hex: "#FF9A00"))
+                        .font(.appHeadline)
+                        .foregroundStyle(isToday ? Color.textPrimary : Color.seaGlass)
                 }
             }
 
@@ -39,9 +39,9 @@ struct DateNavigationRow: View {
             Button(action: onNext) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.primary.opacity(isToday ? 0.15 : 0.45))
+                    .foregroundStyle(Color.textPrimary.opacity(isToday ? 0.15 : 0.45))
                     .frame(width: 38, height: 38)
-                    .background(Color.primary.opacity(isToday ? 0.03 : 0.07))
+                    .background(Color.bgTertiary.opacity(isToday ? 0.5 : 1.0))
                     .clipShape(Circle())
             }
             .disabled(isToday)
@@ -88,19 +88,14 @@ struct EmptyDayPrompt: View {
                     Image(systemName: "plus")
                         .font(.system(size: 13, weight: .bold))
                     Text("Erste Mahlzeit eintragen")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.appBody.weight(.semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 22)
                 .padding(.vertical, 12)
-                .background(
-                    LinearGradient(
-                        colors: [Color(hex: "#FF9A00"), Color(hex: "#FF6B00")],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
+                .background(Color.seaGlass)
                 .clipShape(Capsule())
-                .shadow(color: Color(hex: "#FF9A00").opacity(0.35), radius: 8, y: 4)
+                .shadow(color: Color.seaGlass.opacity(0.35), radius: 8, y: 4)
             }
             .opacity(appear ? 1 : 0)
             .offset(y: appear ? 0 : 12)
@@ -132,16 +127,16 @@ struct UndoDeleteToast: View {
                 .foregroundStyle(.secondary)
 
             Text("\"\(name)\" gelöscht")
-                .font(.subheadline)
-                .foregroundStyle(.primary)
+                .font(.appBody)
+                .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
 
             Spacer()
 
             Button(action: onUndo) {
                 Text("Rückgängig")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color(hex: "#FF9A00"))
+                    .font(.appBody.weight(.semibold))
+                    .foregroundStyle(Color.seaGlass)
             }
         }
         .padding(.horizontal, 16)
@@ -150,7 +145,7 @@ struct UndoDeleteToast: View {
         .overlay(
             GeometryReader { geo in
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                    .stroke(Color.themeBorder, lineWidth: 1)
             }
         )
         .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
@@ -252,6 +247,21 @@ struct HomeView: View {
         }
     }
 
+    /// Localized German label for the selected date: "Heute" / "Gestern" /
+    /// "Morgen" for nearby days; otherwise short weekday + day + month
+    /// (e.g. "Mi, 13. Mai").
+    private var headerDateString: String {
+        let cal = Calendar.current
+        let date = viewModel.selectedDate
+        if cal.isDateInToday(date) { return "Heute" }
+        if cal.isDateInYesterday(date) { return "Gestern" }
+        if cal.isDateInTomorrow(date) { return "Morgen" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "de_DE")
+        f.dateFormat = "EE, d. MMM"
+        return f.string(from: date)
+    }
+
     private func handleDelete(_ entry: LogEntry) {
         // Commit any previously pending delete immediately
         if let prev = pendingDeleteEntry, prev.id != entry.id {
@@ -295,8 +305,12 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    // ── Hero section: gradient backdrop + date nav + ring ──
-                    VStack(spacing: 10) {
+                    // ── Hero section ──
+                    // No gradient backdrop: the CalorieRingHero already carries
+                    // a seaGlass shadow that provides visual weight, so an
+                    // additional teal-tint background would double the brand
+                    // statement and feel cluttered.
+                    VStack(spacing: 14) {
                         DateNavigationRow(
                             date: viewModel.selectedDate,
                             isToday: viewModel.isToday(),
@@ -305,26 +319,29 @@ struct HomeView: View {
                             onToday: viewModel.goToToday
                         )
 
-                        DaySummaryHeader(
-                            entries: dayEntries,
-                            goal: currentSettings.dailyCalorieGoal,
-                            useKJ: currentSettings.useKilojoules
+                        VStack(spacing: 4) {
+                            Text("HEUTE")
+                                .font(.appPill).tracking(1.5)
+                                .foregroundStyle(Color.seaGlass)
+                            Text(headerDateString)
+                                .font(.appHero)
+                                .foregroundStyle(Color.textPrimary)
+                        }
+
+                        CalorieRingHero(
+                            calories: Int(viewModel.totalCalories(from: dayEntries)),
+                            goal: Int(currentSettings.dailyCalorieGoal)
+                        )
+
+                        MacroStatStrip(
+                            proteinG: Int(viewModel.totalProtein(from: dayEntries)),
+                            carbsG:   Int(viewModel.totalCarbs(from: dayEntries)),
+                            fatG:     Int(viewModel.totalFat(from: dayEntries))
                         )
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 4)
-                    .background(
-                        LinearGradient(
-                            colors: [
-                                Color(hex: "#FF9A00").opacity(0.09),
-                                Color(hex: "#FF9A00").opacity(0.03),
-                                Color(.systemBackground).opacity(0)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+                    .padding(.bottom, 8)
 
                     // ── Content cards ──
                     VStack(spacing: 12) {
