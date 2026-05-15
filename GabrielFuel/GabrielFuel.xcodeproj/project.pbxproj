@@ -82,6 +82,8 @@
 		AAA044AAAAAAAAAAAAAAAAAA /* MacroStatStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB044BBBBBBBBBBBBBBBBBB /* MacroStatStrip.swift */; };
 		AAA045AAAAAAAAAAAAAAAAAA /* LetterTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB045BBBBBBBBBBBBBBBBBB /* LetterTile.swift */; };
 		AAA046AAAAAAAAAAAAAAAAAA /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB046BBBBBBBBBBBBBBBBBB /* PrimaryButton.swift */; };
+		AAA047AAAAAAAAAAAAAAAAAA /* AddFoodActionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB047BBBBBBBBBBBBBBBBBB /* AddFoodActionSheet.swift */; };
+		AAA048AAAAAAAAAAAAAAAAAA /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB048BBBBBBBBBBBBBBBBBB /* CustomTabBar.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */; };
@@ -181,6 +183,8 @@
 		BBB044BBBBBBBBBBBBBBBBBB /* MacroStatStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroStatStrip.swift; sourceTree = "<group>"; };
 		BBB045BBBBBBBBBBBBBBBBBB /* LetterTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterTile.swift; sourceTree = "<group>"; };
 		BBB046BBBBBBBBBBBBBBBBBB /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
+		BBB047BBBBBBBBBBBBBBBBBB /* AddFoodActionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodActionSheet.swift; sourceTree = "<group>"; };
+		BBB048BBBBBBBBBBBBBBBBBB /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
 		CD373629CD8447ADAB00A1C0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
@@ -343,6 +347,7 @@
 		A5D8CA6A05C941BA89266A2B /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				EEE001EEEEEEEEEEEEEEEEEE /* Components */,
 				C03BD487032546BF8EE997D3 /* Home */,
 				AE9E594B382648C3939FB1E6 /* Stats */,
 				F7A23BF1F0DC46418AA506E0 /* Scanner */,
@@ -351,6 +356,15 @@
 				9F1A2B3C4D5E6F7890ABCDEF /* Onboarding */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		EEE001EEEEEEEEEEEEEEEEEE /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				BBB047BBBBBBBBBBBBBBBBBB /* AddFoodActionSheet.swift */,
+				BBB048BBBBBBBBBBBBBBBBBB /* CustomTabBar.swift */,
+			);
+			path = Components;
 			sourceTree = "<group>";
 		};
 		A927B0FD3CA506CD8DFC5573 /* GabrielFuelTests */ = {
@@ -633,6 +647,8 @@
 				AAA044AAAAAAAAAAAAAAAAAA /* MacroStatStrip.swift in Sources */,
 				AAA045AAAAAAAAAAAAAAAAAA /* LetterTile.swift in Sources */,
 				AAA046AAAAAAAAAAAAAAAAAA /* PrimaryButton.swift in Sources */,
+				AAA047AAAAAAAAAAAAAAAAAA /* AddFoodActionSheet.swift in Sources */,
+				AAA048AAAAAAAAAAAAAAAAAA /* CustomTabBar.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

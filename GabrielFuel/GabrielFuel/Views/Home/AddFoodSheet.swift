@@ -11,11 +11,12 @@ enum AddFoodTab: String, CaseIterable {
 struct AddFoodSheet: View {
     let mealType: MealType
     let date: Date
+    let initialTab: AddFoodTab
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query private var allFoodItems: [FoodItem]
     @State private var viewModel = FoodDatabaseViewModel()
-    @State private var activeTab: AddFoodTab = .search
+    @State private var activeTab: AddFoodTab
     @State private var showNewFoodItem = false
     @State private var newFoodInitialName = ""
     @State private var selectedProduct: OFFProduct?
@@ -23,6 +24,13 @@ struct AddFoodSheet: View {
     @State private var showPortionPicker = false
     @State private var showScanNotFound = false
     @EnvironmentObject private var networkMonitor: NetworkMonitor
+
+    init(mealType: MealType, date: Date, initialTab: AddFoodTab = .search) {
+        self.mealType = mealType
+        self.date = date
+        self.initialTab = initialTab
+        self._activeTab = State(initialValue: initialTab)
+    }
 
     var body: some View {
         NavigationStack {
