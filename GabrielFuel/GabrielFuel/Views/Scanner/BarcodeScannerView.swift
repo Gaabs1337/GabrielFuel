@@ -30,7 +30,7 @@ struct BarcodeScannerView: View {
                     Spacer()
                     Button(action: toggleTorch) {
                         Image(systemName: torchOn ? "bolt.fill" : "bolt.slash.fill")
-                            .font(.title2)
+                            .font(.system(size: 22, weight: .semibold))
                             .padding(12)
                             .background(.ultraThinMaterial)
                             .clipShape(Circle())
