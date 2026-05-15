@@ -66,13 +66,7 @@ struct AdaptiveOnboardingTier2View: View {
     private func ctaButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.appHeadline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(Color.seaGlass)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+                .primaryCTAStyle()
         }
         .buttonStyle(.plain)
     }
@@ -86,7 +80,7 @@ struct AdaptiveOnboardingTier2View: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             }
-            Section("Über dich") {
+            Section {
                 Picker("Geschlecht", selection: $sex) {
                     Text("Männlich").tag(Sex.male)
                     Text("Weiblich").tag(Sex.female)
@@ -128,6 +122,10 @@ struct AdaptiveOnboardingTier2View: View {
                     .font(.appTitle)
                     .foregroundStyle(Color.textPrimary)
                     .multilineTextAlignment(.center)
+                Text("Schritt 2 von 3")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+                    .padding(.top, 4)
             }
             .padding(.top, 8)
 

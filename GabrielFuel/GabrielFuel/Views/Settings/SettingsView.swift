@@ -43,7 +43,7 @@ struct SettingsView: View {
                 Section("Tagesziel") {
                     Button(action: { showGoalSheet = true }) {
                         HStack(spacing: 12) {
-                            settingsTile(systemImage: "scalemass.fill", tint: .seaGlass)
+                            LetterTile(systemImage: "scalemass.fill", tint: .seaGlass)
                             VStack(alignment: .leading, spacing: 2) {
                                 if currentSettings.adaptiveModeEnabled {
                                     Text("Kalorienziel").font(.appHeadline).foregroundStyle(Color.textPrimary)
@@ -83,7 +83,7 @@ struct SettingsView: View {
 
                 Section("Einheit") {
                     HStack(spacing: 12) {
-                        settingsTile(systemImage: "flame.fill", tint: .seaGlass)
+                        LetterTile(systemImage: "flame.fill", tint: .seaGlass)
                         Toggle("Kilojoule anzeigen", isOn: Binding(
                             get: { currentSettings.useKilojoules },
                             set: { currentSettings.useKilojoules = $0 }
@@ -95,7 +95,7 @@ struct SettingsView: View {
                 if healthKitService.isAvailable {
                     Section("Apple Health") {
                         HStack(spacing: 12) {
-                            settingsTile(systemImage: "heart.fill", tint: .healthKitRed)
+                            LetterTile(systemImage: "heart.fill", tint: .healthKitRed)
                             Toggle("Apple Health Sync", isOn: Binding(
                                 get: { currentSettings.healthKitSyncEnabled },
                                 set: { newValue in
@@ -134,7 +134,7 @@ struct SettingsView: View {
                         NotificationSettingsView(settings: currentSettings)
                     } label: {
                         HStack(spacing: 12) {
-                            settingsTile(systemImage: "bell.fill", tint: .seaGlass)
+                            LetterTile(systemImage: "bell.fill", tint: .seaGlass)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Erinnerungen").font(.appHeadline).foregroundStyle(Color.textPrimary)
                                 if currentSettings.wantsLoggingReminder {
@@ -158,7 +158,7 @@ struct SettingsView: View {
                         preview: SharePreview("Mahlzeiten Export")
                     ) {
                         HStack(spacing: 12) {
-                            settingsTile(systemImage: "square.and.arrow.up", tint: .seaGlass)
+                            LetterTile(systemImage: "square.and.arrow.up", tint: .seaGlass)
                             Text("Mahlzeiten als CSV exportieren")
                                 .font(.appHeadline)
                                 .foregroundStyle(Color.textPrimary)
@@ -170,7 +170,7 @@ struct SettingsView: View {
                         preview: SharePreview("Gewicht Export")
                     ) {
                         HStack(spacing: 12) {
-                            settingsTile(systemImage: "square.and.arrow.up", tint: .seaGlass)
+                            LetterTile(systemImage: "square.and.arrow.up", tint: .seaGlass)
                             Text("Gewicht als CSV exportieren")
                                 .font(.appHeadline)
                                 .foregroundStyle(Color.textPrimary)
@@ -214,25 +214,6 @@ struct SettingsView: View {
         }
     }
 
-    /// Letter-Tile leading icon for settings rows (GabrielLift pattern).
-    /// Gradient-filled rounded square with bold glyph in tint colour.
-    private func settingsTile(systemImage: String, tint: Color, size: CGFloat = 32) -> some View {
-        ZStack {
-            LinearGradient(
-                colors: [tint.opacity(0.20), tint.opacity(0.10)],
-                startPoint: .top, endPoint: .bottom
-            )
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
-            Image(systemName: systemImage)
-                .font(.system(size: size * 0.55, weight: .heavy))
-                .foregroundStyle(tint)
-        }
-        .frame(width: size, height: size)
-        .overlay(
-            RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
-        )
-    }
 }
 
 struct OptionalGoalRow: View {

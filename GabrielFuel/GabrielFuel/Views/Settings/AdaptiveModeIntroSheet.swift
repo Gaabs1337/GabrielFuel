@@ -82,13 +82,7 @@ struct AdaptiveModeIntroSheet: View {
                     }
                 } label: {
                     Text("Weiter zum Setup")
-                        .font(.appHeadline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.seaGlass)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+                        .primaryCTAStyle()
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)

@@ -72,13 +72,7 @@ struct OnboardingFlow: View {
                     }
                     Button(action: nextOrComplete) {
                         Text(pageIndex == totalPages - 1 ? "Los geht's" : "Weiter")
-                            .font(.appHeadline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Color.seaGlass)
-                            .foregroundStyle(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+                            .primaryCTAStyle()
                     }
                     .buttonStyle(.plain)
                 }
@@ -93,21 +87,7 @@ struct OnboardingFlow: View {
     private var welcomePage: some View {
         VStack(spacing: 24) {
             // Letter-tile style hero glyph using seaGlass instead of orange.
-            ZStack {
-                LinearGradient(
-                    colors: [Color.seaGlass.opacity(0.20), Color.seaGlass.opacity(0.10)],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                Image(systemName: "fork.knife.circle.fill")
-                    .font(.system(size: 64, weight: .heavy))
-                    .foregroundStyle(Color.seaGlass)
-            }
-            .frame(width: 112, height: 112)
-            .overlay(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
-            )
+            LetterTile(systemImage: "fork.knife.circle.fill", tint: .seaGlass, size: 112)
 
             VStack(spacing: 8) {
                 Text("WILLKOMMEN")
@@ -236,13 +216,7 @@ struct OnboardingFlow: View {
                     Task { await requestHealthKit() }
                 } label: {
                     Text("Apple Health-Zugriff erlauben")
-                        .font(.appHeadline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.seaGlass)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+                        .primaryCTAStyle()
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 24)
@@ -304,13 +278,7 @@ struct OnboardingFlow: View {
                     Task { await requestPush() }
                 } label: {
                     Text("Erinnerungen erlauben")
-                        .font(.appHeadline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.seaGlass)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+                        .primaryCTAStyle()
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 24)
@@ -369,21 +337,7 @@ struct OnboardingFlow: View {
     private func bulletRow(icon: String, color: Color, title: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
             // Letter-tile glyph for parity with the rest of the app
-            ZStack {
-                LinearGradient(
-                    colors: [color.opacity(0.20), color.opacity(0.10)],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .heavy))
-                    .foregroundStyle(color)
-            }
-            .frame(width: 32, height: 32)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
-            )
+            LetterTile(systemImage: icon, tint: color)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.appHeadline).foregroundStyle(Color.textPrimary)
