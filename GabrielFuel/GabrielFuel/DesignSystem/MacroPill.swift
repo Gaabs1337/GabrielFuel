@@ -17,7 +17,7 @@ struct MacroPill: View {
     var body: some View {
         let pair = macro.pair
         HStack(spacing: 6) {
-            Text(macro.label.uppercased())
+            Text(macro.shortLabel.uppercased())
                 .font(.appPill).tracking(compact ? 0.4 : 0.6)
             if let value {
                 Text(value).font(.appNumericSm)

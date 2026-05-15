@@ -31,7 +31,7 @@ struct MacroStatStrip: View {
                 .font(.appNumericLg)
                 .foregroundStyle(macro.pair.fg)
                 .contentTransition(.numericText())
-            Text(macro.label.uppercased())
+            Text(macro.shortLabel.uppercased())
                 .font(.appPill).tracking(0.6)
                 .foregroundStyle(Color.textTertiary)
         }

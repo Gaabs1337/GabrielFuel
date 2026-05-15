@@ -8,7 +8,18 @@ enum Macro: String, CaseIterable {
     case carbs
     case fat
 
+    /// Full display label, used wherever space allows (MacroBarView arcs, edit sheets, detail).
     var label: String {
+        switch self {
+        case .protein: return "Protein"
+        case .carbs:   return "Kohlenhydrate"
+        case .fat:     return "Fett"
+        }
+    }
+
+    /// Compact label for tight contexts (MacroStatStrip cells, MacroPill chips).
+    /// "Carbs" is widely understood in German fitness UX and fits tighter rows.
+    var shortLabel: String {
         switch self {
         case .protein: return "Protein"
         case .carbs:   return "Carbs"
