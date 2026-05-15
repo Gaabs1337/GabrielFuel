@@ -161,3 +161,51 @@ final class FoodThumbnailInitialTests: XCTestCase {
         XCTAssertEqual(FoodThumbnail.smartInitial(for: "Banana Bread"), "BB")
     }
 }
+
+// MARK: - MealType.suggestedForCurrentTime
+
+final class MealTypeTimeTests: XCTestCase {
+    private func date(hour: Int) -> Date {
+        var components = DateComponents()
+        components.year = 2025
+        components.month = 5
+        components.day = 13
+        components.hour = hour
+        components.minute = 0
+        return Calendar.current.date(from: components)!
+    }
+
+    func test_breakfast_for_hours_0_through_10() {
+        for h in 0...10 {
+            XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .breakfast, "hour \(h) should be breakfast")
+        }
+    }
+
+    func test_lunch_for_hours_11_through_14() {
+        for h in 11...14 {
+            XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .lunch, "hour \(h) should be lunch")
+        }
+    }
+
+    func test_snack_for_hours_15_through_17() {
+        for h in 15...17 {
+            XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .snack, "hour \(h) should be snack")
+        }
+    }
+
+    func test_dinner_for_hours_18_through_23() {
+        for h in 18...23 {
+            XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .dinner, "hour \(h) should be dinner")
+        }
+    }
+
+    func test_boundary_transitions() {
+        // Spot-checks at the exact boundaries for clarity
+        XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: 10)), .breakfast)
+        XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: 11)), .lunch)
+        XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: 14)), .lunch)
+        XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: 15)), .snack)
+        XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: 17)), .snack)
+        XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: 18)), .dinner)
+    }
+}

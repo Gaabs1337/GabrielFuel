@@ -46,6 +46,8 @@ struct CustomTabBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selectedTab == tag ? [.isButton, .isSelected] : .isButton)
     }
 
     private var centerButton: some View {
@@ -65,6 +67,7 @@ struct CustomTabBar: View {
             .offset(y: -12)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Lebensmittel hinzufügen")
     }
 }
 

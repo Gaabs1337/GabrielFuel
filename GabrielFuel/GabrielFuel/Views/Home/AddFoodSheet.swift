@@ -11,7 +11,6 @@ enum AddFoodTab: String, CaseIterable {
 struct AddFoodSheet: View {
     let mealType: MealType
     let date: Date
-    let initialTab: AddFoodTab
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query private var allFoodItems: [FoodItem]
@@ -28,7 +27,6 @@ struct AddFoodSheet: View {
     init(mealType: MealType, date: Date, initialTab: AddFoodTab = .search) {
         self.mealType = mealType
         self.date = date
-        self.initialTab = initialTab
         self._activeTab = State(initialValue: initialTab)
     }
 

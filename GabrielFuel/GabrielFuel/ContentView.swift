@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var selectedTab: Int = 0
     @State private var showAddSheet: Bool = false
     @State private var addPath: AddFoodPath? = nil
+    @State private var pendingPath: AddFoodPath? = nil
     @State private var presentingAddFoodSheet: Bool = false
     @State private var presentingTab: AddFoodTab = .search
     @State private var presentingMeal: MealType = .breakfast
@@ -52,22 +53,27 @@ struct ContentView: View {
             CustomTabBar(selectedTab: $selectedTab, showAddSheet: $showAddSheet)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .sheet(isPresented: $showAddSheet) {
+        .sheet(isPresented: $showAddSheet, onDismiss: {
+            // onDismiss fires AFTER the iOS dismiss animation completes, so
+            // chaining a new .sheet(isPresented:) flip here is safe — no
+            // timing constant needed.
+            guard let p = pendingPath else { return }
+            pendingPath = nil
+            presentingTab = mapPathToTab(p)
+            presentingMeal = MealType.suggestedForCurrentTime()
+            presentingAddFoodSheet = true
+        }) {
             AddFoodActionSheet(selectedPath: $addPath)
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
         .onChange(of: addPath) { _, newPath in
             guard let p = newPath else { return }
-            presentingTab = mapPathToTab(p)
-            presentingMeal = MealType.suggestedForCurrentTime()
+            // Queue the path; presenting logic runs in onDismiss above.
+            // pendingPath shields onDismiss from the addPath = nil reset.
+            pendingPath = p
             addPath = nil
-            // Defer presenting AddFoodSheet until AddFoodActionSheet has fully
-            // dismissed — iOS will swallow a sheet presentation that overlaps
-            // an in-flight dismissal.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                presentingAddFoodSheet = true
-            }
+            showAddSheet = false
         }
         .sheet(isPresented: $presentingAddFoodSheet) {
             AddFoodSheet(
