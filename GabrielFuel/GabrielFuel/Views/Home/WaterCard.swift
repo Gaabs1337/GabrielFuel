@@ -23,16 +23,16 @@ struct WaterCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "drop.fill")
-                .font(.title2)
+                .font(.appTitle)
                 .foregroundStyle(.blue)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Wasser").font(.subheadline.weight(.semibold))
+                    Text("Wasser").font(.appHeadline)
                     Spacer()
                     Text("\(todayMl) / \(goalMl) ml")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
                         .monospacedDigit()
                 }
                 ProgressView(value: progress)
@@ -51,8 +51,14 @@ struct WaterCard: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.bgSecondary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                )
+        )
         .sheet(isPresented: $showAdd) {
             AddWaterSheet(date: date)
         }

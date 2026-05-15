@@ -13,26 +13,32 @@ struct WorkoutSummaryCard: View {
         Button(action: { showDetail = true }) {
             HStack(spacing: 12) {
                 Image(systemName: "figure.run.circle.fill")
-                    .font(.title2)
+                    .font(.appTitle)
                     .foregroundStyle(.green)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Heute trainiert").font(.subheadline.weight(.semibold))
+                    Text("Heute trainiert").font(.appHeadline)
                     Text(loaded ? statusText : "Lade...")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
                 }
                 Spacer()
                 Text("\(Int(summary.totalKcal)) kcal")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textSecondary)
                     .monospacedDigit()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.bgSecondary)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                    )
+            )
         }
         .buttonStyle(.plain)
         .task(id: date) { await refresh() }

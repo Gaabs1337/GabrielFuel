@@ -30,7 +30,7 @@ struct NewFoodItemView: View {
                     TextField("Name", text: $name)
                     HStack {
                         TextField("Kalorien", text: $caloriesText).keyboardType(.decimalPad)
-                        Text("kcal").foregroundStyle(.secondary)
+                        Text("kcal").foregroundStyle(Color.textSecondary)
                     }
                     HStack {
                         TextField("Portionsgröße", text: $servingSizeText).keyboardType(.decimalPad)
@@ -40,15 +40,15 @@ struct NewFoodItemView: View {
                 Section("Makros (optional)") {
                     HStack {
                         TextField("Protein", text: $proteinText).keyboardType(.decimalPad)
-                        Text("g").foregroundStyle(.secondary)
+                        Text("g").foregroundStyle(Color.textSecondary)
                     }
                     HStack {
                         TextField("Kohlenhydrate", text: $carbsText).keyboardType(.decimalPad)
-                        Text("g").foregroundStyle(.secondary)
+                        Text("g").foregroundStyle(Color.textSecondary)
                     }
                     HStack {
                         TextField("Fett", text: $fatText).keyboardType(.decimalPad)
-                        Text("g").foregroundStyle(.secondary)
+                        Text("g").foregroundStyle(Color.textSecondary)
                     }
                 }
             }

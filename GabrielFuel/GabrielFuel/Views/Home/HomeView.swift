@@ -59,25 +59,25 @@ struct EmptyDayPrompt: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Color.orange.opacity(0.06))
+                    .fill(Color.seaGlass.opacity(0.06))
                     .frame(width: 110, height: 110)
                 Circle()
-                    .fill(Color.orange.opacity(0.1))
+                    .fill(Color.seaGlassDim)
                     .frame(width: 80, height: 80)
                 Image(systemName: "fork.knife")
                     .font(.system(size: 32, weight: .light))
-                    .foregroundStyle(.orange.opacity(0.55))
+                    .foregroundStyle(Color.seaGlass.opacity(0.55))
             }
             .scaleEffect(appear ? 1 : 0.7)
             .opacity(appear ? 1 : 0)
 
             VStack(spacing: 6) {
                 Text("Noch nichts geloggt")
-                    .font(.headline)
-                    .foregroundStyle(.primary.opacity(0.7))
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary.opacity(0.7))
                 Text("Tippe auf den Button — oder direkt\nauf eine Mahlzeit weiter unten.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
                     .multilineTextAlignment(.center)
             }
             .opacity(appear ? 1 : 0)
@@ -102,8 +102,14 @@ struct EmptyDayPrompt: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.bgSecondary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                )
+        )
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.05)) {
                 appear = true
@@ -123,8 +129,8 @@ struct UndoDeleteToast: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "trash")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(.appBody.weight(.semibold))
+                .foregroundStyle(Color.textSecondary)
 
             Text("\"\(name)\" gelöscht")
                 .font(.appBody)
@@ -167,23 +173,23 @@ struct NoGoalBanner: View {
         Button(action: onTapSettings) {
             HStack(spacing: 10) {
                 Image(systemName: "target")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.orange)
+                    .font(.appBody.weight(.semibold))
+                    .foregroundStyle(Color.seaGlass)
                 Text("Kein Tagesziel gesetzt")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textPrimary)
                 Spacer()
                 Text("Einstellungen →")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.orange)
+                    .font(.appCaption.weight(.semibold))
+                    .foregroundStyle(Color.seaGlass)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
-            .background(Color.orange.opacity(0.1))
+            .background(Color.seaGlassDim)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.orange.opacity(0.2), lineWidth: 1)
+                    .stroke(Color.seaGlass.opacity(0.2), lineWidth: 1)
             )
         }
     }

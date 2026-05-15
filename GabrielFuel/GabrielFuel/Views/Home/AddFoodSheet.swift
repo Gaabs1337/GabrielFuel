@@ -134,9 +134,9 @@ struct SearchFoodView: View {
         List {
             if !isConnected {
                 Label("Offline – nur gespeicherte Lebensmittel", systemImage: "wifi.slash")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .listRowBackground(Color.orange.opacity(0.1))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.seaGlass)
+                    .listRowBackground(Color.seaGlassDim)
             }
 
             Section("Zuletzt verwendet") {
@@ -166,7 +166,7 @@ struct SearchFoodView: View {
                         if viewModel.isSearchingOFF {
                             ProgressView().frame(maxWidth: .infinity)
                         } else if let err = viewModel.offError {
-                            Text(err).foregroundStyle(.red).font(.caption)
+                            Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
                         } else {
                             ForEach(viewModel.offResults, id: \.offId) { product in
                                 OFFProductRow(product: product) { onSelectOFFProduct(product) }
@@ -197,17 +197,17 @@ struct FoodItemRow: View {
         Button(action: onTap) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).font(.subheadline)
+                    Text(item.name).font(.appBody)
                     Text("\(Int(item.caloriesPerServing)) kcal · \(Int(item.servingSize))\(item.servingUnit)")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.appCaption).foregroundStyle(Color.textSecondary)
                 }
                 Spacer()
                 if item.isFavorite {
-                    Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption)
+                    Image(systemName: "star.fill").foregroundStyle(Color.seaGlass).font(.appCaption)
                 }
             }
         }
-        .foregroundStyle(.primary)
+        .foregroundStyle(Color.textPrimary)
     }
 }
 
@@ -218,12 +218,12 @@ struct OFFProductRow: View {
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(product.name).font(.subheadline)
+                Text(product.name).font(.appBody)
                 Text("\(Int(product.caloriesPer100g)) kcal / 100g")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.appCaption).foregroundStyle(Color.textSecondary)
             }
         }
-        .foregroundStyle(.primary)
+        .foregroundStyle(Color.textPrimary)
     }
 }
 
@@ -251,7 +251,7 @@ struct QuickAddView: View {
                     .keyboardType(.numberPad)
                     .font(.system(size: 48, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
-                Text("kcal").font(.headline).foregroundStyle(.secondary)
+                Text("kcal").font(.appHeadline).foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity)
             }
             Button("Hinzufügen") {
@@ -301,15 +301,15 @@ struct PortionPickerView: View {
         NavigationStack {
             Form {
                 Section("Lebensmittel") {
-                    Text(foodItem.name).font(.headline)
+                    Text(foodItem.name).font(.appHeadline)
                     Text("\(Int(foodItem.caloriesPerServing)) kcal · \(Int(foodItem.servingSize))\(foodItem.servingUnit)")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
                 Section("Portionen") {
                     TextField("1", text: $servingsText).keyboardType(.decimalPad)
                 }
                 Section("Gesamt") {
-                    Text("\(Int(kcal)) kcal").font(.headline)
+                    Text("\(Int(kcal)) kcal").font(.appHeadline)
                 }
             }
             .navigationTitle("Portion wählen")
@@ -393,17 +393,17 @@ struct OFFPortionPickerView: View {
         NavigationStack {
             Form {
                 Section("Produkt") {
-                    Text(product.name).font(.headline)
+                    Text(product.name).font(.appHeadline)
                     if product.proteinPer100g == nil || product.carbsPer100g == nil || product.fatPer100g == nil {
                         Label("Nährwerte unvollständig", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange).font(.caption)
+                            .foregroundStyle(Color.warningRed).font(.appCaption)
                     }
                 }
                 Section("Menge (in Einheiten à \(product.servingSize ?? "100g"))") {
                     TextField("1", text: $servingsText).keyboardType(.decimalPad)
                 }
                 Section("Gesamt") {
-                    Text("\(Int(kcal)) kcal").font(.headline)
+                    Text("\(Int(kcal)) kcal").font(.appHeadline)
                 }
             }
             .navigationTitle("Portion wählen")

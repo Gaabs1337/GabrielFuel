@@ -16,21 +16,21 @@ struct WorkoutDetailSheet: View {
                         Text("Total verbrannt")
                         Spacer()
                         Text("\(Int(summary.totalKcal)) kcal")
-                            .font(.headline)
+                            .font(.appHeadline)
                             .monospacedDigit()
                     }
                     if summary.duplicateCount > 0 {
                         Text("\(summary.duplicateCount) Duplikat\(summary.duplicateCount == 1 ? "" : "e") zusammengeführt — wahrscheinlich gleiches Workout aus zwei Quellen.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
                     }
                 }
 
                 Section("Workouts heute") {
                     if summary.workouts.isEmpty {
                         Text("Keine Workouts heute. Apple Watch oder Tracking-Apps schreiben hier hinein.")
-                            .foregroundStyle(.secondary)
-                            .font(.subheadline)
+                            .foregroundStyle(Color.textSecondary)
+                            .font(.appBody)
                     } else {
                         ForEach(summary.workouts) { dw in
                             workoutRow(dw)
@@ -60,21 +60,21 @@ struct WorkoutDetailSheet: View {
             statusGlyph(dw.isUsedInTotal)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(dw.activityName).font(.subheadline.weight(.semibold))
-                    Text("(\(dw.sourceName))").font(.caption).foregroundStyle(.tertiary)
+                    Text(dw.activityName).font(.appHeadline)
+                    Text("(\(dw.sourceName))").font(.appCaption).foregroundStyle(Color.textTertiary)
                 }
                 Text("\(dw.durationMinutes) min · \(Int(dw.kcal)) kcal")
-                    .font(.caption)
-                    .foregroundStyle(dw.isUsedInTotal ? .secondary : .tertiary)
+                    .font(.appCaption)
+                    .foregroundStyle(dw.isUsedInTotal ? Color.textSecondary : Color.textTertiary)
             }
             Spacer()
             if !dw.isUsedInTotal {
                 Text("Duplikat")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(.appPill)
+                    .foregroundStyle(Color.textTertiary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Color.gray.opacity(0.15))
+                    .background(Color.themeBorder.opacity(0.5))
                     .clipShape(Capsule())
             }
         }
@@ -86,7 +86,7 @@ struct WorkoutDetailSheet: View {
         if used {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         } else {
-            Image(systemName: "circle.slash").foregroundStyle(.tertiary)
+            Image(systemName: "circle.slash").foregroundStyle(Color.textTertiary)
         }
     }
 }

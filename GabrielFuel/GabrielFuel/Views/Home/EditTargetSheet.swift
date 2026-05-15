@@ -19,18 +19,18 @@ struct EditTargetSheet: View {
         NavigationStack {
             Form {
                 Section("Vorgeschlagen") {
-                    Text("\(Int(suggested)) kcal").foregroundStyle(.secondary)
+                    Text("\(Int(suggested)) kcal").foregroundStyle(Color.textSecondary)
                 }
                 Section("Dein Ziel") {
                     HStack {
                         TextField("kcal", value: $entered, format: .number)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                        Text("kcal").foregroundStyle(.secondary)
+                        Text("kcal").foregroundStyle(Color.textSecondary)
                     }
                     Text("Wird auf 25 kcal-Schritte gerundet.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
             .navigationTitle("Ziel anpassen")

@@ -61,7 +61,7 @@ struct LogWorkoutSheet: View {
                         Text("Geschätzt")
                         Spacer()
                         Text("\(Int(estimatedKcal)) kcal")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
                     }
                     Toggle("Manuell anpassen", isOn: $useManualKcal)
@@ -70,12 +70,12 @@ struct LogWorkoutSheet: View {
                             TextField("kcal", value: $manualKcal, format: .number)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
-                            Text("kcal").foregroundStyle(.secondary)
+                            Text("kcal").foregroundStyle(Color.textSecondary)
                         }
                     }
                     Text("Schätzung basiert auf MET-Tabelle und deinem Gewicht (\(String(format: "%.0f", bodyweightKg)) kg). Ungenau ±20%, sieh's als Orientierung.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
                 }
             }
             .navigationTitle("Workout erfassen")

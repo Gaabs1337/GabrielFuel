@@ -32,7 +32,7 @@ struct EditLogEntrySheet: View {
                         HStack {
                             Text(foodName)
                             Spacer()
-                            Text("aus Datenbank").font(.caption).foregroundStyle(.tertiary)
+                            Text("aus Datenbank").font(.appCaption).foregroundStyle(Color.textTertiary)
                         }
                     } else {
                         TextField("Name", text: $foodName)
@@ -55,7 +55,7 @@ struct EditLogEntrySheet: View {
                         HStack {
                             Text("Kalorien")
                             Spacer()
-                            Text("\(Int(calories)) kcal").foregroundStyle(.secondary).monospacedDigit()
+                            Text("\(Int(calories)) kcal").foregroundStyle(Color.textSecondary).monospacedDigit()
                         }
                     }
                 } else {
@@ -65,16 +65,16 @@ struct EditLogEntrySheet: View {
                             TextField("kcal", value: $calories, format: .number)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
-                            Text("kcal").foregroundStyle(.secondary)
+                            Text("kcal").foregroundStyle(Color.textSecondary)
                         }
                     }
                 }
 
                 if protein != nil || carbs != nil || fat != nil {
                     Section("Makros") {
-                        macroRow("Protein", value: protein, color: Color(hex: "#4A90D9"))
-                        macroRow("Kohlenhydrate", value: carbs, color: Color(hex: "#F5A623"))
-                        macroRow("Fett", value: fat, color: Color(hex: "#D0021B"))
+                        macroRow(.protein, value: protein)
+                        macroRow(.carbs,   value: carbs)
+                        macroRow(.fat,     value: fat)
                     }
                 }
             }
@@ -106,13 +106,13 @@ struct EditLogEntrySheet: View {
     }
 
     @ViewBuilder
-    private func macroRow(_ label: String, value: Double?, color: Color) -> some View {
+    private func macroRow(_ macro: Macro, value: Double?) -> some View {
         if let v = value {
             HStack {
-                Circle().fill(color).frame(width: 8, height: 8)
-                Text(label)
+                Circle().fill(macro.pair.fg).frame(width: 8, height: 8)
+                Text(macro.label).foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text(String(format: "%.1f g", v)).foregroundStyle(.secondary).monospacedDigit()
+                Text(String(format: "%.1f g", v)).font(.appNumericSm).foregroundStyle(Color.textSecondary)
             }
         }
     }

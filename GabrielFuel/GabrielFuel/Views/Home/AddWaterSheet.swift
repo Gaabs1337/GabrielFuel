@@ -47,9 +47,9 @@ struct AddWaterSheet: View {
     private func quickButton(_ amount: Int, label: String) -> some View {
         Button(action: { add(amount: amount) }) {
             VStack(spacing: 4) {
-                Text("\(amount)").font(.title3.weight(.semibold)).monospacedDigit()
-                Text("ml").font(.caption2).foregroundStyle(.secondary)
-                Text(label).font(.caption).foregroundStyle(.tertiary)
+                Text("\(amount)").font(.appHeadline).monospacedDigit()
+                Text("ml").font(.appCaption).foregroundStyle(Color.textSecondary)
+                Text(label).font(.appCaption).foregroundStyle(Color.textTertiary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
