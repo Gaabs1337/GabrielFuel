@@ -7,9 +7,16 @@ struct FoodItemDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showDeleteConfirmation = false
 
-    /// Whether all three macros are present so we can render the MacroPill summary chips.
+    /// Whether at least one macro is set — drives the MacroPill chip row.
+    /// Nil macros render as "–" in the chip rather than "0g", so users don't
+    /// see false zeros for fields they never typed.
     private var hasMacros: Bool {
         item.proteinPerServing != nil || item.carbsPerServing != nil || item.fatPerServing != nil
+    }
+
+    private func macroChipValue(_ grams: Double?) -> String {
+        guard let g = grams else { return "–" }
+        return "\(Int(g))g"
     }
 
     var body: some View {
@@ -49,9 +56,9 @@ struct FoodItemDetailView: View {
 
                     if hasMacros {
                         HStack(spacing: 8) {
-                            MacroPill(macro: .protein, value: "\(Int(item.proteinPerServing ?? 0))g")
-                            MacroPill(macro: .carbs,   value: "\(Int(item.carbsPerServing ?? 0))g")
-                            MacroPill(macro: .fat,     value: "\(Int(item.fatPerServing ?? 0))g")
+                            MacroPill(macro: .protein, value: macroChipValue(item.proteinPerServing))
+                            MacroPill(macro: .carbs,   value: macroChipValue(item.carbsPerServing))
+                            MacroPill(macro: .fat,     value: macroChipValue(item.fatPerServing))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .listRowBackground(Color.clear)

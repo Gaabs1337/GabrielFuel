@@ -23,17 +23,19 @@ struct FoodDatabaseView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Hero header — overline + display title — replaces the system navigationTitle.
+                // Hero header — overline reflects the active segment, title stays stable.
                 VStack(spacing: 4) {
-                    Text("LEBENSMITTEL")
+                    Text(segment == .foods ? "LEBENSMITTEL" : "REZEPTE")
                         .font(.appPill).tracking(1.5)
                         .foregroundStyle(Color.seaGlass)
+                        .contentTransition(.opacity)
                     Text("Datenbank")
                         .font(.appHero)
                         .foregroundStyle(Color.textPrimary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
+                .animation(.easeInOut(duration: 0.2), value: segment)
 
                 // Segmented control (Lebensmittel / Rezepte) — Picker(.segmented) preserved for Stage 5.
                 Picker("Bereich", selection: $segment) {
@@ -234,7 +236,7 @@ struct FoodItemDatabaseRow: View {
             Spacer()
             Button(action: onToggleFavorite) {
                 Image(systemName: item.isFavorite ? "star.fill" : "star")
-                    .foregroundStyle(Color.seaGlass)
+                    .foregroundStyle(item.isFavorite ? Color.seaGlass : Color.textTertiary)
             }
             .buttonStyle(.plain)
         }
