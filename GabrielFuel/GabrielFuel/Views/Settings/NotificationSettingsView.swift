@@ -13,27 +13,61 @@ struct NotificationSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Hero header
+                Section {
+                    VStack(spacing: 4) {
+                        Text("ERINNERUNGEN")
+                            .font(.appPill).tracking(1.5)
+                            .foregroundStyle(Color.seaGlass)
+                        Text("Konfiguration")
+                            .font(.appTitle)
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+
                 if notificationStatus == .denied {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
                             Label("Benachrichtigungen blockiert", systemImage: "bell.slash.fill")
-                                .foregroundStyle(.orange)
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.warningRed)
                             Text("Du hast die Berechtigung in den iOS-Einstellungen abgelehnt. Aktiviere sie dort um Erinnerungen zu erhalten.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textSecondary)
                             Button("iOS-Einstellungen öffnen") {
                                 if let url = URL(string: UIApplication.openSettingsURLString) {
                                     UIApplication.shared.open(url)
                                 }
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.appCaption)
+                            .foregroundStyle(Color.seaGlass)
                         }
                     }
                 } else if notificationStatus == .notDetermined {
                     Section {
-                        Button("Benachrichtigungen erlauben") {
-                            Task { await requestPermission() }
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Wir senden dir nur zwei Erinnerungen: einen täglichen Log-Reminder und (optional) den Sonntag-Check-in. Keine Werbung, keine Push-Spam.")
+                                .font(.appBody)
+                                .foregroundStyle(Color.textSecondary)
+                            Button {
+                                Task { await requestPermission() }
+                            } label: {
+                                Text("Benachrichtigungen erlauben")
+                                    .font(.appHeadline)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(Color.seaGlass)
+                                    .foregroundStyle(.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+                            }
+                            .buttonStyle(.plain)
                         }
+                        .padding(.vertical, 4)
                     }
                 }
 
@@ -45,6 +79,7 @@ struct NotificationSettingsView: View {
                             applySchedule()
                         }
                     ))
+                    .font(.appHeadline)
                     .disabled(notificationStatus != .authorized)
 
                     if settings.wantsLoggingReminder {
@@ -70,16 +105,17 @@ struct NotificationSettingsView: View {
                             applySchedule()
                         }
                     ))
+                    .font(.appHeadline)
                     .disabled(notificationStatus != .authorized || !settings.adaptiveModeEnabled)
 
                     if !settings.adaptiveModeEnabled {
                         Text("Nur verfügbar wenn der adaptive Modus aktiv ist.")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
                     }
                 }
             }
-            .navigationTitle("Benachrichtigungen")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

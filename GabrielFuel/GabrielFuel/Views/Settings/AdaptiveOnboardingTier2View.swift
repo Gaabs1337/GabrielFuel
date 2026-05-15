@@ -32,7 +32,7 @@ struct AdaptiveOnboardingTier2View: View {
                 default: EmptyView()
                 }
             }
-            .navigationTitle("Adaptiver Modus")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -42,53 +42,118 @@ struct AdaptiveOnboardingTier2View: View {
         }
     }
 
+    // MARK: - Hero helpers
+
+    private func hero(_ overline: String, _ title: String, _ subtitle: String? = nil) -> some View {
+        VStack(spacing: 4) {
+            Text(overline)
+                .font(.appPill).tracking(1.5)
+                .foregroundStyle(Color.seaGlass)
+            Text(title)
+                .font(.appTitle)
+                .foregroundStyle(Color.textPrimary)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+                    .padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+    }
+
+    private func ctaButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.appHeadline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Color.seaGlass)
+                .foregroundStyle(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Steps
+
     private var demographicsView: some View {
         Form {
+            Section {
+                hero("ADAPTIVER MODUS", "Über dich", "Schritt 1 von 3")
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
             Section("Über dich") {
                 Picker("Geschlecht", selection: $sex) {
                     Text("Männlich").tag(Sex.male)
                     Text("Weiblich").tag(Sex.female)
                 }
                 Stepper(value: $birthYear, in: 1900...currentYear) {
-                    Text("Geburtsjahr: \(birthYear)").monospacedDigit()
+                    Text("Geburtsjahr: \(birthYear)")
+                        .font(.appHeadline)
+                        .monospacedDigit()
                 }
                 HStack {
                     Text("Größe")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textPrimary)
                     Spacer()
                     TextField("175", value: $heightCm, format: .number)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 80)
-                    Text("cm").foregroundStyle(.secondary)
+                    Text("cm")
+                        .font(.appBody)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
             Section {
-                Button("Weiter") { step = 1 }
-                    .frame(maxWidth: .infinity)
+                ctaButton("Weiter") { step = 1 }
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         }
     }
 
     private var healthKitPromptView: some View {
         VStack(spacing: 24) {
+            VStack(spacing: 4) {
+                Text("APPLE HEALTH")
+                    .font(.appPill).tracking(1.5)
+                    .foregroundStyle(Color.seaGlass)
+                Text("Verbessert die Genauigkeit")
+                    .font(.appTitle)
+                    .foregroundStyle(Color.textPrimary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.top, 8)
+
             Image(systemName: "heart.text.square.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.red)
-            Text("Apple Health verbessert die Genauigkeit")
-                .font(.title2.bold())
-                .multilineTextAlignment(.center)
+                .font(.system(size: 64, weight: .heavy))
+                .foregroundStyle(Color.healthKitRed)
+
             Text("Mit Apple Health-Zugriff kann ich deinen Energieumsatz präzise schätzen, statt zu raten. Auch wenn du den Adaptiv-Modus später wechselst, hilft es überall in der App.")
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
                 .padding(.horizontal)
+
             Spacer()
-            Button("Apple Health verbinden") {
-                Task { await connectHealthKit() }
+
+            VStack(spacing: 12) {
+                ctaButton("Apple Health verbinden") {
+                    Task { await connectHealthKit() }
+                }
+                Button("Ohne Apple Health fortfahren") {
+                    step = 2
+                }
+                .font(.appHeadline)
+                .foregroundStyle(Color.textSecondary)
             }
-            .buttonStyle(.borderedProminent)
-            Button("Ohne Apple Health fortfahren") {
-                step = 2
-            }
+            .padding(.horizontal)
             .padding(.bottom)
         }
         .padding()
@@ -96,6 +161,11 @@ struct AdaptiveOnboardingTier2View: View {
 
     private var goalView: some View {
         Form {
+            Section {
+                hero("ADAPTIVER MODUS", "Dein Ziel", "Schritt 3 von 3")
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
             Section("Modus") {
                 Picker("Ziel", selection: $mode) {
                     ForEach(GoalMode.allCases, id: \.self) { Text($0.displayName).tag($0) }
@@ -112,27 +182,34 @@ struct AdaptiveOnboardingTier2View: View {
             if mode != .maintain {
                 Section("Rate") {
                     HStack {
-                        Text(String(format: "%.2f kg/Woche", rate)).monospacedDigit()
+                        Text(String(format: "%.2f kg/Woche", rate))
+                            .font(.appNumericSm)
+                            .foregroundStyle(Color.textPrimary)
                     }
                     Slider(value: $rate, in: rateRange, step: 0.05)
+                        .tint(Color.seaGlass)
                 }
             }
             Section("Zielgewicht (optional)") {
                 Toggle("Zielgewicht festlegen", isOn: $hasTargetWeight)
+                    .font(.appHeadline)
                 if hasTargetWeight {
                     HStack {
                         TextField("75", value: $targetWeight, format: .number)
                             .keyboardType(.decimalPad)
-                        Text("kg").foregroundStyle(.secondary)
+                        Text("kg")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
                     }
                 }
             }
             Section {
-                Button("Aktivieren") {
+                ctaButton("Aktivieren") {
                     Task { await activate() }
                 }
-                .frame(maxWidth: .infinity)
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         }
     }
 

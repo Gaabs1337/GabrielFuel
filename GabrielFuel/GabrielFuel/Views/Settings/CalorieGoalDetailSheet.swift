@@ -37,6 +37,22 @@ struct CalorieGoalDetailSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Hero header
+                Section {
+                    VStack(spacing: 4) {
+                        Text("KALORIENZIEL")
+                            .font(.appPill).tracking(1.5)
+                            .foregroundStyle(Color.seaGlass)
+                        Text("Detail")
+                            .font(.appTitle)
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+
                 Section {
                     Picker("Modus", selection: Binding(
                         get: { settings.adaptiveModeEnabled ? "adaptive" : "static" },
@@ -68,7 +84,7 @@ struct CalorieGoalDetailSheet: View {
                     staticSection
                 }
             }
-            .navigationTitle("Kalorienziel")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -98,6 +114,8 @@ struct CalorieGoalDetailSheet: View {
         Section("Tagesziel") {
             HStack {
                 Text("Kalorien")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
                 Spacer()
                 TextField("2000", value: Binding(
                     get: { settings.dailyCalorieGoal },
@@ -106,7 +124,9 @@ struct CalorieGoalDetailSheet: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 80)
-                Text("kcal").foregroundStyle(.secondary)
+                Text("kcal")
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
             }
         }
     }
@@ -120,11 +140,14 @@ struct CalorieGoalDetailSheet: View {
             row("Zielgewicht", settings.targetWeightKg.map { String(format: "%.1f kg", $0) } ?? "—")
             HStack {
                 Text("TDEE-Quelle")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
                 Spacer()
                 Text(settings.tdeeSource?.displayName ?? "—")
-                    .foregroundStyle(.secondary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
                 Image(systemName: "info.circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.textSecondary)
             }
         }
         Section {
@@ -132,22 +155,31 @@ struct CalorieGoalDetailSheet: View {
             Button(action: { showAdjustmentHistory = true }) {
                 HStack {
                     Text("Anpassungsverlauf")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textPrimary)
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
-            .foregroundStyle(.primary)
+            .foregroundStyle(Color.textPrimary)
         }
         Section {
             Button("Setup neu starten") { showOnboarding = true }
+                .font(.appHeadline)
+                .foregroundStyle(Color.seaGlass)
         }
     }
 
     private func row(_ label: String, _ value: String) -> some View {
         HStack {
             Text(label)
+                .font(.appHeadline)
+                .foregroundStyle(Color.textPrimary)
             Spacer()
-            Text(value).foregroundStyle(.secondary)
+            Text(value)
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
         }
     }
 

@@ -25,6 +25,26 @@ struct AdaptiveOnboardingTier1View: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Hero
+                Section {
+                    VStack(spacing: 4) {
+                        Text("ADAPTIVER MODUS")
+                            .font(.appPill).tracking(1.5)
+                            .foregroundStyle(Color.seaGlass)
+                        Text("Setup")
+                            .font(.appTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("Basierend auf deinen letzten 14 Tagen.")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
+                            .padding(.top, 4)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+
                 Section("Modus") {
                     Picker("Ziel", selection: $mode) {
                         ForEach(GoalMode.allCases, id: \.self) { m in
@@ -45,36 +65,54 @@ struct AdaptiveOnboardingTier1View: View {
                     Section("Rate") {
                         HStack {
                             Text(String(format: "%.2f kg/Woche", rate))
-                                .monospacedDigit()
+                                .font(.appNumericSm)
+                                .foregroundStyle(Color.textPrimary)
                             Spacer()
                         }
                         Slider(value: $rate, in: rateRange, step: 0.05)
+                            .tint(Color.seaGlass)
                     }
                 }
 
                 Section("Zielgewicht (optional)") {
                     Toggle("Zielgewicht festlegen", isOn: $hasTargetWeight)
+                        .font(.appHeadline)
                     if hasTargetWeight {
                         HStack {
                             TextField("75", value: $targetWeight, format: .number)
                                 .keyboardType(.decimalPad)
-                            Text("kg").foregroundStyle(.secondary)
+                            Text("kg")
+                                .font(.appBody)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
                 }
             }
-            .navigationTitle("Adaptiver Modus")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Aktivieren") {
-                        activate()
-                        dismiss()
-                    }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    activate()
+                    dismiss()
+                } label: {
+                    Text("Aktivieren")
+                        .font(.appHeadline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Color.seaGlass)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .shadow(color: Color.seaGlass.opacity(0.25), radius: 14, y: 6)
                 }
+                .buttonStyle(.plain)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+                .background(.ultraThinMaterial)
             }
         }
     }
