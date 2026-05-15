@@ -14,14 +14,14 @@ struct CalorieChartView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Kalorien").font(.headline)
+            Text("Kalorien").font(.appHeadline).foregroundStyle(Color.textPrimary)
             HStack {
                 Text("\(Int(average)) kcal Ø")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.appBody).foregroundStyle(Color.textSecondary)
                 Spacer()
                 Text(String(format: "Ø %.0f%% %@ Ziel", abs(deviation), deviation < 0 ? "unter" : "über"))
-                    .font(.caption)
-                    .foregroundStyle(abs(deviation) > 10 ? .orange : .secondary)
+                    .font(.appCaption)
+                    .foregroundStyle(abs(deviation) > 10 ? Color.warningRed : Color.textSecondary)
             }
 
             Chart {
@@ -33,10 +33,10 @@ struct CalorieChartView: View {
                     .foregroundStyle(barColor(for: day.calories))
                 }
                 RuleMark(y: .value("Ziel", goal))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                    .foregroundStyle(.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .foregroundStyle(Color.seaGlass)
                     .annotation(position: .top, alignment: .leading) {
-                        Text("Ziel").font(.caption2).foregroundStyle(.secondary)
+                        Text("Ziel").font(.appCaption).foregroundStyle(Color.seaGlass)
                     }
             }
             .chartXAxis { AxisMarks(values: .stride(by: .day, count: stats.count > 14 ? 7 : 1)) {
@@ -45,14 +45,12 @@ struct CalorieChartView: View {
             .frame(height: 180)
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .premiumCard()
     }
 
     private func barColor(for kcal: Double) -> Color {
-        if kcal == 0 { return .gray.opacity(0.3) }
-        if kcal > goal { return .red }
-        if kcal > goal * 0.9 { return .orange }
-        return .orange.opacity(0.7)
+        if kcal == 0 { return Color.themeBorder }
+        if kcal > goal { return Color.warningRed }
+        return Macro.carbs.pair.fg
     }
 }

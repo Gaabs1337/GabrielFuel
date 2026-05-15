@@ -31,15 +31,15 @@ struct WeightChartView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Header row
             HStack(alignment: .center) {
-                Text("Gewicht").font(.headline)
+                Text("Gewicht").font(.appHeadline).foregroundStyle(Color.textPrimary)
                 Spacer()
                 if let d = delta {
                     deltaPill(d)
                 }
                 Button(action: onAddWeight) {
                     Image(systemName: "plus.circle.fill")
-                        .foregroundStyle(.orange)
-                        .font(.title3)
+                        .foregroundStyle(Color.seaGlass)
+                        .font(.appHeadline)
                 }
                 .padding(.leading, 8)
             }
@@ -57,7 +57,8 @@ struct WeightChartView: View {
             // Chart
             if entries.isEmpty {
                 Text("Noch keine Gewichtseinträge")
-                    .foregroundStyle(.secondary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 24)
             } else {
@@ -65,8 +66,7 @@ struct WeightChartView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .premiumCard()
     }
 
     // MARK: - Subviews
@@ -74,8 +74,8 @@ struct WeightChartView: View {
     @ViewBuilder
     private func weightStepper(entry: WeightEntry) -> some View {
         HStack(spacing: 0) {
-            // Minus
-            stepperButton(systemName: "minus", color: Color(hex: "#4A90D9")) {
+            // Minus — neutral seaGlass-tinted control
+            stepperButton(systemName: "minus", color: Color.seaGlass) {
                 adjustWeight(entry: entry, delta: -0.1)
             }
 
@@ -87,53 +87,54 @@ struct WeightChartView: View {
                     Text(String(format: "%.1f", entry.weight))
                         .font(.system(size: 44, weight: .bold, design: .rounded))
                         .monospacedDigit()
+                        .foregroundStyle(Color.textPrimary)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.15), value: entry.weight)
                     Text("kg")
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textSecondary)
                         .padding(.bottom, 4)
                 }
                 Label("heute", systemImage: "clock")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
                     .labelStyle(.titleAndIcon)
             }
 
             Spacer()
 
             // Plus
-            stepperButton(systemName: "plus", color: Color(hex: "#FF9A00")) {
+            stepperButton(systemName: "plus", color: Color.seaGlass) {
                 adjustWeight(entry: entry, delta: +0.1)
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 10)
-        .background(Color(.tertiarySystemBackground))
+        .background(Color.bgTertiary)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
     private var noEntryToday: some View {
         HStack {
             Image(systemName: "scalemass")
-                .foregroundStyle(.secondary)
-                .font(.title3)
+                .foregroundStyle(Color.textSecondary)
+                .font(.appHeadline)
             Text("Kein Eintrag für heute")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
             Spacer()
             Button(action: onAddWeight) {
                 Text("Eintragen")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.orange)
+                    .font(.appCaption.weight(.semibold))
+                    .foregroundStyle(Color.seaGlass)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Color.orange.opacity(0.12))
+                    .background(Color.seaGlassDim)
                     .clipShape(Capsule())
             }
         }
         .padding(12)
-        .background(Color(.tertiarySystemBackground))
+        .background(Color.bgTertiary)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
@@ -145,7 +146,7 @@ struct WeightChartView: View {
                     y: .value("kg", entry.weight),
                     series: .value("Serie", "Gewicht")
                 )
-                .foregroundStyle(Color(hex: "#FF9A00"))
+                .foregroundStyle(Color.textPrimary)
                 .interpolationMethod(.catmullRom)
 
                 AreaMark(
@@ -154,7 +155,7 @@ struct WeightChartView: View {
                 )
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "#FF9A00").opacity(0.2), .clear],
+                        colors: [Color.textPrimary.opacity(0.18), .clear],
                         startPoint: .top, endPoint: .bottom
                     )
                 )
@@ -164,18 +165,19 @@ struct WeightChartView: View {
                     x: .value("Datum", entry.date, unit: .day),
                     y: .value("kg", entry.weight)
                 )
-                .foregroundStyle(Color(hex: "#FF9A00"))
+                .foregroundStyle(Color.textPrimary)
                 .symbolSize(30)
             }
 
-            // Trend line
+            // Trend line — brand teal so the smoothed signal pops vs. the
+            // raw neutral series.
             ForEach(trendLine, id: \.date) { point in
                 LineMark(
                     x: .value("Datum", point.date, unit: .day),
                     y: .value("kg", point.weight),
                     series: .value("Serie", "Trend")
                 )
-                .foregroundStyle(Color.primary.opacity(0.2))
+                .foregroundStyle(Color.seaGlass)
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5]))
             }
         }
@@ -203,9 +205,10 @@ struct WeightChartView: View {
 
     private func deltaPill(_ d: Double) -> some View {
         let isLoss = d < 0
-        let color: Color = isLoss ? Color(hex: "#2CC59A") : Color(hex: "#FF4444")
+        // Weight loss = neutral seaGlass (goal-positive); gain = warningRed.
+        let color: Color = isLoss ? Color.seaGlass : Color.warningRed
         return Text(String(format: "%+.1f kg", d))
-            .font(.caption.weight(.semibold))
+            .font(.appCaption.weight(.semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)

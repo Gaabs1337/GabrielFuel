@@ -21,30 +21,30 @@ struct MacroTrendView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Makro-Trends").font(.headline)
+            Text("Makro-Trends").font(.appHeadline).foregroundStyle(Color.textPrimary)
             HStack(spacing: 12) {
-                macroLegend("Protein", color: Color(hex: "#4A90D9"))
-                macroLegend("Kohlenhydrate", color: Color(hex: "#F5A623"))
-                macroLegend("Fett", color: Color(hex: "#D0021B"))
+                macroLegend(Macro.protein.label, color: Macro.protein.pair.fg)
+                macroLegend(Macro.carbs.label, color: Macro.carbs.pair.fg)
+                macroLegend(Macro.fat.label, color: Macro.fat.pair.fg)
             }
 
             if let sel = selectedStats {
                 HStack(spacing: 16) {
                     Text(DateHelper.shortFormatted(sel.date))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.appCaption).foregroundStyle(Color.textSecondary)
                     Text("P: \(Int(sel.protein))g")
-                        .font(.caption).foregroundStyle(Color(hex: "#4A90D9"))
+                        .font(.appCaption).foregroundStyle(Macro.protein.pair.fg)
                     Text("KH: \(Int(sel.carbs))g")
-                        .font(.caption).foregroundStyle(Color(hex: "#F5A623"))
+                        .font(.appCaption).foregroundStyle(Macro.carbs.pair.fg)
                     Text("F: \(Int(sel.fat))g")
-                        .font(.caption).foregroundStyle(Color(hex: "#D0021B"))
+                        .font(.appCaption).foregroundStyle(Macro.fat.pair.fg)
                     Spacer()
                     Button { selectedDate = nil } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Color.textSecondary)
                     }
                 }
                 .padding(8)
-                .background(Color(.tertiarySystemBackground))
+                .background(Color.bgTertiary)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
@@ -55,40 +55,40 @@ struct MacroTrendView: View {
                         y: .value("g", proteinMA[i]),
                         series: .value("Serie", "Protein")
                     )
-                    .foregroundStyle(Color(hex: "#4A90D9"))
+                    .foregroundStyle(Macro.protein.pair.fg)
 
                     LineMark(
                         x: .value("Tag", day.date, unit: .day),
                         y: .value("g", carbsMA[i]),
                         series: .value("Serie", "Kohlenhydrate")
                     )
-                    .foregroundStyle(Color(hex: "#F5A623"))
+                    .foregroundStyle(Macro.carbs.pair.fg)
 
                     LineMark(
                         x: .value("Tag", day.date, unit: .day),
                         y: .value("g", fatMA[i]),
                         series: .value("Serie", "Fett")
                     )
-                    .foregroundStyle(Color(hex: "#D0021B"))
+                    .foregroundStyle(Macro.fat.pair.fg)
                 }
                 if let pg = proteinGoal {
                     RuleMark(y: .value("Protein-Ziel", pg))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                        .foregroundStyle(Color(hex: "#4A90D9").opacity(0.5))
+                        .foregroundStyle(Macro.protein.pair.fg.opacity(0.5))
                 }
                 if let cg = carbsGoal {
                     RuleMark(y: .value("Carbs-Ziel", cg))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                        .foregroundStyle(Color(hex: "#F5A623").opacity(0.5))
+                        .foregroundStyle(Macro.carbs.pair.fg.opacity(0.5))
                 }
                 if let fg = fatGoal {
                     RuleMark(y: .value("Fett-Ziel", fg))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                        .foregroundStyle(Color(hex: "#D0021B").opacity(0.5))
+                        .foregroundStyle(Macro.fat.pair.fg.opacity(0.5))
                 }
                 if let d = selectedDate {
                     RuleMark(x: .value("Tag", d, unit: .day))
-                        .foregroundStyle(.secondary.opacity(0.4))
+                        .foregroundStyle(Color.textSecondary.opacity(0.4))
                         .lineStyle(StrokeStyle(lineWidth: 1))
                 }
             }
@@ -97,14 +97,13 @@ struct MacroTrendView: View {
             .frame(height: 200)
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .premiumCard()
     }
 
     private func macroLegend(_ label: String, color: Color) -> some View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.appCaption).foregroundStyle(Color.textSecondary)
         }
     }
 }

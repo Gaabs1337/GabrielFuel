@@ -19,29 +19,48 @@ struct AddWeightSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Gewicht") {
-                    HStack {
-                        TextField("0.0", text: $weightText)
-                            .keyboardType(.decimalPad)
-                            .font(.system(size: 42, weight: .bold, design: .rounded))
-                            .multilineTextAlignment(.center)
-                        Text("kg").font(.title2).foregroundStyle(.secondary)
+            VStack(spacing: 0) {
+                // Hero header
+                VStack(spacing: 4) {
+                    Text("GEWICHT")
+                        .font(.appPill).tracking(1.5)
+                        .foregroundStyle(Color.seaGlass)
+                    Text("Neuer Eintrag")
+                        .font(.appTitle)
+                        .foregroundStyle(Color.textPrimary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+
+                Form {
+                    Section("Gewicht") {
+                        HStack {
+                            TextField("0.0", text: $weightText)
+                                .keyboardType(.decimalPad)
+                                .font(.system(size: 42, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.textPrimary)
+                                .multilineTextAlignment(.center)
+                            Text("kg")
+                                .font(.appTitle)
+                                .foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    Section("Datum") {
+                        DatePicker("Datum", selection: $date, displayedComponents: .date)
+                            .labelsHidden()
+                    }
+                    Section("Notiz (optional)") {
+                        TextField("z.B. nach dem Urlaub", text: $note)
+                            .font(.appBody)
                     }
                 }
-                Section("Datum") {
-                    DatePicker("Datum", selection: $date, displayedComponents: .date)
-                        .labelsHidden()
-                }
-                Section("Notiz (optional)") {
-                    TextField("z.B. nach dem Urlaub", text: $note)
-                }
             }
-            .navigationTitle("Gewicht eintragen")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }
+                        .foregroundStyle(Color.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Speichern") {
@@ -57,6 +76,8 @@ struct AddWeightSheet: View {
                         }
                         dismiss()
                     }
+                    .font(.appHeadline)
+                    .foregroundStyle(isValid ? Color.seaGlass : Color.textTertiary)
                     .disabled(!isValid)
                 }
             }

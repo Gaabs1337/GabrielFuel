@@ -18,11 +18,10 @@ struct TimeRangePickerView: View {
                     DatePicker("Bis", selection: $viewModel.customEnd, displayedComponents: .date)
                 }
                 .labelsHidden()
-                .font(.caption)
+                .font(.appCaption)
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .premiumCard()
     }
 }

@@ -22,13 +22,25 @@ struct StatsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    // Hero header — replaces the system .navigationTitle so the
+                    // page identity stays consistent with the rest of the app.
+                    VStack(spacing: 4) {
+                        Text("STATISTIKEN")
+                            .font(.appPill).tracking(1.5)
+                            .foregroundStyle(Color.seaGlass)
+                        Text("Verlauf")
+                            .font(.appHero)
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+
                     TimeRangePickerView(viewModel: viewModel)
 
                     if currentSettings.adaptiveModeEnabled {
                         AdjustmentHistoryView()
                             .padding()
-                            .background(Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .premiumCard()
                     }
 
                     CalorieChartView(
@@ -61,7 +73,8 @@ struct StatsView: View {
                 .padding(.horizontal)
                 .padding(.bottom, 16)
             }
-            .navigationTitle("Statistiken")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("")
             .sheet(isPresented: $showAddWeight) {
                 AddWeightSheet()
             }

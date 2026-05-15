@@ -9,32 +9,41 @@ struct AllAdjustmentsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if checkins.isEmpty {
-                    Text("Noch keine Check-ins.").foregroundStyle(.secondary)
-                } else {
-                    ForEach(checkins) { c in
-                        DisclosureGroup {
-                            DetailRows(checkin: c)
-                        } label: {
-                            CheckinSummaryRow(checkin: c)
+            ScrollView {
+                VStack(spacing: 12) {
+                    if checkins.isEmpty {
+                        Text("Noch keine Check-ins.")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding()
+                            .premiumCard()
+                    } else {
+                        ForEach(checkins) { c in
+                            CheckinCard(checkin: c)
                         }
                     }
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 12)
             }
+            .background(Color.bgPrimary)
             .navigationTitle("Anpassungsverlauf")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fertig") { dismiss() }
+                        .foregroundStyle(Color.seaGlass)
                 }
             }
         }
     }
 }
 
-private struct CheckinSummaryRow: View {
+private struct CheckinCard: View {
     let checkin: WeeklyCheckin
+    @State private var expanded = false
+
     private var dateString: String {
         let f = DateFormatter()
         f.dateFormat = "dd.MM.yyyy"
@@ -42,11 +51,31 @@ private struct CheckinSummaryRow: View {
     }
 
     var body: some View {
-        HStack {
-            Text(dateString).font(.subheadline).monospacedDigit()
-            Spacer()
-            statusText
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+            } label: {
+                HStack {
+                    Text(dateString)
+                        .font(.appHeadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.textPrimary)
+                    Spacer()
+                    statusText
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+            .buttonStyle(.plain)
+
+            if expanded {
+                DetailRows(checkin: checkin)
+                    .padding(.top, 4)
+            }
         }
+        .padding()
+        .premiumCard()
     }
 
     @ViewBuilder
@@ -54,19 +83,33 @@ private struct CheckinSummaryRow: View {
         switch checkin.status {
         case .applied:
             if let applied = checkin.appliedTarget {
-                Text("\(Int(checkin.oldTarget)) → \(Int(applied)) ✓")
-                    .foregroundStyle(.green)
-                    .monospacedDigit()
+                HStack(spacing: 4) {
+                    Text("\(Int(checkin.oldTarget)) → \(Int(applied))")
+                        .font(.appBody)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.textPrimary)
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.seaGlassDim)
+                .clipShape(Capsule())
             }
         case .edited:
             if let applied = checkin.appliedTarget {
                 Text("\(Int(checkin.oldTarget)) → \(Int(applied)) ✎")
-                    .foregroundStyle(.orange)
+                    .font(.appBody)
+                    .foregroundStyle(Color.seaGlass.opacity(0.85))
                     .monospacedDigit()
             }
-        case .skipped: Text("Übersprungen").foregroundStyle(.secondary)
-        case .ignored: Text("Ignoriert").foregroundStyle(.secondary)
-        case .insufficientData: Text("Unzulänglich").foregroundStyle(.yellow)
+        case .skipped:
+            Text("Übersprungen").font(.appBody).foregroundStyle(Color.textSecondary)
+        case .ignored:
+            Text("Ignoriert").font(.appBody).foregroundStyle(Color.textSecondary)
+        case .insufficientData:
+            Text("Unzulänglich").font(.appBody).foregroundStyle(Color.warningRed)
         }
     }
 }
@@ -92,15 +135,14 @@ private struct DetailRows: View {
             row("Wiegungen 7T", "\(checkin.weighingsCount7d)")
             row("Log-Tage 7T", "\(checkin.logDaysCount7d)")
         }
-        .padding(.leading)
-        .font(.caption)
+        .font(.appCaption)
     }
 
     private func row(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).foregroundStyle(.secondary)
+            Text(label).foregroundStyle(Color.textSecondary)
             Spacer()
-            Text(value).monospacedDigit()
+            Text(value).monospacedDigit().foregroundStyle(Color.textPrimary)
         }
     }
 

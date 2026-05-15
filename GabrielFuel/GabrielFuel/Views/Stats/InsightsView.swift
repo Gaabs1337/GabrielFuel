@@ -23,7 +23,7 @@ struct InsightsView: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Insights").font(.headline)
+                Text("Insights").font(.appHeadline).foregroundStyle(Color.textPrimary)
                 Spacer()
             }
 
@@ -64,8 +64,7 @@ struct InsightsView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .premiumCard()
     }
 }
 
@@ -77,7 +76,7 @@ struct StreakCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(streak > 0 ? "🔥" : "💤")
-                .font(.title2)
+                .font(.appTitle)
 
             Spacer()
 
@@ -87,7 +86,7 @@ struct StreakCard: View {
                 .foregroundStyle(.white)
 
             Text(streak == 1 ? "Tag Streak" : "Tage Streak")
-                .font(.caption)
+                .font(.appCaption)
                 .foregroundStyle(.white.opacity(0.8))
         }
         .padding(14)
@@ -95,11 +94,11 @@ struct StreakCard: View {
         .background(
             streak > 0
                 ? LinearGradient(
-                    colors: [Color(hex: "#FF6B00"), Color(hex: "#FFAA00")],
+                    colors: [Color.seaGlass, Color.seaGlass.opacity(0.7)],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                   )
                 : LinearGradient(
-                    colors: [Color.gray.opacity(0.3), Color.gray.opacity(0.2)],
+                    colors: [Color.themeBorder.opacity(0.6), Color.themeBorder.opacity(0.4)],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                   )
         )
@@ -112,17 +111,20 @@ struct StreakCard: View {
 struct ConsistencyCard: View {
     let consistency: Double
 
+    // Konsistenz ring uses brand teal as a neutral stats indicator (not a
+    // HealthKit surface, so seaGlass is the right token here). Saturation
+    // varies with score so glance-readability tracks behaviour.
     private var color: Color {
-        consistency >= 70 ? Color(hex: "#2CC59A")
-            : consistency >= 40 ? Color(hex: "#F5A623")
-            : Color(hex: "#FF4444")
+        consistency >= 70 ? Color.seaGlass
+            : consistency >= 40 ? Color.seaGlass.opacity(0.7)
+            : Color.warningRed
     }
 
     var body: some View {
         VStack(spacing: 6) {
             Text("Konsistenz")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.appCaption)
+                .foregroundStyle(Color.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Spacer()
@@ -147,12 +149,12 @@ struct ConsistencyCard: View {
             Spacer()
 
             Text("±10% vom Ziel")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .font(.appCaption)
+                .foregroundStyle(Color.textSecondary)
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.tertiarySystemBackground))
+        .background(Color.bgTertiary)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
@@ -166,7 +168,7 @@ struct DayHighlightCard: View {
     let goal: Double
     let isGood: Bool
 
-    private var color: Color { isGood ? Color(hex: "#2CC59A") : Color(hex: "#F5A623") }
+    private var color: Color { isGood ? Color.seaGlass : Color.warningRed }
     private var icon: String { isGood ? "star.fill" : "exclamationmark.triangle.fill" }
     private var deviation: Double { goal > 0 ? (calories - goal) / goal * 100 : 0 }
 
@@ -174,27 +176,28 @@ struct DayHighlightCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.caption.weight(.semibold))
+                    .font(.appCaption.weight(.semibold))
                     .foregroundStyle(color)
                 Text(title)
-                    .font(.caption.weight(.semibold))
+                    .font(.appCaption.weight(.semibold))
                     .foregroundStyle(color)
                 Spacer()
             }
 
             Text(DateHelper.shortFormatted(date))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .font(.appCaption)
+                .foregroundStyle(Color.textSecondary)
 
             Spacer()
 
             Text("\(Int(calories)) kcal")
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .monospacedDigit()
+                .foregroundStyle(Color.textPrimary)
 
             if goal > 0 {
                 Text(String(format: "%+.0f%%", deviation))
-                    .font(.caption2.weight(.semibold))
+                    .font(.appCaption.weight(.semibold))
                     .foregroundStyle(color.opacity(0.9))
             }
         }
@@ -220,15 +223,16 @@ struct WeekdayHeatmapCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Wochentag-Muster")
-                .font(.subheadline.weight(.semibold))
+                .font(.appHeadline)
+                .foregroundStyle(Color.textPrimary)
 
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(averages, id: \.0) { day, avg in
                     VStack(spacing: 5) {
                         if avg > 0 {
                             Text("\(Int(avg / 1000 >= 1 ? avg / 1000 : avg))\(avg / 1000 >= 1 ? "k" : "")")
-                                .font(.system(size: 8, weight: .medium))
-                                .foregroundStyle(.secondary)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textSecondary)
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -239,8 +243,8 @@ struct WeekdayHeatmapCard: View {
                             .animation(.easeInOut(duration: 0.4), value: avg)
 
                         Text(day)
-                            .font(.system(size: 9, weight: .medium))
-                            .foregroundStyle(.secondary)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -248,14 +252,14 @@ struct WeekdayHeatmapCard: View {
             .frame(height: 90)
         }
         .padding(14)
-        .background(Color(.tertiarySystemBackground))
+        .background(Color.bgTertiary)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
     private func barGradient(_ avg: Double) -> LinearGradient {
         let color: Color = goal > 0 && avg > goal
-            ? Color(hex: "#FF4444")
-            : Color(hex: "#FF9A00")
+            ? Color.warningRed
+            : Color.seaGlass
         return LinearGradient(
             colors: [color, color.opacity(0.6)],
             startPoint: .top,

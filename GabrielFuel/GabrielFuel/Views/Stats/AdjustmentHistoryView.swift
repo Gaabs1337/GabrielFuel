@@ -13,18 +13,19 @@ struct AdjustmentHistoryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Anpassungsverlauf").font(.headline)
+                Text("Anpassungsverlauf").font(.appHeadline).foregroundStyle(Color.textPrimary)
                 Spacer()
                 if checkins.count > 12 {
                     Button("Alle anzeigen") { showAll = true }
-                        .font(.caption)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
                 }
             }
 
             if checkins.isEmpty {
                 Text("Noch keine Check-ins.")
-                    .foregroundStyle(.secondary)
-                    .font(.subheadline)
+                    .foregroundStyle(Color.textSecondary)
+                    .font(.appBody)
             } else {
                 ForEach(visible) { c in
                     AdjustmentRow(checkin: c)
@@ -47,21 +48,22 @@ private struct AdjustmentRow: View {
 
     var body: some View {
         HStack {
-            Text(dateString).font(.caption).monospacedDigit()
+            Text(dateString).font(.appCaption).monospacedDigit().foregroundStyle(Color.textPrimary)
             Spacer()
             switch checkin.status {
             case .applied, .edited:
                 if let applied = checkin.appliedTarget {
                     Text("\(Int(checkin.oldTarget)) → \(Int(applied))")
-                        .font(.caption)
+                        .font(.appCaption)
                         .monospacedDigit()
+                        .foregroundStyle(Color.textPrimary)
                 }
             case .skipped:
-                Text("Übersprungen").font(.caption).foregroundStyle(.secondary)
+                Text("Übersprungen").font(.appCaption).foregroundStyle(Color.textSecondary)
             case .ignored:
-                Text("Ignoriert").font(.caption).foregroundStyle(.secondary)
+                Text("Ignoriert").font(.appCaption).foregroundStyle(Color.textSecondary)
             case .insufficientData:
-                Text("Daten unzulänglich").font(.caption).foregroundStyle(.secondary)
+                Text("Daten unzulänglich").font(.appCaption).foregroundStyle(Color.textSecondary)
             }
             Spacer()
             statusBadge
@@ -73,15 +75,15 @@ private struct AdjustmentRow: View {
     private var statusBadge: some View {
         switch checkin.status {
         case .applied:
-            Text("✓").foregroundStyle(.green)
+            Text("✓").foregroundStyle(Color.seaGlass)
         case .edited:
-            Text("✎").foregroundStyle(.orange)
+            Text("✎").foregroundStyle(Color.seaGlass.opacity(0.7))
         case .skipped:
-            Text("⊘").foregroundStyle(.secondary)
+            Text("⊘").foregroundStyle(Color.textSecondary)
         case .ignored:
-            Text("·").foregroundStyle(.tertiary)
+            Text("·").foregroundStyle(Color.textTertiary)
         case .insufficientData:
-            Text("⚠").foregroundStyle(.yellow)
+            Text("⚠").foregroundStyle(Color.warningRed)
         }
     }
 }
