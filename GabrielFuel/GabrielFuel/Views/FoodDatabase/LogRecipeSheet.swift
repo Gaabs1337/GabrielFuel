@@ -41,9 +41,13 @@ struct LogRecipeSheet: View {
             Form {
                 Section("Rezept") {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(recipe.name).font(.headline)
+                        Text(recipe.name)
+                            .font(.appHeadline)
+                            .foregroundStyle(Color.textPrimary)
                         if let notes = recipe.notes {
-                            Text(notes).font(.caption).foregroundStyle(.secondary)
+                            Text(notes)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
                 }
@@ -52,36 +56,47 @@ struct LogRecipeSheet: View {
                     Stepper(value: $portion, in: 0.1...10, step: 0.1) {
                         HStack {
                             Text("Portion")
+                                .font(.appBody)
+                                .foregroundStyle(Color.textPrimary)
                             Spacer()
                             Text(String(format: "%.1f", portion))
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .font(.appNumericSm)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
                     Text(yieldExplanation)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
                 }
 
                 Section("Wird geloggt") {
                     HStack {
                         Text("Mahlzeit")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text(mealType.rawValue).foregroundStyle(.secondary)
+                        Text(mealType.rawValue)
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     HStack {
                         Text("Kalorien")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int(loggedKcal)) kcal").foregroundStyle(.secondary).monospacedDigit()
+                        Text("\(Int(loggedKcal)) kcal")
+                            .font(.appNumericSm)
+                            .foregroundStyle(Color.textSecondary)
+                            .monospacedDigit()
                     }
                     if let p = loggedProtein {
-                        macroRow("Protein", value: p, color: Color(hex: "#4A90D9"))
+                        macroRow(.protein, value: p)
                     }
                     if let c = loggedCarbs {
-                        macroRow("Kohlenhydrate", value: c, color: Color(hex: "#F5A623"))
+                        macroRow(.carbs, value: c)
                     }
                     if let f = loggedFat {
-                        macroRow("Fett", value: f, color: Color(hex: "#D0021B"))
+                        macroRow(.fat, value: f)
                     }
                 }
             }
@@ -90,22 +105,28 @@ struct LogRecipeSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }
+                        .foregroundStyle(Color.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Loggen") { log() }
                         .disabled(loggedKcal <= 0)
+                        .foregroundStyle(Color.seaGlass)
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func macroRow(_ label: String, value: Double, color: Color) -> some View {
+    private func macroRow(_ macro: Macro, value: Double) -> some View {
         HStack {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(label)
+            Text(macro.label)
+                .font(.appBody)
+                .foregroundStyle(macro.pair.fg)
             Spacer()
-            Text(String(format: "%.1f g", value)).foregroundStyle(.secondary).monospacedDigit()
+            Text("\(Int(value))g")
+                .font(.appNumericSm)
+                .foregroundStyle(Color.textSecondary)
+                .monospacedDigit()
         }
     }
 

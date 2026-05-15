@@ -23,15 +23,28 @@ struct FoodDatabaseView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                // Hero header — overline + display title — replaces the system navigationTitle.
+                VStack(spacing: 4) {
+                    Text("LEBENSMITTEL")
+                        .font(.appPill).tracking(1.5)
+                        .foregroundStyle(Color.seaGlass)
+                    Text("Datenbank")
+                        .font(.appHero)
+                        .foregroundStyle(Color.textPrimary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+
+                // Segmented control (Lebensmittel / Rezepte) — Picker(.segmented) preserved for Stage 5.
                 Picker("Bereich", selection: $segment) {
                     ForEach(FoodDatabaseSegment.allCases, id: \.self) { s in
                         Text(s.rawValue).tag(s)
                     }
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.top, 8)
-                .padding(.bottom, 4)
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 8)
 
                 switch segment {
                 case .foods:
@@ -41,7 +54,8 @@ struct FoodDatabaseView: View {
                     RecipeListView()
                 }
             }
-            .navigationTitle(segment == .foods ? "Lebensmittel" : "Rezepte")
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
@@ -51,70 +65,76 @@ struct FoodDatabaseView: View {
             if allItems.isEmpty && viewModel.searchText.isEmpty {
                 FoodDatabaseEmptyState { showNewItem = true }
             } else {
-                List {
-                    if !favorites.isEmpty && viewModel.searchText.isEmpty {
-                        Section("Favoriten") {
-                            ForEach(favorites) { item in
-                                FoodItemDatabaseRow(item: item) {
-                                    itemToEdit = item
-                                } onToggleFavorite: {
-                                    item.isFavorite.toggle()
-                                    item.updatedAt = Date()
-                                }
-                                .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) {
-                                        modelContext.delete(item)
-                                    } label: {
-                                        Label("Löschen", systemImage: "trash")
+                VStack(spacing: 0) {
+                    SearchField(text: $viewModel.searchText, placeholder: "Lebensmittel suchen")
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
+
+                    List {
+                        if !favorites.isEmpty && viewModel.searchText.isEmpty {
+                            Section("Favoriten") {
+                                ForEach(favorites) { item in
+                                    FoodItemDatabaseRow(item: item) {
+                                        itemToEdit = item
+                                    } onToggleFavorite: {
+                                        item.isFavorite.toggle()
+                                        item.updatedAt = Date()
+                                    }
+                                    .swipeActions(edge: .trailing) {
+                                        Button(role: .destructive) {
+                                            modelContext.delete(item)
+                                        } label: {
+                                            Label("Löschen", systemImage: "trash")
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    let visible = searchResults.filter { !$0.isFavorite || !viewModel.searchText.isEmpty }
-                    if visible.isEmpty && !viewModel.searchText.isEmpty {
-                        Section {
-                            VStack(spacing: 6) {
-                                Text("Keine Treffer für \u{201E}\(viewModel.searchText)\u{201C}")
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.secondary)
-                                Text("Über das + auf der Startseite kannst du online suchen, scannen oder eigene Einträge anlegen.")
-                                    .font(.caption)
-                                    .foregroundStyle(.tertiary)
-                                    .multilineTextAlignment(.center)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 24)
-                            .listRowBackground(Color.clear)
-                        }
-                    } else {
-                        Section(viewModel.searchText.isEmpty ? "Alle Lebensmittel" : "Ergebnisse") {
-                            ForEach(visible) { item in
-                                FoodItemDatabaseRow(item: item) {
-                                    itemToEdit = item
-                                } onToggleFavorite: {
-                                    item.isFavorite.toggle()
-                                    item.updatedAt = Date()
+                        let visible = searchResults.filter { !$0.isFavorite || !viewModel.searchText.isEmpty }
+                        if visible.isEmpty && !viewModel.searchText.isEmpty {
+                            Section {
+                                VStack(spacing: 6) {
+                                    Text("Keine Treffer für \u{201E}\(viewModel.searchText)\u{201C}")
+                                        .font(.appBody)
+                                        .foregroundStyle(Color.textSecondary)
+                                    Text("Über das + auf der Startseite kannst du online suchen, scannen oder eigene Einträge anlegen.")
+                                        .font(.appCaption)
+                                        .foregroundStyle(Color.textTertiary)
+                                        .multilineTextAlignment(.center)
                                 }
-                                .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) {
-                                        modelContext.delete(item)
-                                    } label: {
-                                        Label("Löschen", systemImage: "trash")
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 24)
+                                .listRowBackground(Color.clear)
+                            }
+                        } else {
+                            Section(viewModel.searchText.isEmpty ? "Alle Lebensmittel" : "Ergebnisse") {
+                                ForEach(visible) { item in
+                                    FoodItemDatabaseRow(item: item) {
+                                        itemToEdit = item
+                                    } onToggleFavorite: {
+                                        item.isFavorite.toggle()
+                                        item.updatedAt = Date()
+                                    }
+                                    .swipeActions(edge: .trailing) {
+                                        Button(role: .destructive) {
+                                            modelContext.delete(item)
+                                        } label: {
+                                            Label("Löschen", systemImage: "trash")
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-                .searchable(text: $viewModel.searchText, prompt: "Lebensmittel suchen…")
             }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: { showNewItem = true }) {
                     Image(systemName: "plus")
+                        .foregroundStyle(Color.seaGlass)
                 }
             }
         }
@@ -136,25 +156,25 @@ struct FoodDatabaseEmptyState: View {
             Spacer()
             ZStack {
                 Circle()
-                    .fill(Color.orange.opacity(0.06))
+                    .fill(Color.seaGlass.opacity(0.06))
                     .frame(width: 120, height: 120)
                 Circle()
-                    .fill(Color.orange.opacity(0.1))
+                    .fill(Color.seaGlassDim)
                     .frame(width: 86, height: 86)
                 Image(systemName: "cabinet")
                     .font(.system(size: 34, weight: .light))
-                    .foregroundStyle(.orange.opacity(0.55))
+                    .foregroundStyle(Color.seaGlass.opacity(0.55))
             }
             .scaleEffect(appear ? 1 : 0.75)
             .opacity(appear ? 1 : 0)
 
             VStack(spacing: 6) {
                 Text("Deine Lebensmittel-Sammlung")
-                    .font(.headline)
-                    .foregroundStyle(.primary.opacity(0.7))
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary.opacity(0.7))
                 Text("Was du auf der Startseite suchst oder scannst, landet automatisch hier.\n\nEigene Einträge kannst du auch jederzeit manuell anlegen.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -166,19 +186,14 @@ struct FoodDatabaseEmptyState: View {
                     Image(systemName: "plus")
                         .font(.system(size: 13, weight: .bold))
                     Text("Eigenes anlegen")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.appHeadline)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 13)
-                .background(
-                    LinearGradient(
-                        colors: [Color(hex: "#FF9A00"), Color(hex: "#FF6B00")],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
+                .background(Color.seaGlass)
                 .clipShape(Capsule())
-                .shadow(color: Color(hex: "#FF9A00").opacity(0.35), radius: 8, y: 4)
+                .shadow(color: Color.seaGlass.opacity(0.35), radius: 8, y: 4)
             }
             .opacity(appear ? 1 : 0)
             .offset(y: appear ? 0 : 12)
@@ -200,20 +215,26 @@ struct FoodItemDatabaseRow: View {
     let onToggleFavorite: () -> Void
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
+            FoodThumbnail(foodName: item.name, mealContext: nil, size: 44)
+
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).font(.subheadline)
+                Text(item.name)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textPrimary)
                 Text("\(Int(item.caloriesPerServing)) kcal · \(Int(item.servingSize))\(item.servingUnit)")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
                 if let p = item.proteinPerServing, let c = item.carbsPerServing, let f = item.fatPerServing {
                     Text("P: \(Int(p))g · KH: \(Int(c))g · F: \(Int(f))g")
-                        .font(.caption2).foregroundStyle(.tertiary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
                 }
             }
             Spacer()
             Button(action: onToggleFavorite) {
                 Image(systemName: item.isFavorite ? "star.fill" : "star")
-                    .foregroundStyle(.yellow)
+                    .foregroundStyle(Color.seaGlass)
             }
             .buttonStyle(.plain)
         }

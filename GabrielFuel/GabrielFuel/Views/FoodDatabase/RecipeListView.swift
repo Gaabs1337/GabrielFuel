@@ -49,7 +49,7 @@ struct RecipeListView: View {
                                 Label(recipe.isFavorite ? "Aus Favoriten" : "Favorit",
                                       systemImage: recipe.isFavorite ? "star.slash" : "star.fill")
                             }
-                            .tint(.yellow)
+                            .tint(Color.seaGlass)
                         }
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
@@ -62,7 +62,7 @@ struct RecipeListView: View {
                             } label: {
                                 Label("Bearbeiten", systemImage: "pencil")
                             }
-                            .tint(.blue)
+                            .tint(Color.seaGlass)
                         }
                     }
                 }
@@ -72,6 +72,7 @@ struct RecipeListView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: { showBuilder = true }) {
                     Image(systemName: "plus")
+                        .foregroundStyle(Color.seaGlass)
                 }
             }
         }
@@ -95,19 +96,22 @@ struct RecipeListView: View {
         VStack(spacing: 14) {
             Image(systemName: "book.closed")
                 .font(.system(size: 48))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.textSecondary)
             Text("Keine Rezepte gespeichert")
-                .font(.headline)
+                .font(.appHeadline)
+                .foregroundStyle(Color.textPrimary)
             Text("Speichere wiederkehrende Mahlzeiten als Rezept und logge sie mit einem Tap.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
             Button(action: { showBuilder = true }) {
                 Label("Erstes Rezept anlegen", systemImage: "plus")
+                    .font(.appHeadline)
                     .padding(.horizontal)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Color.seaGlass)
             .padding(.top, 8)
         }
         .frame(maxHeight: .infinity)
@@ -115,31 +119,44 @@ struct RecipeListView: View {
 
     @ViewBuilder
     private func recipeRow(_ recipe: Recipe) -> some View {
-        HStack {
+        HStack(spacing: 12) {
+            FoodThumbnail(foodName: recipe.name, mealContext: nil, size: 44)
+
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     if recipe.isFavorite {
-                        Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
+                        Image(systemName: "star.fill")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.seaGlass)
                     }
-                    Text(recipe.name).font(.subheadline.weight(.semibold))
+                    Text(recipe.name)
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textPrimary)
                 }
                 HStack(spacing: 8) {
-                    Text("\(Int(recipe.totalCalories)) kcal").font(.caption).foregroundStyle(.secondary)
-                    Text("·").foregroundStyle(.tertiary)
+                    Text("\(Int(recipe.totalCalories)) kcal")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
+                    Text("·").foregroundStyle(Color.textTertiary)
                     Text("\(recipe.ingredients.count) Zutat\(recipe.ingredients.count == 1 ? "" : "en")")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
                     if recipe.servingsYield != 1 {
-                        Text("·").foregroundStyle(.tertiary)
+                        Text("·").foregroundStyle(Color.textTertiary)
                         Text(String(format: "%.0f Portionen", recipe.servingsYield))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
                     }
                 }
             }
             Spacer()
             if logContext != nil {
-                Image(systemName: "plus.circle.fill").foregroundStyle(.orange)
+                Image(systemName: "plus.circle.fill")
+                    .foregroundStyle(Color.seaGlass)
             } else {
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.right")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
             }
         }
         .padding(.vertical, 4)

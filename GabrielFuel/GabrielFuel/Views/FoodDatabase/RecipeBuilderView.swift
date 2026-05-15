@@ -37,39 +37,45 @@ struct RecipeBuilderView: View {
             Form {
                 Section("Name") {
                     TextField("z.B. Mein Frühstück", text: $name)
+                        .font(.appBody)
+                        .foregroundStyle(Color.textPrimary)
                 }
 
                 Section("Portionen") {
                     Stepper(value: $servingsYield, in: 1...20, step: 0.5) {
                         HStack {
                             Text("Ergibt")
+                                .font(.appBody)
+                                .foregroundStyle(Color.textPrimary)
                             Spacer()
                             Text(String(format: "%.1f Portionen", servingsYield))
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .font(.appNumericSm)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
                     Text("z.B. ein Topf Suppe ergibt 4 Portionen — beim Loggen wählst du wieviel du davon gegessen hast.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
                 }
 
                 Section("Zutaten") {
                     if ingredients.isEmpty {
                         Text("Noch keine Zutaten hinzugefügt.")
-                            .foregroundStyle(.secondary)
-                            .font(.subheadline)
+                            .foregroundStyle(Color.textSecondary)
+                            .font(.appBody)
                     } else {
                         ForEach(ingredients, id: \.id) { ing in
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(ing.foodName).font(.subheadline.weight(.medium))
+                                    Text(ing.foodName)
+                                        .font(.appBody)
+                                        .foregroundStyle(Color.textPrimary)
                                     Text(String(format: "%.1f Portion%@ · %d kcal",
                                                 ing.servings,
                                                 ing.servings == 1.0 ? "" : "en",
                                                 Int(ing.calories)))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .font(.appCaption)
+                                        .foregroundStyle(Color.textSecondary)
                                 }
                                 Spacer()
                             }
@@ -78,27 +84,37 @@ struct RecipeBuilderView: View {
                     }
                     Button(action: { showFoodPicker = true }) {
                         Label("Zutat hinzufügen", systemImage: "plus.circle.fill")
+                            .font(.appBody)
+                            .foregroundStyle(Color.seaGlass)
                     }
                 }
 
                 Section("Notizen (optional)") {
                     TextField("Notizen", text: $notes, axis: .vertical)
                         .lineLimit(3...6)
+                        .font(.appBody)
+                        .foregroundStyle(Color.textPrimary)
                 }
 
                 Section {
                     HStack {
                         Text("Gesamt-Kalorien")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textPrimary)
                         Spacer()
                         Text("\(Int(totalCalories)) kcal")
-                            .font(.headline)
+                            .font(.appHeadline)
+                            .foregroundStyle(Color.textPrimary)
                             .monospacedDigit()
                     }
                     HStack {
                         Text("Pro Portion")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textPrimary)
                         Spacer()
                         Text("\(Int(totalCalories / max(servingsYield, 0.01))) kcal")
-                            .foregroundStyle(.secondary)
+                            .font(.appNumericSm)
+                            .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
                     }
                 }
@@ -108,10 +124,12 @@ struct RecipeBuilderView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }
+                        .foregroundStyle(Color.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Speichern") { save() }
                         .disabled(!canSave)
+                        .foregroundStyle(Color.seaGlass)
                 }
             }
             .sheet(isPresented: $showFoodPicker) {
@@ -210,22 +228,28 @@ struct RecipeIngredientPicker: View {
                     Form {
                         Section("Ausgewählt") {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(item.name).font(.headline)
+                                Text(item.name)
+                                    .font(.appHeadline)
+                                    .foregroundStyle(Color.textPrimary)
                                 Text("\(Int(item.caloriesPerServing)) kcal / Portion")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .font(.appCaption)
+                                    .foregroundStyle(Color.textSecondary)
                             }
                         }
                         Section("Portionen") {
                             Stepper(value: $servings, in: 0.1...20, step: 0.1) {
                                 Text(String(format: "%.1f Portionen", servings))
-                                    .monospacedDigit()
+                                    .font(.appNumericSm)
+                                    .foregroundStyle(Color.textPrimary)
                             }
                             HStack {
                                 Text("Kalorien")
+                                    .font(.appBody)
+                                    .foregroundStyle(Color.textPrimary)
                                 Spacer()
                                 Text("\(Int(item.caloriesPerServing * servings)) kcal")
-                                    .foregroundStyle(.secondary)
+                                    .font(.appNumericSm)
+                                    .foregroundStyle(Color.textSecondary)
                                     .monospacedDigit()
                             }
                         }
@@ -235,14 +259,18 @@ struct RecipeIngredientPicker: View {
                                 dismiss()
                             }) {
                                 Text("Zur Zutaten-Liste hinzufügen")
+                                    .font(.appHeadline)
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.borderedProminent)
+                            .tint(Color.seaGlass)
 
                             Button("Anderes auswählen") {
                                 selectedFoodItem = nil
                                 servings = 1.0
                             }
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
                             .frame(maxWidth: .infinity)
                         }
                     }
@@ -250,18 +278,22 @@ struct RecipeIngredientPicker: View {
                     List {
                         ForEach(filtered) { item in
                             Button(action: { selectedFoodItem = item }) {
-                                HStack {
+                                HStack(spacing: 12) {
+                                    FoodThumbnail(foodName: item.name, mealContext: nil, size: 44)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.name)
+                                            .font(.appBody)
+                                            .foregroundStyle(Color.textPrimary)
                                         Text("\(Int(item.caloriesPerServing)) kcal / Portion")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .font(.appCaption)
+                                            .foregroundStyle(Color.textSecondary)
                                     }
                                     Spacer()
-                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                                    Image(systemName: "chevron.right")
+                                        .font(.appCaption)
+                                        .foregroundStyle(Color.textTertiary)
                                 }
                             }
-                            .foregroundStyle(.primary)
                         }
                     }
                     .searchable(text: $searchText, prompt: "Lebensmittel suchen")
@@ -272,6 +304,7 @@ struct RecipeIngredientPicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
         }
