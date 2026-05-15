@@ -19,54 +19,58 @@ struct MacroBarView: View {
     var body: some View {
         HStack(spacing: 0) {
             MacroArcItem(
-                label: "Protein",
+                macro: .protein,
                 value: protein,
                 goal: proteinGoal,
-                energyPct: energyPct(protein, kcalPerGram: 4),
-                color: Color(hex: "#4A90D9")
+                energyPct: energyPct(protein, kcalPerGram: 4)
             )
 
             separator
 
             MacroArcItem(
-                label: "Kohlenhydrate",
+                macro: .carbs,
                 value: carbs,
                 goal: carbsGoal,
-                energyPct: energyPct(carbs, kcalPerGram: 4),
-                color: Color(hex: "#F5A623")
+                energyPct: energyPct(carbs, kcalPerGram: 4)
             )
 
             separator
 
             MacroArcItem(
-                label: "Fett",
+                macro: .fat,
                 value: fat,
                 goal: fatGoal,
-                energyPct: energyPct(fat, kcalPerGram: 9),
-                color: Color(hex: "#D0021B")
+                energyPct: energyPct(fat, kcalPerGram: 9)
             )
         }
         .padding(.vertical, 16)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.bgSecondary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                )
+        )
     }
 
     private var separator: some View {
         Rectangle()
-            .fill(Color.primary.opacity(0.08))
-            .frame(width: 1, height: 72)
+            .fill(Color.themeBorder)
+            .frame(width: 0.5, height: 72)
     }
 }
 
 struct MacroArcItem: View {
-    let label: String
+    let macro: Macro
     let value: Double
     let goal: Double?
     let energyPct: Double?
-    let color: Color
 
     private let arcDiameter: CGFloat = 76
     private let arcLineWidth: CGFloat = 7
+
+    private var color: Color { macro.pair.fg }
 
     private var progress: Double {
         guard let g = goal, g > 0 else { return 0 }
@@ -98,27 +102,27 @@ struct MacroArcItem: View {
                 // Center: gram value
                 VStack(spacing: 1) {
                     Text("\(Int(value))")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .font(.appNumericSm)
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.25), value: value)
                         .foregroundStyle(color)
 
                     Text("g")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.appPill).tracking(0.4)
                         .foregroundStyle(color.opacity(0.6))
                 }
             }
 
             // Label + energy %
             VStack(spacing: 2) {
-                Text(label)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                Text(macro.label)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
 
                 if let pct = energyPct {
                     Text(String(format: "%.0f%%", pct))
-                        .font(.caption2.weight(.semibold))
+                        .font(.appPill).tracking(0.4)
                         .foregroundStyle(color.opacity(0.85))
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.25), value: pct)
@@ -128,4 +132,3 @@ struct MacroArcItem: View {
         .frame(maxWidth: .infinity)
     }
 }
-
