@@ -76,14 +76,20 @@ extension Font {
 
 // MARK: - Card Modifier
 
+/// Standard "premium" card chrome used across the app. 16pt continuous radius,
+/// `bgSecondary` fill, hairline white-6% inset stroke that reads as a "glass edge"
+/// in dark mode and effectively invisible in light mode (the bgSecondary↔bgPrimary
+/// contrast alone defines the card boundary there — editorial subtlety, not a bug).
 struct PremiumCard: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .background(Color.bgSecondary)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color.themeBorder, lineWidth: 0.5)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.bgSecondary)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                    )
             )
     }
 }
