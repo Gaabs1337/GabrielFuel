@@ -164,6 +164,58 @@ struct UndoDeleteToast: View {
     }
 }
 
+// MARK: - Confidence Gate Card
+
+/// Quiet "gathering data" state shown on Home when adaptive mode is active,
+/// it's check-in day, but `AdaptiveAlgorithmService.confidenceGate` refused
+/// the suggestion. Sage-olive tint (snack pair) — explicitly NOT a warning,
+/// just an honest "we need more signal" message.
+private struct ConfidenceGateCard: View {
+    let missingWeighings: Int
+    let missingLogDays: Int
+
+    var body: some View {
+        let tint = MealType.snack.pair.bg
+        VStack(alignment: .leading, spacing: 8) {
+            Text("WOCHEN-CHECK-IN")
+                .font(.appPill).tracking(1.5)
+                .foregroundStyle(Color.seaGlass)
+            Text("Daten reichen diese Woche nicht")
+                .font(.appHeadline)
+                .foregroundStyle(Color.textPrimary)
+            Text(detailText)
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [tint.opacity(0.16), tint.opacity(0.08)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                )
+        )
+    }
+
+    private var detailText: String {
+        var parts: [String] = []
+        if missingWeighings > 0 {
+            parts.append("\(missingWeighings) Wiegung\(missingWeighings == 1 ? "" : "en") fehlt noch")
+        }
+        if missingLogDays > 0 {
+            parts.append("\(missingLogDays) Log-Tag\(missingLogDays == 1 ? "" : "e") fehlen")
+        }
+        return parts.isEmpty ? "Wir warten auf mehr Daten." : parts.joined(separator: " · ")
+    }
+}
+
 // MARK: - No Goal Banner
 
 struct NoGoalBanner: View {
@@ -395,10 +447,20 @@ struct HomeView: View {
                                     goalRateKgPerWeek: currentSettings.weeklyRateKg ?? 0,
                                     mode: currentSettings.goalMode ?? .maintain
                                 )
-                                WeeklyCheckinCard(settings: currentSettings, suggestion: suggestion)
+                                if suggestion.suggestedTarget != nil {
+                                    WeeklyCheckinCardV2(settings: currentSettings, suggestion: suggestion)
+                                } else {
+                                    // Confidence gate failed — quiet "gathering data" state.
+                                    // Thresholds 4 weighings / 5 log days come from
+                                    // AdaptiveAlgorithmService.confidenceGate.
+                                    ConfidenceGateCard(
+                                        missingWeighings: max(0, 4 - suggestion.dataSnapshot.weighingsCount7d),
+                                        missingLogDays: max(0, 5 - suggestion.dataSnapshot.logDaysCount7d)
+                                    )
+                                }
                             }
 
-                            ForecastCard(settings: currentSettings)
+                            ForecastCardV2(settings: currentSettings)
                         }
 
                         ForEach(MealType.allCases, id: \.self) { mealType in

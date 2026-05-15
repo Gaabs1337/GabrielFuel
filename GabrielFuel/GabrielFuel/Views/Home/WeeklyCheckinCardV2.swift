@@ -1,9 +1,14 @@
 import SwiftUI
 import SwiftData
 
-/// Active card that surfaces the weekly check-in. Persists on Home until the user
-/// taps Apply / Edit / Skip. Visible only on Sundays (or later if not yet acted on).
-struct WeeklyCheckinCard: View {
+/// Hero moment-of-truth card for the weekly adaptive-algorithm check-in.
+///
+/// V2 visual layer: screen-spanning chrome with 20pt radius / 20pt padding,
+/// hero kcal stat with numeric content transition, seaGlass-tinted diff pill,
+/// primary CTA in seaGlass + glow shadow, secondary actions as hairline-stroke
+/// outlines. All SwiftData mutation, plateau/drift detection, reason-code copy
+/// and EditTargetSheet wiring are preserved verbatim from V1.
+struct WeeklyCheckinCardV2: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var settings: UserSettings
     let suggestion: AdjustmentSuggestion
@@ -34,65 +39,109 @@ struct WeeklyCheckinCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: "calendar.badge.clock")
-                    .foregroundStyle(.green)
-                Text("Wöchentlicher Check-in").font(.headline)
-            }
+        VStack(alignment: .leading, spacing: 14) {
+            Text("WOCHEN-CHECK-IN")
+                .font(.appPill).tracking(1.5)
+                .foregroundStyle(Color.seaGlass)
+
+            Text("Empfehlung der Woche")
+                .font(.appHero)
+                .foregroundStyle(Color.textPrimary)
 
             if let suggested = suggestion.suggestedTarget {
-                Text("Empfohlen: \(Int(suggested)) kcal")
-                    .font(.title3.bold())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(Int(suggested))")
+                        .font(.appNumericLg)
+                        .foregroundStyle(Color.textPrimary)
+                        .contentTransition(.numericText())
+                    Text("kcal / Tag")
+                        .font(.appBody)
+                        .foregroundStyle(Color.textSecondary)
+                }
+
                 if let diff = suggestion.kcalDiff {
                     Text(diff >= 0 ? "+\(Int(diff)) kcal" : "\(Int(diff)) kcal")
-                        .foregroundStyle(diff >= 0 ? .green : .orange)
+                        .font(.appPill).tracking(0.4)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(
+                            Capsule().fill(
+                                (diff >= 0 ? Color.seaGlass : Color.warningRed).opacity(0.12)
+                            )
+                        )
+                        .foregroundStyle(diff >= 0 ? Color.seaGlass : Color.warningRed)
                 }
+
                 if suggestion.multiWeekConvergence, let diff = suggestion.kcalDiff {
                     Text("Vollständige Anpassung über ~\(Int((abs(diff) / 150).rounded(.up))) Wochen")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
                 }
+
                 Text(reasonText(for: suggestion.reasonCode))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
+
                 if plateauActive {
                     Label("Plateau seit 4+ Wochen — Re-Feed oder TDEE-Recalibration erwägen.",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.warningRed)
                 }
                 if driftDetected {
-                    Label("TDEE-Schätzung hat sich deutlich verschoben — möglicher Logging-Wechsel. Anpassung konservativ.",
+                    Label("TDEE-Schätzung verschoben — Anpassung konservativ.",
                           systemImage: "info.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.blue)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
                 }
-                Divider()
-                HStack(spacing: 12) {
-                    Button("Übernehmen") { apply(suggested) }
-                        .buttonStyle(.borderedProminent)
-                    Button("Editieren") { showEditSheet = true }
-                        .buttonStyle(.bordered)
-                    Spacer()
-                    Button("Überspringen") { skip() }
-                        .buttonStyle(.bordered)
-                        .tint(.secondary)
+
+                VStack(spacing: 10) {
+                    Button(action: { apply(suggested) }) {
+                        Text("Übernehmen")
+                    }
+                    .primaryCTAStyle()
+
+                    HStack(spacing: 10) {
+                        secondaryButton(label: "Bearbeiten") { showEditSheet = true }
+                        secondaryButton(label: "Diese Woche skippen") { skip() }
+                    }
                 }
+                .padding(.top, 4)
             } else {
-                // Confidence gate failed
+                // Confidence gate failed — show reason inline
                 Text(reasonText(for: suggestion.reasonCode))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
             }
         }
-        .padding()
-        .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding(20)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.bgSecondary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
+                )
+        )
         .sheet(isPresented: $showEditSheet) {
             EditTargetSheet(suggested: suggestion.suggestedTarget ?? settings.dailyCalorieGoal) { newValue in
                 applyEdited(newValue)
             }
         }
+    }
+
+    private func secondaryButton(label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.appCaption)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .foregroundStyle(Color.textSecondary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.themeBorder, lineWidth: 0.5)
+                )
+        }
+        .buttonStyle(.plain)
     }
 
     private func reasonText(for code: ReasonCode) -> String {

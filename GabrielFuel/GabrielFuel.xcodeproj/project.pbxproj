@@ -46,8 +46,8 @@
 		AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */; };
 		AAA009AAAAAAAAAAAAAAAAAA /* CalorieGoalDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */; };
 		AAA010AAAAAAAAAAAAAAAAAA /* AllAdjustmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */; };
-		AAA011AAAAAAAAAAAAAAAAAA /* ForecastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */; };
-		AAA012AAAAAAAAAAAAAAAAAA /* WeeklyCheckinCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB012BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCard.swift */; };
+		AAA049AAAAAAAAAAAAAAAAAA /* ForecastCardV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB049BBBBBBBBBBBBBBBBBB /* ForecastCardV2.swift */; };
+		AAA050AAAAAAAAAAAAAAAAAA /* WeeklyCheckinCardV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB050BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCardV2.swift */; };
 		AAA013AAAAAAAAAAAAAAAAAA /* EditTargetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB013BBBBBBBBBBBBBBBBBB /* EditTargetSheet.swift */; };
 		AAA014AAAAAAAAAAAAAAAAAA /* AdjustmentHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */; };
 		AAA015AAAAAAAAAAAAAAAAAA /* TargetReachedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */; };
@@ -147,8 +147,8 @@
 		BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveOnboardingTier2View.swift; sourceTree = "<group>"; };
 		BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieGoalDetailSheet.swift; sourceTree = "<group>"; };
 		BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllAdjustmentsView.swift; sourceTree = "<group>"; };
-		BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastCard.swift; sourceTree = "<group>"; };
-		BBB012BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyCheckinCard.swift; sourceTree = "<group>"; };
+		BBB049BBBBBBBBBBBBBBBBBB /* ForecastCardV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastCardV2.swift; sourceTree = "<group>"; };
+		BBB050BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCardV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyCheckinCardV2.swift; sourceTree = "<group>"; };
 		BBB013BBBBBBBBBBBBBBBBBB /* EditTargetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditTargetSheet.swift; sourceTree = "<group>"; };
 		BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentHistoryView.swift; sourceTree = "<group>"; };
 		BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetReachedCard.swift; sourceTree = "<group>"; };
@@ -413,8 +413,8 @@
 				CF55933B61054740A196CD17 /* MealSlotView.swift */,
 				377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */,
 				AB57305632554FECAB851FC5 /* NewFoodItemView.swift */,
-				BBB011BBBBBBBBBBBBBBBBBB /* ForecastCard.swift */,
-				BBB012BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCard.swift */,
+				BBB049BBBBBBBBBBBBBBBBBB /* ForecastCardV2.swift */,
+				BBB050BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCardV2.swift */,
 				BBB013BBBBBBBBBBBBBBBBBB /* EditTargetSheet.swift */,
 				BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */,
 				BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */,
@@ -616,8 +616,8 @@
 				AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */,
 				AAA009AAAAAAAAAAAAAAAAAA /* CalorieGoalDetailSheet.swift in Sources */,
 				AAA010AAAAAAAAAAAAAAAAAA /* AllAdjustmentsView.swift in Sources */,
-				AAA011AAAAAAAAAAAAAAAAAA /* ForecastCard.swift in Sources */,
-				AAA012AAAAAAAAAAAAAAAAAA /* WeeklyCheckinCard.swift in Sources */,
+				AAA049AAAAAAAAAAAAAAAAAA /* ForecastCardV2.swift in Sources */,
+				AAA050AAAAAAAAAAAAAAAAAA /* WeeklyCheckinCardV2.swift in Sources */,
 				AAA013AAAAAAAAAAAAAAAAAA /* EditTargetSheet.swift in Sources */,
 				AAA014AAAAAAAAAAAAAAAAAA /* AdjustmentHistoryView.swift in Sources */,
 				AAA015AAAAAAAAAAAAAAAAAA /* TargetReachedCard.swift in Sources */,
