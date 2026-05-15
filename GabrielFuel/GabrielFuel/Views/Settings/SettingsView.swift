@@ -197,19 +197,31 @@ struct SettingsView: View {
             .sheet(isPresented: $showGoalSheet) {
                 CalorieGoalDetailSheet(settings: currentSettings)
             }
-            .confirmationDialog("Alle Daten löschen?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
-                Button("Weiter", role: .destructive) { showDeleteDoubleConfirmation = true }
-                Button("Abbrechen", role: .cancel) {}
-            } message: {
-                Text("Diese Aktion kann nicht rückgängig gemacht werden.")
+            .sheet(isPresented: $showDeleteConfirmation) {
+                ConfirmSheet(
+                    title: "Alle Daten löschen?",
+                    message: "Diese Aktion kann nicht rückgängig gemacht werden.",
+                    actions: [
+                        .init(label: "Weiter", role: .destructive) {
+                            showDeleteDoubleConfirmation = true
+                        },
+                        .init(label: "Abbrechen", role: .neutral) {}
+                    ]
+                )
             }
-            .confirmationDialog("Wirklich alle Daten löschen?", isPresented: $showDeleteDoubleConfirmation, titleVisibility: .visible) {
-                Button("Unwiderruflich löschen", role: .destructive) {
-                    allEntries.forEach { modelContext.delete($0) }
-                    allWeightEntries.forEach { modelContext.delete($0) }
-                    allFoodItems.forEach { modelContext.delete($0) }
-                }
-                Button("Abbrechen", role: .cancel) {}
+            .sheet(isPresented: $showDeleteDoubleConfirmation) {
+                ConfirmSheet(
+                    title: "Wirklich alle Daten löschen?",
+                    message: nil,
+                    actions: [
+                        .init(label: "Unwiderruflich löschen", role: .destructive) {
+                            allEntries.forEach { modelContext.delete($0) }
+                            allWeightEntries.forEach { modelContext.delete($0) }
+                            allFoodItems.forEach { modelContext.delete($0) }
+                        },
+                        .init(label: "Abbrechen", role: .neutral) {}
+                    ]
+                )
             }
         }
     }

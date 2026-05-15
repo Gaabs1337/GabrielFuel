@@ -18,6 +18,7 @@ struct LogWorkoutSheet: View {
     @State private var useManualKcal: Bool = false
     @State private var conflictDetected: Bool = false
     @State private var showConflictAlert: Bool = false
+    @State private var showTypePicker: Bool = false
     @State private var isSaving: Bool = false
 
     private var types: [(HKWorkoutActivityType, String, Double)] {
@@ -44,11 +45,23 @@ struct LogWorkoutSheet: View {
         NavigationStack {
             Form {
                 Section("Aktivität") {
-                    Picker("Typ", selection: $selectedTypeIndex) {
-                        ForEach(0..<types.count, id: \.self) { i in
-                            Text(types[i].1).tag(i)
+                    Button {
+                        showTypePicker = true
+                    } label: {
+                        HStack {
+                            Text("Typ")
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.textPrimary)
+                            Spacer()
+                            Text(types[selectedTypeIndex].1)
+                                .font(.appBody)
+                                .foregroundStyle(Color.textSecondary)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(Color.textTertiary)
                         }
                     }
+                    .buttonStyle(.plain)
                 }
                 Section("Zeit") {
                     DatePicker("Start", selection: $startTime, displayedComponents: [.hourAndMinute])
@@ -91,13 +104,27 @@ struct LogWorkoutSheet: View {
                     .disabled(isSaving || finalKcal <= 0)
                 }
             }
-            .alert("Bereits ein Workout zu dieser Zeit", isPresented: $showConflictAlert) {
-                Button("Trotzdem speichern") {
-                    Task { await save() }
-                }
-                Button("Abbrechen", role: .cancel) { }
-            } message: {
-                Text("Apple Health hat bereits ein überlappendes Workout. Doppelt erfassen kann zu doppelten Kalorien führen — nur fortfahren, wenn du sicher bist.")
+            .sheet(isPresented: $showConflictAlert) {
+                ConfirmSheet(
+                    title: "Bereits ein Workout zu dieser Zeit",
+                    message: "Apple Health hat bereits ein überlappendes Workout. Doppelt erfassen kann zu doppelten Kalorien führen — nur fortfahren, wenn du sicher bist.",
+                    actions: [
+                        .init(label: "Trotzdem speichern", role: .primary) {
+                            Task { await save() }
+                        },
+                        .init(label: "Abbrechen", role: .neutral) {}
+                    ]
+                )
+            }
+            .sheet(isPresented: $showTypePicker) {
+                SelectionSheet(
+                    overline: "AKTIVITÄT",
+                    title: "Typ wählen",
+                    options: Array(0..<types.count).map { ($0, types[$0].1) },
+                    selected: $selectedTypeIndex
+                )
+                .presentationDetents([.height(560)])
+                .presentationDragIndicator(.hidden)
             }
             .onAppear {
                 // Default start time to "now minus duration" so it represents a workout

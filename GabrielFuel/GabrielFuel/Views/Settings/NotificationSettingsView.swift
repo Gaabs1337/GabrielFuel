@@ -9,6 +9,7 @@ struct NotificationSettingsView: View {
     @Bindable var settings: UserSettings
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
     @State private var showPermissionPrompt: Bool = false
+    @State private var showHourPicker: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -77,17 +78,24 @@ struct NotificationSettingsView: View {
                     .disabled(notificationStatus != .authorized)
 
                     if settings.wantsLoggingReminder {
-                        Picker("Uhrzeit", selection: Binding(
-                            get: { settings.loggingReminderHour ?? 19 },
-                            set: { newValue in
-                                settings.loggingReminderHour = newValue
-                                applySchedule()
-                            }
-                        )) {
-                            ForEach(6...23, id: \.self) { h in
-                                Text(String(format: "%02d:00", h)).tag(h)
+                        Button {
+                            showHourPicker = true
+                        } label: {
+                            HStack {
+                                Text("Uhrzeit")
+                                    .font(.appHeadline)
+                                    .foregroundStyle(Color.textPrimary)
+                                Spacer()
+                                Text(String(format: "%02d:00", settings.loggingReminderHour ?? 19))
+                                    .font(.appBody)
+                                    .foregroundStyle(Color.textSecondary)
+                                    .monospacedDigit()
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(Color.textTertiary)
                             }
                         }
+                        .buttonStyle(.plain)
                     }
                 }
 
@@ -117,6 +125,22 @@ struct NotificationSettingsView: View {
                 }
             }
             .task { await refreshStatus() }
+            .sheet(isPresented: $showHourPicker) {
+                SelectionSheet(
+                    overline: "ERINNERUNG",
+                    title: "Uhrzeit",
+                    options: (6...23).map { h in (h, String(format: "%02d:00", h)) },
+                    selected: Binding(
+                        get: { settings.loggingReminderHour ?? 19 },
+                        set: { newValue in
+                            settings.loggingReminderHour = newValue
+                            applySchedule()
+                        }
+                    )
+                )
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+            }
         }
     }
 

@@ -68,11 +68,18 @@ struct AddFoodSheet: View {
                             }
                         }
                     }
-                    .alert("Produkt nicht gefunden", isPresented: $showScanNotFound) {
-                        Button("Manuell anlegen") { newFoodInitialName = ""; showNewFoodItem = true }
-                        Button("Abbrechen", role: .cancel) {}
-                    } message: {
-                        Text("Dieser Barcode ist nicht in der Datenbank. Möchtest du das Lebensmittel manuell anlegen?")
+                    .sheet(isPresented: $showScanNotFound) {
+                        ConfirmSheet(
+                            title: "Produkt nicht gefunden",
+                            message: "Dieser Barcode ist nicht in der Datenbank. Möchtest du das Lebensmittel manuell anlegen?",
+                            actions: [
+                                .init(label: "Manuell anlegen", role: .primary) {
+                                    newFoodInitialName = ""
+                                    showNewFoodItem = true
+                                },
+                                .init(label: "Abbrechen", role: .neutral) {}
+                            ]
+                        )
                     }
                 case .quickAdd:
                     QuickAddView(mealType: mealType, date: date) {
@@ -131,58 +138,63 @@ struct SearchFoodView: View {
     let onCreateNew: () -> Void
 
     var body: some View {
-        List {
-            if !isConnected {
-                Label("Offline – nur gespeicherte Lebensmittel", systemImage: "wifi.slash")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.seaGlass)
-                    .listRowBackground(Color.seaGlassDim)
-            }
+        VStack(spacing: 0) {
+            SearchField(text: $viewModel.searchText, placeholder: "Lebensmittel suchen…")
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
 
-            Section("Zuletzt verwendet") {
-                ForEach(viewModel.recentItems(from: allFoodItems)) { item in
-                    FoodItemRow(item: item) { onSelectFoodItem(item) }
+            List {
+                if !isConnected {
+                    Label("Offline – nur gespeicherte Lebensmittel", systemImage: "wifi.slash")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
+                        .listRowBackground(Color.seaGlassDim)
                 }
-            }
 
-            if viewModel.searchText.isEmpty {
-                Section("Favoriten") {
-                    ForEach(viewModel.favorites(from: allFoodItems)) { item in
+                Section("Zuletzt verwendet") {
+                    ForEach(viewModel.recentItems(from: allFoodItems)) { item in
                         FoodItemRow(item: item) { onSelectFoodItem(item) }
                     }
                 }
-            } else {
-                let localResults = viewModel.search(localItems: allFoodItems, isConnected: isConnected)
-                if !localResults.isEmpty {
-                    Section("Lokal") {
-                        ForEach(localResults) { item in
+
+                if viewModel.searchText.isEmpty {
+                    Section("Favoriten") {
+                        ForEach(viewModel.favorites(from: allFoodItems)) { item in
                             FoodItemRow(item: item) { onSelectFoodItem(item) }
                         }
                     }
-                }
-
-                if isConnected {
-                    Section("OpenFoodFacts") {
-                        if viewModel.isSearchingOFF {
-                            ProgressView().frame(maxWidth: .infinity)
-                        } else if let err = viewModel.offError {
-                            Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
-                        } else {
-                            ForEach(viewModel.offResults, id: \.offId) { product in
-                                OFFProductRow(product: product) { onSelectOFFProduct(product) }
+                } else {
+                    let localResults = viewModel.search(localItems: allFoodItems, isConnected: isConnected)
+                    if !localResults.isEmpty {
+                        Section("Lokal") {
+                            ForEach(localResults) { item in
+                                FoodItemRow(item: item) { onSelectFoodItem(item) }
                             }
                         }
                     }
-                }
 
-                Section {
-                    Button(action: onCreateNew) {
-                        Label("Neu anlegen: \"\(viewModel.searchText)\"", systemImage: "plus.circle")
+                    if isConnected {
+                        Section("OpenFoodFacts") {
+                            if viewModel.isSearchingOFF {
+                                ProgressView().frame(maxWidth: .infinity)
+                            } else if let err = viewModel.offError {
+                                Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
+                            } else {
+                                ForEach(viewModel.offResults, id: \.offId) { product in
+                                    OFFProductRow(product: product) { onSelectOFFProduct(product) }
+                                }
+                            }
+                        }
+                    }
+
+                    Section {
+                        Button(action: onCreateNew) {
+                            Label("Neu anlegen: \"\(viewModel.searchText)\"", systemImage: "plus.circle")
+                        }
                     }
                 }
             }
         }
-        .searchable(text: $viewModel.searchText, prompt: "Lebensmittel suchen…")
         .onChange(of: viewModel.searchText) {
             viewModel.triggerOFFSearch(isConnected: isConnected)
         }

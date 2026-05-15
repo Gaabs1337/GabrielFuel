@@ -14,6 +14,7 @@ struct AdaptiveOnboardingTier2View: View {
     @State private var sex: Sex = .male
     @State private var birthYear: Int = 1990
     @State private var heightCm: Double = 175
+    @State private var showSexPicker: Bool = false
 
     @State private var mode: GoalMode = .cut
     @State private var rate: Double = -0.5
@@ -81,10 +82,23 @@ struct AdaptiveOnboardingTier2View: View {
                     .listRowInsets(EdgeInsets())
             }
             Section {
-                Picker("Geschlecht", selection: $sex) {
-                    Text("Männlich").tag(Sex.male)
-                    Text("Weiblich").tag(Sex.female)
+                Button {
+                    showSexPicker = true
+                } label: {
+                    HStack {
+                        Text("Geschlecht")
+                            .font(.appHeadline)
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Text(sex == .male ? "Männlich" : "Weiblich")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(Color.textTertiary)
+                    }
                 }
+                .buttonStyle(.plain)
                 Stepper(value: $birthYear, in: 1900...currentYear) {
                     Text("Geburtsjahr: \(birthYear)")
                         .font(.appHeadline)
@@ -109,6 +123,19 @@ struct AdaptiveOnboardingTier2View: View {
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        }
+        .sheet(isPresented: $showSexPicker) {
+            SelectionSheet(
+                overline: "DEMOGRAFIE",
+                title: "Geschlecht",
+                options: [
+                    (Sex.male, "Männlich"),
+                    (Sex.female, "Weiblich")
+                ],
+                selected: $sex
+            )
+            .presentationDetents([.height(320)])
+            .presentationDragIndicator(.hidden)
         }
     }
 

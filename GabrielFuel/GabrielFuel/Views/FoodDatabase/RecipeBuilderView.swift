@@ -275,28 +275,34 @@ struct RecipeIngredientPicker: View {
                         }
                     }
                 } else {
-                    List {
-                        ForEach(filtered) { item in
-                            Button(action: { selectedFoodItem = item }) {
-                                HStack(spacing: 12) {
-                                    FoodThumbnail(foodName: item.name, mealContext: nil, size: 44)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(item.name)
-                                            .font(.appBody)
-                                            .foregroundStyle(Color.textPrimary)
-                                        Text("\(Int(item.caloriesPerServing)) kcal / Portion")
+                    VStack(spacing: 0) {
+                        SearchField(text: $searchText, placeholder: "Lebensmittel suchen")
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                            .padding(.bottom, 8)
+
+                        List {
+                            ForEach(filtered) { item in
+                                Button(action: { selectedFoodItem = item }) {
+                                    HStack(spacing: 12) {
+                                        FoodThumbnail(foodName: item.name, mealContext: nil, size: 44)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.name)
+                                                .font(.appBody)
+                                                .foregroundStyle(Color.textPrimary)
+                                            Text("\(Int(item.caloriesPerServing)) kcal / Portion")
+                                                .font(.appCaption)
+                                                .foregroundStyle(Color.textSecondary)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
                                             .font(.appCaption)
-                                            .foregroundStyle(Color.textSecondary)
+                                            .foregroundStyle(Color.textTertiary)
                                     }
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.appCaption)
-                                        .foregroundStyle(Color.textTertiary)
                                 }
                             }
                         }
                     }
-                    .searchable(text: $searchText, prompt: "Lebensmittel suchen")
                 }
             }
             .navigationTitle(selectedFoodItem == nil ? "Zutat wählen" : "Menge")

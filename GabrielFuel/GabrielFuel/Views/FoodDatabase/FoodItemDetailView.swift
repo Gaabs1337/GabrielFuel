@@ -94,14 +94,18 @@ struct FoodItemDetailView: View {
                     .foregroundStyle(Color.seaGlass)
                 }
             }
-            .confirmationDialog("Löschen?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
-                Button("Löschen", role: .destructive) {
-                    modelContext.delete(item)
-                    dismiss()
-                }
-                Button("Abbrechen", role: .cancel) {}
-            } message: {
-                Text("Dieses Lebensmittel wird aus deiner Datenbank entfernt.")
+            .sheet(isPresented: $showDeleteConfirmation) {
+                ConfirmSheet(
+                    title: "Löschen?",
+                    message: "Dieses Lebensmittel wird aus deiner Datenbank entfernt.",
+                    actions: [
+                        .init(label: "Löschen", role: .destructive) {
+                            modelContext.delete(item)
+                            dismiss()
+                        },
+                        .init(label: "Abbrechen", role: .neutral) {}
+                    ]
+                )
             }
         }
     }
