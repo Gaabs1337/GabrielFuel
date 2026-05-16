@@ -8,14 +8,7 @@ struct ContentView: View {
     @Query private var weightEntries: [WeightEntry]
     @Query private var entries: [LogEntry]
 
-    // Tab tag 2 is reserved for the centre "+", which is not a selectable tab.
     @State private var selectedTab: Int = 0
-    @State private var showAddSheet: Bool = false
-    @State private var addPath: AddFoodPath? = nil
-    @State private var pendingPath: AddFoodPath? = nil
-    @State private var presentingAddFoodSheet: Bool = false
-    @State private var presentingTab: AddFoodTab = .search
-    @State private var presentingMeal: MealType = .breakfast
 
     private var currentSettings: UserSettings {
         if let s = settings.first { return s }
@@ -41,47 +34,18 @@ struct ContentView: View {
                 switch selectedTab {
                 case 0: HomeView()
                 case 1: StatsView()
-                case 3: FoodDatabaseView()
-                case 4: SettingsView()
+                case 2: RezepteView()
+                case 3: SettingsView()
                 default: HomeView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // 96pt accounts for tab-bar height + elevated centre "+" + home indicator.
+            // 96pt clears the flat 4-tab bar + home indicator.
             .padding(.bottom, 96)
 
-            CustomTabBar(selectedTab: $selectedTab, showAddSheet: $showAddSheet)
+            CustomTabBar(selectedTab: $selectedTab)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .sheet(isPresented: $showAddSheet, onDismiss: {
-            // onDismiss fires AFTER the iOS dismiss animation completes, so
-            // chaining a new .sheet(isPresented:) flip here is safe — no
-            // timing constant needed.
-            guard let p = pendingPath else { return }
-            pendingPath = nil
-            presentingTab = mapPathToTab(p)
-            presentingMeal = MealType.suggestedForCurrentTime()
-            presentingAddFoodSheet = true
-        }) {
-            AddFoodActionSheet(selectedPath: $addPath)
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-        }
-        .onChange(of: addPath) { _, newPath in
-            guard let p = newPath else { return }
-            // Queue the path; presenting logic runs in onDismiss above.
-            // pendingPath shields onDismiss from the addPath = nil reset.
-            pendingPath = p
-            addPath = nil
-            showAddSheet = false
-        }
-        .sheet(isPresented: $presentingAddFoodSheet) {
-            AddFoodSheet(
-                mealType: presentingMeal,
-                date: Date(),
-                initialTab: presentingTab
-            )
-        }
         .fullScreenCover(isPresented: .constant(shouldShowOnboarding)) {
             OnboardingFlow(settings: currentSettings)
         }
@@ -95,15 +59,6 @@ struct ContentView: View {
                     modelContext.insert(WeightEntry(weight: hkEntry.weight, date: hkEntry.date))
                 }
             }
-        }
-    }
-
-    private func mapPathToTab(_ path: AddFoodPath) -> AddFoodTab {
-        switch path {
-        case .search:  return .search
-        case .barcode: return .barcode
-        case .quick:   return .quickAdd
-        case .recipe:  return .recipe
         }
     }
 }

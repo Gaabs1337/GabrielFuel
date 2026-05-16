@@ -1,24 +1,26 @@
 import SwiftUI
 
-/// Action-centred custom tab bar. Replaces SwiftUI's default `TabView` chrome
-/// so the centre "+" button can sit elevated above the four flat tabs and
-/// trigger the `AddFoodActionSheet`. Tab tags intentionally skip 2 (reserved
-/// for the centre "+", which is not a selectable tab).
+/// Flat 4-tab bar. Stage 10A dropped the elevated centre "+" — per-meal "+"
+/// buttons in `MealSlotView` are the primary logging affordance and require
+/// fewer taps than centre "+" + action sheet routing. Tab tags are now a
+/// contiguous 0/1/2/3 (no skipped slot).
 struct CustomTabBar: View {
     @Binding var selectedTab: Int
-    @Binding var showAddSheet: Bool
+
+    private let tabs: [(icon: String, label: String, tag: Int)] = [
+        ("house.fill",      "Heute",   0),
+        ("chart.bar.fill",  "Stats",   1),
+        ("book.fill",       "Rezepte", 2),
+        ("gearshape.fill",  "Profil",  3),
+    ]
 
     var body: some View {
         HStack(spacing: 0) {
-            tabButton(icon: "house.fill",     label: "Heute",         tag: 0)
-            tabButton(icon: "chart.bar.fill", label: "Statistiken",   tag: 1)
-
-            centerButton
-
-            tabButton(icon: "fork.knife",      label: "Lebensmittel",  tag: 3)
-            tabButton(icon: "gearshape.fill",  label: "Einstellungen", tag: 4)
+            ForEach(tabs, id: \.tag) { tab in
+                tabButton(icon: tab.icon, label: tab.label, tag: tab.tag)
+            }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 8)
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(
@@ -41,9 +43,8 @@ struct CustomTabBar: View {
                 Image(systemName: icon).font(.system(size: 18, weight: .heavy))
                 Text(label)
                     .font(.appPill)
-                    .tracking(0.2)
+                    .tracking(0.3)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.78)
             }
             .foregroundStyle(selectedTab == tag ? Color.seaGlass : Color.textTertiary)
             .frame(maxWidth: .infinity)
@@ -53,31 +54,11 @@ struct CustomTabBar: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(selectedTab == tag ? [.isButton, .isSelected] : .isButton)
     }
-
-    private var centerButton: some View {
-        Button {
-            showAddSheet = true
-        } label: {
-            ZStack {
-                Circle()
-                    .fill(Color.seaGlass)
-                    .frame(width: 56, height: 56)
-                    .shadow(color: Color.seaGlass.opacity(0.35), radius: 10, y: 4)
-                Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .heavy))
-                    .foregroundStyle(.white)
-            }
-            .frame(maxWidth: .infinity)
-            .offset(y: -12)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Lebensmittel hinzufügen")
-    }
 }
 
 #Preview {
     VStack {
         Spacer()
-        CustomTabBar(selectedTab: .constant(0), showAddSheet: .constant(false))
+        CustomTabBar(selectedTab: .constant(0))
     }
 }

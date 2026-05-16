@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// Browse all saved recipes. Tap to log, swipe to favorite or delete, "+" to create new.
-/// Used as a section in FoodDatabaseView and as the content of the "Rezept" tab in AddFoodSheet.
+/// Used as the body of the top-level `RezepteView` tab and as the content of
+/// the "Rezept" tab in AddFoodSheet.
 struct RecipeListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Recipe.lastUsedAt, order: .reverse)

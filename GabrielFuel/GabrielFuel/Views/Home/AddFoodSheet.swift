@@ -22,6 +22,10 @@ struct AddFoodSheet: View {
     @State private var selectedFoodItem: FoodItem?
     @State private var showPortionPicker = false
     @State private var showScanNotFound = false
+    /// Stage 10A: search-row swipe actions surface the food-management flows
+    /// that used to live in the deleted Lebensmittel tab.
+    @State private var editingItem: FoodItem?
+    @State private var deleteConfirmItem: FoodItem?
     @EnvironmentObject private var networkMonitor: NetworkMonitor
 
     init(mealType: MealType, date: Date, initialTab: AddFoodTab = .search) {
@@ -58,7 +62,9 @@ struct AddFoodSheet: View {
                         onCreateNew: {
                             newFoodInitialName = viewModel.searchText
                             showNewFoodItem = true
-                        }
+                        },
+                        onEditItem: { item in editingItem = item },
+                        onDeleteItem: { item in deleteConfirmItem = item }
                     )
                 case .barcode:
                     BarcodeScannerView { barcode in
@@ -129,6 +135,21 @@ struct AddFoodSheet: View {
             .onChange(of: networkMonitor.isConnected) {
                 viewModel.triggerOFFSearch(isConnected: networkMonitor.isConnected)
             }
+            .sheet(item: $editingItem) { item in
+                FoodItemDetailView(item: item)
+            }
+            .sheet(item: $deleteConfirmItem) { item in
+                ConfirmSheet(
+                    title: "Lebensmittel löschen?",
+                    message: "\u{201E}\(item.name)\u{201C} wird dauerhaft aus deiner Sammlung entfernt. Bereits geloggte Einträge bleiben erhalten.",
+                    actions: [
+                        .init(label: "Löschen", role: .destructive) {
+                            modelContext.delete(item)
+                        },
+                        .init(label: "Abbrechen", role: .neutral) {}
+                    ]
+                )
+            }
         }
     }
 }
@@ -142,6 +163,10 @@ struct SearchFoodView: View {
     let onSelectFoodItem: (FoodItem) -> Void
     let onSelectOFFProduct: (OFFProduct) -> Void
     let onCreateNew: () -> Void
+    /// Stage 10A: edit/delete callbacks let parent present FoodItemDetailView
+    /// and a ConfirmSheet — replacing the deleted Lebensmittel tab's flows.
+    let onEditItem: (FoodItem) -> Void
+    let onDeleteItem: (FoodItem) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -160,6 +185,15 @@ struct SearchFoodView: View {
                 Section("Zuletzt verwendet") {
                     ForEach(viewModel.recentItems(from: allFoodItems)) { item in
                         FoodItemRow(item: item) { onSelectFoodItem(item) }
+                            .swipeActions(edge: .trailing) {
+                                Button(role: .destructive) { onDeleteItem(item) } label: {
+                                    Label("Löschen", systemImage: "trash")
+                                }
+                                Button { onEditItem(item) } label: {
+                                    Label("Bearbeiten", systemImage: "pencil")
+                                }
+                                .tint(Color.seaGlass)
+                            }
                     }
                 }
 
@@ -167,6 +201,15 @@ struct SearchFoodView: View {
                     Section("Favoriten") {
                         ForEach(viewModel.favorites(from: allFoodItems)) { item in
                             FoodItemRow(item: item) { onSelectFoodItem(item) }
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) { onDeleteItem(item) } label: {
+                                        Label("Löschen", systemImage: "trash")
+                                    }
+                                    Button { onEditItem(item) } label: {
+                                        Label("Bearbeiten", systemImage: "pencil")
+                                    }
+                                    .tint(Color.seaGlass)
+                                }
                         }
                     }
                 } else {
@@ -175,6 +218,15 @@ struct SearchFoodView: View {
                         Section("Lokal") {
                             ForEach(localResults) { item in
                                 FoodItemRow(item: item) { onSelectFoodItem(item) }
+                                    .swipeActions(edge: .trailing) {
+                                        Button(role: .destructive) { onDeleteItem(item) } label: {
+                                            Label("Löschen", systemImage: "trash")
+                                        }
+                                        Button { onEditItem(item) } label: {
+                                            Label("Bearbeiten", systemImage: "pencil")
+                                        }
+                                        .tint(Color.seaGlass)
+                                    }
                             }
                         }
                     }
@@ -192,11 +244,19 @@ struct SearchFoodView: View {
                             }
                         }
                     }
+                }
 
-                    Section {
-                        Button(action: onCreateNew) {
-                            Label("Neu anlegen: \"\(viewModel.searchText)\"", systemImage: "plus.circle")
-                        }
+                // "Neu anlegen" CTA — always visible (replaces the deleted
+                // Lebensmittel tab's toolbar "+" + empty-state button).
+                Section {
+                    Button(action: onCreateNew) {
+                        Label(
+                            viewModel.searchText.isEmpty
+                                ? "Neu anlegen"
+                                : "Neu anlegen: \"\(viewModel.searchText)\"",
+                            systemImage: "plus.circle"
+                        )
+                        .foregroundStyle(Color.seaGlass)
                     }
                 }
             }

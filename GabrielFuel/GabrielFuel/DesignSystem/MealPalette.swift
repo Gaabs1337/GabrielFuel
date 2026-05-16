@@ -12,9 +12,8 @@ struct Pair {
 /// `MealPill`, day-segment breakdowns. Intentionally avoids the brand-Teal family
 /// and the warning-Red family.
 extension MealType {
-    /// Hour-based default meal for the centre tab-button entry point. Used by
-    /// `AddFoodActionSheet` routing so the user lands in the slot that matches
-    /// the time of day they tapped "+".
+    /// Hour-based default meal. Useful when a logging surface needs to guess
+    /// which slot the user most likely means based on the current time.
     /// 00–10 = breakfast, 11–14 = lunch, 15–17 = snack, 18+ = dinner.
     static func suggestedForCurrentTime(_ date: Date = .now) -> MealType {
         let hour = Calendar.current.component(.hour, from: date)
