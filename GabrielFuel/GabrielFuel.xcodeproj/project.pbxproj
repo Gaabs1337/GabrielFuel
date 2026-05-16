@@ -27,7 +27,8 @@
 		6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272009E55BB0473FADF9FF71 /* FoodItem.swift */; };
 		AAA060AAAAAAAAAAAAAAAAAA /* RezepteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB060BBBBBBBBBBBBBBBBBB /* RezepteView.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
-		76878E7108A74FB28131699C /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD373629CD8447ADAB00A1C0 /* InsightsView.swift */; };
+		AAA070AAAAAAAAAAAAAAAAAA /* ChartSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB070BBBBBBBBBBBBBBBBBB /* ChartSelector.swift */; };
+		AAA071AAAAAAAAAAAAAAAAAA /* BentoInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */; };
 		79985A2996AA4D9797CDF255 /* FoodItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15BE08294A5493A9E3400A9 /* FoodItemDetailView.swift */; };
 		8A076667C733475CAA760292 /* WeightChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BA359BE71984832B6A621B4 /* WeightChartView.swift */; };
 		8B19C146F5314698809E2FD2 /* BarcodeScannerCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB09B5AAF55B4209986DC662 /* BarcodeScannerCoordinator.swift */; };
@@ -187,7 +188,8 @@
 		BBB048BBBBBBBBBBBBBBBBBB /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
 		BBB051BBBBBBBBBBBBBBBBBB /* DummyDataSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DummyDataSeeder.swift; sourceTree = "<group>"; };
 		BBB052BBBBBBBBBBBBBBBBBB /* WeightTrackingCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightTrackingCard.swift; sourceTree = "<group>"; };
-		CD373629CD8447ADAB00A1C0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
+		BBB070BBBBBBBBBBBBBBBBBB /* ChartSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartSelector.swift; sourceTree = "<group>"; };
+		BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoInsights.swift; sourceTree = "<group>"; };
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
 		D15BE08294A5493A9E3400A9 /* FoodItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItemDetailView.swift; sourceTree = "<group>"; };
@@ -393,7 +395,8 @@
 				F87A9913FECE418D89DA9724 /* MacroTrendView.swift */,
 				0BA359BE71984832B6A621B4 /* WeightChartView.swift */,
 				530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */,
-				CD373629CD8447ADAB00A1C0 /* InsightsView.swift */,
+				BBB070BBBBBBBBBBBBBBBBBB /* ChartSelector.swift */,
+				BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */,
 				BBB010BBBBBBBBBBBBBBBBBB /* AllAdjustmentsView.swift */,
 				BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */,
 			);
@@ -598,7 +601,8 @@
 				3536E18CBC8A4FECB49D487A /* MacroTrendView.swift in Sources */,
 				8A076667C733475CAA760292 /* WeightChartView.swift in Sources */,
 				551A9CFE0EA0445C95D72EE2 /* AddWeightSheet.swift in Sources */,
-				76878E7108A74FB28131699C /* InsightsView.swift in Sources */,
+				AAA070AAAAAAAAAAAAAAAAAA /* ChartSelector.swift in Sources */,
+				AAA071AAAAAAAAAAAAAAAAAA /* BentoInsights.swift in Sources */,
 				90CB6E5521F84547B281325F /* BarcodeScannerView.swift in Sources */,
 				8B19C146F5314698809E2FD2 /* BarcodeScannerCoordinator.swift in Sources */,
 				AAA060AAAAAAAAAAAAAAAAAA /* RezepteView.swift in Sources */,

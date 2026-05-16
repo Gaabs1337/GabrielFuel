@@ -2,12 +2,22 @@ import SwiftUI
 import SwiftData
 import Charts
 
+/// Stats tab — bento redesign (Stage 10C).
+///
+/// Layout:
+///   Hero header → TimeRangePicker → ChartSelector (segmented) →
+///   Active chart (swapped by selector) → 2x2 BentoInsights →
+///   Adaptive-history (conditional)
+///
+/// The single active chart + bento grid replaces the old long vertical scroll
+/// that stacked three full-width charts plus a multi-card Insights panel.
 struct StatsView: View {
     @Query private var entries: [LogEntry]
     @Query private var weightEntries: [WeightEntry]
     @Query private var settings: [UserSettings]
     @State private var viewModel = StatsViewModel()
     @State private var showAddWeight = false
+    @State private var chartMode: StatsChartMode = .calories
 
     private var currentSettings: UserSettings { settings.first ?? UserSettings() }
 
@@ -37,38 +47,50 @@ struct StatsView: View {
 
                     TimeRangePickerView(viewModel: viewModel)
 
-                    if currentSettings.adaptiveModeEnabled {
-                        AdjustmentHistoryView()
-                            .padding()
-                            .premiumCard()
+                    ChartSelector(selected: $chartMode)
+
+                    // Active chart — only one is rendered at a time. `.id(chartMode)`
+                    // forces a fresh view tree per mode so the opacity transition
+                    // plays cleanly when the user swaps segments.
+                    Group {
+                        switch chartMode {
+                        case .calories:
+                            CalorieChartView(
+                                stats: viewModel.dailyStats(from: filteredEntries),
+                                goal: currentSettings.dailyCalorieGoal,
+                                viewModel: viewModel
+                            )
+                        case .macros:
+                            MacroTrendView(
+                                stats: viewModel.dailyStats(from: filteredEntries),
+                                proteinGoal: currentSettings.proteinGoal,
+                                carbsGoal: currentSettings.carbsGoal,
+                                fatGoal: currentSettings.fatGoal,
+                                viewModel: viewModel
+                            )
+                        case .weight:
+                            WeightChartView(
+                                entries: filteredWeights,
+                                onAddWeight: { showAddWeight = true }
+                            )
+                        }
                     }
+                    .transition(.opacity)
+                    .id(chartMode)
 
-                    CalorieChartView(
-                        stats: viewModel.dailyStats(from: filteredEntries),
-                        goal: currentSettings.dailyCalorieGoal,
-                        viewModel: viewModel
-                    )
-
-                    MacroTrendView(
-                        stats: viewModel.dailyStats(from: filteredEntries),
-                        proteinGoal: currentSettings.proteinGoal,
-                        carbsGoal: currentSettings.carbsGoal,
-                        fatGoal: currentSettings.fatGoal,
-                        viewModel: viewModel
-                    )
-
-                    WeightChartView(
-                        entries: filteredWeights,
-                        onAddWeight: { showAddWeight = true }
-                    )
-
-                    InsightsView(
+                    BentoInsights(
                         entries: entries,
                         filteredEntries: filteredEntries,
                         stats: viewModel.dailyStats(from: filteredEntries),
                         goal: currentSettings.dailyCalorieGoal,
                         viewModel: viewModel
                     )
+
+                    if currentSettings.adaptiveModeEnabled {
+                        AdjustmentHistoryView()
+                            .padding()
+                            .premiumCard()
+                    }
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 16)
