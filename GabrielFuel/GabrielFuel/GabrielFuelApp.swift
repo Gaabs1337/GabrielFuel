@@ -58,6 +58,12 @@ struct GabrielFuelApp: App {
                 fatalError("Failed to initialize ModelContainer even after store wipe: \(error)")
             }
         }
+
+        #if DEBUG
+        // Populate the store with a realistic snapshot on first launch so the UI can be
+        // reviewed without manual entry. No-op once any LogEntry exists.
+        DummyDataSeeder.seedIfEmpty(context: container.mainContext)
+        #endif
     }
 
     /// Removes the SwiftData default store files (.store, .store-shm, .store-wal) from the
