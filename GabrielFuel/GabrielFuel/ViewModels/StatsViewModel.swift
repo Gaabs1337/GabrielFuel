@@ -83,25 +83,48 @@ class StatsViewModel {
         return count
     }
 
-    /// Average calories per weekday over the filtered entry set.
+    /// Average kcal per weekday over the filtered entry set.
     /// Returns Mon…Sun order (weekday component: Mon=2…Sat=7, Sun=1).
+    ///
+    /// Audit fix I-2: aggregates kcal PER DAY first, then averages those daily totals per
+    /// weekday. The prior implementation averaged individual `LogEntry.calories` values —
+    /// a Monday with 5x400-kcal entries reported avg=400 instead of 2000, scaling the bento
+    /// bars to entry sizes instead of daily totals.
     func weekdayAverages(entries: [LogEntry]) -> [(String, Double)] {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "de_DE")
         formatter.dateFormat = "EEE"
-        var grouped: [Int: [Double]] = [:]
-        for entry in entries {
-            let weekday = Calendar.current.component(.weekday, from: entry.date)
-            grouped[weekday, default: []].append(entry.calories)
-        }
+        let averagesByWeekday = Self.weekdayAverages(from: entries)
         // German week starts on Monday: 2, 3, 4, 5, 6, 7, 1 (Sun last)
         let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
         return weekdayOrder.map { wd in
             let refDate = Calendar.current.date(from: DateComponents(weekday: wd)) ?? Date()
             let label = formatter.string(from: refDate)
-            let values = grouped[wd] ?? []
-            let avg = values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
-            return (label, avg)
+            return (label, averagesByWeekday[wd] ?? 0)
+        }
+    }
+
+    /// Testable pure helper: returns a dictionary keyed by weekday component (1=Sun, 2=Mon, ...)
+    /// of the mean daily kcal total observed for that weekday. Days with no entries are simply
+    /// absent from the result (no zero-padding); the caller can default-coalesce as needed.
+    static func weekdayAverages(
+        from entries: [LogEntry],
+        calendar: Calendar = .current
+    ) -> [Int: Double] {
+        // Step 1: sum kcal per calendar day.
+        var perDayTotals: [Date: Double] = [:]
+        for entry in entries {
+            let day = calendar.startOfDay(for: entry.date)
+            perDayTotals[day, default: 0] += entry.calories
+        }
+        // Step 2: bucket daily totals by weekday and average.
+        var perWeekday: [Int: [Double]] = [:]
+        for (day, total) in perDayTotals {
+            let weekday = calendar.component(.weekday, from: day)
+            perWeekday[weekday, default: []].append(total)
+        }
+        return perWeekday.mapValues { values in
+            values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
         }
     }
 

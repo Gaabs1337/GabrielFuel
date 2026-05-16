@@ -11,6 +11,11 @@ struct WeightChartView: View {
     @Query private var allWeightEntries: [WeightEntry]
     @Query private var settings: [UserSettings]
 
+    /// Debounced HealthKit sync task — cancelled and rescheduled on every stepper tap.
+    /// Mirrors `WeightTrackingCard.saveTask` so the Stats stepper doesn't write a fresh
+    /// HK sample per tap. Audit fix I-3.
+    @State private var hkSyncTask: Task<Void, Never>? = nil
+
     private var sorted: [WeightEntry] { entries.sorted { $0.date < $1.date } }
 
     private var todayEntry: WeightEntry? {
@@ -256,10 +261,20 @@ struct WeightChartView: View {
         let newWeight = max(1.0, rounded / 10)
         entry.weight = newWeight
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        if syncEnabled {
-            let entryId = entry.id
-            let entryDate = entry.date
-            Task { try? await healthKitService.writeWeight(newWeight, date: entryDate, externalId: entryId) }
+
+        // Audit fix I-3: debounce the HK write so rapid +/- taps batch into a single
+        // sample instead of one per tap. Matches the 0.5s window WeightTrackingCard uses.
+        // Also updates settings.healthKitLastSync after a successful write to stay in
+        // line with the other write paths.
+        guard syncEnabled else { return }
+        let entryId = entry.id
+        let entryDate = entry.date
+        hkSyncTask?.cancel()
+        hkSyncTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 500_000_000) // 0.5s
+            guard !Task.isCancelled else { return }
+            try? await healthKitService.writeWeight(newWeight, date: entryDate, externalId: entryId)
+            settings.first?.healthKitLastSync = Date()
         }
     }
 }

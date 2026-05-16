@@ -72,6 +72,61 @@ final class AuditRegressionTests: XCTestCase {
                        "persisted WeeklyCheckin.date must equal HomeView's Sunday-anchor key")
     }
 
-    // I-2 (weekdayAverages per-day aggregation) and any other future audit fixes will
-    // append their regression tests below.
+    // MARK: - I-2: weekdayAverages per-day aggregation
+
+    /// Five 400-kcal entries logged on the same Monday must produce a Monday weekday average of
+    /// 2000 (the day's total) — NOT 400 (per-entry mean). The bento bar chart compares against
+    /// the daily kcal goal, so per-entry averages render bars an order of magnitude too small.
+    func test_weekdayAverages_aggregatesPerDayNotPerEntry() {
+        let calendar = Calendar.current
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 5
+        components.day = 11 // Monday
+        guard let monday = calendar.date(from: components) else {
+            XCTFail("Could not construct fixture Monday")
+            return
+        }
+        XCTAssertEqual(calendar.component(.weekday, from: monday), 2,
+                       "fixture date must be Monday (weekday=2)")
+
+        let entries = (0..<5).map { _ in
+            LogEntry(foodName: "x", calories: 400, mealType: .breakfast, date: monday)
+        }
+
+        let result = StatsViewModel.weekdayAverages(from: entries, calendar: calendar)
+        XCTAssertEqual(result[2] ?? 0, 2000.0, accuracy: 0.01,
+                       "Monday's average must equal the daily total of 2000 kcal, not 400")
+        // No entries logged on any other weekday → those keys must be absent.
+        for wd in [1, 3, 4, 5, 6, 7] {
+            XCTAssertNil(result[wd], "weekday \(wd) must be absent with no entries")
+        }
+    }
+
+    /// Two Mondays of data → Monday's weekday average is the mean of the two daily totals.
+    /// Monday 1: 3 × 500 kcal = 1500. Monday 2: 2 × 1000 kcal = 2000. Expected mean = 1750.
+    func test_weekdayAverages_meansAcrossMultipleDaysOnSameWeekday() {
+        let calendar = Calendar.current
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 5
+        components.day = 11 // Monday
+        guard let monday1 = calendar.date(from: components),
+              let monday2 = calendar.date(byAdding: .day, value: 7, to: monday1) else {
+            XCTFail("Could not construct fixture Mondays")
+            return
+        }
+
+        var entries: [LogEntry] = []
+        for _ in 0..<3 {
+            entries.append(LogEntry(foodName: "a", calories: 500, mealType: .lunch, date: monday1))
+        }
+        for _ in 0..<2 {
+            entries.append(LogEntry(foodName: "b", calories: 1000, mealType: .lunch, date: monday2))
+        }
+
+        let result = StatsViewModel.weekdayAverages(from: entries, calendar: calendar)
+        XCTAssertEqual(result[2] ?? 0, 1750.0, accuracy: 0.01,
+                       "Monday's weekday-average must be the mean of daily totals (1500, 2000) = 1750")
+    }
 }
