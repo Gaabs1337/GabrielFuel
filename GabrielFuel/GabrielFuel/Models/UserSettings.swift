@@ -52,6 +52,10 @@ class UserSettings {
     // Water tracking (Wave D)
     var dailyWaterGoalMl: Int = 2000
 
+    // Stage 10B: Adaptive-mode banner snooze. When set, the Home banner promoting
+    // adaptive mode is hidden until 14 days have elapsed since this timestamp.
+    var adaptiveBannerDismissedAt: Date? = nil
+
     var sex: Sex? {
         get { sexRaw.flatMap(Sex.init) }
         set { sexRaw = newValue?.rawValue }

@@ -216,6 +216,76 @@ private struct ConfidenceGateCard: View {
     }
 }
 
+// MARK: - Adaptive Mode Banner (Stage 10B-B2)
+
+/// Promotes the Adaptive Mode feature on Home for users who haven't enabled it
+/// yet and have at least 7 days of logging history. Dismissible — "Später" sets
+/// a 14-day snooze so we don't nag.
+private struct AdaptiveBannerCard: View {
+    @Bindable var settings: UserSettings
+    var onActivate: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            LetterTile(systemImage: "sparkles", tint: Color.seaGlass, size: 40)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("WUSSTEST DU?")
+                    .font(.appPill).tracking(1.2)
+                    .foregroundStyle(Color.seaGlass)
+                Text("Aktiviere den Adaptiven Modus — wir passen dein Tagesziel wöchentlich an dein echtes Tempo an.")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 14) {
+                    Button(action: onActivate) {
+                        HStack(spacing: 4) {
+                            Text("Aktivieren")
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(.appCaption.weight(.bold))
+                        .foregroundStyle(Color.seaGlass)
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            settings.adaptiveBannerDismissedAt = Date()
+                        }
+                    } label: {
+                        Text("Später")
+                            .font(.appCaption.weight(.semibold))
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.top, 4)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .premiumCard()
+    }
+}
+
+// MARK: - First-Use Hint (Stage 10B-B3)
+
+/// Single non-blocking caption pointing the new user at the meal slots. Shown once
+/// then dismissed via `hasSeenFirstUseHint` AppStorage flag.
+private struct FirstUseHint: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "hand.point.down.fill")
+                .font(.appCaption.weight(.semibold))
+                .foregroundStyle(Color.seaGlass)
+            Text("Tippe auf eine Mahlzeit zum Loggen")
+                .font(.appCaption)
+                .foregroundStyle(Color.textSecondary)
+            Spacer()
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
 // MARK: - No Goal Banner
 
 struct NoGoalBanner: View {
@@ -263,9 +333,34 @@ struct HomeView: View {
     @State private var editingEntry: LogEntry? = nil
     @State private var deleteTask: Task<Void, Never>? = nil
     @State private var showSettings = false
+    @State private var showAdaptiveIntro = false
+    @AppStorage("hasSeenFirstUseHint") private var hasSeenFirstUseHint = false
 
     private var currentSettings: UserSettings { settings.first ?? UserSettings() }
     private var hasGoal: Bool { currentSettings.dailyCalorieGoal > 0 }
+
+    /// Adaptive banner appears only when: adaptive mode is OFF, the user has ≥7
+    /// days of log history, and the banner hasn't been dismissed in the last 14
+    /// days. The history threshold avoids surfacing the feature too early — new
+    /// users wouldn't have enough data for it to make sense.
+    private var showAdaptiveBanner: Bool {
+        guard !currentSettings.adaptiveModeEnabled else { return false }
+        if let dismissed = currentSettings.adaptiveBannerDismissedAt {
+            let twoWeeksAgo = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
+            if dismissed > twoWeeksAgo { return false }
+        }
+        guard let earliest = entries.map(\.date).min() else { return false }
+        let days = Calendar.current.dateComponents([.day], from: earliest, to: Date()).day ?? 0
+        return days >= 7
+    }
+
+    /// First-use hint shows only when the user has finished onboarding, has no
+    /// entries at all yet, and hasn't already acknowledged the hint.
+    private var showFirstUseHint: Bool {
+        !hasSeenFirstUseHint
+            && entries.isEmpty
+            && currentSettings.hasSeenOnboarding
+    }
 
     /// Show the check-in card on the most recent Sunday OR later if no checkin row
     /// exists yet for that Sunday. Hides once the user has acted on it.
@@ -367,6 +462,18 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
+                    // ── Adaptive banner (sits above hero so it doesn't push the
+                    // primary content too far down — only present when gated by
+                    // showAdaptiveBanner, so the no-banner layout is unchanged) ──
+                    if showAdaptiveBanner {
+                        AdaptiveBannerCard(settings: currentSettings) {
+                            showAdaptiveIntro = true
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+
                     // ── Hero section ──
                     // No gradient backdrop: the CalorieRingHero already carries
                     // a seaGlass shadow that provides visual weight, so an
@@ -427,6 +534,12 @@ struct HomeView: View {
                             )
                         }
 
+                        // Stage 10B: Weight tracking card with inline ± stepper.
+                        // Sits between macro details and the workout/water cards so it
+                        // stays in the upper "metrics" half of the screen, above the
+                        // meal-slot logging UI further down.
+                        WeightTrackingCard(settings: currentSettings)
+
                         WorkoutSummaryCard(date: viewModel.selectedDate)
 
                         WaterCard(date: viewModel.selectedDate)
@@ -461,6 +574,11 @@ struct HomeView: View {
                             }
 
                             ForecastCardV2(settings: currentSettings)
+                        }
+
+                        if showFirstUseHint {
+                            FirstUseHint()
+                                .transition(.opacity)
                         }
 
                         ForEach(MealType.allCases, id: \.self) { mealType in
@@ -516,6 +634,20 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
+            }
+            .sheet(isPresented: $showAdaptiveIntro) {
+                AdaptiveModeIntroSheet {
+                    // After "Continue", dismiss intro and open Settings so the user
+                    // lands on the Adaptive section where the actual activation flow lives.
+                    showAdaptiveIntro = false
+                    showSettings = true
+                }
+            }
+            .onChange(of: entries.count) { _, newCount in
+                // Once the user has actually logged something, retire the hint forever.
+                if newCount > 0 && !hasSeenFirstUseHint {
+                    hasSeenFirstUseHint = true
+                }
             }
         }
     }
