@@ -7,6 +7,9 @@ struct SettingsView: View {
     @Query private var allEntries: [LogEntry]
     @Query private var allWeightEntries: [WeightEntry]
     @Query private var allFoodItems: [FoodItem]
+    @Query private var allWaterEntries: [WaterEntry]
+    @Query private var allRecipes: [Recipe]
+    @Query private var allWeeklyCheckins: [WeeklyCheckin]
     @EnvironmentObject private var healthKitService: HealthKitService
     @State private var showDeleteConfirmation = false
     @State private var showDeleteDoubleConfirmation = false
@@ -215,9 +218,15 @@ struct SettingsView: View {
                     message: nil,
                     actions: [
                         .init(label: "Unwiderruflich löschen", role: .destructive) {
+                            // Audit fix M-4: "Alle Daten" now covers every user-data table —
+                            // previously only LogEntry / WeightEntry / FoodItem were wiped,
+                            // leaving water log, saved recipes, and weekly-check-in audit trail.
                             allEntries.forEach { modelContext.delete($0) }
                             allWeightEntries.forEach { modelContext.delete($0) }
                             allFoodItems.forEach { modelContext.delete($0) }
+                            allWaterEntries.forEach { modelContext.delete($0) }
+                            allRecipes.forEach { modelContext.delete($0) }
+                            allWeeklyCheckins.forEach { modelContext.delete($0) }
                         },
                         .init(label: "Abbrechen", role: .neutral) {}
                     ]

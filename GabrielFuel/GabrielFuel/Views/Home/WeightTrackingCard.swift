@@ -177,19 +177,24 @@ struct WeightTrackingCard: View {
 
     @MainActor
     private func persistWeight(_ value: Double) {
+        // Audit fix M-3: capture the entry's actual date once so the HK sample timestamp
+        // matches the WeightEntry's `date` field (previously HK got a fresh Date() drifted
+        // by up to ~500ms from the debounced entry timestamp).
         let entryId: UUID
+        let entryDate: Date
         if let today = todaysEntry {
             today.weight = value
             entryId = today.id
+            entryDate = today.date
         } else {
             let new = WeightEntry(weight: value, date: Date())
             modelContext.insert(new)
             entryId = new.id
+            entryDate = new.date
         }
         if settings.healthKitSyncEnabled {
-            let date = Date()
             Task {
-                try? await healthKitService.writeWeight(value, date: date, externalId: entryId)
+                try? await healthKitService.writeWeight(value, date: entryDate, externalId: entryId)
                 await MainActor.run { settings.healthKitLastSync = Date() }
             }
         }

@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import Charts
 
 /// Stats tab — bento redesign (Stage 10C).
 ///

@@ -46,6 +46,7 @@ struct WeightChartView: View {
                         .foregroundStyle(Color.seaGlass)
                         .font(.appHeadline)
                 }
+                .accessibilityLabel("Gewicht eintragen")
                 .padding(.leading, 8)
             }
             .padding(.bottom, 14)
@@ -83,6 +84,7 @@ struct WeightChartView: View {
             stepperButton(systemName: "minus", color: Color.seaGlass) {
                 adjustWeight(entry: entry, delta: -0.1)
             }
+            .accessibilityLabel("Gewicht senken")
 
             Spacer()
 
@@ -112,6 +114,7 @@ struct WeightChartView: View {
             stepperButton(systemName: "plus", color: Color.seaGlass) {
                 adjustWeight(entry: entry, delta: +0.1)
             }
+            .accessibilityLabel("Gewicht erhöhen")
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 10)
@@ -258,7 +261,9 @@ struct WeightChartView: View {
     private func adjustWeight(entry: WeightEntry, delta: Double) {
         let raw = entry.weight * 10 + delta * 10
         let rounded = raw.rounded()
-        let newWeight = max(1.0, rounded / 10)
+        // Audit fix M-5: clamp to a sensible physical range so users mashing −
+        // can't drive their tracked weight to 1.0 kg (or above 300).
+        let newWeight = min(300.0, max(30.0, rounded / 10))
         entry.weight = newWeight
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
 

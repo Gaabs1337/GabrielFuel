@@ -50,9 +50,13 @@ struct CalorieRingHero: View {
                 Text("kcal")
                     .font(.appPill).tracking(0.6)
                     .foregroundStyle(Color.textTertiary)
-                Text("von \(goal)")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.textTertiary)
+                // Audit fix M-6: don't render "von 0" when no goal is set —
+                // the NoGoalBanner above already explains the state.
+                if goal > 0 {
+                    Text("von \(goal)")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
             }
         }
         .frame(width: size, height: size)

@@ -43,6 +43,7 @@ struct MealSlotView: View {
                         .background(Color.seaGlass.opacity(0.13))
                         .clipShape(Circle())
                 }
+                .accessibilityLabel("\(mealType.rawValue) hinzufügen")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 13)

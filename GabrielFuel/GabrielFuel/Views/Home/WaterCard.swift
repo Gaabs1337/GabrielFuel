@@ -49,6 +49,7 @@ struct WaterCard: View {
                     .background(Color.blue.opacity(0.13))
                     .clipShape(Circle())
             }
+            .accessibilityLabel("Wasser hinzufügen")
         }
         .padding(14)
         .background(

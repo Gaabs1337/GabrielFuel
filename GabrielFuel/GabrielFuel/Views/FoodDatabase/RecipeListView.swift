@@ -75,6 +75,7 @@ struct RecipeListView: View {
                     Image(systemName: "plus")
                         .foregroundStyle(Color.seaGlass)
                 }
+                .accessibilityLabel("Neues Rezept anlegen")
             }
         }
         .sheet(isPresented: $showBuilder) {

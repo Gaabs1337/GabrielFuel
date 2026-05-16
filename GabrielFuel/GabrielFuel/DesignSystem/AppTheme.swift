@@ -2,7 +2,9 @@ import SwiftUI
 
 // MARK: - Adaptive Color Helpers
 
-private extension UIColor {
+/// Shared module-internal helper used by AppTheme, MealPalette, and MacroPalette.
+/// Consolidated in Stage 11 audit fix M-2 — previously duplicated across three files.
+extension UIColor {
     static func adaptive(light: String, dark: String) -> UIColor {
         UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
     }
