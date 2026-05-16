@@ -20,6 +20,19 @@ enum GoalMode: String, Codable, CaseIterable {
         case .bulk: return "Bulk"
         }
     }
+
+    /// Returns whether the given weight delta is "positive progress" given this goal mode.
+    /// Cut → losing weight is good (negative delta). Bulk → gaining is good (positive delta).
+    /// Maintain → no direction; only tiny deltas (within the neutral band) are "good".
+    /// Audit fix I-8. Pass `nil` to default to .maintain semantics.
+    static func trendIsPositive(delta: Double, mode: GoalMode?) -> Bool {
+        let neutralThreshold = 0.05 // kg — same band the trend-pill uses for the "→" arrow
+        switch mode ?? .maintain {
+        case .cut: return delta < -neutralThreshold
+        case .bulk: return delta > neutralThreshold
+        case .maintain: return abs(delta) < neutralThreshold
+        }
+    }
 }
 
 /// Tier of data used for the initial TDEE estimate. Surfaced in UI for transparency.

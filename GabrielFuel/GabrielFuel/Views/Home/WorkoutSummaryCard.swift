@@ -42,12 +42,17 @@ struct WorkoutSummaryCard: View {
         }
         .buttonStyle(.plain)
         .task(id: date) { await refresh() }
-        .sheet(isPresented: $showDetail) {
+        // Audit fix M-8: chain sheets via `.sheet(onDismiss:)` instead of a 0.4s sleep.
+        // The old approach worked but was fragile to iOS dismiss-timing changes.
+        .sheet(isPresented: $showDetail, onDismiss: {
+            if pendingLogManual {
+                pendingLogManual = false
+                showLogManual = true
+            }
+        }) {
             WorkoutDetailSheet(summary: summary, onAddManual: {
+                pendingLogManual = true
                 showDetail = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    showLogManual = true
-                }
             })
         }
         .sheet(isPresented: $showLogManual, onDismiss: {
@@ -56,6 +61,11 @@ struct WorkoutSummaryCard: View {
             LogWorkoutSheet(date: date)
         }
     }
+
+    /// Set when the detail sheet's "log manual" CTA is tapped; the detail sheet's
+    /// `onDismiss` reads it to chain in the log-manual sheet after the dismiss
+    /// animation completes. Replaces the old DispatchQueue.asyncAfter timing.
+    @State private var pendingLogManual = false
 
     private var statusText: String {
         if summary.workouts.isEmpty { return "Noch keine Workouts erfasst" }

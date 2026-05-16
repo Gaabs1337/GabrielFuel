@@ -8,10 +8,12 @@ struct CustomTabBar: View {
     @Binding var selectedTab: Int
 
     private let tabs: [(icon: String, label: String, tag: Int)] = [
-        ("house.fill",      "Heute",   0),
-        ("chart.bar.fill",  "Stats",   1),
-        ("book.fill",       "Rezepte", 2),
-        ("gearshape.fill",  "Profil",  3),
+        ("house.fill",              "Heute",   0),
+        ("chart.bar.fill",          "Stats",   1),
+        // Audit fix P-3: fork.knife.circle.fill is more semantically "recipes"
+        // than book.fill (which reads as "diary" in this context).
+        ("fork.knife.circle.fill",  "Rezepte", 2),
+        ("gearshape.fill",          "Profil",  3),
     ]
 
     var body: some View {

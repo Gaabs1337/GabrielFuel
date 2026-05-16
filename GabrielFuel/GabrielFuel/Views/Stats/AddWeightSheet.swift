@@ -46,7 +46,9 @@ struct AddWeightSheet: View {
                         }
                     }
                     Section("Datum") {
-                        DatePicker("Datum", selection: $date, displayedComponents: .date)
+                        // Audit fix P-5: prevent future-dated weight entries so they
+                        // don't pollute `latest` / trend calculations.
+                        DatePicker("Datum", selection: $date, in: ...Date(), displayedComponents: .date)
                             .labelsHidden()
                     }
                     Section("Notiz (optional)") {

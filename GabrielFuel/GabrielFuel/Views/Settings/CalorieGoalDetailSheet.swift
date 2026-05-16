@@ -13,6 +13,7 @@ struct CalorieGoalDetailSheet: View {
 
     @State private var showOnboarding = false
     @State private var showIntroSheet = false
+    @State private var introContinueRequested = false
     @State private var showAdjustmentHistory = false
 
     /// Tier 1 (≥7 log days in the last 14d + ≥5 weighings) → single-sheet onboarding;
@@ -91,10 +92,14 @@ struct CalorieGoalDetailSheet: View {
                     Button("Fertig") { dismiss() }
                 }
             }
-            .sheet(isPresented: $showIntroSheet) {
-                AdaptiveModeIntroSheet {
+            // Audit fix M-8: chain intro -> onboarding via onDismiss instead of asyncAfter.
+            .sheet(isPresented: $showIntroSheet, onDismiss: {
+                if introContinueRequested {
+                    introContinueRequested = false
                     showOnboarding = true
                 }
+            }) {
+                AdaptiveModeIntroSheet(continueRequested: $introContinueRequested)
             }
             .sheet(isPresented: $showOnboarding) {
                 if useTier1Onboarding {

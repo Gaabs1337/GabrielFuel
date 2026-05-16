@@ -212,9 +212,17 @@ struct WeightChartView: View {
     }
 
     private func deltaPill(_ d: Double) -> some View {
-        let isLoss = d < 0
-        // Weight loss = neutral seaGlass (goal-positive); gain = warningRed.
-        let color: Color = isLoss ? Color.seaGlass : Color.warningRed
+        // Audit fix I-8: color is goal-mode-aware. Cut → loss is good (seaGlass).
+        // Bulk → gain is good. Maintain → only the neutral band is seaGlass.
+        let mode = settings.first?.goalMode
+        let color: Color
+        if abs(d) < 0.05 {
+            color = (mode ?? .maintain) == .maintain ? Color.seaGlass : Color.textTertiary
+        } else if GoalMode.trendIsPositive(delta: d, mode: mode) {
+            color = Color.seaGlass
+        } else {
+            color = Color.warningRed
+        }
         return Text(String(format: "%+.1f kg", d))
             .font(.appCaption.weight(.semibold))
             .foregroundStyle(color)

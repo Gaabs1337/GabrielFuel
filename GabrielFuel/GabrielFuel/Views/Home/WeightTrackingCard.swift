@@ -127,16 +127,24 @@ struct WeightTrackingCard: View {
     private func trendPill(_ kg: Double) -> some View {
         let arrow: String
         let color: Color
+        // Audit fix I-8: pick arrow by direction (visual) but color by goal-mode-aware
+        // semantics. For a bulk user, ↑ should read seaGlass (good); for a cut user,
+        // ↓ reads seaGlass. Maintain: only the neutral band is seaGlass.
         if kg < -0.05 {
             arrow = "↓"
-            color = Color.seaGlass        // losing weight = on track for typical cut user; teal tint
         } else if kg > 0.05 {
             arrow = "↑"
-            color = Color.warningRed      // gaining is only signalled in warning tint for cut users; bulk users
-                                          // ignore the colour and read the number. Acceptable trade-off here.
         } else {
             arrow = "→"
-            color = Color.textTertiary
+        }
+        let mode = settings.goalMode
+        if abs(kg) < 0.05 {
+            // Neutral band — flat is "good" for maintain, neutral otherwise.
+            color = (mode ?? .maintain) == .maintain ? Color.seaGlass : Color.textTertiary
+        } else if GoalMode.trendIsPositive(delta: kg, mode: mode) {
+            color = Color.seaGlass
+        } else {
+            color = Color.warningRed
         }
         return HStack(spacing: 4) {
             Text(arrow).font(.appPill)
@@ -162,8 +170,16 @@ struct WeightTrackingCard: View {
         .accessibilityLabel(label)
     }
 
+    /// Defensive fallback for `adjust(by:)` when the stepper somehow fires before
+    /// any weight history exists. In normal flow this never happens — the empty-state
+    /// path renders an "Erstes Gewicht eintragen" CTA that opens AddWeightSheet
+    /// instead of the stepper — but if a future refactor reorders that branch,
+    /// 80 kg keeps the stepper from producing a 0.1 kg entry (which would skew charts).
+    /// Audit fix P-2.
+    private static let defaultStartingWeightKg: Double = 80.0
+
     private func adjust(by delta: Double) {
-        let base = displayedWeight ?? 80.0
+        let base = displayedWeight ?? Self.defaultStartingWeightKg
         let next = (base + delta).roundedToPlaces(1)
         localWeight = next
         UIImpactFeedbackGenerator(style: .light).impactOccurred()

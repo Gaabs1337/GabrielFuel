@@ -5,6 +5,18 @@ import SwiftData
 /// DEBUG-only helper. Seeds a realistic snapshot of food entries, weight history,
 /// food items, and settings so the UI can be reviewed without manual entry.
 /// Idempotent: only runs if no `LogEntry` rows exist yet.
+///
+/// **Build-config behaviour:**
+/// Active only in DEBUG builds. The `#if DEBUG` gate excludes the file from
+/// Release entirely, so it does not ship in App Store / TestFlight binaries.
+/// Both Simulator-Release and TestFlight-Release builds therefore skip the
+/// seeder and start from a true empty state.
+///
+/// If you want seeded data in a TestFlight build for QA/designers, change the
+/// gate to a launch-arg check (`ProcessInfo.processInfo.arguments.contains("--seed-demo")`)
+/// instead of `#if DEBUG` and pass the arg in the Run scheme. The trade-off is
+/// less safety (a wrong launch arg can leak demo data into a real install) for
+/// more flexibility — see commit history for the original Stage 10 discussion.
 enum DummyDataSeeder {
 
     static func seedIfEmpty(context: ModelContext) {

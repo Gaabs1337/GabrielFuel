@@ -334,6 +334,7 @@ struct HomeView: View {
     @State private var deleteTask: Task<Void, Never>? = nil
     @State private var showSettings = false
     @State private var showAdaptiveIntro = false
+    @State private var adaptiveIntroContinueRequested = false
     @AppStorage("hasSeenFirstUseHint") private var hasSeenFirstUseHint = false
 
     // Audit fix I-1: use the ensured-rooted helper so first-launch mutations
@@ -520,7 +521,11 @@ struct HomeView: View {
 
                         if dayEntries.isEmpty {
                             EmptyDayPrompt {
-                                selectedMealType = .breakfast
+                                // Audit fix P-1 + I-4: smart-default by time-of-day
+                                // (00-10 = breakfast, 11-14 = lunch, 15-17 = snack, 18+ = dinner)
+                                // instead of always hardcoding .breakfast. This wires up
+                                // MealType.suggestedForCurrentTime which was otherwise dead.
+                                selectedMealType = MealType.suggestedForCurrentTime()
                                 showAddFood = true
                             }
                         } else {
@@ -633,13 +638,16 @@ struct HomeView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
-            .sheet(isPresented: $showAdaptiveIntro) {
-                AdaptiveModeIntroSheet {
-                    // After "Continue", dismiss intro and open Settings so the user
-                    // lands on the Adaptive section where the actual activation flow lives.
-                    showAdaptiveIntro = false
+            // Audit fix M-8: use onDismiss chaining instead of DispatchQueue.asyncAfter.
+            // After the user taps "Weiter zum Setup", we open Settings so they land on
+            // the Adaptive section where the actual activation flow lives.
+            .sheet(isPresented: $showAdaptiveIntro, onDismiss: {
+                if adaptiveIntroContinueRequested {
+                    adaptiveIntroContinueRequested = false
                     showSettings = true
                 }
+            }) {
+                AdaptiveModeIntroSheet(continueRequested: $adaptiveIntroContinueRequested)
             }
             .onChange(of: entries.count) { _, newCount in
                 // Once the user has actually logged something, retire the hint forever.

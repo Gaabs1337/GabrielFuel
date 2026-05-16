@@ -3,9 +3,13 @@ import SwiftUI
 /// Educational pre-onboarding sheet. Explains what adaptive mode does and what changes
 /// for the user, so activation is informed rather than blind. Presented before the actual
 /// goal-setup flow (Tier 1 or Tier 2 onboarding) when the user toggles adaptive mode on.
+///
+/// The "Weiter zum Setup" CTA flips `continueRequested` to `true` and dismisses. The
+/// caller observes this in its `.sheet(onDismiss:)` to chain in the next sheet without
+/// any DispatchQueue-based timing. (Audit fix M-8.)
 struct AdaptiveModeIntroSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let onContinue: () -> Void
+    @Binding var continueRequested: Bool
 
     var body: some View {
         NavigationStack {
@@ -74,12 +78,11 @@ struct AdaptiveModeIntroSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
+                    // Set the continue-requested flag, then dismiss. The caller's
+                    // `.sheet(onDismiss:)` handler reads the flag and chains the next
+                    // sheet — no DispatchQueue timing needed. (Audit fix M-8.)
+                    continueRequested = true
                     dismiss()
-                    // Defer onContinue slightly so the dismiss animation completes before
-                    // the next sheet starts presenting — avoids visual glitch.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                        onContinue()
-                    }
                 } label: {
                     Text("Weiter zum Setup")
                         .primaryCTAStyle()
