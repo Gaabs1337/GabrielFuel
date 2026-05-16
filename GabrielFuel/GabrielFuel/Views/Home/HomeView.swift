@@ -364,17 +364,11 @@ struct HomeView: View {
 
     /// Show the check-in card on the most recent Sunday OR later if no checkin row
     /// exists yet for that Sunday. Hides once the user has acted on it.
+    /// Uses `DateHelper.mostRecentSundayStart()` so the day-anchor is identical to what
+    /// `WeeklyCheckinCardV2.record(...)` stores on disk — see audit fix C-1.
     private var shouldShowCheckinCard: Bool {
         guard currentSettings.adaptiveModeEnabled else { return false }
-        let calendar = Calendar.current
-        let today = Date()
-        let weekday = calendar.component(.weekday, from: today)
-        // Calendar.weekday: 1=Sun, 2=Mon, ..., 7=Sat → days back to most recent Sunday
-        let daysBack = weekday - 1
-        guard let mostRecentSunday = calendar.date(byAdding: .day, value: -daysBack, to: today) else {
-            return false
-        }
-        let sundayDay = calendar.startOfDay(for: mostRecentSunday)
+        let sundayDay = DateHelper.mostRecentSundayStart()
         return !allCheckins.contains { $0.date == sundayDay }
     }
 

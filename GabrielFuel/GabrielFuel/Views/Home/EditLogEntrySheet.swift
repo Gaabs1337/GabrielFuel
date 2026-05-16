@@ -118,7 +118,6 @@ struct EditLogEntrySheet: View {
     }
 
     private func save() {
-        // Compute deltas BEFORE mutating, so HealthKit sync is correct
         let oldCalories = entry.calories
         let oldProtein = entry.protein
         let oldCarbs = entry.carbs
@@ -132,26 +131,40 @@ struct EditLogEntrySheet: View {
         entry.carbs = carbs
         entry.fat = fat
 
-        // Mirror to HealthKit if enabled. We write the DELTA (newValue − oldValue) so that
-        // the day's HealthKit total stays accurate. Negative deltas are valid for HealthKit.
+        // Mirror to HealthKit if enabled. Audit fix C-2: writing a negative delta would crash
+        // HK's `store.save()` (HKQuantity rejects negative kcal/macros) and `try?` silently
+        // swallowed the error, causing HK totals to drift higher than the app's. Instead, for
+        // any edit we delete the prior samples tagged with this entry's externalUUID and write
+        // the new positive totals fresh. This matches the swipe-to-delete path in HomeView.
         if syncEnabled {
-            let calDelta = calories - oldCalories
-            let pDelta = (protein ?? 0) - (oldProtein ?? 0)
-            let cDelta = (carbs ?? 0) - (oldCarbs ?? 0)
-            let fDelta = (fat ?? 0) - (oldFat ?? 0)
-            let entryId = entry.id
-            Task {
-                if abs(calDelta) > 0.5 {
-                    try? await healthKitService.writeCalories(calDelta, date: entryDate, externalId: entryId)
-                }
-                if abs(pDelta) > 0.1 || abs(cDelta) > 0.1 || abs(fDelta) > 0.1 {
-                    try? await healthKitService.writeMacros(
-                        protein: pDelta != 0 ? pDelta : nil,
-                        carbs: cDelta != 0 ? cDelta : nil,
-                        fat: fDelta != 0 ? fDelta : nil,
-                        date: entryDate,
-                        externalId: entryId
-                    )
+            let macrosChanged =
+                abs((protein ?? 0) - (oldProtein ?? 0)) > 0.1 ||
+                abs((carbs   ?? 0) - (oldCarbs   ?? 0)) > 0.1 ||
+                abs((fat     ?? 0) - (oldFat     ?? 0)) > 0.1
+            let kcalChanged = abs(calories - oldCalories) > 0.5
+
+            if kcalChanged || macrosChanged {
+                let entryId = entry.id
+                let newKcal = calories
+                let newProtein = protein
+                let newCarbs = carbs
+                let newFat = fat
+                Task {
+                    // Step 1: delete the old samples for this entry across all dietary types.
+                    await healthKitService.deleteLogEntrySamples(externalId: entryId)
+                    // Step 2: write the new totals fresh (always positive).
+                    if newKcal > 0 {
+                        try? await healthKitService.writeCalories(newKcal, date: entryDate, externalId: entryId)
+                    }
+                    if newProtein != nil || newCarbs != nil || newFat != nil {
+                        try? await healthKitService.writeMacros(
+                            protein: newProtein,
+                            carbs: newCarbs,
+                            fat: newFat,
+                            date: entryDate,
+                            externalId: entryId
+                        )
+                    }
                 }
             }
         }

@@ -89,6 +89,7 @@
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */; };
+		A4D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
 		CB4C3CD2A3EF44FFB2340D12 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */; };
 		DD339AD472C06E244C30C333 /* AdaptiveAlgorithmServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90E25B7D953CBA66A9CB653 /* AdaptiveAlgorithmServiceTests.swift */; };
@@ -196,6 +197,7 @@
 		DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenFoodFactsService.swift; sourceTree = "<group>"; };
 		EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrendWeightCalculatorTests.swift; sourceTree = "<group>"; };
 		C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaletteTests.swift; sourceTree = "<group>"; };
+		A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuditRegressionTests.swift; sourceTree = "<group>"; };
 		F5FE22C9A06DC126A86829CF /* GabrielFuelTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GabrielFuelTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F63D212F07E74AC5B21AC91B /* LogEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogEntry.swift; sourceTree = "<group>"; };
 		F87A9913FECE418D89DA9724 /* MacroTrendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroTrendView.swift; sourceTree = "<group>"; };
@@ -381,6 +383,7 @@
 				ABDF17DB62609AF7FE69A421 /* MifflinStJeorTests.swift */,
 				EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */,
 				C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */,
+				A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -577,6 +580,7 @@
 				3021C66CDF233455553F8676 /* MifflinStJeorTests.swift in Sources */,
 				B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */,
 				C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */,
+				A4D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

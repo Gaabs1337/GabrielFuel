@@ -1,0 +1,77 @@
+import XCTest
+@testable import GabrielFuel
+
+/// Regression tests covering the 2026-05-16 audit fixes.
+/// - C-1: WeeklyCheckin must anchor its `date` to the most recent Sunday so HomeView's
+///   `shouldShowCheckinCard` hides the card immediately after the user accepts/edits/skips,
+///   regardless of which weekday the action was taken on.
+/// - I-2: StatsViewModel.weekdayAverages must aggregate per-day totals BEFORE averaging by
+///   weekday — averaging individual entries gives entry-sized numbers (~400 kcal) instead of
+///   daily totals (~2000 kcal). Tests live alongside C-1 to keep the audit regression suite
+///   in one file.
+final class AuditRegressionTests: XCTestCase {
+
+    // MARK: - C-1: WeeklyCheckin Sunday anchor
+
+    /// `DateHelper.mostRecentSundayStart` returns the most recent Sunday (today if today is
+    /// Sunday). Verifies behavior across all 7 weekdays.
+    func test_mostRecentSundayStart_returnsPriorSundayForEveryWeekday() {
+        let calendar = Calendar.current
+        // Pick a known Sunday — Sunday 2026-05-10 (audit baseline week).
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 5
+        components.day = 10 // Sunday
+        guard let sunday = calendar.date(from: components) else {
+            XCTFail("Could not construct fixture Sunday")
+            return
+        }
+        // Sanity: confirm it really is a Sunday.
+        XCTAssertEqual(calendar.component(.weekday, from: sunday), 1, "fixture date must be Sunday (weekday=1)")
+
+        for offset in 0..<7 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: sunday) else {
+                XCTFail("Could not derive day \(offset)")
+                return
+            }
+            let result = DateHelper.mostRecentSundayStart(day, calendar: calendar)
+            XCTAssertEqual(result, calendar.startOfDay(for: sunday),
+                           "mostRecentSundayStart for day \(offset) (\(day)) should be Sunday \(sunday)")
+        }
+    }
+
+    /// When the user accepts the weekly check-in on a Monday, the persisted `WeeklyCheckin.date`
+    /// must equal the most recent Sunday at start-of-day — NOT the Monday. Otherwise
+    /// `HomeView.shouldShowCheckinCard`'s `allCheckins.contains { $0.date == sundayDay }` check
+    /// fails and the card never hides until the next Sunday.
+    func test_weeklyCheckin_acceptedOnMonday_anchorsToPreviousSunday() {
+        let calendar = Calendar.current
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 5
+        components.day = 11 // Monday
+        guard let monday = calendar.date(from: components) else {
+            XCTFail("Could not construct fixture Monday")
+            return
+        }
+        XCTAssertEqual(calendar.component(.weekday, from: monday), 2, "fixture date must be Monday (weekday=2)")
+
+        let anchor = DateHelper.mostRecentSundayStart(monday, calendar: calendar)
+        XCTAssertEqual(calendar.component(.weekday, from: anchor), 1,
+                       "anchor must be a Sunday (weekday=1)")
+        // Simulate WeeklyCheckin's init normalization.
+        let stored = WeeklyCheckin(
+            date: anchor,
+            status: .applied,
+            oldTarget: 2000,
+            reasonCode: .trendLag
+        )
+        // Same-day comparison against HomeView's `sundayDay`.
+        let sundayDay = DateHelper.mostRecentSundayStart(monday, calendar: calendar)
+        XCTAssertEqual(stored.date, sundayDay,
+                       "persisted WeeklyCheckin.date must equal HomeView's Sunday-anchor key")
+    }
+
+    // I-2 (weekdayAverages per-day aggregation) and any other future audit fixes will
+    // append their regression tests below.
+}

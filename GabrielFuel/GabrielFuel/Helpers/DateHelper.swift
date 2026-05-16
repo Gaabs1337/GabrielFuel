@@ -34,6 +34,20 @@ enum DateHelper {
         Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
     }
 
+    /// Returns the most recent Sunday at start-of-day. Used to anchor weekly check-ins so the
+    /// persisted `WeeklyCheckin.date` matches what `HomeView.shouldShowCheckinCard` looks for —
+    /// otherwise accepting on Mon/Tue/etc. would store today's date and never hide the card.
+    static func mostRecentSundayStart(_ now: Date = Date(), calendar: Calendar = .current) -> Date {
+        let today = calendar.startOfDay(for: now)
+        var d = today
+        // Calendar.weekday: 1 = Sunday
+        while calendar.component(.weekday, from: d) != 1 {
+            guard let prev = calendar.date(byAdding: .day, value: -1, to: d) else { break }
+            d = prev
+        }
+        return d
+    }
+
     /// Returns every calendar day between `start` and `end` inclusive, normalised to start-of-day.
     /// Used by StatsViewModel to generate the X-axis for charts even on days with no logs.
     static func datesInRange(from start: Date, to end: Date) -> [Date] {

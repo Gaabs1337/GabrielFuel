@@ -180,8 +180,11 @@ struct WeeklyCheckinCardV2: View {
 
     private func record(_ status: CheckinStatus, applied: Double?) {
         let snap = suggestion.dataSnapshot
+        // Anchor the check-in to the most recent Sunday so that HomeView.shouldShowCheckinCard
+        // (which keys off the Sunday's startOfDay) hides the card immediately, regardless of
+        // which weekday the user actually accepts on. Audit fix C-1.
         let checkin = WeeklyCheckin(
-            date: Date(),
+            date: DateHelper.mostRecentSundayStart(),
             status: status,
             oldTarget: suggestion.oldTarget,
             suggestedTarget: suggestion.suggestedTarget,
