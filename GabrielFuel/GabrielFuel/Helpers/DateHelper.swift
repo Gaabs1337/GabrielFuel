@@ -10,20 +10,32 @@ enum DateHelper {
         Calendar.current.isDate(a, inSameDayAs: b)
     }
 
+    // Audit fix I-5: cache formatters as `static let` singletons. The previous
+    // implementation rebuilt a DateFormatter on every call — DateFormatter init
+    // is non-trivial and these helpers are hit per-row in lists and per-tick in
+    // charts.
+    private static let longFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "de_DE")
+        f.dateFormat = "EEEE, d. MMMM"
+        return f
+    }()
+
+    private static let shortFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "de_DE")
+        f.dateFormat = "d. MMM"
+        return f
+    }()
+
     /// Long format used in the HomeView navigation bar, e.g. "Samstag, 28. März".
     static func formatted(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "de_DE")
-        formatter.dateFormat = "EEEE, d. MMMM"
-        return formatter.string(from: date)
+        longFormatter.string(from: date)
     }
 
     /// Short format used in chart annotations and delta labels, e.g. "28. Mär".
     static func shortFormatted(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "de_DE")
-        formatter.dateFormat = "d. MMM"
-        return formatter.string(from: date)
+        shortFormatter.string(from: date)
     }
 
     static func addDays(_ days: Int, to date: Date) -> Date {

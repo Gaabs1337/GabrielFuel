@@ -152,11 +152,17 @@ struct ForecastCardV2: View {
         return "\(sign)\(String(format: "%.2f", kg)) kg"
     }
 
+    // Audit fix I-5: cache the ETA formatter so we don't rebuild it on every render
+    // of the forecast card.
+    private static let etaFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "d. MMM"
+        f.locale = Locale(identifier: "de_DE")
+        return f
+    }()
+
     private func etaDateString(weeks: Double) -> String {
         let date = Date().addingTimeInterval(weeks * 7 * 86_400)
-        let formatter = DateFormatter()
-        formatter.dateFormat = "d. MMM"
-        formatter.locale = Locale(identifier: "de_DE")
-        return formatter.string(from: date)
+        return Self.etaFormatter.string(from: date)
     }
 }

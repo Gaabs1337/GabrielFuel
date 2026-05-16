@@ -343,9 +343,13 @@ struct QuickAddView: View {
                 modelContext.insert(entry)
                 if syncEnabled {
                     let entryId = entry.id
+                    // Audit fix I-1: capture a guaranteed-rooted settings instance
+                    // BEFORE the Task so the post-write mutation can't silently no-op
+                    // on a first-session install with no UserSettings row yet.
+                    let rootedSettings = modelContext.ensuredUserSettings(from: settings)
                     Task {
                         try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
-                        await MainActor.run { settings.first?.healthKitLastSync = Date() }
+                        await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                     }
                 }
                 let gen = UIImpactFeedbackGenerator(style: .medium)
@@ -417,10 +421,12 @@ struct PortionPickerView: View {
                         modelContext.insert(entry)
                         if syncEnabled {
                             let entryId = entry.id
+                            // Audit fix I-1: rooted settings (see QuickAddView for rationale).
+                            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
                             Task {
                                 try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
                                 try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
-                                await MainActor.run { settings.first?.healthKitLastSync = Date() }
+                                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                             }
                         }
                         let gen = UIImpactFeedbackGenerator(style: .medium)
@@ -511,10 +517,12 @@ struct OFFPortionPickerView: View {
                         modelContext.insert(entry)
                         if syncEnabled {
                             let entryId = entry.id
+                            // Audit fix I-1: rooted settings (see QuickAddView for rationale).
+                            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
                             Task {
                                 try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
                                 try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
-                                await MainActor.run { settings.first?.healthKitLastSync = Date() }
+                                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                             }
                         }
                         let gen = UIImpactFeedbackGenerator(style: .medium)

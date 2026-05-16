@@ -282,12 +282,15 @@ struct WeightChartView: View {
         guard syncEnabled else { return }
         let entryId = entry.id
         let entryDate = entry.date
+        // Audit fix I-1: capture rooted settings before the Task so the post-write
+        // mutation can't silently no-op on first-session installs.
+        let rootedSettings = modelContext.ensuredUserSettings(from: settings)
         hkSyncTask?.cancel()
         hkSyncTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 500_000_000) // 0.5s
             guard !Task.isCancelled else { return }
             try? await healthKitService.writeWeight(newWeight, date: entryDate, externalId: entryId)
-            settings.first?.healthKitLastSync = Date()
+            rootedSettings.healthKitLastSync = Date()
         }
     }
 }

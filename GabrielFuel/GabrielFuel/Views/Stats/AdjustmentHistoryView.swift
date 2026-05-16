@@ -40,10 +40,17 @@ struct AdjustmentHistoryView: View {
 
 private struct AdjustmentRow: View {
     let checkin: WeeklyCheckin
-    private var dateString: String {
+
+    // Audit fix I-5: cache the date formatter so the inline list doesn't rebuild
+    // one per row on every render.
+    private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "dd.MM.yy"
-        return f.string(from: checkin.date)
+        return f
+    }()
+
+    private var dateString: String {
+        Self.dateFormatter.string(from: checkin.date)
     }
 
     var body: some View {

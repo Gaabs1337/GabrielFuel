@@ -22,6 +22,15 @@ struct DailyStats {
 /// (moving averages, streaks, weekday patterns, consistency score).
 @Observable
 class StatsViewModel {
+    // Audit fix I-5: cache the weekday-label formatter so it isn't rebuilt every
+    // time the bento weekday chart re-renders.
+    private static let weekdayShortFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "de_DE")
+        f.dateFormat = "EEE"
+        return f
+    }()
+
     var timeRange: TimeRange = .week
     var customStart: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
     var customEnd: Date = Date()
@@ -91,15 +100,12 @@ class StatsViewModel {
     /// a Monday with 5x400-kcal entries reported avg=400 instead of 2000, scaling the bento
     /// bars to entry sizes instead of daily totals.
     func weekdayAverages(entries: [LogEntry]) -> [(String, Double)] {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "de_DE")
-        formatter.dateFormat = "EEE"
         let averagesByWeekday = Self.weekdayAverages(from: entries)
         // German week starts on Monday: 2, 3, 4, 5, 6, 7, 1 (Sun last)
         let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
         return weekdayOrder.map { wd in
             let refDate = Calendar.current.date(from: DateComponents(weekday: wd)) ?? Date()
-            let label = formatter.string(from: refDate)
+            let label = Self.weekdayShortFormatter.string(from: refDate)
             return (label, averagesByWeekday[wd] ?? 0)
         }
     }

@@ -14,7 +14,9 @@ struct AddWeightSheet: View {
 
     private var isValid: Bool {
         guard let v = Double(weightText.replacingOccurrences(of: ",", with: ".")) else { return false }
-        return v > 0
+        // Audit fix M-5: clamp matches WeightChartView.adjustWeight bounds (30–300 kg)
+        // so free-text input can't bypass the physical range enforced by the stepper.
+        return v >= 30.0 && v <= 300.0
     }
 
     var body: some View {
@@ -71,9 +73,12 @@ struct AddWeightSheet: View {
                         modelContext.insert(entry)
                         if syncEnabled {
                             let entryId = entry.id
+                            // Audit fix I-1: capture rooted settings before the Task so the
+                            // post-write mutation can't silently no-op on first-session installs.
+                            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
                             Task {
                                 try? await healthKitService.writeWeight(v, date: date, externalId: entryId)
-                                await MainActor.run { settings.first?.healthKitLastSync = Date() }
+                                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                             }
                         }
                         dismiss()

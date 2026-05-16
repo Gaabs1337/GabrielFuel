@@ -44,10 +44,16 @@ private struct CheckinCard: View {
     let checkin: WeeklyCheckin
     @State private var expanded = false
 
-    private var dateString: String {
+    // Audit fix I-5: cache the date formatter so the list doesn't rebuild one
+    // per row on every render.
+    private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "dd.MM.yyyy"
-        return f.string(from: checkin.date)
+        return f
+    }()
+
+    private var dateString: String {
+        Self.dateFormatter.string(from: checkin.date)
     }
 
     var body: some View {
