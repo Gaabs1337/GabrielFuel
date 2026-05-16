@@ -18,7 +18,7 @@ struct CustomTabBar: View {
             tabButton(icon: "fork.knife",      label: "Lebensmittel",  tag: 3)
             tabButton(icon: "gearshape.fill",  label: "Einstellungen", tag: 4)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 4)
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(
@@ -39,7 +39,11 @@ struct CustomTabBar: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: icon).font(.system(size: 18, weight: .heavy))
-                Text(label).font(.appPill).tracking(0.3)
+                Text(label)
+                    .font(.appPill)
+                    .tracking(0.2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
             }
             .foregroundStyle(selectedTab == tag ? Color.seaGlass : Color.textTertiary)
             .frame(maxWidth: .infinity)
