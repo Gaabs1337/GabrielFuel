@@ -20,7 +20,7 @@ struct CalorieGoalDetailSheet: View {
     /// strict enough that initial TDEE estimate is reasonable, lax enough that real users
     /// who skip a few days don't get bumped to demographics-asking flow.
     private var useTier1Onboarding: Bool {
-        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date())!
+        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
         let logsIn14d = logs.filter { $0.date >= cutoff14d }
         let logDays = AdaptiveAlgorithmService.uniqueLogDays(logsIn14d)
         return logDays >= 7 && weighings.count >= 5

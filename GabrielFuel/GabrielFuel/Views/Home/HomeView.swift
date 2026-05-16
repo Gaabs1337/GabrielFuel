@@ -336,7 +336,11 @@ struct HomeView: View {
     @State private var showAdaptiveIntro = false
     @AppStorage("hasSeenFirstUseHint") private var hasSeenFirstUseHint = false
 
-    private var currentSettings: UserSettings { settings.first ?? UserSettings() }
+    // Audit fix I-1: use the ensured-rooted helper so first-launch mutations
+    // (banner dismissal, healthKitLastSync) persist instead of writing to an orphan.
+    private var currentSettings: UserSettings {
+        modelContext.ensuredUserSettings(from: settings)
+    }
     private var hasGoal: Bool { currentSettings.dailyCalorieGoal > 0 }
 
     /// Adaptive banner appears only when: adaptive mode is OFF, the user has ≥7

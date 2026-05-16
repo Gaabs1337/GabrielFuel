@@ -91,3 +91,17 @@ class UserSettings {
         self.hasSeenOnboarding = hasSeenOnboarding
     }
 }
+
+extension ModelContext {
+    /// Returns the first `UserSettings` row in the store, or — if none exists yet — creates
+    /// one, inserts it (rooted in this context), and returns it. Replaces the unsafe
+    /// `settings.first ?? UserSettings()` pattern: that fallback produced an orphan
+    /// in-memory instance, so first-session mutations (banner dismissal, healthKitLastSync)
+    /// silently no-op'd. Audit fix I-1.
+    func ensuredUserSettings(from existing: [UserSettings]) -> UserSettings {
+        if let s = existing.first { return s }
+        let s = UserSettings()
+        self.insert(s)
+        return s
+    }
+}

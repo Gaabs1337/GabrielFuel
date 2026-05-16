@@ -113,7 +113,7 @@ struct AdaptiveOnboardingTier1View: View {
 
     private func activate() {
         // Compute Tier-1 TDEE from existing data
-        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date())!
+        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
         let logs14d = logs.filter { $0.date >= cutoff14d }
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
         let trendToday = trendPoints.last?.trend ?? 0

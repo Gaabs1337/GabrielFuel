@@ -4,6 +4,19 @@ import SwiftData
 /// Versioned schema for v1 (App Store launch). When changing models, snapshot the v1
 /// types into a `SchemaV1` enum below and add a new `SchemaV2` with the new shape, then
 /// register a `MigrationStage` in `AppMigrationPlan.stages`.
+///
+/// Audit fix I-7 (deferred — see TODO below): Stage 10B added the optional property
+/// `UserSettings.adaptiveBannerDismissedAt` without bumping the schema. SwiftData handles
+/// optional property additions as automatic lightweight migrations and the `wipe+retry`
+/// fallback in `GabrielFuelApp.init` catches any catastrophic mismatch. A proper SchemaV2
+/// snapshot would require freezing a copy of every model class as it existed in SchemaV1
+/// (so the migration plan can reason about both shapes simultaneously) which is too
+/// invasive to land in this audit batch. See `docs/superpowers/audit-2026-05-16.md` I-7.
+///
+/// TODO(v1.1): Snapshot SchemaV1 model classes (UserSettingsV1, …) and declare SchemaV2
+/// with the current property set + a `.lightweight` MigrationStage so future TestFlight
+/// updates ship with explicit migration intent instead of relying on SwiftData's implicit
+/// best-effort path.
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
     static var models: [any PersistentModel.Type] {

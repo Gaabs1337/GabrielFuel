@@ -187,8 +187,8 @@ extension AdaptiveAlgorithmService {
     ) -> AdjustmentSuggestion {
         let calendar = Calendar.current
         let today = Date()
-        let cutoff7d = calendar.date(byAdding: .day, value: -7, to: today)!
-        let cutoff14d = calendar.date(byAdding: .day, value: -14, to: today)!
+        let cutoff7d = calendar.date(byAdding: .day, value: -7, to: today) ?? today
+        let cutoff14d = calendar.date(byAdding: .day, value: -14, to: today) ?? today
 
         // Slice the windows
         let weighings7d = weighings.filter { $0.date >= cutoff7d }

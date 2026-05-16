@@ -12,6 +12,7 @@ import Charts
 /// The single active chart + bento grid replaces the old long vertical scroll
 /// that stacked three full-width charts plus a multi-card Insights panel.
 struct StatsView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query private var entries: [LogEntry]
     @Query private var weightEntries: [WeightEntry]
     @Query private var settings: [UserSettings]
@@ -19,7 +20,11 @@ struct StatsView: View {
     @State private var showAddWeight = false
     @State private var chartMode: StatsChartMode = .calories
 
-    private var currentSettings: UserSettings { settings.first ?? UserSettings() }
+    // Audit fix I-1: use the ensured-rooted helper so first-launch mutations persist
+    // instead of writing to an orphan UserSettings instance.
+    private var currentSettings: UserSettings {
+        modelContext.ensuredUserSettings(from: settings)
+    }
 
     private var filteredEntries: [LogEntry] {
         entries.filter { $0.date >= DateHelper.startOfDay(viewModel.startDate) && $0.date <= DateHelper.startOfDay(viewModel.endDate) }

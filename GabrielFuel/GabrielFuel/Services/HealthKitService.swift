@@ -187,7 +187,7 @@ extension HealthKitService {
             }
             // Build dense array: one entry per day
             return (0..<days).map { offset in
-                let date = calendar.date(byAdding: .day, value: offset, to: startDate)!
+                let date = calendar.date(byAdding: .day, value: offset, to: startDate) ?? startDate
                 return perDay[calendar.startOfDay(for: date)] ?? 0
             }
         } catch {

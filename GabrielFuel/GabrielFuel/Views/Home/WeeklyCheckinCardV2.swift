@@ -18,7 +18,7 @@ struct WeeklyCheckinCardV2: View {
 
     private var plateauActive: Bool {
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: allWeighings)
-        let cutoff28d = Calendar.current.date(byAdding: .day, value: -28, to: Date())!
+        let cutoff28d = Calendar.current.date(byAdding: .day, value: -28, to: Date()) ?? Date()
         let trendNow = trendPoints.last?.trend ?? 0
         let trend28dAgo = trendPoints.last(where: { $0.date <= cutoff28d })?.trend
         let hasFullHistory = trend28dAgo != nil

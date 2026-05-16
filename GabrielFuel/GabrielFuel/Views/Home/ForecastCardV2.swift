@@ -16,7 +16,7 @@ struct ForecastCardV2: View {
     private var forecast: AdaptiveAlgorithmService.Forecast {
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
         let trendToday = trendPoints.last?.trend
-        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date())!
+        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
         let trend14dAgo = trendPoints.last(where: { $0.date <= cutoff14d })?.trend
 
         guard let trendToday = trendToday,
