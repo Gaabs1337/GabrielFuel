@@ -565,8 +565,10 @@ struct HomeView: View {
                                     )
                                 }
                             }
-
-                            ForecastCardV2(settings: currentSettings)
+                            // ForecastCardV2 moved to Stats > Gewicht so Home stays
+                            // focused on the current day's logging surface. The
+                            // forecast is analytical (projects weeks-out trajectories)
+                            // and belongs with the rest of the weight analytics.
                         }
 
                         if showFirstUseHint {

@@ -1,15 +1,14 @@
 import SwiftUI
 import SwiftData
 
-/// Stats tab — bento redesign (Stage 10C).
+/// Stats tab — Wave-3 category redesign.
 ///
 /// Layout:
-///   Hero header → TimeRangePicker → ChartSelector (segmented) →
-///   Active chart (swapped by selector) → 2x2 BentoInsights →
-///   Adaptive-history (conditional)
+///   Hero header → TimeRangePicker → StatsCategoryPicker → category-specific cards
 ///
-/// The single active chart + bento grid replaces the old long vertical scroll
-/// that stacked three full-width charts plus a multi-card Insights panel.
+/// Replaces the long single-scroll of cards from the previous bento redesign.
+/// Each category owns a focused subset of the analytics so the page never feels
+/// like a wall of data — pick the lane, then drill in.
 struct StatsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var entries: [LogEntry]
@@ -17,7 +16,7 @@ struct StatsView: View {
     @Query private var settings: [UserSettings]
     @State private var viewModel = StatsViewModel()
     @State private var showAddWeight = false
-    @State private var chartMode: StatsChartMode = .calories
+    @State private var category: StatsCategory = .kalorien
 
     // Audit fix I-1: use the ensured-rooted helper so first-launch mutations persist
     // instead of writing to an orphan UserSettings instance.
@@ -36,112 +35,24 @@ struct StatsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    // Hero header — replaces the system .navigationTitle so the
-                    // page identity stays consistent with the rest of the app.
-                    VStack(spacing: 4) {
-                        Text("STATISTIKEN")
-                            .font(.appPill).tracking(1.5)
-                            .foregroundStyle(Color.seaGlass)
-                        Text("Verlauf")
-                            .font(.appHero)
-                            .foregroundStyle(Color.textPrimary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-
+                    hero
                     TimeRangePickerView(viewModel: viewModel)
+                    StatsCategoryPicker(
+                        selected: $category,
+                        adaptiveModeEnabled: currentSettings.adaptiveModeEnabled
+                    )
 
-                    ChartSelector(selected: $chartMode)
-
-                    // Active chart — only one is rendered at a time. `.id(chartMode)`
-                    // forces a fresh view tree per mode so the opacity transition
-                    // plays cleanly when the user swaps segments.
                     Group {
-                        switch chartMode {
-                        case .calories:
-                            CalorieChartView(
-                                stats: viewModel.dailyStats(from: filteredEntries),
-                                goal: currentSettings.dailyCalorieGoal,
-                                viewModel: viewModel
-                            )
-                        case .macros:
-                            MacroTrendView(
-                                stats: viewModel.dailyStats(from: filteredEntries),
-                                proteinGoal: currentSettings.proteinGoal,
-                                carbsGoal: currentSettings.carbsGoal,
-                                fatGoal: currentSettings.fatGoal,
-                                viewModel: viewModel
-                            )
-                        case .weight:
-                            WeightChartView(
-                                entries: filteredWeights,
-                                onAddWeight: { showAddWeight = true }
-                            )
+                        switch category {
+                        case .kalorien:     kalorienSection
+                        case .makros:       makrosSection
+                        case .gewicht:      gewichtSection
+                        case .lebensmittel: lebensmittelSection
+                        case .adaptive:     adaptiveSection
                         }
                     }
                     .transition(.opacity)
-                    .id(chartMode)
-
-                    BentoInsights(
-                        entries: entries,
-                        filteredEntries: filteredEntries,
-                        stats: viewModel.dailyStats(from: filteredEntries),
-                        goal: currentSettings.dailyCalorieGoal,
-                        viewModel: viewModel
-                    )
-
-                    // Macro arcs + energy-% breakdown for the selected period.
-                    // Lives here (not on Home) because the % distribution is
-                    // analytical, not actionable — it tells you "you ate 35%
-                    // carbs this week", which is a stats insight rather than
-                    // something you adjust during a single logging session.
-                    MacroBarView(
-                        entries: filteredEntries,
-                        proteinGoal: currentSettings.proteinGoal,
-                        carbsGoal: currentSettings.carbsGoal,
-                        fatGoal: currentSettings.fatGoal
-                    )
-
-                    // Phase 3A period-level analytics. Order is "what did I eat"
-                    // (Top foods) → "when did I eat it" (meal split) →
-                    // "how did this period compare" (delta) → "did I stick with
-                    // it" (adherence). All four read the same time-range filter.
-                    TopFoodsCard(entries: filteredEntries)
-
-                    MealDistributionCard(entries: filteredEntries)
-
-                    WeekComparisonCard(
-                        allEntries: entries,
-                        currentStart: viewModel.startDate,
-                        currentEnd: viewModel.endDate
-                    )
-
-                    AdherenceCard(
-                        entries: entries,
-                        startDate: viewModel.startDate,
-                        endDate: viewModel.endDate
-                    )
-
-                    // Phase 3B visual / adaptive-mode insights.
-                    HeatmapCalendarCard(
-                        entries: filteredEntries,
-                        goal: currentSettings.dailyCalorieGoal,
-                        startDate: viewModel.startDate,
-                        endDate: viewModel.endDate
-                    )
-
-                    if currentSettings.adaptiveModeEnabled {
-                        TDEEHistoryCard(
-                            startDate: viewModel.startDate,
-                            endDate: viewModel.endDate
-                        )
-                    }
-
-                    if currentSettings.adaptiveModeEnabled {
-                        AdjustmentHistoryView()
-                            .padding()
-                            .premiumCard()
-                    }
+                    .id(category)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 16)
@@ -151,6 +62,138 @@ struct StatsView: View {
             .sheet(isPresented: $showAddWeight) {
                 AddWeightSheet()
             }
+        }
+    }
+
+    // MARK: - Hero
+
+    private var hero: some View {
+        VStack(spacing: 4) {
+            Text("STATISTIKEN")
+                .font(.appPill).tracking(1.5)
+                .foregroundStyle(Color.seaGlass)
+            Text("Verlauf")
+                .font(.appHero)
+                .foregroundStyle(Color.textPrimary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+    }
+
+    // MARK: - Kalorien
+
+    @ViewBuilder
+    private var kalorienSection: some View {
+        CalorieChartView(
+            stats: viewModel.dailyStats(from: filteredEntries),
+            goal: currentSettings.dailyCalorieGoal,
+            viewModel: viewModel
+        )
+
+        BentoInsights(
+            entries: entries,
+            filteredEntries: filteredEntries,
+            stats: viewModel.dailyStats(from: filteredEntries),
+            goal: currentSettings.dailyCalorieGoal,
+            viewModel: viewModel
+        )
+
+        WeekComparisonCard(
+            allEntries: entries,
+            currentStart: viewModel.startDate,
+            currentEnd: viewModel.endDate
+        )
+
+        AdherenceCard(
+            entries: entries,
+            startDate: viewModel.startDate,
+            endDate: viewModel.endDate
+        )
+
+        // Phase D: heatmap is a per-day cell grid; at 1-year it would either
+        // become microscopic or balloon to 53 rows. Hide it on year ranges so
+        // we don't paint an unreadable card.
+        if viewModel.timeRange != .year {
+            HeatmapCalendarCard(
+                entries: filteredEntries,
+                goal: currentSettings.dailyCalorieGoal,
+                startDate: viewModel.startDate,
+                endDate: viewModel.endDate
+            )
+        }
+    }
+
+    // MARK: - Makros
+
+    @ViewBuilder
+    private var makrosSection: some View {
+        MacroTrendView(
+            stats: viewModel.dailyStats(from: filteredEntries),
+            proteinGoal: currentSettings.proteinGoal,
+            carbsGoal: currentSettings.carbsGoal,
+            fatGoal: currentSettings.fatGoal,
+            viewModel: viewModel
+        )
+
+        // Time-bucketed macro split — replaces the static MacroBarView arcs on
+        // this surface. Resolution adapts to TimeRange via ChartResolution.coarse().
+        MacroDistributionCard(
+            entries: filteredEntries,
+            range: viewModel.timeRange,
+            startDate: viewModel.startDate,
+            endDate: viewModel.endDate
+        )
+    }
+
+    // MARK: - Gewicht
+
+    @ViewBuilder
+    private var gewichtSection: some View {
+        WeightChartView(
+            entries: filteredWeights,
+            onAddWeight: { showAddWeight = true }
+        )
+
+        if currentSettings.adaptiveModeEnabled {
+            // Forecast lives here, not on Home — the projection is analytical,
+            // and Home should stay focused on the current day's logging.
+            ForecastCardV2(settings: currentSettings)
+        }
+
+        GoalProgressCard(
+            settings: currentSettings,
+            allWeights: weightEntries
+        )
+    }
+
+    // MARK: - Lebensmittel
+
+    @ViewBuilder
+    private var lebensmittelSection: some View {
+        TopFoodsCard(entries: filteredEntries)
+        MealDistributionCard(entries: filteredEntries)
+        EatingTimePatternCard(entries: filteredEntries)
+    }
+
+    // MARK: - Adaptive
+
+    @ViewBuilder
+    private var adaptiveSection: some View {
+        if currentSettings.adaptiveModeEnabled {
+            TDEEHistoryCard(
+                startDate: viewModel.startDate,
+                endDate: viewModel.endDate
+            )
+
+            AdjustmentHistoryView()
+                .padding()
+                .premiumCard()
+        } else {
+            Text("Adaptiver Modus ist nicht aktiv.")
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 40)
         }
     }
 }
