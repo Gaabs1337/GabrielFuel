@@ -7,6 +7,7 @@ import SwiftData
 /// reverts to the original.
 struct EditLogEntrySheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
     let entry: LogEntry
@@ -19,6 +20,7 @@ struct EditLogEntrySheet: View {
     @State private var carbs: Double? = nil
     @State private var fat: Double? = nil
     @State private var initialized = false
+    @State private var showDeleteConfirm = false
 
     private var hasFoodItem: Bool { entry.foodItem != nil }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
@@ -77,6 +79,22 @@ struct EditLogEntrySheet: View {
                         macroRow(.fat,     value: fat)
                     }
                 }
+
+                // Destructive action lives at the bottom of the Form so users who
+                // tapped through to edit can delete from the same surface — the
+                // swipe-to-delete on the row was the only path before and not
+                // discoverable enough.
+                Section {
+                    Button(role: .destructive) {
+                        showDeleteConfirm = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "trash")
+                            Text("Eintrag löschen")
+                            Spacer()
+                        }
+                    }
+                }
             }
             .navigationTitle("Eintrag bearbeiten")
             .navigationBarTitleDisplayMode(.inline)
@@ -91,6 +109,19 @@ struct EditLogEntrySheet: View {
                     }
                     .disabled(calories <= 0 || foodName.isEmpty)
                 }
+            }
+            .confirmationDialog(
+                "Eintrag wirklich löschen?",
+                isPresented: $showDeleteConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Löschen", role: .destructive) {
+                    deleteEntry()
+                    dismiss()
+                }
+                Button("Abbrechen", role: .cancel) {}
+            } message: {
+                Text("\"\(foodName)\" wird aus diesem Tag entfernt.")
             }
             .onAppear {
                 guard !initialized else { return }
@@ -170,5 +201,20 @@ struct EditLogEntrySheet: View {
         }
 
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    /// Mirrors the swipe-to-delete path in HomeView: removes the SwiftData record and
+    /// clears the matching HealthKit samples tagged with this entry's UUID. Failure
+    /// to delete from HK is non-fatal — the local record is still removed.
+    private func deleteEntry() {
+        let entryId = entry.id
+        let syncEnabled = self.syncEnabled
+        modelContext.delete(entry)
+        if syncEnabled {
+            Task {
+                await healthKitService.deleteLogEntrySamples(externalId: entryId)
+            }
+        }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 }
