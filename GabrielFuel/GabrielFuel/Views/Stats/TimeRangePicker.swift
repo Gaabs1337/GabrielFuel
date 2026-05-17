@@ -6,20 +6,14 @@ struct TimeRangePickerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("Zeitraum", selection: $viewModel.timeRange) {
-                ForEach(TimeRange.allCases, id: \.self) { range in
+                // Drops `.custom` so users only see the four pre-baked ranges.
+                // The custom case still exists in the enum for backwards-compat
+                // with any settings that might still reference it.
+                ForEach(TimeRange.pickerCases, id: \.self) { range in
                     Text(range.rawValue).tag(range)
                 }
             }
             .pickerStyle(.segmented)
-
-            if viewModel.timeRange == .custom {
-                HStack {
-                    DatePicker("Von", selection: $viewModel.customStart, displayedComponents: .date)
-                    DatePicker("Bis", selection: $viewModel.customEnd, displayedComponents: .date)
-                }
-                .labelsHidden()
-                .font(.appCaption)
-            }
         }
         .padding()
         .premiumCard()

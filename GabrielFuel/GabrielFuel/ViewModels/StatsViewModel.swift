@@ -2,11 +2,19 @@ import Foundation
 import SwiftData
 
 /// Segmented control options for the stats time range picker.
+///
+/// `.custom` is kept in the enum (existing UserSettings rows may reference it)
+/// but is no longer shown in the picker UI — see `TimeRangePickerView`.
 enum TimeRange: String, CaseIterable {
     case week = "7T"
     case month = "30T"
     case quarter = "90T"
+    case year = "1J"
     case custom = "Eigener"
+
+    /// Segments the UI exposes — drops `.custom` so the picker stays clean. New
+    /// 1-year filter sits at the end so the existing 7/30/90 order is preserved.
+    static var pickerCases: [TimeRange] { [.week, .month, .quarter, .year] }
 }
 
 /// Aggregated nutrition totals for a single calendar day — used as the data point type for all charts.
@@ -40,6 +48,7 @@ class StatsViewModel {
         case .week: return DateHelper.addDays(-7, to: Date())
         case .month: return DateHelper.addDays(-30, to: Date())
         case .quarter: return DateHelper.addDays(-90, to: Date())
+        case .year: return DateHelper.addDays(-365, to: Date())
         case .custom: return customStart
         }
     }

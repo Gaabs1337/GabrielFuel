@@ -190,12 +190,21 @@ struct WeightChartView: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: sorted.count > 14 ? 7 : 1)) {
+            AxisMarks(values: .stride(by: .day, count: axisStride)) {
                 AxisValueLabel(format: .dateTime.day().month(.abbreviated))
             }
         }
         .chartYAxisLabel("kg", position: .trailing)
         .frame(height: 160)
+    }
+
+    /// Days between axis labels. Computed from the actual date span so 90 days
+    /// of weight entries don't collapse into 13 overlapping labels (the bug
+    /// the user surfaced). Targets ~6 labels regardless of range.
+    private var axisStride: Int {
+        guard let first = sorted.first?.date, let last = sorted.last?.date else { return 1 }
+        let days = Calendar.current.dateComponents([.day], from: first, to: last).day ?? 0
+        return ChartResolution.axisStrideDays(forSpanDays: max(1, days))
     }
 
     // MARK: - Helpers

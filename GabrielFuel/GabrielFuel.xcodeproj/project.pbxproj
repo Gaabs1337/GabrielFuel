@@ -93,6 +93,7 @@
 		AAA104AAAAAAAAAAAAAAAAAA /* CalendarAndTDEEInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB104BBBBBBBBBBBBBBBBBB /* CalendarAndTDEEInsights.swift */; };
 		AAA105AAAAAAAAAAAAAAAAAA /* RecipeSuggestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */; };
 		AAA106AAAAAAAAAAAAAAAAAA /* RecipeSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */; };
+		AAA107AAAAAAAAAAAAAAAAAA /* ChartResolution.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB107BBBBBBBBBBBBBBBBBB /* ChartResolution.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -167,6 +168,7 @@
 		BBB104BBBBBBBBBBBBBBBBBB /* CalendarAndTDEEInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAndTDEEInsights.swift; sourceTree = "<group>"; };
 		BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionService.swift; sourceTree = "<group>"; };
 		BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionsList.swift; sourceTree = "<group>"; };
+		BBB107BBBBBBBBBBBBBBBBBB /* ChartResolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartResolution.swift; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -336,6 +338,7 @@
 				BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */,
 				BBB051BBBBBBBBBBBBBBBBBB /* DummyDataSeeder.swift */,
 				BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */,
+				BBB107BBBBBBBBBBBBBBBBBB /* ChartResolution.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -695,6 +698,7 @@
 				AAA104AAAAAAAAAAAAAAAAAA /* CalendarAndTDEEInsights.swift in Sources */,
 				AAA105AAAAAAAAAAAAAAAAAA /* RecipeSuggestionService.swift in Sources */,
 				AAA106AAAAAAAAAAAAAAAAAA /* RecipeSuggestionsList.swift in Sources */,
+				AAA107AAAAAAAAAAAAAAAAAA /* ChartResolution.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
