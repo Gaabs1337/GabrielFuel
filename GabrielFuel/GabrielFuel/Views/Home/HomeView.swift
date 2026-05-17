@@ -504,7 +504,10 @@ struct HomeView: View {
                         MacroStatStrip(
                             proteinG: Int(viewModel.totalProtein(from: dayEntries)),
                             carbsG:   Int(viewModel.totalCarbs(from: dayEntries)),
-                            fatG:     Int(viewModel.totalFat(from: dayEntries))
+                            fatG:     Int(viewModel.totalFat(from: dayEntries)),
+                            proteinGoal: currentSettings.proteinGoal,
+                            carbsGoal: currentSettings.carbsGoal,
+                            fatGoal: currentSettings.fatGoal
                         )
                     }
                     .padding(.horizontal, 16)
@@ -528,28 +531,15 @@ struct HomeView: View {
                                 selectedMealType = MealType.suggestedForCurrentTime()
                                 showAddFood = true
                             }
-                        } else {
-                            MacroBarView(
-                                entries: dayEntries,
-                                proteinGoal: currentSettings.proteinGoal,
-                                carbsGoal: currentSettings.carbsGoal,
-                                fatGoal: currentSettings.fatGoal
-                            )
                         }
+                        // Macro detail card removed from Home — the hero MacroStatStrip
+                        // now renders goal-progress bars per macro, which was the missing
+                        // signal users had to scroll down to find. Energy-% distribution
+                        // lives in the Stats tab.
 
-                        // Stage 10B: Weight tracking card with inline ± stepper.
-                        // Sits between macro details and the workout/water cards so it
-                        // stays in the upper "metrics" half of the screen, above the
-                        // meal-slot logging UI further down.
-                        WeightTrackingCard(settings: currentSettings)
-
-                        WorkoutSummaryCard(date: viewModel.selectedDate)
-
-                        WaterCard(date: viewModel.selectedDate)
-
-                        // Phase 2: Adaptive cards appear BEFORE meal slots so they stay visible
-                        // without scrolling. Order: target-reached celebration > weekly check-in
-                        // (call to action) > forecast (passive info) > meal slots (logging UI).
+                        // Adaptive cards stay above meals — they're actionable
+                        // (check-in, target-reached celebration, forecast) and need to
+                        // be visible without scrolling past the logging UI.
                         if targetReached {
                             TargetReachedCard(settings: currentSettings)
                         }
@@ -601,6 +591,17 @@ struct HomeView: View {
                                 }
                             )
                         }
+
+                        // Body-metric cards live *below* the meal slots so the daily
+                        // logging UI stays in the primary visual zone. The user
+                        // explicitly asked for this order after TestFlight feedback
+                        // — these cards were previously above the meals and pushed
+                        // the logging UI off-screen on first load.
+                        WeightTrackingCard(settings: currentSettings)
+
+                        WorkoutSummaryCard(date: viewModel.selectedDate)
+
+                        WaterCard(date: viewModel.selectedDate)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
