@@ -11,7 +11,18 @@ struct OnboardingFlow: View {
     @Bindable var settings: UserSettings
 
     @State private var pageIndex: Int = 0
-    @State private var initialGoal: Double = 2000
+
+    // Goal-page inputs (replaces the legacy "type a number" goal field).
+    // Defaults are intentionally generic so a user who skips most of the page still
+    // gets a plausible calorie target rather than 2000-for-everyone.
+    @State private var goalMode: GoalMode = .maintain
+    @State private var weeklyRate: Double = 0
+    @State private var onboardingSex: Sex = .male
+    @State private var birthYear: Int = Calendar.current.component(.year, from: Date()) - 30
+    @State private var heightCm: Double = 175
+    @State private var currentWeightKg: Double = 75
+    /// nil = use computed value, non-nil = user manually overrode in the kcal field.
+    @State private var goalOverride: Double? = nil
 
     private let totalPages = 6  // Welcome, Logging, Adaptive, HK, Push, Goal
 
@@ -292,44 +303,136 @@ struct OnboardingFlow: View {
         .padding(.horizontal, 24)
     }
 
+    private var rateRange: ClosedRange<Double> {
+        switch goalMode {
+        case .cut: return -1.0 ... -0.1
+        case .maintain: return 0...0
+        case .bulk: return 0.1 ... 0.5
+        }
+    }
+
+    /// Mifflin-St. Jeor BMR × 1.5 (moderate activity) + goal-rate adjustment in kcal.
+    /// 7700 kcal = 1 kg of body weight (kcalPerKg constant). Floor at 1200 kcal so an
+    /// aggressive cut with low body weight can't surface a dangerously low default.
+    private var computedDailyTarget: Double {
+        let age = MifflinStJeor.ageInYears(birthYear: birthYear)
+        let bmr = MifflinStJeor.bmr(
+            sex: onboardingSex,
+            weightKg: max(currentWeightKg, 30),
+            heightCm: max(heightCm, 100),
+            ageYears: max(age, 14)
+        )
+        let tdee = bmr * 1.5
+        let rateAdjustment = goalMode == .maintain ? 0 : (weeklyRate * AdaptiveAlgorithmService.kcalPerKg) / 7
+        let raw = max(1200, tdee + rateAdjustment)
+        return AdaptiveAlgorithmService.quantizeTo25(raw)
+    }
+
     private var goalPage: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 0) {
             VStack(spacing: 4) {
-                Text("KALORIENZIEL")
+                Text("DEIN PLAN")
                     .font(.appPill).tracking(1.5)
                     .foregroundStyle(Color.seaGlass)
-                Text("Tägliches Ziel")
+                Text("Ziel & Werte")
                     .font(.appHero)
                     .foregroundStyle(Color.textPrimary)
             }
+            .padding(.top, 4)
 
-            Image(systemName: "target")
-                .font(.system(size: 64, weight: .heavy))
-                .foregroundStyle(Color.seaGlass)
+            Form {
+                Section("Was ist dein Ziel?") {
+                    Picker("Ziel", selection: $goalMode) {
+                        ForEach(GoalMode.allCases, id: \.self) { m in
+                            Text(m.displayName).tag(m)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: goalMode) { _, newMode in
+                        // Reset rate to a sensible default for the chosen direction; matches
+                        // AdaptiveOnboardingTier1View defaults.
+                        switch newMode {
+                        case .cut: weeklyRate = -0.5
+                        case .maintain: weeklyRate = 0
+                        case .bulk: weeklyRate = 0.25
+                        }
+                    }
+                    if goalMode != .maintain {
+                        HStack {
+                            Text(String(format: "%.2f kg/Woche", weeklyRate))
+                                .font(.appNumericSm)
+                                .foregroundStyle(Color.textPrimary)
+                            Spacer()
+                        }
+                        Slider(value: $weeklyRate, in: rateRange, step: 0.05)
+                            .tint(Color.seaGlass)
+                    }
+                }
 
-            Text("Kannst du jederzeit ändern. Wenn du den adaptiven Modus später aktivierst, übernimmt der Algorithmus die Anpassung für dich.")
-                .font(.appBody)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
+                Section("Deine Werte") {
+                    Picker("Geschlecht", selection: $onboardingSex) {
+                        Text("Männlich").tag(Sex.male)
+                        Text("Weiblich").tag(Sex.female)
+                    }
+                    Stepper(value: $birthYear, in: 1920...(Calendar.current.component(.year, from: Date()) - 14)) {
+                        HStack {
+                            Text("Geburtsjahr")
+                            Spacer()
+                            Text("\(String(birthYear))")
+                                .foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    HStack {
+                        Text("Größe")
+                        Spacer()
+                        TextField("175", value: $heightCm, format: .number)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 70)
+                        Text("cm").foregroundStyle(Color.textSecondary)
+                    }
+                    HStack {
+                        Text("Aktuelles Gewicht")
+                        Spacer()
+                        TextField("75", value: $currentWeightKg, format: .number.precision(.fractionLength(0...1)))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 70)
+                        Text("kg").foregroundStyle(Color.textSecondary)
+                    }
+                }
 
-            HStack {
-                TextField("2000", value: $initialGoal, format: .number)
-                    .font(.system(size: 44, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .keyboardType(.numberPad)
-                    .frame(width: 160)
-                Text("kcal")
-                    .font(.appTitle)
-                    .foregroundStyle(Color.textSecondary)
+                Section("Tägliches Kalorienziel") {
+                    HStack {
+                        TextField(
+                            "\(Int(computedDailyTarget))",
+                            value: Binding(
+                                get: { goalOverride ?? computedDailyTarget },
+                                set: { goalOverride = $0 }
+                            ),
+                            format: .number
+                        )
+                        .keyboardType(.numberPad)
+                        .font(.system(size: 28, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.textPrimary)
+                        .multilineTextAlignment(.center)
+                        Text("kcal").font(.appHeadline).foregroundStyle(Color.textSecondary)
+                    }
+                    if goalOverride != nil && Int(goalOverride ?? 0) != Int(computedDailyTarget) {
+                        Button("Berechneten Wert übernehmen (\(Int(computedDailyTarget)) kcal)") {
+                            goalOverride = nil
+                        }
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
+                    } else {
+                        Text("Automatisch berechnet aus deinen Werten. Du kannst überschreiben.")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                }
             }
-            .padding()
-            .premiumCard()
-
-            Spacer()
+            .scrollContentBackground(.hidden)
         }
-        .padding(.horizontal, 24)
     }
 
     // MARK: Helpers
@@ -391,7 +494,21 @@ struct OnboardingFlow: View {
         if pushGranted {
             settings.loggingReminderHour = reminderHour
         }
-        settings.dailyCalorieGoal = initialGoal
+        // Goal-page outputs — written unconditionally so a "skip" still leaves a
+        // sane initial state instead of the legacy hard-coded 2000.
+        settings.sex = onboardingSex
+        settings.birthYear = birthYear
+        settings.heightCm = heightCm
+        settings.goalMode = goalMode
+        settings.weeklyRateKg = goalMode == .maintain ? 0 : weeklyRate
+        settings.dailyCalorieGoal = goalOverride ?? computedDailyTarget
+
+        // Seed the weight chart so adaptive-mode prerequisites (≥5 weighings) start
+        // with a baseline. Only inserts when the user actually provided a value.
+        if currentWeightKg > 0 {
+            modelContext.insert(WeightEntry(weight: currentWeightKg, date: Date()))
+        }
+
         settings.hasSeenOnboarding = true
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
