@@ -102,6 +102,26 @@ struct StatsView: View {
                         fatGoal: currentSettings.fatGoal
                     )
 
+                    // Phase 3A period-level analytics. Order is "what did I eat"
+                    // (Top foods) → "when did I eat it" (meal split) →
+                    // "how did this period compare" (delta) → "did I stick with
+                    // it" (adherence). All four read the same time-range filter.
+                    TopFoodsCard(entries: filteredEntries)
+
+                    MealDistributionCard(entries: filteredEntries)
+
+                    WeekComparisonCard(
+                        allEntries: entries,
+                        currentStart: viewModel.startDate,
+                        currentEnd: viewModel.endDate
+                    )
+
+                    AdherenceCard(
+                        entries: entries,
+                        startDate: viewModel.startDate,
+                        endDate: viewModel.endDate
+                    )
+
                     if currentSettings.adaptiveModeEnabled {
                         AdjustmentHistoryView()
                             .padding()
