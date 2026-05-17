@@ -91,6 +91,8 @@
 		AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */; };
 		AAA103AAAAAAAAAAAAAAAAAA /* PeriodInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */; };
 		AAA104AAAAAAAAAAAAAAAAAA /* CalendarAndTDEEInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB104BBBBBBBBBBBBBBBBBB /* CalendarAndTDEEInsights.swift */; };
+		AAA105AAAAAAAAAAAAAAAAAA /* RecipeSuggestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */; };
+		AAA106AAAAAAAAAAAAAAAAAA /* RecipeSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -163,6 +165,8 @@
 		BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerCard.swift; sourceTree = "<group>"; };
 		BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodInsights.swift; sourceTree = "<group>"; };
 		BBB104BBBBBBBBBBBBBBBBBB /* CalendarAndTDEEInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAndTDEEInsights.swift; sourceTree = "<group>"; };
+		BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionService.swift; sourceTree = "<group>"; };
+		BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionsList.swift; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -277,6 +281,7 @@
 				BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */,
 				BBB020BBBBBBBBBBBBBBBBBB /* WorkoutService.swift */,
 				BBB025BBBBBBBBBBBBBBBBBB /* NotificationScheduler.swift */,
+				BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -404,6 +409,7 @@
 			isa = PBXGroup;
 			children = (
 				BBB060BBBBBBBBBBBBBBBBBB /* RezepteView.swift */,
+				BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */,
 			);
 			path = Recipes;
 			sourceTree = "<group>";
@@ -687,6 +693,8 @@
 				AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */,
 				AAA103AAAAAAAAAAAAAAAAAA /* PeriodInsights.swift in Sources */,
 				AAA104AAAAAAAAAAAAAAAAAA /* CalendarAndTDEEInsights.swift in Sources */,
+				AAA105AAAAAAAAAAAAAAAAAA /* RecipeSuggestionService.swift in Sources */,
+				AAA106AAAAAAAAAAAAAAAAAA /* RecipeSuggestionsList.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

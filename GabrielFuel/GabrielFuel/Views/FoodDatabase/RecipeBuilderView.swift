@@ -10,6 +10,10 @@ struct RecipeBuilderView: View {
 
     /// nil = creating new; non-nil = editing
     let existingRecipe: Recipe?
+    /// Seed list used when launching the builder from a smart-suggestion. Each
+    /// FoodItem becomes an ingredient at 1 serving on first appear. Ignored when
+    /// editing an existing recipe (we don't want to clobber its ingredients).
+    let seedFoodItems: [FoodItem]
 
     @State private var name: String = ""
     @State private var notes: String = ""
@@ -20,8 +24,9 @@ struct RecipeBuilderView: View {
     @State private var pendingServings: Double = 1.0
     @State private var initialized: Bool = false
 
-    init(recipe: Recipe? = nil) {
+    init(recipe: Recipe? = nil, seedFoodItems: [FoodItem] = []) {
         self.existingRecipe = recipe
+        self.seedFoodItems = seedFoodItems
     }
 
     private var totalCalories: Double {
@@ -145,6 +150,15 @@ struct RecipeBuilderView: View {
                     notes = r.notes ?? ""
                     servingsYield = r.servingsYield
                     ingredients = r.ingredients
+                } else if !seedFoodItems.isEmpty {
+                    // Smart-suggest path: pre-populate one ingredient per seed
+                    // FoodItem at 1 serving. The user can adjust portions or
+                    // remove ingredients before saving. Name stays empty so they
+                    // have to title it consciously — auto-naming "Frühstück 17.5."
+                    // would just rot.
+                    for item in seedFoodItems {
+                        addIngredient(foodItem: item, servings: 1.0)
+                    }
                 }
             }
         }

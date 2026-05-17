@@ -5,26 +5,51 @@ import SwiftData
 /// food-database tab (dropped in Stage 10A). Acts as a hero-header wrapper around
 /// the existing `RecipeListView`, which still ships the "+" toolbar item, the
 /// recipe-builder sheet, and swipe actions.
+///
+/// Phase 3C added a smart-suggestions block at the top: when the user has eaten
+/// the same combo of foods on 3+ distinct days in the past 14, we surface a
+/// card with a "Speichern" CTA that opens RecipeBuilder pre-filled.
 struct RezepteView: View {
+    @Query private var entries: [LogEntry]
+    @Query private var recipes: [Recipe]
+    @Query private var foodItems: [FoodItem]
+    @State private var seedFoodItems: [FoodItem] = []
+    @State private var showBuilderFromSuggestion = false
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                VStack(spacing: 4) {
-                    Text("MAHLZEITEN")
-                        .font(.appPill).tracking(1.5)
-                        .foregroundStyle(Color.seaGlass)
-                    Text("Rezepte")
-                        .font(.appHero)
-                        .foregroundStyle(Color.textPrimary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+            ScrollView {
+                VStack(spacing: 0) {
+                    VStack(spacing: 4) {
+                        Text("MAHLZEITEN")
+                            .font(.appPill).tracking(1.5)
+                            .foregroundStyle(Color.seaGlass)
+                        Text("Rezepte")
+                            .font(.appHero)
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
 
-                // No logContext = tapping a recipe opens the edit view (browse mode).
-                RecipeListView()
+                    RecipeSuggestionsList(
+                        entries: entries,
+                        existingRecipes: recipes,
+                        allFoodItems: foodItems
+                    ) { foods in
+                        seedFoodItems = foods
+                        showBuilderFromSuggestion = true
+                    }
+
+                    // No logContext = tapping a recipe opens the edit view (browse mode).
+                    RecipeListView()
+                        .frame(minHeight: 400)
+                }
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showBuilderFromSuggestion) {
+                RecipeBuilderView(seedFoodItems: seedFoodItems)
+            }
         }
     }
 }
