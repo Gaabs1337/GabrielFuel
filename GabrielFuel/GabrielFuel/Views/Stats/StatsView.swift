@@ -122,6 +122,21 @@ struct StatsView: View {
                         endDate: viewModel.endDate
                     )
 
+                    // Phase 3B visual / adaptive-mode insights.
+                    HeatmapCalendarCard(
+                        entries: filteredEntries,
+                        goal: currentSettings.dailyCalorieGoal,
+                        startDate: viewModel.startDate,
+                        endDate: viewModel.endDate
+                    )
+
+                    if currentSettings.adaptiveModeEnabled {
+                        TDEEHistoryCard(
+                            startDate: viewModel.startDate,
+                            endDate: viewModel.endDate
+                        )
+                    }
+
                     if currentSettings.adaptiveModeEnabled {
                         AdjustmentHistoryView()
                             .padding()
