@@ -90,6 +90,18 @@ struct StatsView: View {
                         viewModel: viewModel
                     )
 
+                    // Macro arcs + energy-% breakdown for the selected period.
+                    // Lives here (not on Home) because the % distribution is
+                    // analytical, not actionable — it tells you "you ate 35%
+                    // carbs this week", which is a stats insight rather than
+                    // something you adjust during a single logging session.
+                    MacroBarView(
+                        entries: filteredEntries,
+                        proteinGoal: currentSettings.proteinGoal,
+                        carbsGoal: currentSettings.carbsGoal,
+                        fatGoal: currentSettings.fatGoal
+                    )
+
                     if currentSettings.adaptiveModeEnabled {
                         AdjustmentHistoryView()
                             .padding()
