@@ -154,6 +154,7 @@
 		BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentHistoryView.swift; sourceTree = "<group>"; };
 		BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetReachedCard.swift; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuel.entitlements; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -293,6 +294,7 @@
 				DDD001DDDDDDDDDDDDDDDDDD /* DesignSystem */,
 				59C22F0CA5134E1C928F9474 /* Assets.xcassets */,
 				BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */,
+				BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */,
 			);
 			path = GabrielFuel;
 			sourceTree = "<group>";
@@ -766,6 +768,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = GabrielFuel/GabrielFuel.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
@@ -864,6 +867,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = GabrielFuel/GabrielFuel.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
