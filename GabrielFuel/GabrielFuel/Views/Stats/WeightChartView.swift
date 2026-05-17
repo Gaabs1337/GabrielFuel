@@ -189,6 +189,7 @@ struct WeightChartView: View {
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5]))
             }
         }
+        .chartYScale(domain: yDomain)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: axisStride)) {
                 AxisValueLabel(format: .dateTime.day().month(.abbreviated))
@@ -205,6 +206,18 @@ struct WeightChartView: View {
         guard let first = sorted.first?.date, let last = sorted.last?.date else { return 1 }
         let days = Calendar.current.dateComponents([.day], from: first, to: last).day ?? 0
         return ChartResolution.axisStrideDays(forSpanDays: max(1, days))
+    }
+
+    /// Padded weight range so the chart doesn't auto-scale from 0 to 100. A
+    /// person's weight rarely moves by more than a few kg in the visible
+    /// window, so a tight domain around the actual values keeps the trend
+    /// readable instead of compressing into a flat line.
+    private var yDomain: ClosedRange<Double> {
+        let values = sorted.map(\.weight)
+        guard let lo = values.min(), let hi = values.max() else { return 60...100 }
+        if hi - lo < 1 { return (lo - 2)...(hi + 2) }
+        let padding = max(1.0, (hi - lo) * 0.15)
+        return (lo - padding)...(hi + padding)
     }
 
     // MARK: - Helpers

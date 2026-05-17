@@ -258,13 +258,15 @@ struct WeekComparisonCard: View {
     private func deltaRow(label: String, current: Double, previous: Double, unit: String, invertColors: Bool) -> some View {
         let delta = current - previous
         let pct: Double? = previous > 0 ? (delta / previous * 100) : nil
-        let trendUp = delta > 0.5
-        let trendDown = delta < -0.5
-        // Pure neutral colour for the delta — we intentionally don't paint up/down
-        // green/red here because "more calories" isn't universally good or bad
-        // (depends on cut vs bulk). The arrow alone signals direction.
+        // Arrow only fires when the percent change is genuinely material —
+        // anything that rounds to 0% with a green arrow reads as a bug
+        // ("+0%" up-arrow was a real user complaint). 1% threshold avoids
+        // that without losing real signals.
+        let significant = (pct.map { abs($0) >= 1 }) ?? false
+        let trendUp = significant && delta > 0
+        let trendDown = significant && delta < 0
         let symbol = trendUp ? "arrow.up" : (trendDown ? "arrow.down" : "minus")
-        let tint: Color = trendUp || trendDown ? Color.seaGlass : Color.textTertiary
+        let tint: Color = significant ? Color.seaGlass : Color.textTertiary
 
         return HStack(spacing: 8) {
             Text(label)
@@ -277,7 +279,7 @@ struct WeekComparisonCard: View {
             HStack(spacing: 2) {
                 Image(systemName: symbol)
                     .font(.appCaption.weight(.bold))
-                if let pct {
+                if let pct, significant {
                     Text(String(format: "%+.0f%%", pct))
                         .font(.appCaption.monospacedDigit())
                 }

@@ -236,12 +236,22 @@ struct TDEEHistoryCard: View {
                 }
             }
         }
+        .chartYScale(domain: yDomain)
         .frame(height: 160)
         .chartXAxis {
             AxisMarks(values: .stride(by: .weekOfYear, count: max(1, points.count / 6))) {
                 AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
             }
         }
+    }
+
+    /// Padded Y range — TDEE rarely shifts by more than ±300 kcal so a
+    /// 0-to-3000 default collapses the line into a flat band at the top.
+    private var yDomain: ClosedRange<Double> {
+        let values = points.compactMap { $0.tdeeEstimate }
+        guard let lo = values.min(), let hi = values.max() else { return 1500...3000 }
+        let padding = max(100.0, (hi - lo) * 0.25)
+        return (lo - padding)...(hi + padding)
     }
 
     private func formattedDelta(_ delta: Double) -> String {

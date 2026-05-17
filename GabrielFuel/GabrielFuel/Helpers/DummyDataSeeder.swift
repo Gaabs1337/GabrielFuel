@@ -235,6 +235,22 @@ enum DummyDataSeeder {
             date: date
         )
         context.insert(entry)
+        // Override the auto-assigned createdAt (= Date() at seed time) with a
+        // realistic meal-time offset on the entry's day, so the
+        // EatingTimePatternCard histogram shows the four expected lunch/
+        // breakfast/dinner/snack peaks instead of one giant spike at the
+        // moment the seeder ran.
+        let hour: Int
+        switch meal {
+        case .breakfast: hour = 8
+        case .lunch:     hour = 12
+        case .snack:     hour = 15
+        case .dinner:    hour = 19
+        }
+        let pseudoMinute = (Int(servings * 100) + Int(item.caloriesPerServing.rounded())) % 50
+        if let createdAt = Calendar.current.date(bySettingHour: hour, minute: pseudoMinute, second: 0, of: date) {
+            entry.createdAt = createdAt
+        }
     }
 
     // MARK: - Weight
