@@ -12,6 +12,16 @@ struct CalorieChartView: View {
         return ((average - goal) / goal) * 100
     }
 
+    /// Daily bars become unreadable slivers past ~30 days (90-day view = ~3.8pt per
+    /// bar at full width), which is the "verbuggt" rendering the user reported.
+    /// Switch to weekly averages once the range is long enough that bar density
+    /// would otherwise overwhelm the chart.
+    private var useWeeklyBuckets: Bool { stats.count > 30 }
+
+    private var displayBars: [CalorieBar] {
+        useWeeklyBuckets ? CalorieBar.weeklyBuckets(from: stats) : stats.map { CalorieBar(date: $0.date, calories: $0.calories) }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Kalorien").font(.appHeadline).foregroundStyle(Color.textPrimary)
@@ -23,14 +33,19 @@ struct CalorieChartView: View {
                     .font(.appCaption)
                     .foregroundStyle(abs(deviation) > 10 ? Color.warningRed : Color.textSecondary)
             }
+            if useWeeklyBuckets {
+                Text("Wochen-Ø")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
+            }
 
             Chart {
-                ForEach(stats, id: \.date) { day in
+                ForEach(displayBars, id: \.date) { bar in
                     BarMark(
-                        x: .value("Tag", day.date, unit: .day),
-                        y: .value("kcal", day.calories)
+                        x: .value(useWeeklyBuckets ? "Woche" : "Tag", bar.date, unit: useWeeklyBuckets ? .weekOfYear : .day),
+                        y: .value("kcal", bar.calories)
                     )
-                    .foregroundStyle(barColor(for: day.calories))
+                    .foregroundStyle(barColor(for: bar.calories))
                 }
                 RuleMark(y: .value("Ziel", goal))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
@@ -39,9 +54,17 @@ struct CalorieChartView: View {
                         Text("Ziel").font(.appCaption).foregroundStyle(Color.seaGlass)
                     }
             }
-            .chartXAxis { AxisMarks(values: .stride(by: .day, count: stats.count > 14 ? 7 : 1)) {
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
-            }}
+            .chartXAxis {
+                if useWeeklyBuckets {
+                    AxisMarks(values: .stride(by: .weekOfYear, count: max(1, displayBars.count / 6))) {
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
+                    }
+                } else {
+                    AxisMarks(values: .stride(by: .day, count: stats.count > 14 ? 7 : 1)) {
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
+                    }
+                }
+            }
             .frame(height: 180)
         }
         .padding()
@@ -52,5 +75,36 @@ struct CalorieChartView: View {
         if kcal == 0 { return Color.themeBorder }
         if kcal > goal { return Color.warningRed }
         return Macro.carbs.pair.fg
+    }
+}
+
+/// Render-layer bar — abstracts over daily and weekly aggregations so the chart body
+/// stays single-pass.
+private struct CalorieBar {
+    let date: Date
+    let calories: Double
+
+    /// Groups daily stats into ISO weeks (Mon-first) and averages logged days within
+    /// each week. Days with zero calories are excluded from the denominator so a single
+    /// empty day in an otherwise full week doesn't artificially deflate the bar.
+    static func weeklyBuckets(from stats: [DailyStats]) -> [CalorieBar] {
+        var cal = Calendar(identifier: .iso8601)
+        cal.firstWeekday = 2  // Monday
+        var buckets: [(weekStart: Date, total: Double, count: Int)] = []
+        for day in stats {
+            guard let weekStart = cal.dateInterval(of: .weekOfYear, for: day.date)?.start else { continue }
+            if let last = buckets.last, last.weekStart == weekStart {
+                buckets[buckets.count - 1].total += day.calories
+                if day.calories > 0 { buckets[buckets.count - 1].count += 1 }
+            } else {
+                buckets.append((weekStart, day.calories, day.calories > 0 ? 1 : 0))
+            }
+        }
+        return buckets.map {
+            CalorieBar(
+                date: $0.weekStart,
+                calories: $0.count > 0 ? $0.total / Double($0.count) : 0
+            )
+        }
     }
 }
