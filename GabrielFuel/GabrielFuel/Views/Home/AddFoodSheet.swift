@@ -67,19 +67,25 @@ struct AddFoodSheet: View {
                         onDeleteItem: { item in deleteConfirmItem = item }
                     )
                 case .barcode:
-                    BarcodeScannerView { barcode in
-                        Task {
-                            do {
-                                let product = try await viewModel.lookupBarcode(barcode)
-                                await MainActor.run {
-                                    selectedProduct = product
-                                    showPortionPicker = true
+                    BarcodeScannerView(
+                        onScan: { barcode in
+                            Task {
+                                do {
+                                    let product = try await viewModel.lookupBarcode(barcode)
+                                    await MainActor.run {
+                                        selectedProduct = product
+                                        showPortionPicker = true
+                                    }
+                                } catch {
+                                    await MainActor.run { showScanNotFound = true }
                                 }
-                            } catch {
-                                await MainActor.run { showScanNotFound = true }
                             }
-                        }
-                    }
+                        },
+                        isActive: Binding(
+                            get: { activeTab == .barcode && !showPortionPicker && !showScanNotFound && !showNewFoodItem },
+                            set: { _ in }
+                        )
+                    )
                     .sheet(isPresented: $showScanNotFound) {
                         ConfirmSheet(
                             title: "Produkt nicht gefunden",

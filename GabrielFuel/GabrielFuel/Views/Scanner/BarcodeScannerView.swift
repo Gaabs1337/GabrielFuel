@@ -3,6 +3,11 @@ import AVFoundation
 
 struct BarcodeScannerView: View {
     let onScan: (String) -> Void
+    /// External control: parent flips this off when presenting a sheet over the scanner
+    /// (portion picker, "not found" dialog) and back on when the sheet dismisses. The
+    /// AVCaptureSession is paused while inactive so the live feed doesn't keep running
+    /// behind the modal sheet — was the root cause of the "video bleibt offen" bug.
+    @Binding var isActive: Bool
     @State private var coordinator: ScannerCoordinator?
     @State private var torchOn: Bool = false
     @State private var lastScanned: String?
@@ -37,14 +42,34 @@ struct BarcodeScannerView: View {
                     }
                     .padding()
                 }
-                if isProcessing {
-                    ProgressView("Suche Produkt…")
-                        .padding()
-                        .background(.ultraThinMaterial)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .padding(.bottom)
-                }
             }
+
+            // Full-screen "Suche Produkt…" overlay while the OFF lookup is in flight.
+            // Covers the (now frozen) camera preview so the user never sees a stale feed
+            // before the portion sheet is presented.
+            if isProcessing {
+                Color.black.opacity(0.65)
+                    .ignoresSafeArea()
+                ProgressView("Suche Produkt…")
+                    .tint(.white)
+                    .foregroundStyle(.white)
+                    .padding(20)
+                    .background(.ultraThinMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+        }
+        .onChange(of: isActive) { _, nowActive in
+            if nowActive {
+                coordinator?.startSession()
+                // Allow re-scanning the same barcode after the user dismisses the sheet.
+                lastScanned = nil
+                isProcessing = false
+            } else {
+                coordinator?.stopSession()
+            }
+        }
+        .onDisappear {
+            coordinator?.stopSession()
         }
     }
 
@@ -52,17 +77,12 @@ struct BarcodeScannerView: View {
         guard barcode != lastScanned, !isProcessing else { return }
         lastScanned = barcode
         isProcessing = true
+        // Freeze the live preview the instant we have a hit so the user isn't staring
+        // at a still-active camera while the OFF lookup runs / portion sheet opens.
+        coordinator?.stopSession()
         let gen = UIImpactFeedbackGenerator(style: .heavy)
         gen.impactOccurred()
         onScan(barcode)
-        // Reset after delay
-        Task {
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            await MainActor.run {
-                isProcessing = false
-                lastScanned = nil
-            }
-        }
     }
 
     private func toggleTorch() {

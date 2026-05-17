@@ -43,6 +43,23 @@ class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         }
     }
 
+    /// Pauses the capture session — used after a successful scan so the live preview
+    /// freezes while the portion-picker sheet is presented. Safe to call from main.
+    func stopSession() {
+        guard let session = captureSession, session.isRunning else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            session.stopRunning()
+        }
+    }
+
+    /// Resumes the capture session after a sheet dismissal. No-op if already running.
+    func startSession() {
+        guard let session = captureSession, !session.isRunning else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            session.startRunning()
+        }
+    }
+
     func metadataOutput(
         _ output: AVCaptureMetadataOutput,
         didOutput metadataObjects: [AVMetadataObject],
