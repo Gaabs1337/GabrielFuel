@@ -87,6 +87,8 @@
 		AAA060AAAAAAAAAAAAAAAAAA /* RezepteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB060BBBBBBBBBBBBBBBBBB /* RezepteView.swift */; };
 		AAA070AAAAAAAAAAAAAAAAAA /* ChartSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB070BBBBBBBBBBBBBBBBBB /* ChartSelector.swift */; };
 		AAA071AAAAAAAAAAAAAAAAAA /* BentoInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */; };
+		AAA101AAAAAAAAAAAAAAAAAA /* PortionSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */; };
+		AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -155,6 +157,8 @@
 		BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetReachedCard.swift; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuel.entitlements; sourceTree = "<group>"; };
+		BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionSource.swift; sourceTree = "<group>"; };
+		BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerCard.swift; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -322,6 +326,7 @@
 				BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */,
 				BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */,
 				BBB051BBBBBBBBBBBBBBBBBB /* DummyDataSeeder.swift */,
+				BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -418,6 +423,7 @@
 				BBB043BBBBBBBBBBBBBBBBBB /* CalorieRingHero.swift */,
 				BBB044BBBBBBBBBBBBBBBBBB /* MacroStatStrip.swift */,
 				BBB052BBBBBBBBBBBBBBBBBB /* WeightTrackingCard.swift */,
+				BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -671,6 +677,8 @@
 				AAA048AAAAAAAAAAAAAAAAAA /* CustomTabBar.swift in Sources */,
 				AAA051AAAAAAAAAAAAAAAAAA /* DummyDataSeeder.swift in Sources */,
 				AAA052AAAAAAAAAAAAAAAAAA /* WeightTrackingCard.swift in Sources */,
+				AAA101AAAAAAAAAAAAAAAAAA /* PortionSource.swift in Sources */,
+				AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -42,22 +42,18 @@ struct EditLogEntrySheet: View {
                 }
 
                 if hasFoodItem, let foodItem = entry.foodItem {
-                    Section("Portionen") {
-                        Stepper(value: $servings, in: 0.1...20, step: 0.1) {
-                            Text(String(format: "%.1f Portionen", servings))
-                                .monospacedDigit()
-                        }
+                    Section("Menge") {
+                        PortionPickerCard(
+                            source: PortionSource(foodItem: foodItem),
+                            factor: $servings
+                        )
                         .onChange(of: servings) { _, newServings in
-                            // Recompute everything from the source FoodItem
+                            // Recompute totals from the source FoodItem whenever the
+                            // wheel scrolls. Replaces the legacy Stepper's onChange.
                             calories = foodItem.caloriesPerServing * newServings
                             protein = foodItem.proteinPerServing.map { $0 * newServings }
                             carbs = foodItem.carbsPerServing.map { $0 * newServings }
                             fat = foodItem.fatPerServing.map { $0 * newServings }
-                        }
-                        HStack {
-                            Text("Kalorien")
-                            Spacer()
-                            Text("\(Int(calories)) kcal").foregroundStyle(Color.textSecondary).monospacedDigit()
                         }
                     }
                 } else {

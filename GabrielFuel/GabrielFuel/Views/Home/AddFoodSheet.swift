@@ -378,27 +378,34 @@ struct PortionPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @State private var servingsText: String = "1"
+    @State private var factor: Double = 1.0
 
-    private var servings: Double { Double(servingsText) ?? 0 }
-    private var isValidServings: Bool { servings > 0 }
-    private var kcal: Double { NutritionCalculator.calories(for: foodItem, servings: servings) }
+    private var source: PortionSource { PortionSource(foodItem: foodItem) }
+    private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
+        source.totals(factor: factor)
+    }
+    private var isValid: Bool { factor > 0 }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Lebensmittel") {
-                    Text(foodItem.name).font(.appHeadline)
-                    Text("\(Int(foodItem.caloriesPerServing)) kcal · \(Int(foodItem.servingSize))\(foodItem.servingUnit)")
-                        .foregroundStyle(Color.textSecondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(foodItem.name).font(.appHeadline)
+                        Text("Pro Portion: \(Int(foodItem.caloriesPerServing)) kcal · \(Int(foodItem.servingSize))\(foodItem.servingUnit)")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .premiumCard()
+
+                    PortionPickerCard(source: source, factor: $factor)
+                        .padding(16)
+                        .premiumCard()
                 }
-                Section("Portionen") {
-                    TextField("1", text: $servingsText).keyboardType(.decimalPad)
-                }
-                Section("Gesamt") {
-                    Text("\(Int(kcal)) kcal").font(.appHeadline)
-                }
+                .padding(16)
             }
             .navigationTitle("Portion wählen")
             .navigationBarTitleDisplayMode(.inline)
@@ -408,18 +415,16 @@ struct PortionPickerView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Hinzufügen") {
-                        guard isValidServings else { return }
-                        let protein = NutritionCalculator.protein(for: foodItem, servings: servings)
-                        let carbs   = NutritionCalculator.carbs(for: foodItem, servings: servings)
-                        let fat     = NutritionCalculator.fat(for: foodItem, servings: servings)
+                        guard isValid else { return }
+                        let t = totals
                         let entry = LogEntry(
                             foodItem: foodItem,
                             foodName: foodItem.name,
-                            servings: servings,
-                            calories: kcal,
-                            protein: protein,
-                            carbs: carbs,
-                            fat: fat,
+                            servings: factor,
+                            calories: t.kcal,
+                            protein: t.protein,
+                            carbs: t.carbs,
+                            fat: t.fat,
                             mealType: mealType,
                             date: date
                         )
@@ -429,18 +434,21 @@ struct PortionPickerView: View {
                             let entryId = entry.id
                             // Audit fix I-1: rooted settings (see QuickAddView for rationale).
                             let rootedSettings = modelContext.ensuredUserSettings(from: settings)
+                            let kcal = t.kcal
+                            let protein = t.protein
+                            let carbs = t.carbs
+                            let fat = t.fat
                             Task {
                                 try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
                                 try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
                                 await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                             }
                         }
-                        let gen = UIImpactFeedbackGenerator(style: .medium)
-                        gen.impactOccurred()
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismiss()
                         onDone()
                     }
-                    .disabled(!isValidServings)
+                    .disabled(!isValid)
                 }
             }
         }
@@ -459,42 +467,38 @@ struct OFFPortionPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @State private var servingsText: String = "1"
+    @State private var factor: Double = 1.0
 
-    private var servings: Double { Double(servingsText) ?? 0 }
-    private var isValidServings: Bool { servings > 0 }
+    private var source: PortionSource { PortionSource(offProduct: product) }
+    private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
+        source.totals(factor: factor)
+    }
+    private var isValid: Bool { factor > 0 }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
-
-    /// Weight of one serving in grams (parsed from OFF serving_size string, defaults to 100g).
-    private var servingGrams: Double {
-        guard let sizeStr = product.servingSize,
-              let num = Double(sizeStr.filter { $0.isNumber || $0 == "." }),
-              num > 0 else { return 100 }
-        return num
-    }
-
-    private var kcal: Double { (product.caloriesPer100g / 100) * servingGrams * servings }
-
-    private func macroGrams(_ per100g: Double?) -> Double? {
-        per100g.map { ($0 / 100) * servingGrams * servings }
-    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Produkt") {
-                    Text(product.name).font(.appHeadline)
-                    if product.proteinPer100g == nil || product.carbsPer100g == nil || product.fatPer100g == nil {
-                        Label("Nährwerte unvollständig", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Color.warningRed).font(.appCaption)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(product.name).font(.appHeadline)
+                        Text("Pro Portion: \(Int(source.kcalPerPortion)) kcal · \(Int(source.portionSize))\(source.portionUnit)")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
+                        if product.proteinPer100g == nil || product.carbsPer100g == nil || product.fatPer100g == nil {
+                            Label("Nährwerte unvollständig", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(Color.warningRed).font(.appCaption)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .premiumCard()
+
+                    PortionPickerCard(source: source, factor: $factor)
+                        .padding(16)
+                        .premiumCard()
                 }
-                Section("Menge (in Einheiten à \(product.servingSize ?? "100g"))") {
-                    TextField("1", text: $servingsText).keyboardType(.decimalPad)
-                }
-                Section("Gesamt") {
-                    Text("\(Int(kcal)) kcal").font(.appHeadline)
-                }
+                .padding(16)
             }
             .navigationTitle("Portion wählen")
             .navigationBarTitleDisplayMode(.inline)
@@ -504,19 +508,17 @@ struct OFFPortionPickerView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Hinzufügen") {
-                        guard isValidServings else { return }
-                        let protein = macroGrams(product.proteinPer100g)
-                        let carbs   = macroGrams(product.carbsPer100g)
-                        let fat     = macroGrams(product.fatPer100g)
+                        guard isValid else { return }
+                        let t = totals
                         let item = viewModel.createFoodItem(from: product, context: modelContext)
                         let entry = LogEntry(
                             foodItem: item,
                             foodName: product.name,
-                            servings: servings,
-                            calories: kcal,
-                            protein: protein,
-                            carbs: carbs,
-                            fat: fat,
+                            servings: factor,
+                            calories: t.kcal,
+                            protein: t.protein,
+                            carbs: t.carbs,
+                            fat: t.fat,
                             mealType: mealType,
                             date: date
                         )
@@ -525,18 +527,21 @@ struct OFFPortionPickerView: View {
                             let entryId = entry.id
                             // Audit fix I-1: rooted settings (see QuickAddView for rationale).
                             let rootedSettings = modelContext.ensuredUserSettings(from: settings)
+                            let kcal = t.kcal
+                            let protein = t.protein
+                            let carbs = t.carbs
+                            let fat = t.fat
                             Task {
                                 try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
                                 try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
                                 await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                             }
                         }
-                        let gen = UIImpactFeedbackGenerator(style: .medium)
-                        gen.impactOccurred()
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismiss()
                         onDone()
                     }
-                    .disabled(!isValidServings)
+                    .disabled(!isValid)
                 }
             }
         }
