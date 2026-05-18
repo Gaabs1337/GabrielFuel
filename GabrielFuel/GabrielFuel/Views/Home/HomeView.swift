@@ -607,7 +607,11 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
-                    .padding(.bottom, 24)
+                    // 8pt instead of 24 — the outer ContentView padding
+                    // already reserves the tab-bar clearance, so this is
+                    // just the visible breathing room before the last card
+                    // sits next to the tab bar's top edge.
+                    .padding(.bottom, 8)
                 }
             }
             .navigationTitle("")

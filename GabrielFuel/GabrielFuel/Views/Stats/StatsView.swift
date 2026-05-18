@@ -41,7 +41,7 @@ struct StatsView: View {
                     )
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 16)
+                .padding(.bottom, 8)
             }
             .navigationDestination(for: StatsTileRoute.self) { route in
                 StatsDetailRouter(route: route)

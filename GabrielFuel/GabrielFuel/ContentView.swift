@@ -40,8 +40,11 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // 96pt clears the flat 4-tab bar + home indicator.
-            .padding(.bottom, 96)
+            // 80pt clears the tab bar (~49pt + ~34pt safe-area inset = ~83pt
+            // visible bar). Anything more than ~80 leaves an unintentional
+            // white gap between the last content card and the tab bar —
+            // user feedback called it out across multiple tabs.
+            .padding(.bottom, 80)
 
             CustomTabBar(selectedTab: $selectedTab)
         }
