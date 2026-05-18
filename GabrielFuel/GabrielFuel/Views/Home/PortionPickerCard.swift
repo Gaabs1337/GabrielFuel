@@ -91,7 +91,7 @@ struct PortionPickerCard: View {
     private var totalsRow: some View {
         let t = currentTotals
         return VStack(spacing: 8) {
-            Text("\(Int(t.kcal)) kcal")
+            Text("\(Int(t.kcal).formatted()) kcal")
                 .font(.appNumericLg)
                 .foregroundStyle(Color.textPrimary)
                 .contentTransition(.numericText())

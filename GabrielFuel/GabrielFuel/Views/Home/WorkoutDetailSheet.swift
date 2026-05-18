@@ -15,7 +15,7 @@ struct WorkoutDetailSheet: View {
                     HStack {
                         Text("Total verbrannt")
                         Spacer()
-                        Text("\(Int(summary.totalKcal)) kcal")
+                        Text("\(Int(summary.totalKcal).formatted()) kcal")
                             .font(.appHeadline)
                             .monospacedDigit()
                     }

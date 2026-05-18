@@ -50,7 +50,7 @@ struct WeeklyCheckinCardV2: View {
 
             if let suggested = suggestion.suggestedTarget {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(Int(suggested))")
+                    Text("\(Int(suggested).formatted())")
                         .font(.appNumericLg)
                         .foregroundStyle(Color.textPrimary)
                         .contentTransition(.numericText())

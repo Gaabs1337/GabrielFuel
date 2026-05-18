@@ -84,7 +84,7 @@ struct LogRecipeSheet: View {
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int(loggedKcal)) kcal")
+                        Text("\(Int(loggedKcal).formatted()) kcal")
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()

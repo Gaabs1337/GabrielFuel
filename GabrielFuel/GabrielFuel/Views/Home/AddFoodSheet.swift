@@ -282,7 +282,7 @@ struct FoodItemRow: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name).font(.appBody)
-                    Text("\(Int(item.caloriesPerServing)) kcal · \(Int(item.servingSize))\(item.servingUnit)")
+                    Text("\(Int(item.caloriesPerServing).formatted()) kcal · \(Int(item.servingSize))\(item.servingUnit)")
                         .font(.appCaption).foregroundStyle(Color.textSecondary)
                 }
                 Spacer()
@@ -303,7 +303,7 @@ struct OFFProductRow: View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name).font(.appBody)
-                Text("\(Int(product.caloriesPer100g)) kcal / 100g")
+                Text("\(Int(product.caloriesPer100g).formatted()) kcal / 100g")
                     .font(.appCaption).foregroundStyle(Color.textSecondary)
             }
         }

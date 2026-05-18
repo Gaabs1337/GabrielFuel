@@ -22,7 +22,7 @@ struct WorkoutSummaryCard: View {
                         .foregroundStyle(Color.textSecondary)
                 }
                 Spacer()
-                Text("\(Int(summary.totalKcal)) kcal")
+                Text("\(Int(summary.totalKcal).formatted()) kcal")
                     .font(.appHeadline)
                     .foregroundStyle(Color.textSecondary)
                     .monospacedDigit()

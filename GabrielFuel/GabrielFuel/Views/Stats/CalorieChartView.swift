@@ -26,7 +26,7 @@ struct CalorieChartView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Kalorien").font(.appHeadline).foregroundStyle(Color.textPrimary)
             HStack {
-                Text("\(Int(average)) kcal Ø")
+                Text("\(Int(average).formatted()) kcal Ø")
                     .font(.appBody).foregroundStyle(Color.textSecondary)
                 Spacer()
                 Text(String(format: "Ø %.0f%% %@ Ziel", abs(deviation), deviation < 0 ? "unter" : "über"))

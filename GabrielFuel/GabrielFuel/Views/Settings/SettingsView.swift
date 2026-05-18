@@ -50,12 +50,12 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 if currentSettings.adaptiveModeEnabled {
                                     Text("Kalorienziel").font(.appHeadline).foregroundStyle(Color.textPrimary)
-                                    Text("\(Int(currentSettings.dailyCalorieGoal)) · Adaptiv")
+                                    Text("\(Int(currentSettings.dailyCalorieGoal).formatted()) · Adaptiv")
                                         .font(.appCaption)
                                         .foregroundStyle(Color.textTertiary)
                                 } else {
                                     Text("Tägliches Kalorienziel").font(.appHeadline).foregroundStyle(Color.textPrimary)
-                                    Text("\(Int(currentSettings.dailyCalorieGoal)) kcal")
+                                    Text("\(Int(currentSettings.dailyCalorieGoal).formatted()) kcal")
                                         .font(.appCaption)
                                         .foregroundStyle(Color.textTertiary)
                                 }

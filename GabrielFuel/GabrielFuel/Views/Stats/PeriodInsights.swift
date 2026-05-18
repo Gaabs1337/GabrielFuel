@@ -79,7 +79,7 @@ struct TopFoodsCard: View {
 
             Spacer()
 
-            Text("\(Int(item.totalKcal)) kcal")
+            Text("\(Int(item.totalKcal).formatted()) kcal")
                 .font(.appNumericSm)
                 .foregroundStyle(Color.textSecondary)
         }
@@ -158,7 +158,7 @@ struct MealDistributionCard: View {
                     Text("\(Int(slice.pct))%")
                         .font(.appNumericSm)
                         .foregroundStyle(Color.textSecondary)
-                    Text("\(Int(slice.kcal)) kcal")
+                    Text("\(Int(slice.kcal).formatted()) kcal")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }

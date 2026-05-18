@@ -90,7 +90,7 @@ private struct CheckinCard: View {
         case .applied:
             if let applied = checkin.appliedTarget {
                 HStack(spacing: 4) {
-                    Text("\(Int(checkin.oldTarget)) → \(Int(applied))")
+                    Text("\(Int(checkin.oldTarget).formatted()) → \(Int(applied).formatted())")
                         .font(.appBody)
                         .monospacedDigit()
                         .foregroundStyle(Color.textPrimary)
@@ -105,7 +105,7 @@ private struct CheckinCard: View {
             }
         case .edited:
             if let applied = checkin.appliedTarget {
-                Text("\(Int(checkin.oldTarget)) → \(Int(applied)) ✎")
+                Text("\(Int(checkin.oldTarget).formatted()) → \(Int(applied).formatted()) ✎")
                     .font(.appBody)
                     .foregroundStyle(Color.seaGlass.opacity(0.85))
                     .monospacedDigit()

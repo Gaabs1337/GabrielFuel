@@ -19,7 +19,7 @@ struct EditTargetSheet: View {
         NavigationStack {
             Form {
                 Section("Vorgeschlagen") {
-                    Text("\(Int(suggested)) kcal").foregroundStyle(Color.textSecondary)
+                    Text("\(Int(suggested).formatted()) kcal").foregroundStyle(Color.textSecondary)
                 }
                 Section("Dein Ziel") {
                     HStack {

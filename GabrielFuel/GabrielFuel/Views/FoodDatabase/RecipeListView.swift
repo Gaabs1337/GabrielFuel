@@ -136,7 +136,7 @@ struct RecipeListView: View {
                         .foregroundStyle(Color.textPrimary)
                 }
                 HStack(spacing: 8) {
-                    Text("\(Int(recipe.totalCalories)) kcal")
+                    Text("\(Int(recipe.totalCalories).formatted()) kcal")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                     Text("·").foregroundStyle(Color.textTertiary)

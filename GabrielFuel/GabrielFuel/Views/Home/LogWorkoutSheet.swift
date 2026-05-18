@@ -73,7 +73,7 @@ struct LogWorkoutSheet: View {
                     HStack {
                         Text("Geschätzt")
                         Spacer()
-                        Text("\(Int(estimatedKcal)) kcal")
+                        Text("\(Int(estimatedKcal).formatted()) kcal")
                             .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
                     }

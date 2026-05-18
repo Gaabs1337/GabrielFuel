@@ -193,7 +193,7 @@ struct TDEEHistoryCard: View {
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
                 if let latest = latestTDEE {
-                    Text("\(Int(latest)) kcal aktuell")
+                    Text("\(Int(latest).formatted()) kcal aktuell")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }
