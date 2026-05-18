@@ -60,11 +60,10 @@ private struct DetailScaffold<Content: View>: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
-                // 88pt clears the ~83pt tab bar with a tight ~5pt visible
-                // gap — pushed destinations don't inherit the bottom inset
-                // ContentView applies to root tabs, so they have to reserve
-                // tab-bar clearance themselves.
-                .padding(.bottom, 88)
+                // 78pt for pushed destinations (parity with the 70pt outer
+                // + the small inherited ScrollView safe-area inset on root
+                // tabs).
+                .padding(.bottom, 78)
             }
         }
         .navigationTitle("")

@@ -40,11 +40,11 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // 80pt clears the tab bar (~49pt + ~34pt safe-area inset = ~83pt
-            // visible bar). Anything more than ~80 leaves an unintentional
-            // white gap between the last content card and the tab bar —
-            // user feedback called it out across multiple tabs.
-            .padding(.bottom, 80)
+            // 70pt: ScrollViews in iOS 17+ silently add a small safe-area
+            // bottom inset of their own, so the visible gap was ~15pt with
+            // the 80pt setting. Down to 70 + zero inner padding to bring
+            // the last card right up against the tab bar's top edge.
+            .padding(.bottom, 70)
 
             CustomTabBar(selectedTab: $selectedTab)
         }

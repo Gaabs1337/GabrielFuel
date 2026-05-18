@@ -607,11 +607,10 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
-                    // 8pt instead of 24 — the outer ContentView padding
-                    // already reserves the tab-bar clearance, so this is
-                    // just the visible breathing room before the last card
-                    // sits next to the tab bar's top edge.
-                    .padding(.bottom, 8)
+                    // Outer ContentView already reserves tab-bar clearance
+                    // plus ScrollView's implicit safe-area inset adds more.
+                    // No additional inner bottom padding needed.
+                    .padding(.bottom, 0)
                 }
             }
             .navigationTitle("")
