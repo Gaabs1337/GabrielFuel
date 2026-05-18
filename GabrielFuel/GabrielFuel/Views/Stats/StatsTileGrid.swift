@@ -140,7 +140,10 @@ private struct KalorienHeroTile: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if hasData {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("\(Int(loggedAverage))")
+                            // Use .formatted() so the system locale supplies the
+                            // thousand separator — German devices render
+                            // "1.386" instead of bare "1386".
+                            Text(Int(loggedAverage).formatted())
                                 .font(.system(size: 44, weight: .heavy, design: .rounded))
                                 .foregroundStyle(Color.textPrimary)
                                 .monospacedDigit()
@@ -149,7 +152,7 @@ private struct KalorienHeroTile: View {
                                 .foregroundStyle(Color.textSecondary)
                             Spacer(minLength: 0)
                         }
-                        Text("30 Tage · Ziel \(Int(goal)) kcal")
+                        Text("30 Tage · Ziel \(Int(goal).formatted()) kcal")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
 
@@ -507,7 +510,7 @@ private struct AdaptiveTile: View {
     var body: some View {
         TileSurface(tint: .adaptive, label: "ADAPTIVE", minHeight: 96) {
             HStack(alignment: .firstTextBaseline, spacing: 28) {
-                statColumn(value: latestTDEE.map { "\(Int($0))" } ?? "—", label: "TDEE kcal")
+                statColumn(value: latestTDEE.map { Int($0).formatted() } ?? "—", label: "TDEE kcal")
                 if let w = weeksToTarget {
                     statColumn(value: "\(w)", label: "Wochen bis Ziel")
                 }
