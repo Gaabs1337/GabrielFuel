@@ -15,54 +15,10 @@ enum StatsTileRoute: Hashable {
     case adaptive
 }
 
-/// Per-category brand tint. Each tile uses its `gradient` as background and
-/// `labelColor` as the tile-label foreground so the pill reads on the tinted
-/// surface without resorting to flat white. Picked to echo the MealSlot
-/// palette — calorie/food/adherence/adaptive each get a sibling of an
-/// existing meal tint so the visual language stays consistent app-wide.
-private enum TileTint {
-    case kalorien
-    case gewicht
-    case makros
-    case food
-    case adherence
-    case adaptive
-
-    var gradient: LinearGradient {
-        LinearGradient(
-            colors: [base.opacity(0.28), base.opacity(0.08)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    /// Saturated base for the gradient. Pulled from the existing palette
-    /// system where possible so dark-mode flips for free; one-off values
-    /// (Kalorien orange, Adaptive gold) use UIColor.adaptive to match.
-    var base: Color {
-        switch self {
-        case .kalorien:  return Color(UIColor.adaptive(light: "E08A6F", dark: "EFA38A"))
-        case .gewicht:   return Color.seaGlass
-        case .makros:    return Color(UIColor.adaptive(light: "5E6A8E", dark: "8090B0"))
-        case .food:      return Color(UIColor.adaptive(light: "7B8048", dark: "9DA565"))
-        case .adherence: return Color.seaGlass
-        case .adaptive:  return Color(UIColor.adaptive(light: "B89968", dark: "D1B583"))
-        }
-    }
-
-    /// Darker shade for the label pill so it reads against the gradient
-    /// without falling back to plain seaGlass everywhere.
-    var labelColor: Color {
-        switch self {
-        case .kalorien:  return Color(UIColor.adaptive(light: "8C4A33", dark: "F2C2B1"))
-        case .gewicht:   return Color(UIColor.adaptive(light: "0A6E60", dark: "8AEED9"))
-        case .makros:    return Color(UIColor.adaptive(light: "37425E", dark: "D5DCEA"))
-        case .food:      return Color(UIColor.adaptive(light: "474B26", dark: "DFE3C2"))
-        case .adherence: return Color(UIColor.adaptive(light: "0A6E60", dark: "8AEED9"))
-        case .adaptive:  return Color(UIColor.adaptive(light: "6B563A", dark: "EFE0C2"))
-        }
-    }
-}
+// TileTint extracted to StatsTint.swift so the detail views can use the same
+// per-category gradient identity their launching tile uses. Alias keeps this
+// file's call-sites unchanged.
+private typealias TileTint = StatsTint
 
 // MARK: - Grid
 

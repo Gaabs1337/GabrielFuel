@@ -28,43 +28,54 @@ struct StatsDetailRouter: View {
 
 // MARK: - Shared scaffolding
 
-/// Detail-view chrome: title hero, range picker, then the caller's content.
-/// Keeps the visual shell identical across details so navigating between them
-/// feels coherent rather than like five different screens.
+/// Detail-view chrome: tinted hero header, range picker, then the caller's
+/// content. The tinted hero gives each detail visual identity matching the
+/// StatsTileGrid tile that opened it — Kalorien detail wears the breakfast-
+/// orange gradient, Gewicht wears teal, etc. — so tap-through feels visually
+/// continuous instead of dumping the user onto a generic page.
 private struct DetailScaffold<Content: View>: View {
     let title: String
+    let tint: StatsTint
     @Binding var timeRange: TimeRange
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 14) {
-                VStack(spacing: 4) {
-                    Text("STATISTIK")
-                        .font(.appPill).tracking(1.5)
-                        .foregroundStyle(Color.seaGlass)
-                    Text(title)
-                        .font(.appTitle)
-                        .foregroundStyle(Color.textPrimary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 4)
+            VStack(spacing: 0) {
+                tintedHero
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 22)
+                    .background(tint.gradient)
 
-                Picker("Zeitraum", selection: $timeRange) {
-                    ForEach(TimeRange.pickerCases, id: \.self) { range in
-                        Text(range.rawValue).tag(range)
+                VStack(spacing: 14) {
+                    Picker("Zeitraum", selection: $timeRange) {
+                        ForEach(TimeRange.pickerCases, id: \.self) { range in
+                            Text(range.rawValue).tag(range)
+                        }
                     }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 4)
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 4)
 
-                content()
+                    content()
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 24)
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var tintedHero: some View {
+        VStack(spacing: 4) {
+            Text("STATISTIK")
+                .font(.appPill).tracking(1.5)
+                .foregroundStyle(tint.labelColor)
+            Text(title)
+                .font(.appTitle)
+                .foregroundStyle(Color.textPrimary)
+        }
     }
 }
 
@@ -118,7 +129,7 @@ private struct KalorienDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Kalorien", timeRange: range) {
+        DetailScaffold(title: "Kalorien", tint: .kalorien, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
                 e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
@@ -172,7 +183,7 @@ private struct GewichtDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Gewicht", timeRange: range) {
+        DetailScaffold(title: "Gewicht", tint: .gewicht, timeRange: range) {
             let r = range.wrappedValue
             let filtered = weights.filter { e in
                 e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
@@ -211,7 +222,7 @@ private struct MakrosDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Makros", timeRange: range) {
+        DetailScaffold(title: "Makros", tint: .makros, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
                 e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
@@ -253,7 +264,7 @@ private struct LebensmittelDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Lebensmittel", timeRange: range) {
+        DetailScaffold(title: "Lebensmittel", tint: .food, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
                 e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
@@ -284,7 +295,7 @@ private struct AdherenceDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Adhärenz", timeRange: range) {
+        DetailScaffold(title: "Adhärenz", tint: .adherence, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
                 e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
@@ -342,7 +353,7 @@ private struct AdaptiveDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Adaptive", timeRange: range) {
+        DetailScaffold(title: "Adaptive", tint: .adaptive, timeRange: range) {
             let r = range.wrappedValue
             if currentSettings.adaptiveModeEnabled {
                 TDEEHistoryCard(

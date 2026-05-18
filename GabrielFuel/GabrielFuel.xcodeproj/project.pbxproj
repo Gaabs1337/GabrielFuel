@@ -96,6 +96,7 @@
 		AAA109AAAAAAAAAAAAAAAAAA /* AdvancedStatsCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB109BBBBBBBBBBBBBBBBBB /* AdvancedStatsCards.swift */; };
 		AAA110AAAAAAAAAAAAAAAAAA /* StatsTileGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB110BBBBBBBBBBBBBBBBBB /* StatsTileGrid.swift */; };
 		AAA111AAAAAAAAAAAAAAAAAA /* StatsDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB111BBBBBBBBBBBBBBBBBB /* StatsDetailViews.swift */; };
+		AAA112AAAAAAAAAAAAAAAAAA /* StatsTint.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB112BBBBBBBBBBBBBBBBBB /* StatsTint.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
@@ -172,6 +173,7 @@
 		BBB109BBBBBBBBBBBBBBBBBB /* AdvancedStatsCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedStatsCards.swift; sourceTree = "<group>"; };
 		BBB110BBBBBBBBBBBBBBBBBB /* StatsTileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTileGrid.swift; sourceTree = "<group>"; };
 		BBB111BBBBBBBBBBBBBBBBBB /* StatsDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDetailViews.swift; sourceTree = "<group>"; };
+		BBB112BBBBBBBBBBBBBBBBBB /* StatsTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTint.swift; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -400,6 +402,7 @@
 				BBB109BBBBBBBBBBBBBBBBBB /* AdvancedStatsCards.swift */,
 				BBB110BBBBBBBBBBBBBBBBBB /* StatsTileGrid.swift */,
 				BBB111BBBBBBBBBBBBBBBBBB /* StatsDetailViews.swift */,
+				BBB112BBBBBBBBBBBBBBBBBB /* StatsTint.swift */,
 			);
 			path = Stats;
 			sourceTree = "<group>";
@@ -703,6 +706,7 @@
 				AAA109AAAAAAAAAAAAAAAAAA /* AdvancedStatsCards.swift in Sources */,
 				AAA110AAAAAAAAAAAAAAAAAA /* StatsTileGrid.swift in Sources */,
 				AAA111AAAAAAAAAAAAAAAAAA /* StatsDetailViews.swift in Sources */,
+				AAA112AAAAAAAAAAAAAAAAAA /* StatsTint.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
