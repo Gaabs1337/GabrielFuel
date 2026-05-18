@@ -60,7 +60,11 @@ private struct DetailScaffold<Content: View>: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
-                .padding(.bottom, 24)
+                // 100pt clears the custom tab bar — NavigationStack-pushed
+                // destinations don't inherit the bottom inset that
+                // ContentView applies to the root tabs, so the last card
+                // would otherwise scroll into the tab bar overlay.
+                .padding(.bottom, 100)
             }
         }
         .navigationTitle("")
