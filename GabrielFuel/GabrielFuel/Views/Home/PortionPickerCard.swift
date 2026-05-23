@@ -1,39 +1,43 @@
 import SwiftUI
 
 /// Unified portion picker used by all three log-entry surfaces (local FoodItem
-/// picker, OpenFoodFacts product picker, and the edit sheet). Replaces three
-/// different ad-hoc text-field / stepper inputs and the awkward "Anzahl × 27 g"
-/// math users had to do for products with non-100g portions.
+/// picker, OpenFoodFacts product picker, and the edit sheet). Emits a `factor`
+/// Binding (multiplier on one portion); caller computes totals via
+/// `source.totals(factor:)`.
 ///
-/// Output: a `factor` Binding (multiplier on one portion). Caller computes totals
-/// via `source.totals(factor:)`.
-///
-/// Internally, the wheel index is the source of truth — `factor` is recomputed
-/// on every index change and on mode switches, snapping to the closest preset
-/// value so iOS's Picker(.wheel) always has an exact tag match (otherwise it
-/// silently desyncs from a non-listed Double).
+/// Free numeric entry (decimal keyboard) is the primary input so users can log
+/// exact amounts like 73 g. Quick-chips cover the common cases without typing.
 struct PortionPickerCard: View {
     let source: PortionSource
     @Binding var factor: Double
 
     @State private var mode: Mode = .portion
-    @State private var portionIndex: Int = 3
-    @State private var gramIndex: Int = 0
+    @State private var amountText: String = ""
     @State private var didInitialize = false
+    @FocusState private var amountFocused: Bool
 
     enum Mode { case portion, grams }
 
-    /// Hand-tuned portion multipliers. Covers "ein Viertel" through "10× Portionen"
-    /// — anything weirder belongs in the edit-sheet text fields.
-    private let portionValues: [Double] = [
-        0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10
-    ]
-    /// Common gram amounts. Tight steps below 100g (where most ingredients live),
-    /// looser steps above so the wheel doesn't drag forever.
-    private let gramValues: [Int] = [
-        5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 75, 100, 125, 150, 175,
-        200, 250, 300, 350, 400, 500, 750, 1000
-    ]
+    /// Quick-tap presets for portion mode (multipliers).
+    private let portionQuickValues: [Double] = [0.5, 1, 1.5, 2]
+
+    /// Quick-tap presets for grams mode, anchored to the portion size
+    /// (½ portion, 1 portion, 2 portions) plus a round 100 reference.
+    private var gramQuickValues: [Double] {
+        let p = source.portionSize
+        var set = Set<Double>([ (p * 0.5).rounded(), p.rounded(), (p * 2).rounded(), 100 ])
+        set = set.filter { $0 > 0 }
+        return set.sorted()
+    }
+
+    /// The numeric value the user typed, interpreted per `mode`.
+    private var amount: Double {
+        Double(amountText.replacingOccurrences(of: ",", with: ".")) ?? 0
+    }
+
+    private var quickValues: [Double] {
+        mode == .portion ? portionQuickValues : gramQuickValues
+    }
 
     private var currentTotals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
         source.totals(factor: factor)
@@ -41,8 +45,7 @@ struct PortionPickerCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Per-portion reference line so the user sees what "1× Portion"
-            // actually weighs/contains before they spin the wheel.
+            // Per-portion reference so the user knows what "1 Portion" weighs/contains.
             HStack {
                 Text("1 Portion = \(formatPortionSize()) · \(Int(source.kcalPerPortion)) kcal")
                     .font(.appCaption)
@@ -53,37 +56,67 @@ struct PortionPickerCard: View {
             if source.allowsGramsMode {
                 Picker("Einheit", selection: $mode) {
                     Text("Portion").tag(Mode.portion)
-                    Text("\(source.portionUnit.capitalized)").tag(Mode.grams)
+                    Text(source.portionUnit).tag(Mode.grams)
                 }
                 .pickerStyle(.segmented)
             }
 
-            Group {
-                if mode == .portion {
-                    Picker("Menge", selection: $portionIndex) {
-                        ForEach(portionValues.indices, id: \.self) { i in
-                            Text(formatPortion(portionValues[i])).tag(i)
-                        }
+            // Free numeric entry
+            HStack(spacing: 10) {
+                TextField(mode == .portion ? "1" : "\(Int(source.portionSize))", text: $amountText)
+                    .keyboardType(.decimalPad)
+                    .focused($amountFocused)
+                    .font(.appNumericLg)
+                    .foregroundStyle(Color.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.bgTertiary)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(amountFocused ? Color.seaGlass : Color.clear, lineWidth: 1)
+                            )
+                    )
+                Text(mode == .portion ? "× Portion" : source.portionUnit)
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textSecondary)
+            }
+
+            // Quick chips
+            HStack(spacing: 8) {
+                ForEach(quickValues, id: \.self) { v in
+                    Button {
+                        amountText = formatAmount(v)
+                        amountFocused = false
+                    } label: {
+                        Text(quickLabel(v))
+                            .font(.appPill).tracking(0.3)
+                            .foregroundStyle(isSelected(v) ? .white : Color.seaGlass)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule().fill(isSelected(v) ? Color.seaGlass : Color.seaGlass.opacity(0.12))
+                            )
                     }
-                    .pickerStyle(.wheel)
-                } else {
-                    Picker("Gramm", selection: $gramIndex) {
-                        ForEach(gramValues.indices, id: \.self) { i in
-                            Text("\(gramValues[i]) \(source.portionUnit)").tag(i)
-                        }
-                    }
-                    .pickerStyle(.wheel)
+                    .buttonStyle(.plain)
                 }
             }
-            .frame(height: 140)
-            .clipped()
 
             totalsRow
         }
-        .onChange(of: portionIndex) { _, _ in syncFactor() }
-        .onChange(of: gramIndex) { _, _ in syncFactor() }
+        .onChange(of: amountText) { _, _ in syncFactor() }
         .onChange(of: mode) { _, newMode in handleModeChange(to: newMode) }
-        .onAppear { initializeIndicesFromFactor() }
+        .onAppear { initializeFromFactor() }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Fertig") { amountFocused = false }
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.seaGlass)
+            }
+        }
     }
 
     // MARK: - Live preview
@@ -124,72 +157,58 @@ struct PortionPickerCard: View {
 
     // MARK: - State sync
 
-    /// Recomputes the external `factor` binding from whichever wheel index is
-    /// currently active.
     private func syncFactor() {
         switch mode {
         case .portion:
-            factor = portionValues[portionIndex]
+            factor = amount
         case .grams:
-            factor = Double(gramValues[gramIndex]) / source.portionSize
+            factor = source.portionSize > 0 ? amount / source.portionSize : 0
         }
     }
 
-    /// When the user toggles between Portion and Gramm we want the *amount of
-    /// food* they've dialled in to stay the same — only the unit they read it
-    /// in should change. Snap the other wheel to whichever preset comes closest
-    /// to the current factor's equivalent.
+    /// Keep the *amount of food* constant when toggling units — only the unit
+    /// the user reads it in changes.
     private func handleModeChange(to newMode: Mode) {
         switch newMode {
         case .grams:
-            let targetGrams = factor * source.portionSize
-            gramIndex = closestIndex(in: gramValues.map(Double.init), to: targetGrams)
+            amountText = formatAmount(factor * source.portionSize)
         case .portion:
-            let targetPortions = (Double(gramValues[gramIndex]) / source.portionSize)
-            portionIndex = closestIndex(in: portionValues, to: targetPortions)
+            amountText = formatAmount(factor)
         }
         syncFactor()
     }
 
-    private func initializeIndicesFromFactor() {
+    private func initializeFromFactor() {
         guard !didInitialize else { return }
         didInitialize = true
-        portionIndex = closestIndex(in: portionValues, to: factor)
-        gramIndex = closestIndex(in: gramValues.map(Double.init), to: factor * source.portionSize)
-        // Snap factor to the resolved preset so the wheel-shown value matches
-        // the saved value precisely.
+        let f = factor == 0 ? 1 : factor
+        amountText = mode == .portion ? formatAmount(f) : formatAmount(f * source.portionSize)
         syncFactor()
     }
 
-    private func closestIndex(in arr: [Double], to target: Double) -> Int {
-        var bestIdx = 0
-        var bestDist = Double.infinity
-        for (i, v) in arr.enumerated() {
-            let d = abs(v - target)
-            if d < bestDist { bestDist = d; bestIdx = i }
-        }
-        return bestIdx
+    private func isSelected(_ v: Double) -> Bool {
+        abs(amount - v) < 0.001
     }
 
     // MARK: - Formatters
 
+    private func formatAmount(_ v: Double) -> String {
+        if v == floor(v) { return String(Int(v)) }
+        return String(format: "%g", v)
+    }
+
+    private func quickLabel(_ v: Double) -> String {
+        mode == .portion ? formatPortion(v) : "\(Int(v)) \(source.portionUnit)"
+    }
+
     private func formatPortion(_ v: Double) -> String {
-        if v == floor(v) {
-            return "\(Int(v)) ×"
-        } else {
-            // Strip trailing zeros so 0.5 reads as "0,5 ×" not "0,50 ×"
-            return String(format: "%g ×", v)
-        }
+        if v == floor(v) { return "\(Int(v)) ×" }
+        return String(format: "%g ×", v)
     }
 
     private func formatPortionSize() -> String {
         let size = source.portionSize
-        let prettySize: String
-        if size == floor(size) {
-            prettySize = "\(Int(size))"
-        } else {
-            prettySize = String(format: "%g", size)
-        }
+        let prettySize = size == floor(size) ? "\(Int(size))" : String(format: "%g", size)
         return "\(prettySize) \(source.portionUnit)"
     }
 }

@@ -23,7 +23,8 @@ struct PortionSource: Equatable {
     /// switcher and stays in portion mode.
     var allowsGramsMode: Bool {
         let u = portionUnit.lowercased()
-        return u == "g" || u == "ml" || u == "gramm" || u == "milliliter"
+        return ["g", "gr", "gm", "gramm", "gramme", "grams",
+                "ml", "milliliter", "millilitre", "millilitre"].contains(u)
     }
 
     /// Multiplies the per-portion values by `factor` so the picker / save path can
