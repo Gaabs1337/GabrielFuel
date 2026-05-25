@@ -6,3 +6,5 @@ build/
 DerivedData/
 *.swp
 .swiftpm/
+.superpowers/
+.claude/
