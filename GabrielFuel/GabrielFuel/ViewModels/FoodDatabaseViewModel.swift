@@ -54,6 +54,10 @@ class FoodDatabaseViewModel {
                     self.isSearchingOFF = false
                 }
             } catch {
+                // A search cancelled by a newer keystroke isn't an error — the
+                // superseding task will drive the UI. Don't flash the
+                // "nicht erreichbar" banner for it.
+                if Task.isCancelled { return }
                 await MainActor.run {
                     self.offError = "OpenFoodFacts nicht erreichbar"
                     self.isSearchingOFF = false

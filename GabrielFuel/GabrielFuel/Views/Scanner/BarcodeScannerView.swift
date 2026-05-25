@@ -88,10 +88,18 @@ struct BarcodeScannerView: View {
     private func toggleTorch() {
         guard let device = AVCaptureDevice.default(for: .video),
               device.hasTorch else { return }
-        try? device.lockForConfiguration()
-        torchOn.toggle()
-        device.torchMode = torchOn ? .on : .off
-        device.unlockForConfiguration()
+        // Only mutate torch state if the lock actually succeeded — calling
+        // unlockForConfiguration() without a matching successful lock throws an
+        // NSException (hard crash). `try?` swallowed the lock error but still ran
+        // the toggle + unlock, so a failed lock would crash the scanner.
+        do {
+            try device.lockForConfiguration()
+            defer { device.unlockForConfiguration() }
+            torchOn.toggle()
+            device.torchMode = torchOn ? .on : .off
+        } catch {
+            // Device busy / lock unavailable — leave the torch state unchanged.
+        }
     }
 }
 

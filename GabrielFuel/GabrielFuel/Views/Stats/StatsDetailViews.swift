@@ -90,9 +90,11 @@ private extension View {
         _ entries: R,
         in range: TimeRange
     ) -> [LogEntry] where R.Element == LogEntry {
-        let s = DateHelper.startOfDay(StatsRangeHelper.startDate(for: range))
-        let e = DateHelper.startOfDay(StatsRangeHelper.endDate(for: range))
-        return entries.filter { $0.date >= s && $0.date <= e }
+        return entries.filter {
+            DateHelper.isInDayRange($0.date,
+                                    from: StatsRangeHelper.startDate(for: range),
+                                    to: StatsRangeHelper.endDate(for: range))
+        }
     }
 }
 
@@ -135,8 +137,7 @@ private struct KalorienDetailView: View {
         DetailScaffold(title: "Kalorien", tint: .kalorien, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
-                e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
-                e.date <= DateHelper.startOfDay(StatsRangeHelper.endDate(for: r))
+                DateHelper.isInDayRange(e.date, from: StatsRangeHelper.startDate(for: r), to: StatsRangeHelper.endDate(for: r))
             }
             let viewModel: StatsViewModel = {
                 let vm = StatsViewModel()
@@ -189,8 +190,7 @@ private struct GewichtDetailView: View {
         DetailScaffold(title: "Gewicht", tint: .gewicht, timeRange: range) {
             let r = range.wrappedValue
             let filtered = weights.filter { e in
-                e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
-                e.date <= DateHelper.startOfDay(StatsRangeHelper.endDate(for: r))
+                DateHelper.isInDayRange(e.date, from: StatsRangeHelper.startDate(for: r), to: StatsRangeHelper.endDate(for: r))
             }
             WeightChartView(
                 entries: filtered,
@@ -228,8 +228,7 @@ private struct MakrosDetailView: View {
         DetailScaffold(title: "Makros", tint: .makros, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
-                e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
-                e.date <= DateHelper.startOfDay(StatsRangeHelper.endDate(for: r))
+                DateHelper.isInDayRange(e.date, from: StatsRangeHelper.startDate(for: r), to: StatsRangeHelper.endDate(for: r))
             }
             let viewModel: StatsViewModel = {
                 let vm = StatsViewModel()
@@ -270,8 +269,7 @@ private struct LebensmittelDetailView: View {
         DetailScaffold(title: "Lebensmittel", tint: .food, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
-                e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
-                e.date <= DateHelper.startOfDay(StatsRangeHelper.endDate(for: r))
+                DateHelper.isInDayRange(e.date, from: StatsRangeHelper.startDate(for: r), to: StatsRangeHelper.endDate(for: r))
             }
             TopFoodsCard(entries: filtered)
             MealDistributionCard(entries: filtered)
@@ -301,8 +299,7 @@ private struct AdherenceDetailView: View {
         DetailScaffold(title: "Adhärenz", tint: .adherence, timeRange: range) {
             let r = range.wrappedValue
             let filtered = entries.filter { e in
-                e.date >= DateHelper.startOfDay(StatsRangeHelper.startDate(for: r)) &&
-                e.date <= DateHelper.startOfDay(StatsRangeHelper.endDate(for: r))
+                DateHelper.isInDayRange(e.date, from: StatsRangeHelper.startDate(for: r), to: StatsRangeHelper.endDate(for: r))
             }
             let viewModel: StatsViewModel = {
                 let vm = StatsViewModel()

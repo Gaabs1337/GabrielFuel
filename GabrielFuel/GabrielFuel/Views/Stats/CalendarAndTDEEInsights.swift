@@ -171,10 +171,8 @@ struct TDEEHistoryCard: View {
     let endDate: Date
 
     private var points: [WeeklyCheckin] {
-        let s = DateHelper.startOfDay(startDate)
-        let e = DateHelper.startOfDay(endDate)
-        return checkins.filter {
-            $0.tdeeEstimate != nil && $0.date >= s && $0.date <= e
+        checkins.filter {
+            $0.tdeeEstimate != nil && DateHelper.isInDayRange($0.date, from: startDate, to: endDate)
         }
     }
 

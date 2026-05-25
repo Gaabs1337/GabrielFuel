@@ -65,7 +65,11 @@ actor OpenFoodFactsService {
     /// Barcode lookup via `/api/v2/product/{barcode}.json`. Returns a single product or throws.
     func lookup(barcode: String) async throws -> OFFProduct {
         try await throttle()
-        let urlString = "\(baseURL)/api/v2/product/\(barcode).json"
+        // Barcodes are usually numeric, but the scanner also accepts symbologies
+        // (e.g. Code128) whose payload can contain characters illegal in a URL
+        // path — percent-encode so URL(string:) doesn't return nil.
+        let encodedBarcode = barcode.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? barcode
+        let urlString = "\(baseURL)/api/v2/product/\(encodedBarcode).json"
         guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
 
         var request = URLRequest(url: url)
@@ -88,18 +92,29 @@ actor OpenFoodFactsService {
         return parsed
     }
 
+    /// Coerces an OFF nutriment value to Double. Values arrive as JSON numbers
+    /// most of the time, but user-contributed products sometimes encode them as
+    /// strings ("250" / "12,5"). Plain `as? Double` fails on the string form and
+    /// silently drops an otherwise-valid product.
+    private func doubleValue(_ any: Any?) -> Double? {
+        if let d = any as? Double { return d }
+        if let n = any as? NSNumber { return n.doubleValue }
+        if let s = any as? String { return Double(s.replacingOccurrences(of: ",", with: ".")) }
+        return nil
+    }
+
     /// Maps raw OFF JSON dict to `OFFProduct`. Returns nil if mandatory fields (name, kcal) are missing.
     private func parseProduct(_ dict: [String: Any]) -> OFFProduct? {
         guard let name = dict["product_name"] as? String, !name.isEmpty else { return nil }
         let nutriments = dict["nutriments"] as? [String: Any] ?? [:]
-        guard let kcal = nutriments["energy-kcal_100g"] as? Double else { return nil }
+        guard let kcal = doubleValue(nutriments["energy-kcal_100g"]) else { return nil }
 
         return OFFProduct(
             name: name,
             caloriesPer100g: kcal,
-            proteinPer100g: nutriments["proteins_100g"] as? Double,
-            carbsPer100g: nutriments["carbohydrates_100g"] as? Double,
-            fatPer100g: nutriments["fat_100g"] as? Double,
+            proteinPer100g: doubleValue(nutriments["proteins_100g"]),
+            carbsPer100g: doubleValue(nutriments["carbohydrates_100g"]),
+            fatPer100g: doubleValue(nutriments["fat_100g"]),
             servingSize: dict["serving_size"] as? String,
             imageURL: dict["image_front_small_url"] as? String,
             barcode: dict["code"] as? String,

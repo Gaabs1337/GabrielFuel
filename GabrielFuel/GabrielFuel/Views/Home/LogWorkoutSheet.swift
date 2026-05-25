@@ -127,9 +127,25 @@ struct LogWorkoutSheet: View {
                 .presentationDragIndicator(.hidden)
             }
             .onAppear {
-                // Default start time to "now minus duration" so it represents a workout
-                // the user just finished
-                startTime = Date().addingTimeInterval(-Double(durationMinutes * 60))
+                // Anchor the workout to the day the user is viewing. For today that's
+                // "now minus duration" (a session just finished). For a past day we
+                // keep the current time-of-day on that day so the HKWorkout lands on
+                // the correct date — previously it always used Date() and recorded
+                // the workout today regardless of which day was open.
+                let cal = Calendar.current
+                let now = Date()
+                let base: Date
+                if cal.isDateInToday(date) {
+                    base = now
+                } else {
+                    let day = cal.dateComponents([.year, .month, .day], from: date)
+                    let time = cal.dateComponents([.hour, .minute], from: now)
+                    var merged = DateComponents()
+                    merged.year = day.year; merged.month = day.month; merged.day = day.day
+                    merged.hour = time.hour; merged.minute = time.minute
+                    base = cal.date(from: merged) ?? date
+                }
+                startTime = base.addingTimeInterval(-Double(durationMinutes * 60))
                 manualKcal = estimatedKcal
             }
             .onChange(of: selectedTypeIndex) { _, _ in

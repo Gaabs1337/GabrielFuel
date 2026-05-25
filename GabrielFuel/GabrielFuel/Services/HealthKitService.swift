@@ -207,7 +207,11 @@ extension HealthKitService {
 
     /// Median of last 14 days of step counts. Returns 0 when no data.
     func medianSteps14d() async -> Int {
-        let arr = await dailySums(of: .stepCount, days: 14, unit: .count())
+        // Drop the zero-padded no-data days `dailySums` emits for days without
+        // step samples. Counting those as genuine 0-step days drags the median
+        // toward 0 and mis-tiers the activity multiplier (→ too-low TDEE) for any
+        // user who didn't carry their phone every day of the window.
+        let arr = await dailySums(of: .stepCount, days: 14, unit: .count()).filter { $0 > 0 }
         guard !arr.isEmpty else { return 0 }
         let sorted = arr.sorted()
         return Int(sorted[sorted.count / 2])

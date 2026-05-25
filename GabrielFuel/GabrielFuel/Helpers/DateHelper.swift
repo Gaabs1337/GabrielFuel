@@ -10,6 +10,20 @@ enum DateHelper {
         Calendar.current.isDate(a, inSameDayAs: b)
     }
 
+    /// Inclusive day-range membership that ignores time-of-day: true when `date`
+    /// falls on any calendar day from `start`'s day through `end`'s day.
+    ///
+    /// Use this instead of comparing a timestamp against `startOfDay(end)`. The
+    /// latter silently drops same-day entries logged after midnight — e.g. with
+    /// `end == Date()` (now), `startOfDay(now)` is today 00:00, so every entry
+    /// logged today (14:00, etc.) fails `<= startOfDay(end)` and "today" vanishes
+    /// from the Stats screens until tomorrow.
+    static func isInDayRange(_ date: Date, from start: Date, to end: Date) -> Bool {
+        let lower = startOfDay(start)
+        let upperExclusive = addDays(1, to: startOfDay(end)) // start of the day AFTER `end`
+        return date >= lower && date < upperExclusive
+    }
+
     // Audit fix I-5: cache formatters as `static let` singletons. The previous
     // implementation rebuilt a DateFormatter on every call — DateFormatter init
     // is non-trivial and these helpers are hit per-row in lists and per-tick in

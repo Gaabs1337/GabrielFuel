@@ -116,9 +116,16 @@ struct NewFoodItemView: View {
         self._name = State(initialValue: initialName)
     }
 
+    /// Parses a decimal-pad string, tolerating the German "," separator. On a
+    /// German locale the decimal pad emits ","; plain `Double("1,5")` is nil, so
+    /// "Speichern" would stay disabled (kcal) or macros would be silently dropped.
+    private func parseDecimal(_ s: String) -> Double? {
+        Double(s.replacingOccurrences(of: ",", with: "."))
+    }
+
     private var isValid: Bool {
         !name.isEmpty
-            && Double(caloriesPer100Text) != nil
+            && parseDecimal(caloriesPer100Text) != nil
             && servingOptions.allSatisfy { $0.gramEquivalent > 0 }
     }
 
@@ -175,11 +182,11 @@ struct NewFoodItemView: View {
                         guard isValid else { return }
                         let item = FoodItem(
                             name: name,
-                            caloriesPer100: Double(caloriesPer100Text) ?? 0,
+                            caloriesPer100: parseDecimal(caloriesPer100Text) ?? 0,
                             baseUnit: baseUnit,
-                            proteinPer100: Double(proteinPer100Text),
-                            carbsPer100: Double(carbsPer100Text),
-                            fatPer100: Double(fatPer100Text),
+                            proteinPer100: parseDecimal(proteinPer100Text),
+                            carbsPer100: parseDecimal(carbsPer100Text),
+                            fatPer100: parseDecimal(fatPer100Text),
                             servingOptions: servingOptions,   // base unit auto-prepended by FoodItem.init
                             defaultServingIndex: chosenDefaultIndex,
                             source: .manual

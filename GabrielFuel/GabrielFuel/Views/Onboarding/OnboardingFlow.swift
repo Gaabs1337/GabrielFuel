@@ -501,7 +501,10 @@ struct OnboardingFlow: View {
         settings.heightCm = heightCm
         settings.goalMode = goalMode
         settings.weeklyRateKg = goalMode == .maintain ? 0 : weeklyRate
-        settings.dailyCalorieGoal = goalOverride ?? computedDailyTarget
+        // Floor a manual override so a fat-fingered or emptied field can't persist
+        // as an unsafe 0–few-hundred kcal goal. The computed target is already
+        // floored; this guards the override path.
+        settings.dailyCalorieGoal = max(goalOverride ?? computedDailyTarget, 800)
 
         // Seed the weight chart so adaptive-mode prerequisites (≥5 weighings) start
         // with a baseline. Only inserts when the user actually provided a value.

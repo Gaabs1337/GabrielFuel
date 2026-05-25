@@ -99,7 +99,7 @@ struct AdaptiveOnboardingTier2View: View {
                     }
                 }
                 .buttonStyle(.plain)
-                Stepper(value: $birthYear, in: 1900...currentYear) {
+                Stepper(value: $birthYear, in: 1900...(currentYear - 14)) {
                     Text("Geburtsjahr: \(birthYear)")
                         .font(.appHeadline)
                         .monospacedDigit()

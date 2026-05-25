@@ -42,12 +42,12 @@ enum NutritionCalculator {
     /// Returns a localised display string in the user's preferred energy unit.
     static func formatCalories(_ value: Double, useKJ: Bool) -> String {
         if useKJ {
-            return "\(Int(toKilojoules(value))) kJ"
+            return "\(Int(toKilojoules(value).rounded())) kJ"
         }
-        return "\(Int(value)) kcal"
+        return "\(Int(value.rounded())) kcal"
     }
 
-    /// Macro energy contribution as a fraction of total calories (0–1). Returns 0 if no calories logged.
+    /// Macro share as a percentage (0–100) of total calories. Returns 0 if no calories logged.
     static func macroPercentage(macro: Double, totalCalories: Double) -> Double {
         guard totalCalories > 0 else { return 0 }
         return (macro / totalCalories) * 100

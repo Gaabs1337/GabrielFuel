@@ -76,33 +76,18 @@ class WorkoutService: ObservableObject {
         // Sort by start time
         let sorted = workouts.sorted { $0.startDate < $1.startDate }
 
-        // Phase 1: identify duplicate pairs. For each workout, check if any earlier workout
-        // (already kept) overlaps >50%. If yes, the higher-energy of the two stays.
-        var keptIndices = Set<Int>()
-        var duplicateIndices = Set<Int>()
-
-        for i in 0..<sorted.count {
-            if duplicateIndices.contains(i) { continue }
-
-            var bestIndex = i
-            var bestEnergy = energy(of: sorted[i])
-
-            for j in (i + 1)..<sorted.count {
-                if duplicateIndices.contains(j) { continue }
-                if overlapRatio(sorted[i], sorted[j]) > 0.5 {
-                    let jEnergy = energy(of: sorted[j])
-                    if jEnergy > bestEnergy {
-                        // j wins: previous best becomes duplicate
-                        duplicateIndices.insert(bestIndex)
-                        bestIndex = j
-                        bestEnergy = jEnergy
-                    } else {
-                        duplicateIndices.insert(j)
-                    }
-                }
-            }
-            keptIndices.insert(bestIndex)
+        // Phase 1: select which indices count toward the total. Mapped to plain
+        // value intervals so the selection is a pure, unit-testable function
+        // (HKWorkout can't be constructed in tests).
+        let intervals = sorted.map {
+            WorkoutInterval(
+                start: $0.startDate.timeIntervalSince1970,
+                end: $0.endDate.timeIntervalSince1970,
+                duration: $0.duration,
+                energy: energy(of: $0)
+            )
         }
+        let keptIndices = keptIndices(of: intervals)
 
         // Phase 2: build display tuples in original sort order
         let deduped = sorted.enumerated().map { (idx, w) -> DedupedWorkout in
@@ -189,13 +174,58 @@ class WorkoutService: ObservableObject {
         return stat?.sumQuantity()?.doubleValue(for: kcalUnit) ?? 0
     }
 
-    private static func overlapRatio(_ a: HKWorkout, _ b: HKWorkout) -> Double {
-        let start = max(a.startDate.timeIntervalSince1970, b.startDate.timeIntervalSince1970)
-        let end = min(a.endDate.timeIntervalSince1970, b.endDate.timeIntervalSince1970)
+    /// Plain value-type view of a workout's time span + energy, used by the pure
+    /// `keptIndices(of:)` dedup so it can be unit-tested without HealthKit.
+    struct WorkoutInterval {
+        let start: TimeInterval
+        let end: TimeInterval
+        let duration: TimeInterval
+        let energy: Double
+    }
+
+    private static func overlapRatio(_ a: WorkoutInterval, _ b: WorkoutInterval) -> Double {
+        let start = max(a.start, b.start)
+        let end = min(a.end, b.end)
         let intersection = max(0, end - start)
         let shorter = min(a.duration, b.duration)
         guard shorter > 0 else { return 0 }
         return intersection / shorter
+    }
+
+    /// Pure overlap-cluster dedup over value intervals. Two workouts are the
+    /// "same" when they overlap >50% of the shorter one; within a cluster only
+    /// the highest-energy workout's index is kept. Returns the indices whose
+    /// energy should count toward the day total.
+    ///
+    /// With 3+ mutually-overlapping workouts an index can be added to the kept
+    /// set in one iteration and later demoted by a higher-energy overlap found
+    /// in a subsequent iteration. The trailing `subtract` reconciles that so a
+    /// demoted workout's energy isn't double-counted. Each cluster's
+    /// highest-energy workout is never demoted, so every cluster keeps exactly
+    /// one entry.
+    static func keptIndices(of items: [WorkoutInterval]) -> Set<Int> {
+        var kept = Set<Int>()
+        var dup = Set<Int>()
+        for i in 0..<items.count {
+            if dup.contains(i) { continue }
+            var bestIndex = i
+            var bestEnergy = items[i].energy
+            for j in (i + 1)..<items.count {
+                if dup.contains(j) { continue }
+                if overlapRatio(items[i], items[j]) > 0.5 {
+                    if items[j].energy > bestEnergy {
+                        dup.insert(bestIndex)
+                        bestIndex = j
+                        bestEnergy = items[j].energy
+                    } else {
+                        dup.insert(j)
+                    }
+                }
+            }
+            kept.insert(bestIndex)
+        }
+        kept.subtract(dup)
+        return kept
     }
 
     private static func activityName(for type: HKWorkoutActivityType) -> String {

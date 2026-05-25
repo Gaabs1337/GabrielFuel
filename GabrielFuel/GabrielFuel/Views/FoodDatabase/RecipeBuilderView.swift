@@ -186,18 +186,34 @@ struct RecipeBuilderView: View {
         let trimmedNotes = notes.trimmingCharacters(in: .whitespaces)
 
         if let r = existingRecipe {
-            // Edit: clear old ingredients, replace with new
+            // Edit: replace the ingredient set. `ingredients` may still reference
+            // the recipe's *original* RecipeIngredient objects (seeded in onAppear
+            // via `ingredients = r.ingredients`). Deleting those and then
+            // re-inserting the same instances is undefined in SwiftData — a
+            // deleted object must not be re-inserted. So snapshot the edited list
+            // into fresh RecipeIngredient instances and swap the relationship.
             for old in r.ingredients {
                 modelContext.delete(old)
+            }
+            let fresh = ingredients.map { src in
+                RecipeIngredient(
+                    foodItem: src.foodItem,
+                    foodName: src.foodName,
+                    servings: src.servings,
+                    calories: src.calories,
+                    protein: src.protein,
+                    carbs: src.carbs,
+                    fat: src.fat
+                )
             }
             r.name = trimmedName
             r.notes = trimmedNotes.isEmpty ? nil : trimmedNotes
             r.servingsYield = servingsYield
-            for ing in ingredients {
+            for ing in fresh {
                 ing.recipe = r
                 modelContext.insert(ing)
             }
-            r.ingredients = ingredients
+            r.ingredients = fresh
             r.recomputeTotals()
         } else {
             // Create new

@@ -200,7 +200,7 @@ struct WeekComparisonCard: View {
 
     private func stats(start: Date, end: Date) -> PeriodStats {
         let inRange = allEntries.filter {
-            $0.date >= DateHelper.startOfDay(start) && $0.date <= DateHelper.startOfDay(end)
+            DateHelper.isInDayRange($0.date, from: start, to: end)
         }
         let perDay = Dictionary(grouping: inRange) { Calendar.current.startOfDay(for: $0.date) }
         let days = perDay.count
@@ -318,7 +318,7 @@ struct AdherenceCard: View {
 
     private var loggedDayCount: Int {
         let inRange = entries.filter {
-            $0.date >= DateHelper.startOfDay(startDate) && $0.date <= DateHelper.startOfDay(endDate)
+            DateHelper.isInDayRange($0.date, from: startDate, to: endDate)
         }
         return Set(inRange.map { Calendar.current.startOfDay(for: $0.date) }).count
     }
@@ -337,7 +337,7 @@ struct AdherenceCard: View {
 
         let loggedSet = Set(
             entries
-                .filter { $0.date >= s && $0.date <= e }
+                .filter { DateHelper.isInDayRange($0.date, from: s, to: e) }
                 .map { cal.startOfDay(for: $0.date) }
         )
 

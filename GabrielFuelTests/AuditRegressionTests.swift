@@ -129,4 +129,64 @@ final class AuditRegressionTests: XCTestCase {
         XCTAssertEqual(result[2] ?? 0, 1750.0, accuracy: 0.01,
                        "Monday's weekday-average must be the mean of daily totals (1500, 2000) = 1750")
     }
+
+    // MARK: - Bug-fix 2026-05-25: Stats date window must include "today"
+
+    /// Entries logged earlier today must be counted by the Stats range filters.
+    /// The previous `e.date <= startOfDay(end)` comparison (end == now) excluded
+    /// everything logged after midnight today, so the current day silently
+    /// vanished from every Stats detail screen until the next day.
+    func test_isInDayRange_includesEntriesLoggedToday() {
+        let now = Date()
+        let start = DateHelper.addDays(-7, to: now)
+        let todayNoon = Calendar.current.date(
+            bySettingHour: 12, minute: 0, second: 0, of: now
+        ) ?? now
+
+        XCTAssertTrue(DateHelper.isInDayRange(todayNoon, from: start, to: now),
+                      "an entry timestamped today must fall within a range ending 'now'")
+        XCTAssertTrue(DateHelper.isInDayRange(now, from: start, to: now),
+                      "the exact end instant must be in range")
+        XCTAssertFalse(DateHelper.isInDayRange(DateHelper.addDays(1, to: now), from: start, to: now),
+                       "tomorrow must be out of range")
+        XCTAssertFalse(DateHelper.isInDayRange(DateHelper.addDays(-8, to: now), from: start, to: now),
+                       "a day before the start day must be out of range")
+    }
+
+    // MARK: - Bug-fix 2026-05-25: workout dedup double-count
+
+    /// Three workouts where 0–1 and 1–2 overlap >50% but 0–2 do not. The middle
+    /// workout (index 1) gets demoted twice; without reconciling the kept set it
+    /// would remain "kept" and its energy would be double-counted alongside the
+    /// real winner. Only the highest-energy index (2) must survive.
+    func test_keptIndices_doesNotDoubleCountChainedOverlaps() {
+        let items = [
+            WorkoutService.WorkoutInterval(start: 0,   end: 1000, duration: 1000, energy: 10),
+            WorkoutService.WorkoutInterval(start: 400, end: 1400, duration: 1000, energy: 20),
+            WorkoutService.WorkoutInterval(start: 850, end: 1850, duration: 1000, energy: 30)
+        ]
+        let kept = WorkoutService.keptIndices(of: items)
+        XCTAssertEqual(kept, [2], "only the highest-energy workout in the cluster may count")
+        let total = items.enumerated().filter { kept.contains($0.offset) }.reduce(0.0) { $0 + $1.element.energy }
+        XCTAssertEqual(total, 30, accuracy: 0.001, "demoted workouts must not contribute energy")
+    }
+
+    /// Fully-overlapping trio → keep only the maximum-energy index.
+    func test_keptIndices_fullyOverlappingKeepsMax() {
+        let items = [
+            WorkoutService.WorkoutInterval(start: 0, end: 3600, duration: 3600, energy: 100),
+            WorkoutService.WorkoutInterval(start: 0, end: 3600, duration: 3600, energy: 300),
+            WorkoutService.WorkoutInterval(start: 0, end: 3600, duration: 3600, energy: 200)
+        ]
+        XCTAssertEqual(WorkoutService.keptIndices(of: items), [1])
+    }
+
+    /// Non-overlapping workouts are all independent and all count.
+    func test_keptIndices_disjointKeepsAll() {
+        let items = [
+            WorkoutService.WorkoutInterval(start: 0,    end: 1000, duration: 1000, energy: 100),
+            WorkoutService.WorkoutInterval(start: 2000, end: 3000, duration: 1000, energy: 200)
+        ]
+        XCTAssertEqual(WorkoutService.keptIndices(of: items), [0, 1])
+    }
 }

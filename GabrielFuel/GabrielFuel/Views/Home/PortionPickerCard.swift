@@ -85,7 +85,16 @@ struct PortionPickerCard: View {
             totalsRow
         }
         .onChange(of: quantityText) { _, _ in selection.quantity = quantity }
-        .onChange(of: selection.optionIndex) { _, _ in /* unit changed; keep quantity */ }
+        .onChange(of: selection.optionIndex) { _, newIndex in
+            // On a user-initiated unit switch, reset the quantity to a sensible
+            // default for the new unit (100 for the g/ml base, 1 for a named
+            // serving). Without this, typing "150" in grams then switching to
+            // "Stück" would silently log 150 Stück. The `didInit` guard keeps
+            // seeding the picker from an existing entry (which sets optionIndex)
+            // from clobbering the restored quantity.
+            guard didInit else { return }
+            quantityText = source.option(at: newIndex).gramEquivalent == 1 ? "100" : "1"
+        }
         .onAppear(perform: initialize)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
