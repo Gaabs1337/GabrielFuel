@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import WidgetKit
 
 // MARK: - Date Navigation Row
 
@@ -485,6 +486,27 @@ struct HomeView: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
+    // MARK: - Widget snapshot
+
+    private var todaysEntries: [LogEntry] {
+        entries.filter { DateHelper.isSameDay($0.date, Date()) }
+    }
+    private var todayConsumed: Double {
+        NutritionCalculator.totalCalories(from: todaysEntries)
+    }
+    /// Publishes today's totals to the shared App Group so the home-screen widget
+    /// can render the ring without its own data store.
+    private func updateWidgetSnapshot() {
+        let today = todaysEntries
+        WidgetSnapshotWriter.write(
+            consumed: NutritionCalculator.totalCalories(from: today),
+            goal: currentSettings.dailyCalorieGoal,
+            protein: NutritionCalculator.totalProtein(from: today),
+            carbs: NutritionCalculator.totalCarbs(from: today),
+            fat: NutritionCalculator.totalFat(from: today)
+        )
+    }
+
     /// The most recent day before the selected day that has at least one entry —
     /// powers the "copy that day" prompt on an otherwise empty day.
     private var mostRecentPriorLoggedDay: Date? {
@@ -773,6 +795,50 @@ struct HomeView: View {
                     hasSeenFirstUseHint = true
                 }
             }
+            // Keep the home-screen widget's snapshot fresh on any change to
+            // today's totals, the goal, or when the view appears.
+            .onChange(of: todayConsumed) { _, _ in updateWidgetSnapshot() }
+            .onChange(of: currentSettings.dailyCalorieGoal) { _, _ in updateWidgetSnapshot() }
+            .onAppear { updateWidgetSnapshot() }
         }
+    }
+}
+
+// MARK: - Widget data bridge
+
+/// Snapshot of today's nutrition written to the shared App Group container and
+/// read by the home-screen widget.
+///
+/// KEEP IN SYNC with the identical struct in GabrielFuelWidget.swift — it lives
+/// in a separate target, so the type can't be shared without extra build-
+/// membership wiring. The field set is a stable contract; change both together.
+struct FuelWidgetSnapshot: Codable {
+    var dayStart: Double   // startOfDay(today) as timeIntervalSince1970
+    var consumed: Double   // kcal consumed today
+    var goal: Double       // daily kcal goal
+    var protein: Double
+    var carbs: Double
+    var fat: Double
+}
+
+/// Writes the snapshot to the shared App Group and asks WidgetKit to refresh.
+enum WidgetSnapshotWriter {
+    static let appGroup = "group.com.gabrielfuel.app"
+    static let key = "fuelWidgetSnapshot"
+
+    @MainActor
+    static func write(consumed: Double, goal: Double, protein: Double, carbs: Double, fat: Double) {
+        guard let defaults = UserDefaults(suiteName: appGroup) else { return }
+        let snapshot = FuelWidgetSnapshot(
+            dayStart: Calendar.current.startOfDay(for: Date()).timeIntervalSince1970,
+            consumed: consumed,
+            goal: goal,
+            protein: protein,
+            carbs: carbs,
+            fat: fat
+        )
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        defaults.set(data, forKey: key)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

@@ -3,12 +3,15 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		06A82B488707494083E489D0 /* TimeRangePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */; };
 		08E6D9867BB84A77B8537862 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816E0DD4C7624222B0A90F41 /* SettingsView.swift */; };
+		0BF97AAA2FC46E3300E24FCE /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0BF97AA92FC46E3200E24FCE /* WidgetKit.framework */; };
+		0BF97AAC2FC46E3300E24FCE /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0BF97AAB2FC46E3300E24FCE /* SwiftUI.framework */; };
+		0BF97AB72FC46E3400E24FCE /* GabrielFuelWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0C82DED8D64D47CC8B3003CE /* HealthKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47CFF60252974DE19A3395DD /* HealthKitService.swift */; };
 		0E722CB6B87442C5BAF9AF8C /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */; };
 		1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */; };
@@ -25,8 +28,6 @@
 		551A9CFE0EA0445C95D72EE2 /* AddWeightSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */; };
 		68D9AE1DA21149A3849C705B /* LogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63D212F07E74AC5B21AC91B /* LogEntry.swift */; };
 		6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272009E55BB0473FADF9FF71 /* FoodItem.swift */; };
-		AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */; };
-		AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
 		79985A2996AA4D9797CDF255 /* FoodItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15BE08294A5493A9E3400A9 /* FoodItemDetailView.swift */; };
 		8A076667C733475CAA760292 /* WeightChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BA359BE71984832B6A621B4 /* WeightChartView.swift */; };
@@ -88,6 +89,8 @@
 		AAA052AAAAAAAAAAAAAAAAAA /* WeightTrackingCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB052BBBBBBBBBBBBBBBBBB /* WeightTrackingCard.swift */; };
 		AAA060AAAAAAAAAAAAAAAAAA /* RezepteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB060BBBBBBBBBBBBBBBBBB /* RezepteView.swift */; };
 		AAA071AAAAAAAAAAAAAAAAAA /* BentoInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */; };
+		AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */; };
+		AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */; };
 		AAA101AAAAAAAAAAAAAAAAAA /* PortionSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */; };
 		AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */; };
 		AAA103AAAAAAAAAAAAAAAAAA /* PeriodInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */; };
@@ -112,6 +115,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0BF97AB52FC46E3400E24FCE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 03F643FA35684D2BA7EAF4D2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0BF97AA72FC46E3200E24FCE;
+			remoteInfo = GabrielFuelWidgetExtension;
+		};
 		756F5B1A8BAB4AF705C81224 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 03F643FA35684D2BA7EAF4D2 /* Project object */;
@@ -121,15 +131,31 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		0BF97AB82FC46E3400E24FCE /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0BF97AB72FC46E3400E24FCE /* GabrielFuelWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		0BA359BE71984832B6A621B4 /* WeightChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightChartView.swift; sourceTree = "<group>"; };
+		0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GabrielFuelWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0BF97AA92FC46E3200E24FCE /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		0BF97AAB2FC46E3300E24FCE /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		0BF97ABD2FC46F6800E24FCE /* GabrielFuelWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuelWidgetExtension.entitlements; sourceTree = "<group>"; };
 		13FFE45E916B490488FFC306 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		171B753B1A7053BB7167D65C /* WeeklyCheckinComputationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeeklyCheckinComputationTests.swift; sourceTree = "<group>"; };
 		1D0A69A5F85848B896030FA7 /* WeightEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightEntry.swift; sourceTree = "<group>"; };
 		272009E55BB0473FADF9FF71 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
-		BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServingOption.swift; sourceTree = "<group>"; };
-		BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServingMathTests.swift; sourceTree = "<group>"; };
 		377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodSheet.swift; sourceTree = "<group>"; };
 		47CFF60252974DE19A3395DD /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
 		530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWeightSheet.swift; sourceTree = "<group>"; };
@@ -166,18 +192,6 @@
 		BBB014BBBBBBBBBBBBBBBBBB /* AdjustmentHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustmentHistoryView.swift; sourceTree = "<group>"; };
 		BBB015BBBBBBBBBBBBBBBBBB /* TargetReachedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetReachedCard.swift; sourceTree = "<group>"; };
 		BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuel.entitlements; sourceTree = "<group>"; };
-		BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionSource.swift; sourceTree = "<group>"; };
-		BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerCard.swift; sourceTree = "<group>"; };
-		BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodInsights.swift; sourceTree = "<group>"; };
-		BBB104BBBBBBBBBBBBBBBBBB /* CalendarAndTDEEInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAndTDEEInsights.swift; sourceTree = "<group>"; };
-		BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionService.swift; sourceTree = "<group>"; };
-		BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionsList.swift; sourceTree = "<group>"; };
-		BBB107BBBBBBBBBBBBBBBBBB /* ChartResolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartResolution.swift; sourceTree = "<group>"; };
-		BBB109BBBBBBBBBBBBBBBBBB /* AdvancedStatsCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedStatsCards.swift; sourceTree = "<group>"; };
-		BBB110BBBBBBBBBBBBBBBBBB /* StatsTileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTileGrid.swift; sourceTree = "<group>"; };
-		BBB111BBBBBBBBBBBBBBBBBB /* StatsDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDetailViews.swift; sourceTree = "<group>"; };
-		BBB112BBBBBBBBBBBBBBBBBB /* StatsTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTint.swift; sourceTree = "<group>"; };
 		BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveModeIntroSheet.swift; sourceTree = "<group>"; };
 		BBB018BBBBBBBBBBBBBBBBBB /* EditLogEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLogEntrySheet.swift; sourceTree = "<group>"; };
 		BBB019BBBBBBBBBBBBBBBBBB /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -215,6 +229,20 @@
 		BBB052BBBBBBBBBBBBBBBBBB /* WeightTrackingCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightTrackingCard.swift; sourceTree = "<group>"; };
 		BBB060BBBBBBBBBBBBBBBBBB /* RezepteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RezepteView.swift; sourceTree = "<group>"; };
 		BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoInsights.swift; sourceTree = "<group>"; };
+		BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServingOption.swift; sourceTree = "<group>"; };
+		BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServingMathTests.swift; sourceTree = "<group>"; };
+		BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuel.entitlements; sourceTree = "<group>"; };
+		BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionSource.swift; sourceTree = "<group>"; };
+		BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerCard.swift; sourceTree = "<group>"; };
+		BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodInsights.swift; sourceTree = "<group>"; };
+		BBB104BBBBBBBBBBBBBBBBBB /* CalendarAndTDEEInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAndTDEEInsights.swift; sourceTree = "<group>"; };
+		BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionService.swift; sourceTree = "<group>"; };
+		BBB106BBBBBBBBBBBBBBBBBB /* RecipeSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionsList.swift; sourceTree = "<group>"; };
+		BBB107BBBBBBBBBBBBBBBBBB /* ChartResolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartResolution.swift; sourceTree = "<group>"; };
+		BBB109BBBBBBBBBBBBBBBBBB /* AdvancedStatsCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedStatsCards.swift; sourceTree = "<group>"; };
+		BBB110BBBBBBBBBBBBBBBBBB /* StatsTileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTileGrid.swift; sourceTree = "<group>"; };
+		BBB111BBBBBBBBBBBBBBBBBB /* StatsDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDetailViews.swift; sourceTree = "<group>"; };
+		BBB112BBBBBBBBBBBBBBBBBB /* StatsTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTint.swift; sourceTree = "<group>"; };
 		C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaletteTests.swift; sourceTree = "<group>"; };
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
@@ -229,7 +257,30 @@
 		FD1264B2CB81F2088B999C18 /* StepMultiplierTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepMultiplierTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		0BF97ABB2FC46E3400E24FCE /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0BF97AAD2FC46E3300E24FCE /* GabrielFuelWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (0BF97ABB2FC46E3400E24FCE /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = GabrielFuelWidget; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		0BF97AA52FC46E3200E24FCE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0BF97AAC2FC46E3300E24FCE /* SwiftUI.framework in Frameworks */,
+				0BF97AAA2FC46E3300E24FCE /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		1AB9DA5A88F6571BAD3A0C7E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -253,6 +304,7 @@
 			children = (
 				923C863E9F0D4B649F64C380 /* GabrielFuel.app */,
 				F5FE22C9A06DC126A86829CF /* GabrielFuelTests.xctest */,
+				0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -301,6 +353,8 @@
 			isa = PBXGroup;
 			children = (
 				B2774CA3C3FB875A7F71F62F /* iOS */,
+				0BF97AA92FC46E3200E24FCE /* WidgetKit.framework */,
+				0BF97AAB2FC46E3300E24FCE /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -458,7 +512,9 @@
 		CCAABBDD11223344AABB1234 = {
 			isa = PBXGroup;
 			children = (
+				0BF97ABD2FC46F6800E24FCE /* GabrielFuelWidgetExtension.entitlements */,
 				76E474DE46A341349206EF0A /* GabrielFuel */,
+				0BF97AAD2FC46E3300E24FCE /* GabrielFuelWidget */,
 				02AF3EF662D248D4AC0F8054 /* Products */,
 				6D721545EAE5BC8B41BBABD3 /* Frameworks */,
 				A927B0FD3CA506CD8DFC5573 /* GabrielFuelTests */,
@@ -515,6 +571,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0BF97ABC2FC46E3400E24FCE /* Build configuration list for PBXNativeTarget "GabrielFuelWidgetExtension" */;
+			buildPhases = (
+				0BF97AA42FC46E3200E24FCE /* Sources */,
+				0BF97AA52FC46E3200E24FCE /* Frameworks */,
+				0BF97AA62FC46E3200E24FCE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0BF97AAD2FC46E3300E24FCE /* GabrielFuelWidget */,
+			);
+			name = GabrielFuelWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = GabrielFuelWidgetExtension;
+			productReference = 0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		5CDDE89A6F1746B6B8AE160F /* GabrielFuel */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = CEB5D147D1FB4F75A0D0A3D2 /* Build configuration list for PBXNativeTarget "GabrielFuel" */;
@@ -522,10 +600,12 @@
 				E01D0E756B0F47FB82F547F9 /* Sources */,
 				9F3CE1C8C0E944F8AEEE64C7 /* Frameworks */,
 				802880160A52403ABA99A32E /* Resources */,
+				0BF97AB82FC46E3400E24FCE /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0BF97AB62FC46E3400E24FCE /* PBXTargetDependency */,
 			);
 			name = GabrielFuel;
 			productName = GabrielFuel;
@@ -557,9 +637,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1600;
+				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
+					0BF97AA72FC46E3200E24FCE = {
+						CreatedOnToolsVersion = 26.5;
+					};
 					5CDDE89A6F1746B6B8AE160F = {
 						CreatedOnToolsVersion = 16.0;
 					};
@@ -581,11 +664,19 @@
 			targets = (
 				5CDDE89A6F1746B6B8AE160F /* GabrielFuel */,
 				AEC511E6E309578E54DAE2B3 /* GabrielFuelTests */,
+				0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0BF97AA62FC46E3200E24FCE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7482ABE1792993E08FBF6F81 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -605,6 +696,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0BF97AA42FC46E3200E24FCE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		986B59E60B97D023304A998E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -721,6 +819,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0BF97AB62FC46E3400E24FCE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */;
+			targetProxy = 0BF97AB52FC46E3400E24FCE /* PBXContainerItemProxy */;
+		};
 		FC8E1AAD75AF410E214419A5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = GabrielFuel;
@@ -730,6 +833,78 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0BF97AB92FC46E3400E24FCE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = GabrielFuelWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AM9JY22ZK6;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GabrielFuelWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GabrielFuelWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gabrielfuel.app.GabrielFuelWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		0BF97ABA2FC46E3400E24FCE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = GabrielFuelWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AM9JY22ZK6;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GabrielFuelWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GabrielFuelWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gabrielfuel.app.GabrielFuelWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		1F7A064A757090E716E88E73 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -947,6 +1122,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0BF97ABC2FC46E3400E24FCE /* Build configuration list for PBXNativeTarget "GabrielFuelWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0BF97AB92FC46E3400E24FCE /* Debug */,
+				0BF97ABA2FC46E3400E24FCE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		CEB5D147D1FB4F75A0D0A3D2 /* Build configuration list for PBXNativeTarget "GabrielFuel" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
