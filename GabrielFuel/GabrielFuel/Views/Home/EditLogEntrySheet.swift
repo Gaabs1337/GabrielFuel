@@ -15,6 +15,8 @@ struct EditLogEntrySheet: View {
     // Editable state, initialized from entry on appear
     @State private var foodName: String = ""
     @State private var servings: Double = 1.0
+    @State private var servingLabel: String? = nil
+    @State private var selection = PortionSelection(optionIndex: 0, quantity: 1)
     @State private var calories: Double = 0
     @State private var protein: Double? = nil
     @State private var carbs: Double? = nil
@@ -43,17 +45,22 @@ struct EditLogEntrySheet: View {
 
                 if hasFoodItem, let foodItem = entry.foodItem {
                     Section("Menge") {
+                        let source = PortionSource(foodItem: foodItem)
                         PortionPickerCard(
-                            source: PortionSource(foodItem: foodItem),
-                            factor: $servings
+                            source: source,
+                            selection: $selection
                         )
-                        .onChange(of: servings) { _, newServings in
-                            // Recompute totals from the source FoodItem whenever the
-                            // wheel scrolls. Replaces the legacy Stepper's onChange.
-                            calories = foodItem.caloriesPerServing * newServings
-                            protein = foodItem.proteinPerServing.map { $0 * newServings }
-                            carbs = foodItem.carbsPerServing.map { $0 * newServings }
-                            fat = foodItem.fatPerServing.map { $0 * newServings }
+                        .onChange(of: selection) { _, newSelection in
+                            // Recompute totals from the per-100 base whenever the
+                            // unit or quantity changes.
+                            let opt = source.option(at: newSelection.optionIndex)
+                            let t = source.totals(grams: opt.gramEquivalent * newSelection.quantity)
+                            calories = t.kcal
+                            protein = t.protein
+                            carbs = t.carbs
+                            fat = t.fat
+                            servings = newSelection.quantity
+                            servingLabel = opt.name
                         }
                     }
                 } else {
@@ -123,10 +130,20 @@ struct EditLogEntrySheet: View {
                 guard !initialized else { return }
                 foodName = entry.foodName
                 servings = entry.servings
+                servingLabel = entry.servingLabel
                 calories = entry.calories
                 protein = entry.protein
                 carbs = entry.carbs
                 fat = entry.fat
+                // Seed the picker selection: match the stored servingLabel to a serving
+                // option (else fall back to the default), quantity from `entry.servings`.
+                if let foodItem = entry.foodItem {
+                    let source = PortionSource(foodItem: foodItem)
+                    let matchedIndex = entry.servingLabel.flatMap { label in
+                        source.servingOptions.firstIndex { $0.name == label }
+                    } ?? source.defaultServingIndex
+                    selection = PortionSelection(optionIndex: matchedIndex, quantity: entry.servings)
+                }
                 initialized = true
             }
         }
@@ -153,6 +170,7 @@ struct EditLogEntrySheet: View {
 
         entry.foodName = foodName
         entry.servings = servings
+        entry.servingLabel = servingLabel
         entry.calories = calories
         entry.protein = protein
         entry.carbs = carbs
