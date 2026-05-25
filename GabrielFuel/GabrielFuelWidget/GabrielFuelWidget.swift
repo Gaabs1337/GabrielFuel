@@ -2,8 +2,8 @@
 //  GabrielFuelWidget.swift
 //  GabrielFuelWidget
 //
-//  Home-screen widget: today's calorie ring + remaining kcal + macros.
-//  Reads a snapshot the app publishes into the shared App Group container.
+//  Home-screen + Lock-Screen widget: today's calorie ring, remaining kcal,
+//  macros. Reads a snapshot the app publishes into the shared App Group.
 //
 
 import WidgetKit
@@ -54,7 +54,7 @@ struct FuelEntry: TimelineEntry {
 
 struct Provider: TimelineProvider {
     private var sample: FuelWidgetSnapshot {
-        FuelWidgetSnapshot(dayStart: 0, consumed: 1450, goal: 2100, protein: 95, carbs: 160, fat: 55)
+        FuelWidgetSnapshot(dayStart: 0, consumed: 1561, goal: 2200, protein: 138, carbs: 132, fat: 52)
     }
 
     func placeholder(in context: Context) -> FuelEntry {
@@ -78,9 +78,25 @@ struct Provider: TimelineProvider {
     }
 }
 
-// MARK: - Views
+// MARK: - Palette (matches the app)
 
-private let fuelTeal = Color(red: 0.10, green: 0.70, blue: 0.61)
+private extension Color {
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
+
+private let tealLight = Color(hex: 0x45D4B2)   // app-icon gradient top
+private let tealDeep  = Color(hex: 0x0A8C74)   // app-icon gradient bottom
+private let macroProtein = Color(hex: 0xB85F75)
+private let macroCarbs   = Color(hex: 0xDBAA52)
+private let macroFat     = Color(hex: 0x9367A0)
+
+// MARK: - Views
 
 struct GabrielFuelWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
@@ -92,40 +108,69 @@ struct GabrielFuelWidgetEntryView: View {
     private var progress: Double { goal > 0 ? min(max(consumed / goal, 0), 1) : 0 }
     private var over: Bool { goal > 0 && consumed > goal }
 
-    var body: some View {
+    private var isAccessory: Bool {
         switch family {
-        case .systemMedium: mediumView
-        default: smallView
+        case .accessoryCircular, .accessoryRectangular, .accessoryInline: return true
+        default: return false
         }
     }
 
-    private var ring: some View {
+    var body: some View {
+        content
+            .containerBackground(for: .widget) {
+                if isAccessory {
+                    Color.clear
+                } else {
+                    Rectangle().fill(.fill.tertiary)
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch family {
+        case .systemMedium:        mediumView
+        case .accessoryCircular:   circularView
+        case .accessoryRectangular: rectangularView
+        case .accessoryInline:     inlineView
+        default:                   smallView
+        }
+    }
+
+    // MARK: Home-screen ring
+
+    private func ring(lineWidth: CGFloat) -> some View {
         ZStack {
-            Circle().stroke(fuelTeal.opacity(0.18), lineWidth: 10)
+            Circle().stroke(tealDeep.opacity(0.16), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(over ? Color.red : fuelTeal,
-                        style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                .stroke(
+                    over
+                        ? AngularGradient(colors: [.orange, .red], center: .center)
+                        : AngularGradient(colors: [tealLight, tealDeep, tealLight], center: .center),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
-            VStack(spacing: 0) {
+            VStack(spacing: -1) {
                 Text("\(abs(remaining))")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .font(.system(size: 27, weight: .heavy, design: .rounded))
                     .foregroundStyle(.primary)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.55)
                     .lineLimit(1)
                 Text(remaining >= 0 ? "übrig" : "drüber")
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
             }
-            .padding(6)
+            .padding(lineWidth + 4)
         }
+        .widgetAccentable()
     }
 
     private var smallView: some View {
-        VStack(spacing: 6) {
-            ring
+        VStack(spacing: 7) {
+            ring(lineWidth: 11)
             Text(goal > 0 ? "\(Int(consumed.rounded())) / \(Int(goal)) kcal" : "Kein Ziel gesetzt")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -133,36 +178,73 @@ struct GabrielFuelWidgetEntryView: View {
     }
 
     private var mediumView: some View {
-        HStack(spacing: 16) {
-            ring.frame(width: 96, height: 96)
-            VStack(alignment: .leading, spacing: 8) {
-                Text("GabrielFuel")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundStyle(fuelTeal)
+        HStack(spacing: 18) {
+            ring(lineWidth: 10).frame(width: 104, height: 104)
+            VStack(alignment: .leading, spacing: 7) {
+                Text("HEUTE")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .tracking(1.5)
+                    .foregroundStyle(tealDeep)
                 if goal > 0 {
-                    Text("\(Int(consumed.rounded())) von \(Int(goal)) kcal")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.primary)
+                    (Text("\(Int(consumed.rounded()))").foregroundStyle(.primary)
+                        + Text(" / \(Int(goal)) kcal").foregroundStyle(.secondary))
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                } else {
+                    Text("Kein Ziel gesetzt")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
                 }
-                HStack(spacing: 14) {
-                    macro("P", entry.snapshot?.protein ?? 0)
-                    macro("KH", entry.snapshot?.carbs ?? 0)
-                    macro("F", entry.snapshot?.fat ?? 0)
+                Divider().padding(.vertical, 1)
+                HStack(spacing: 16) {
+                    macro("P", entry.snapshot?.protein ?? 0, macroProtein)
+                    macro("KH", entry.snapshot?.carbs ?? 0, macroCarbs)
+                    macro("F", entry.snapshot?.fat ?? 0, macroFat)
                 }
             }
             Spacer(minLength: 0)
         }
     }
 
-    private func macro(_ label: String, _ grams: Double) -> some View {
-        VStack(spacing: 1) {
-            Text(label)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundStyle(.secondary)
+    private func macro(_ label: String, _ grams: Double, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 3) {
+                Circle().fill(color).frame(width: 6, height: 6)
+                Text(label)
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
             Text("\(Int(grams.rounded()))g")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(.primary)
         }
+    }
+
+    // MARK: Lock-Screen (monochrome, tinted by the system)
+
+    private var circularView: some View {
+        Gauge(value: progress) {
+            Text("kcal")
+        } currentValueLabel: {
+            Text("\(abs(remaining))")
+                .minimumScaleFactor(0.5)
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+    }
+
+    private var rectangularView: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("GabrielFuel")
+                .font(.system(size: 13, weight: .bold))
+            Text(goal > 0 ? "\(abs(remaining)) kcal \(remaining >= 0 ? "übrig" : "drüber")" : "Kein Ziel")
+                .font(.system(size: 15, weight: .semibold))
+            Gauge(value: progress) { EmptyView() }
+                .gaugeStyle(.accessoryLinearCapacity)
+        }
+    }
+
+    private var inlineView: some View {
+        Label("\(abs(remaining)) kcal \(remaining >= 0 ? "übrig" : "drüber")",
+              systemImage: "flame.fill")
     }
 }
 
@@ -174,16 +256,20 @@ struct GabrielFuelWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             GabrielFuelWidgetEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Tagesziel")
         .description("Verbleibende Kalorien & Makros für heute.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([
+            .systemSmall, .systemMedium,
+            .accessoryCircular, .accessoryRectangular, .accessoryInline
+        ])
     }
 }
 
-#Preview(as: .systemSmall) {
+#Preview(as: .systemMedium) {
     GabrielFuelWidget()
 } timeline: {
-    FuelEntry(date: .now, snapshot: nil)
+    FuelEntry(date: .now, snapshot: FuelWidgetSnapshot(
+        dayStart: Calendar.current.startOfDay(for: .now).timeIntervalSince1970,
+        consumed: 1561, goal: 2200, protein: 138, carbs: 132, fat: 52))
 }
