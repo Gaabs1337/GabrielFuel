@@ -7,11 +7,17 @@ struct FoodItemDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showDeleteConfirmation = false
 
+    // Local serving-editor state: named servings only (base unit excluded).
+    // Synced from `item` on appear and written back on "Fertig".
+    @State private var namedServings: [ServingOption] = []
+    @State private var defaultNamedIndex: Int? = nil
+    @State private var initialized = false
+
     /// Whether at least one macro is set — drives the MacroPill chip row.
     /// Nil macros render as "–" in the chip rather than "0g", so users don't
     /// see false zeros for fields they never typed.
     private var hasMacros: Bool {
-        item.proteinPerServing != nil || item.carbsPerServing != nil || item.fatPerServing != nil
+        item.proteinPer100 != nil || item.carbsPer100 != nil || item.fatPer100 != nil
     }
 
     private func macroChipValue(_ grams: Double?) -> String {
@@ -27,20 +33,16 @@ struct FoodItemDetailView: View {
                         .font(.appBody)
                         .foregroundStyle(Color.textPrimary)
                 }
-                Section("Portion") {
-                    HStack {
-                        TextField("Größe", value: $item.servingSize, format: .number)
-                            .keyboardType(.decimalPad)
-                            .font(.appBody)
-                            .foregroundStyle(Color.textPrimary)
-                        TextField("Einheit", text: $item.servingUnit)
-                            .font(.appBody)
-                            .foregroundStyle(Color.textPrimary)
+                Section("Basiseinheit") {
+                    Picker("Einheit", selection: $item.baseUnit) {
+                        Text("g").tag("g")
+                        Text("ml").tag("ml")
                     }
+                    .pickerStyle(.segmented)
                 }
-                Section("Kalorien") {
+                Section("Kalorien pro 100 \(item.baseUnit)") {
                     HStack {
-                        TextField("Kalorien", value: $item.caloriesPerServing, format: .number)
+                        TextField("Kalorien", value: $item.caloriesPer100, format: .number)
                             .keyboardType(.decimalPad)
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
@@ -49,21 +51,26 @@ struct FoodItemDetailView: View {
                             .foregroundStyle(Color.textSecondary)
                     }
                 }
-                Section("Makros (optional)") {
-                    OptionalDoubleField(label: "Protein (g)", value: $item.proteinPerServing)
-                    OptionalDoubleField(label: "Kohlenhydrate (g)", value: $item.carbsPerServing)
-                    OptionalDoubleField(label: "Fett (g)", value: $item.fatPerServing)
+                Section("Makros pro 100 \(item.baseUnit) (optional)") {
+                    OptionalDoubleField(label: "Protein (g)", value: $item.proteinPer100)
+                    OptionalDoubleField(label: "Kohlenhydrate (g)", value: $item.carbsPer100)
+                    OptionalDoubleField(label: "Fett (g)", value: $item.fatPer100)
 
                     if hasMacros {
                         HStack(spacing: 8) {
-                            MacroPill(macro: .protein, value: macroChipValue(item.proteinPerServing))
-                            MacroPill(macro: .carbs,   value: macroChipValue(item.carbsPerServing))
-                            MacroPill(macro: .fat,     value: macroChipValue(item.fatPerServing))
+                            MacroPill(macro: .protein, value: macroChipValue(item.proteinPer100))
+                            MacroPill(macro: .carbs,   value: macroChipValue(item.carbsPer100))
+                            MacroPill(macro: .fat,     value: macroChipValue(item.fatPer100))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .listRowBackground(Color.clear)
                     }
                 }
+                ServingOptionEditor(
+                    baseUnit: item.baseUnit,
+                    servingOptions: $namedServings,
+                    defaultNamedIndex: $defaultNamedIndex
+                )
                 Section {
                     Toggle("Favorit", isOn: $item.isFavorite)
                         .font(.appBody)
@@ -85,10 +92,18 @@ struct FoodItemDetailView: View {
             }
             .navigationTitle("Bearbeiten")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                guard !initialized else { return }
+                // Drop the base unit (index 0); the editor handles only named servings.
+                namedServings = Array(item.servingOptions.dropFirst())
+                let storedDefault = item.defaultServingIndex
+                defaultNamedIndex = storedDefault <= 0 ? nil : storedDefault - 1
+                initialized = true
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fertig") {
-                        item.updatedAt = Date()
+                        save()
                         dismiss()
                     }
                     .foregroundStyle(Color.seaGlass)
@@ -108,6 +123,19 @@ struct FoodItemDetailView: View {
                 )
             }
         }
+    }
+
+    /// Rebuilds `item.servingOptions` from the editor state (base unit first) and
+    /// recomputes the default index, then stamps `updatedAt`.
+    private func save() {
+        let base = ServingOption(name: item.baseUnit, gramEquivalent: 1)
+        item.servingOptions = [base] + namedServings
+        if let named = defaultNamedIndex, named >= 0, named < namedServings.count {
+            item.defaultServingIndex = named + 1
+        } else {
+            item.defaultServingIndex = 0
+        }
+        item.updatedAt = Date()
     }
 }
 
