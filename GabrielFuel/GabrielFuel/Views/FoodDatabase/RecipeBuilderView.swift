@@ -245,7 +245,7 @@ struct RecipeIngredientPicker: View {
                                 Text(item.name)
                                     .font(.appHeadline)
                                     .foregroundStyle(Color.textPrimary)
-                                Text("\(Int(item.caloriesPerServing).formatted()) kcal / Portion")
+                                Text("\(Int(item.caloriesPerServing).formatted()) kcal / \(item.servingUnit)")
                                     .font(.appCaption)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -304,7 +304,7 @@ struct RecipeIngredientPicker: View {
                                             Text(item.name)
                                                 .font(.appBody)
                                                 .foregroundStyle(Color.textPrimary)
-                                            Text("\(Int(item.caloriesPerServing).formatted()) kcal / Portion")
+                                            Text("\(Int(item.caloriesPerServing).formatted()) kcal / \(item.servingUnit)")
                                                 .font(.appCaption)
                                                 .foregroundStyle(Color.textSecondary)
                                         }

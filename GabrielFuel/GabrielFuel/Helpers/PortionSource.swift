@@ -68,11 +68,17 @@ extension PortionSource {
         let lower = s.lowercased()
         let isMl = lower.contains("ml") || lower.contains("milliliter") || lower.contains("millilitre")
         let baseUnit = isMl ? "ml" : "g"
-        // Extract the LAST number in the string (handles "1 biscuit (30g)" → 30).
-        let numberMatches = s.matches(of: /[0-9]+([.,][0-9]+)?/)
-        let grams: Double? = numberMatches.last
-            .flatMap { Double(s[$0.range].replacingOccurrences(of: ",", with: ".")) }
-        // If the string has letters beyond the unit (e.g. "biscuit"), it's a named portion.
+        // Prefer the number directly preceding the chosen unit token ("g" or "ml"),
+        // so "100g (3.5oz)" → 100 (not 3.5) and "1 portion" → nil (no g/ml token).
+        let grams: Double?
+        if isMl {
+            grams = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*ml\b/)
+                .flatMap { Double($0.output.1.replacingOccurrences(of: ",", with: ".")) }
+        } else {
+            grams = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*g\b/)
+                .flatMap { Double($0.output.1.replacingOccurrences(of: ",", with: ".")) }
+        }
+        // A parenthetical (e.g. "1 biscuit (30g)") signals a named portion.
         let hasNamedUnit = s.contains("(")
         let unitLabel: String? = hasNamedUnit ? "Portion" : nil
         return (grams, baseUnit, unitLabel)

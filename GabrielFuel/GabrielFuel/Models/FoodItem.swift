@@ -67,9 +67,10 @@ class FoodItem {
         // Guarantee the base unit is always present as the first option.
         let base = ServingOption(name: baseUnit, gramEquivalent: 1)
         var opts = servingOptions ?? []
-        if opts.first?.gramEquivalent != 1 || opts.first?.name != baseUnit {
-            opts.insert(base, at: 0)
-        }
+        // Drop any pre-existing base-unit entry so we never duplicate it, even if
+        // a caller passed it at an index other than 0.
+        opts.removeAll { $0.name == baseUnit && $0.gramEquivalent == 1 }
+        opts.insert(base, at: 0)
         self.servingOptions = opts
         self.defaultServingIndex = min(max(defaultServingIndex, 0), opts.count - 1)
         self.isFavorite = isFavorite

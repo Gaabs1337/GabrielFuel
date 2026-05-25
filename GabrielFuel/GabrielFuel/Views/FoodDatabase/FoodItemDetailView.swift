@@ -25,6 +25,15 @@ struct FoodItemDetailView: View {
         return "\(Int(g))g"
     }
 
+    /// Mirrors NewFoodItemView's validation: a name is required and every named
+    /// serving must resolve to a positive gram/ml amount (the base unit is implicit).
+    /// Without this guard a user could set a serving's grams to 0 and save a
+    /// non-base option that always resolves to 0 grams.
+    private var isValid: Bool {
+        !item.name.trimmingCharacters(in: .whitespaces).isEmpty
+            && namedServings.allSatisfy { $0.gramEquivalent > 0 }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -106,6 +115,7 @@ struct FoodItemDetailView: View {
                         save()
                         dismiss()
                     }
+                    .disabled(!isValid)
                     .foregroundStyle(Color.seaGlass)
                 }
             }

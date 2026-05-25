@@ -55,6 +55,18 @@ final class ServingMathTests: XCTestCase {
         XCTAssertEqual(PortionSource.parseServing(nil).baseUnit, "g")
     }
 
+    func test_parseServing_prefersNumberAdjacentToUnit() {
+        XCTAssertEqual(PortionSource.parseServing("30g").grams, 30)
+        XCTAssertEqual(PortionSource.parseServing("1 biscuit (30g)").grams, 30)
+        XCTAssertEqual(PortionSource.parseServing("1 biscuit (30g)").unitLabel, "Portion")
+        XCTAssertEqual(PortionSource.parseServing("250 ml").grams, 250)
+        XCTAssertEqual(PortionSource.parseServing("250 ml").baseUnit, "ml")
+        XCTAssertEqual(PortionSource.parseServing("100g (3.5oz)").grams, 100)   // NOT 3.5
+        XCTAssertNil(PortionSource.parseServing("1 portion").grams)             // no g/ml token
+        XCTAssertNil(PortionSource.parseServing(nil).grams)
+        XCTAssertEqual(PortionSource.parseServing(nil).baseUnit, "g")
+    }
+
     func test_option_atIndex_clampsBounds() {
         let src = PortionSource(displayName: "X", caloriesPer100: 100, proteinPer100: nil,
             carbsPer100: nil, fatPer100: nil, baseUnit: "g",
