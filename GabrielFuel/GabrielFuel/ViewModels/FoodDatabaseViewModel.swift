@@ -67,26 +67,24 @@ class FoodDatabaseViewModel {
     }
 
     /// Converts an OFF product into a local `FoodItem` and inserts it into the model context.
-    /// Per-serving values are derived from the OFF per-100g values × parsed serving size.
+    /// Stores the OFF per-100 base directly (lossless) + a parsed named serving option.
     func createFoodItem(from product: OFFProduct, context: ModelContext) -> FoodItem {
-        var servingSize: Double = 100
-        var servingUnit: String = "g"
-        if let sizeStr = product.servingSize {
-            if let num = Double(sizeStr.filter { $0.isNumber || $0 == "." }) {
-                servingSize = num
-            }
-            let units = sizeStr.filter { $0.isLetter }
-            if !units.isEmpty { servingUnit = units }
+        let parsed = PortionSource.parseServing(product.servingSize)
+        var options = [ServingOption(name: parsed.baseUnit, gramEquivalent: 1)]
+        var defaultIndex = 0
+        if let g = parsed.grams, g > 0 {
+            options.append(ServingOption(name: parsed.unitLabel ?? "Portion", gramEquivalent: g))
+            defaultIndex = 1
         }
-
         let item = FoodItem(
             name: product.name,
-            caloriesPerServing: (product.caloriesPer100g / 100) * servingSize,
-            servingSize: servingSize,
-            servingUnit: servingUnit,
-            proteinPerServing: product.proteinPer100g.map { ($0 / 100) * servingSize },
-            carbsPerServing: product.carbsPer100g.map { ($0 / 100) * servingSize },
-            fatPerServing: product.fatPer100g.map { ($0 / 100) * servingSize },
+            caloriesPer100: product.caloriesPer100g,
+            baseUnit: parsed.baseUnit,
+            proteinPer100: product.proteinPer100g,
+            carbsPer100: product.carbsPer100g,
+            fatPer100: product.fatPer100g,
+            servingOptions: options,
+            defaultServingIndex: defaultIndex,
             barcode: product.barcode,
             openFoodFactsId: product.offId,
             imageURL: product.imageURL,
