@@ -35,6 +35,8 @@ class LogEntry {
     var carbs: Double?
     var fat: Double?
     var mealType: MealType
+    /// Unit name chosen at log time ("Stück", "Portion", "g"). nil ⇒ legacy/"Portion".
+    var servingLabel: String?
     /// Normalised to Calendar.startOfDay for straightforward date-range queries.
     var date: Date
     var createdAt: Date
@@ -44,6 +46,7 @@ class LogEntry {
         foodItem: FoodItem? = nil,
         foodName: String,
         servings: Double = 1.0,
+        servingLabel: String? = nil,
         calories: Double,
         protein: Double? = nil,
         carbs: Double? = nil,
@@ -55,6 +58,7 @@ class LogEntry {
         self.foodItem = foodItem
         self.foodName = foodName
         self.servings = servings
+        self.servingLabel = servingLabel
         self.calories = calories
         self.protein = protein
         self.carbs = carbs

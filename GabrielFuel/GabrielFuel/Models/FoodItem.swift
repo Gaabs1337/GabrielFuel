@@ -8,20 +8,27 @@ enum FoodSource: String, Codable {
 }
 
 /// Persistent food item stored in the local SwiftData database.
-/// All macro values are per-serving (not per 100g), so they can be multiplied directly by `servings` at log time.
+/// Stores a canonical per-100 (g/ml) nutrition base + a list of named serving
+/// options. Per-serving values are exposed as read-only computed accessors derived
+/// from the per-100 base × the default serving, so existing read sites keep working.
 @Model
 class FoodItem {
     var id: UUID
     var name: String
-    /// Kilocalories for one serving of `servingSize` `servingUnit`.
-    var caloriesPerServing: Double
-    /// Numeric portion size, e.g. 100 (for "100g") or 1 (for "1 Stück").
-    var servingSize: Double
-    /// Unit string shown to the user, e.g. "g", "ml", "Stück".
-    var servingUnit: String
-    var proteinPerServing: Double?
-    var carbsPerServing: Double?
-    var fatPerServing: Double?
+
+    // Canonical per-100 nutrition base.
+    var caloriesPer100: Double
+    var proteinPer100: Double?
+    var carbsPer100: Double?
+    var fatPer100: Double?
+    /// "g" or "ml" — physical unit of the per-100 base and all gramEquivalents.
+    var baseUnit: String
+
+    /// Named serving units. ALWAYS includes the base unit first (name == baseUnit, gramEquivalent == 1).
+    var servingOptions: [ServingOption]
+    /// Index into `servingOptions` pre-selected when the picker opens.
+    var defaultServingIndex: Int
+
     var isFavorite: Bool
     /// EAN-8, EAN-13 or UPC barcode if sourced via scanner.
     var barcode: String?
@@ -37,12 +44,13 @@ class FoodItem {
     init(
         id: UUID = UUID(),
         name: String,
-        caloriesPerServing: Double,
-        servingSize: Double = 100,
-        servingUnit: String = "g",
-        proteinPerServing: Double? = nil,
-        carbsPerServing: Double? = nil,
-        fatPerServing: Double? = nil,
+        caloriesPer100: Double,
+        baseUnit: String = "g",
+        proteinPer100: Double? = nil,
+        carbsPer100: Double? = nil,
+        fatPer100: Double? = nil,
+        servingOptions: [ServingOption]? = nil,
+        defaultServingIndex: Int = 0,
         isFavorite: Bool = false,
         barcode: String? = nil,
         openFoodFactsId: String? = nil,
@@ -51,12 +59,19 @@ class FoodItem {
     ) {
         self.id = id
         self.name = name
-        self.caloriesPerServing = caloriesPerServing
-        self.servingSize = servingSize
-        self.servingUnit = servingUnit
-        self.proteinPerServing = proteinPerServing
-        self.carbsPerServing = carbsPerServing
-        self.fatPerServing = fatPerServing
+        self.caloriesPer100 = caloriesPer100
+        self.baseUnit = baseUnit
+        self.proteinPer100 = proteinPer100
+        self.carbsPer100 = carbsPer100
+        self.fatPer100 = fatPer100
+        // Guarantee the base unit is always present as the first option.
+        let base = ServingOption(name: baseUnit, gramEquivalent: 1)
+        var opts = servingOptions ?? []
+        if opts.first?.gramEquivalent != 1 || opts.first?.name != baseUnit {
+            opts.insert(base, at: 0)
+        }
+        self.servingOptions = opts
+        self.defaultServingIndex = min(max(defaultServingIndex, 0), opts.count - 1)
         self.isFavorite = isFavorite
         self.barcode = barcode
         self.openFoodFactsId = openFoodFactsId
@@ -64,5 +79,32 @@ class FoodItem {
         self.source = source
         self.createdAt = Date()
         self.updatedAt = Date()
+    }
+
+    // MARK: - Derived convenience (read-only). Single source of truth is the per-100 base.
+    // These keep existing call sites (NutritionCalculator, RecipeBuilderView, AddFoodSheet
+    // display, DummyDataSeeder logging) working without change. Computed → not persisted.
+
+    /// The serving used as reference for the per-serving accessors below (bounds-safe).
+    var defaultServing: ServingOption {
+        guard !servingOptions.isEmpty else { return ServingOption(name: baseUnit, gramEquivalent: 1) }
+        let idx = min(max(defaultServingIndex, 0), servingOptions.count - 1)
+        return servingOptions[idx]
+    }
+    var servingSize: Double { defaultServing.gramEquivalent }
+    var servingUnit: String { defaultServing.name }
+    var caloriesPerServing: Double { caloriesPer100 / 100 * servingSize }
+    var proteinPerServing: Double? { proteinPer100.map { $0 / 100 * servingSize } }
+    var carbsPerServing: Double? { carbsPer100.map { $0 / 100 * servingSize } }
+    var fatPerServing: Double? { fatPer100.map { $0 / 100 * servingSize } }
+
+    /// Totals for an absolute gram/ml amount of this food.
+    func totals(grams: Double) -> (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
+        (
+            kcal:    caloriesPer100 / 100 * grams,
+            protein: proteinPer100.map { $0 / 100 * grams },
+            carbs:   carbsPer100.map   { $0 / 100 * grams },
+            fat:     fatPer100.map     { $0 / 100 * grams }
+        )
     }
 }

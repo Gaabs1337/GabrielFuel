@@ -17,6 +17,12 @@ import SwiftData
 /// with the current property set + a `.lightweight` MigrationStage so future TestFlight
 /// updates ship with explicit migration intent instead of relying on SwiftData's implicit
 /// best-effort path.
+///
+/// SchemaV1 is the launch baseline; FoodItem uses the per-100 model as of 2026-05-25
+/// (canonical `caloriesPer100` base + `[ServingOption]`, per-serving values computed).
+/// The model list below references the model *types*, so the changed shapes are picked
+/// up automatically — no list edit required (pre-launch dev stores wipe via the
+/// `wipe+retry` fallback in `GabrielFuelApp.init`).
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
     static var models: [any PersistentModel.Type] {

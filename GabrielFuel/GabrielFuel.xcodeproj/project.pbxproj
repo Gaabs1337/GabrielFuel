@@ -25,6 +25,8 @@
 		551A9CFE0EA0445C95D72EE2 /* AddWeightSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */; };
 		68D9AE1DA21149A3849C705B /* LogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63D212F07E74AC5B21AC91B /* LogEntry.swift */; };
 		6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272009E55BB0473FADF9FF71 /* FoodItem.swift */; };
+		AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */; };
+		AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
 		79985A2996AA4D9797CDF255 /* FoodItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15BE08294A5493A9E3400A9 /* FoodItemDetailView.swift */; };
 		8A076667C733475CAA760292 /* WeightChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BA359BE71984832B6A621B4 /* WeightChartView.swift */; };
@@ -126,6 +128,8 @@
 		171B753B1A7053BB7167D65C /* WeeklyCheckinComputationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeeklyCheckinComputationTests.swift; sourceTree = "<group>"; };
 		1D0A69A5F85848B896030FA7 /* WeightEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightEntry.swift; sourceTree = "<group>"; };
 		272009E55BB0473FADF9FF71 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
+		BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServingOption.swift; sourceTree = "<group>"; };
+		BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServingMathTests.swift; sourceTree = "<group>"; };
 		377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodSheet.swift; sourceTree = "<group>"; };
 		47CFF60252974DE19A3395DD /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
 		530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWeightSheet.swift; sourceTree = "<group>"; };
@@ -267,6 +271,7 @@
 			isa = PBXGroup;
 			children = (
 				272009E55BB0473FADF9FF71 /* FoodItem.swift */,
+				BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */,
 				F63D212F07E74AC5B21AC91B /* LogEntry.swift */,
 				1D0A69A5F85848B896030FA7 /* WeightEntry.swift */,
 				A2D003795B6B4AFB8921B2DE /* UserSettings.swift */,
@@ -380,6 +385,7 @@
 				EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */,
 				C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */,
 				A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */,
+				BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -610,6 +616,7 @@
 				B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */,
 				C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */,
 				A4D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift in Sources */,
+				AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -620,6 +627,7 @@
 				2B3706623AE14E70839B2046 /* GabrielFuelApp.swift in Sources */,
 				F06A35B2073642188FDCFF2B /* ContentView.swift in Sources */,
 				6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */,
+				AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */,
 				68D9AE1DA21149A3849C705B /* LogEntry.swift in Sources */,
 				972D6BCE50224522B3D5A514 /* WeightEntry.swift in Sources */,
 				E98A6D7E632141369FA2D239 /* UserSettings.swift in Sources */,
