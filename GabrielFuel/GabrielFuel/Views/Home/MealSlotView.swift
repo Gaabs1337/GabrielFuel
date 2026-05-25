@@ -100,10 +100,7 @@ struct LogEntryRow: View {
                 Text(entry.foodName)
                     .font(.appBody)
                     .foregroundStyle(Color.textPrimary)
-                Text(entry.servings == 1.0
-                    ? "1 Portion"
-                    : String(format: "%.1f Portionen", entry.servings)
-                )
+                Text(portionDescription(entry))
                 .font(.appCaption)
                 .foregroundStyle(Color.textTertiary)
             }
@@ -117,5 +114,12 @@ struct LogEntryRow: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+    }
+
+    /// "2 Stück" / "73 g" / "1,5 Portion" — no pluralization (colloquial German).
+    private func portionDescription(_ entry: LogEntry) -> String {
+        let qty = entry.servings
+        let qtyStr = qty == floor(qty) ? String(Int(qty)) : String(format: "%g", qty)
+        return "\(qtyStr) \(entry.servingLabel ?? "Portion")"
     }
 }
