@@ -1,112 +1,140 @@
 #!/usr/bin/env swift
 
-// Generates a 1024x1024 opaque PNG app icon for GabrielFuel.
-// Sea Glass Teal vertical gradient background with a centered white "F" glyph
-// in SF Pro Rounded heavy. Run from the repo root:
+// Generates the 1024x1024 opaque PNG app icon for GabrielFuel using the premium
+// family recipe (shared with GabrielLift — only the letter + accent hue differ):
+//   - diagonal linear gradient: light (top-left) → deep (bottom-right)
+//   - subtle radial sheen near upper-center for glossy depth
+//   - single bold white letter, SF Rounded Heavy, ~55% canvas height, optically centered
+//   - barely-there soft contact shadow under the glyph
+//   - flat & clean: no bevel, no outline
 //
-//     swift scripts/generate_app_icon.swift
+// Also writes a side-by-side family-comparison PNG to ~/Desktop/icon-family-comparison.png
+// (GabrielLift "L" amber + GabrielFuel "F" sea-glass) with iOS-style rounded-corner masks,
+// so the family can be eyeballed as one set.
 //
-// Output is written to GabrielFuel/GabrielFuel/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+// Run from repo root:  swift scripts/generate_app_icon.swift
 
 import AppKit
 import CoreGraphics
 import Foundation
 
-let size: CGFloat = 1024
-let outputPath = "GabrielFuel/GabrielFuel/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
-
-// Sea Glass Teal — top (deeper) → bottom (slightly lighter)
-let topColor = NSColor(red: 0x0E / 255.0, green: 0x9F / 255.0, blue: 0x8A / 255.0, alpha: 1.0)
-let bottomColor = NSColor(red: 0x1F / 255.0, green: 0xB8 / 255.0, blue: 0x9F / 255.0, alpha: 1.0)
-
-guard let context = CGContext(
-    data: nil,
-    width: Int(size),
-    height: Int(size),
-    bitsPerComponent: 8,
-    bytesPerRow: 0,
-    space: CGColorSpaceCreateDeviceRGB(),
-    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-) else {
-    fputs("Failed to create CGContext\n", stderr)
-    exit(1)
+func hex(_ s: String) -> NSColor {
+    var int: UInt64 = 0
+    Scanner(string: s).scanHexInt64(&int)
+    return NSColor(red: CGFloat((int >> 16) & 0xFF) / 255.0,
+                   green: CGFloat((int >> 8) & 0xFF) / 255.0,
+                   blue: CGFloat(int & 0xFF) / 255.0, alpha: 1.0)
 }
 
+/// Renders one icon to a CGImage following the premium recipe.
+func makeIcon(letter: String, topLeftHex: String, bottomRightHex: String, size: CGFloat) -> CGImage {
+    let light = hex(topLeftHex)
+    let deep = hex(bottomRightHex)
+
+    guard let ctx = CGContext(data: nil, width: Int(size), height: Int(size),
+                              bitsPerComponent: 8, bytesPerRow: 0,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else {
+        fputs("CGContext failed\n", stderr); exit(1)
+    }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+    let rect = NSRect(x: 0, y: 0, width: size, height: size)
+
+    // 1) Diagonal gradient. angle 315° → light at top-left, deep at bottom-right.
+    if let g = NSGradient(colors: [light, deep]) {
+        g.draw(in: rect, angle: 315)
+    } else {
+        ctx.setFillColor(deep.cgColor); ctx.fill(rect)
+    }
+
+    // 2) Radial sheen near upper-center (~30% from top) for glossy depth.
+    if let sheen = NSGradient(starting: NSColor.white.withAlphaComponent(0.20),
+                              ending: NSColor.white.withAlphaComponent(0.0)) {
+        // relativeCenterPosition: (0,0) = center; +y is up. Upper-center ≈ +0.4.
+        sheen.draw(in: rect, relativeCenterPosition: NSPoint(x: 0.0, y: 0.40))
+    }
+
+    // 3) Bold white letter, SF Rounded Heavy, ~55% canvas height, with a soft contact shadow.
+    let glyphPt: CGFloat = size * 0.74   // tuned so cap height ≈ 55% of canvas
+    let base = NSFont.systemFont(ofSize: glyphPt, weight: .heavy)
+    let font: NSFont = base.fontDescriptor.withDesign(.rounded)
+        .flatMap { NSFont(descriptor: $0, size: glyphPt) } ?? base
+
+    let para = NSMutableParagraphStyle(); para.alignment = .center
+
+    let shadow = NSShadow()
+    shadow.shadowColor = NSColor.black.withAlphaComponent(0.12)
+    shadow.shadowBlurRadius = size * 0.03
+    shadow.shadowOffset = NSSize(width: 0, height: -size * 0.012) // downward (non-flipped)
+
+    let attrs: [NSAttributedString.Key: Any] = [
+        .font: font, .foregroundColor: NSColor.white, .paragraphStyle: para, .shadow: shadow
+    ]
+    let text = NSAttributedString(string: letter, attributes: attrs)
+    let ts = text.size()
+    let drawRect = NSRect(x: (size - ts.width) / 2,
+                          y: (size - ts.height) / 2 - glyphPt * 0.035, // optical centering
+                          width: ts.width, height: ts.height)
+    text.draw(in: drawRect)
+
+    NSGraphicsContext.restoreGraphicsState()
+    guard let img = ctx.makeImage() else { fputs("makeImage failed\n", stderr); exit(1) }
+    return img
+}
+
+func writePNG(_ image: CGImage, to path: String) {
+    let bitmap = NSBitmapImageRep(cgImage: image)
+    guard let data = bitmap.representation(using: .png, properties: [:]) else {
+        fputs("PNG encode failed\n", stderr); exit(1)
+    }
+    do { try data.write(to: URL(fileURLWithPath: (path as NSString).expandingTildeInPath)) }
+    catch { fputs("write failed \(path): \(error)\n", stderr); exit(1) }
+    print("Wrote \(path) (\(data.count) bytes)")
+}
+
+// ---- 1. The real GabrielFuel app icon (sea-glass "F") ----
+let fuel = makeIcon(letter: "F", topLeftHex: "45D4B2", bottomRightHex: "0A8C74", size: 1024)
+writePNG(fuel, to: "GabrielFuel/GabrielFuel/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+
+// ---- 2. Family comparison canvas (Lift amber "L" + Fuel sea-glass "F") ----
+let tile: CGFloat = 360
+let pad: CGFloat = 64
+let labelH: CGFloat = 56
+let canvasW = pad * 3 + tile * 2
+let canvasH = pad * 2 + tile + labelH
+guard let cc = CGContext(data: nil, width: Int(canvasW), height: Int(canvasH),
+                         bitsPerComponent: 8, bytesPerRow: 0,
+                         space: CGColorSpaceCreateDeviceRGB(),
+                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { exit(1) }
 NSGraphicsContext.saveGraphicsState()
-NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+NSGraphicsContext.current = NSGraphicsContext(cgContext: cc, flipped: false)
+// neutral home-screen-ish backdrop
+hex("11202E").setFill()
+NSRect(x: 0, y: 0, width: canvasW, height: canvasH).fill()
 
-// 1) Fill vertical gradient background.
-//    NSGradient angle 270° draws top → bottom in non-flipped coords.
-if let gradient = NSGradient(colors: [topColor, bottomColor]) {
-    gradient.draw(in: NSRect(x: 0, y: 0, width: size, height: size), angle: 270)
-} else {
-    // Fallback: solid fill if NSGradient init returns nil.
-    context.setFillColor(topColor.cgColor)
-    context.fill(CGRect(x: 0, y: 0, width: size, height: size))
+func placeTile(_ image: CGImage, x: CGFloat, label: String) {
+    let y = pad + labelH
+    let r = NSRect(x: x, y: y, width: tile, height: tile)
+    let mask = NSBezierPath(roundedRect: r, xRadius: tile * 0.2237, yRadius: tile * 0.2237)
+    NSGraphicsContext.current?.saveGraphicsState()
+    mask.addClip()
+    NSImage(cgImage: image, size: NSSize(width: tile, height: tile))
+        .draw(in: r, from: .zero, operation: .copy, fraction: 1.0)
+    NSGraphicsContext.current?.restoreGraphicsState()
+    // label
+    let p = NSMutableParagraphStyle(); p.alignment = .center
+    let a: [NSAttributedString.Key: Any] = [
+        .font: NSFont.systemFont(ofSize: 30, weight: .semibold),
+        .foregroundColor: NSColor.white, .paragraphStyle: p
+    ]
+    NSAttributedString(string: label, attributes: a)
+        .draw(in: NSRect(x: x, y: pad * 0.4, width: tile, height: labelH))
 }
 
-// 2) Draw centered "F" glyph in SF Pro Rounded heavy weight.
-let glyphSize: CGFloat = 600
-let baseFont = NSFont.systemFont(ofSize: glyphSize, weight: .heavy)
-let roundedFont: NSFont
-if let descriptor = baseFont.fontDescriptor.withDesign(.rounded) {
-    roundedFont = NSFont(descriptor: descriptor, size: glyphSize) ?? baseFont
-} else {
-    roundedFont = baseFont
-}
-
-let paragraph = NSMutableParagraphStyle()
-paragraph.alignment = .center
-
-let attrs: [NSAttributedString.Key: Any] = [
-    .font: roundedFont,
-    .foregroundColor: NSColor.white,
-    .paragraphStyle: paragraph
-]
-let text = NSAttributedString(string: "F", attributes: attrs)
-let textSize = text.size()
-let drawRect = NSRect(
-    x: (size - textSize.width) / 2,
-    y: (size - textSize.height) / 2 - glyphSize * 0.04, // small optical centering tweak
-    width: textSize.width,
-    height: textSize.height
-)
-text.draw(in: drawRect)
-
-// 3) Subtle top highlight for glass-like depth.
-context.setBlendMode(.softLight)
-if let highlight = NSGradient(colors: [
-    NSColor.white.withAlphaComponent(0.10),
-    NSColor.clear
-]) {
-    highlight.draw(in: NSRect(x: 0, y: size * 0.5, width: size, height: size * 0.5), angle: 270)
-}
-context.setBlendMode(.normal)
-
-// 4) Hairline white-15% rim — clipped by iOS rounded-corner mask.
-context.setStrokeColor(NSColor.white.withAlphaComponent(0.15).cgColor)
-context.setLineWidth(2)
-context.stroke(CGRect(x: 1, y: 1, width: size - 2, height: size - 2))
+let lift = makeIcon(letter: "L", topLeftHex: "FFC25C", bottomRightHex: "EC6E1C", size: 1024)
+placeTile(lift, x: pad, label: "GabrielLift")
+placeTile(fuel, x: pad * 2 + tile, label: "GabrielFuel")
 
 NSGraphicsContext.restoreGraphicsState()
-
-guard let image = context.makeImage() else {
-    fputs("Failed to create CGImage\n", stderr)
-    exit(1)
-}
-
-let bitmap = NSBitmapImageRep(cgImage: image)
-guard let pngData = bitmap.representation(using: .png, properties: [:]) else {
-    fputs("Failed to encode PNG\n", stderr)
-    exit(1)
-}
-
-let url = URL(fileURLWithPath: outputPath)
-do {
-    try pngData.write(to: url)
-} catch {
-    fputs("Failed to write PNG to \(outputPath): \(error)\n", stderr)
-    exit(1)
-}
-
-print("Wrote app icon: \(outputPath) (\(pngData.count) bytes)")
+if let cmp = cc.makeImage() { writePNG(cmp, to: "~/Desktop/icon-family-comparison.png") }
