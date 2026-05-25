@@ -14,6 +14,10 @@ struct PortionSelection: Equatable {
 struct PortionPickerCard: View {
     let source: PortionSource
     @Binding var selection: PortionSelection
+    /// When true the quantity field grabs focus on appear (good for fresh logging).
+    /// The edit sheet passes false so the keyboard doesn't pop over the form and
+    /// bury controls like "Eintrag löschen".
+    var autoFocus: Bool = true
 
     @State private var quantityText: String = ""
     @State private var didInit = false
@@ -163,8 +167,10 @@ struct PortionPickerCard: View {
         selection.optionIndex = min(max(selection.optionIndex, 0), max(source.servingOptions.count - 1, 0))
         if selection.quantity <= 0 { selection.quantity = 1 }
         quantityText = formatAmount(selection.quantity)
-        // Auto-focus + select-all for immediate typing.
-        DispatchQueue.main.async { quantityFocused = true }
+        // Auto-focus for immediate typing (suppressed in the edit sheet).
+        if autoFocus {
+            DispatchQueue.main.async { quantityFocused = true }
+        }
     }
 
     private func isSelected(_ v: Double) -> Bool { abs(quantity - v) < 0.0001 }

@@ -7,6 +7,8 @@ struct MealSlotView: View {
     let onAdd: () -> Void
     let onDelete: (LogEntry) -> Void
     let onEdit: (LogEntry) -> Void
+    let onDuplicate: (LogEntry) -> Void
+    let onMove: (LogEntry, MealType) -> Void
 
     private var totalCalories: Double {
         NutritionCalculator.totalCalories(from: entries)
@@ -61,7 +63,31 @@ struct MealSlotView: View {
                         LogEntryRow(entry: entry, useKJ: useKJ, mealContext: mealType)
                     }
                     .buttonStyle(.plain)
-                    .swipeActions(edge: .trailing) {
+                    // Long-press → menu. (.swipeActions only works inside a List;
+                    // these rows live in a ScrollView, and a custom horizontal
+                    // swipe would fight HomeView's day-navigation swipe.) Löschen
+                    // routes through onDelete → the undo-toast flow, so no extra
+                    // confirmation dialog is needed.
+                    .contextMenu {
+                        Button {
+                            onEdit(entry)
+                        } label: {
+                            Label("Bearbeiten", systemImage: "pencil")
+                        }
+                        Button {
+                            onDuplicate(entry)
+                        } label: {
+                            Label("Nochmal loggen", systemImage: "plus.square.on.square")
+                        }
+                        Menu {
+                            ForEach(MealType.allCases, id: \.self) { meal in
+                                if meal != entry.mealType {
+                                    Button(meal.rawValue) { onMove(entry, meal) }
+                                }
+                            }
+                        } label: {
+                            Label("Verschieben zu…", systemImage: "arrow.left.arrow.right")
+                        }
                         Button(role: .destructive) {
                             onDelete(entry)
                         } label: {

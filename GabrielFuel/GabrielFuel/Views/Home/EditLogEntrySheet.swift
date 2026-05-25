@@ -48,7 +48,8 @@ struct EditLogEntrySheet: View {
                         let source = PortionSource(foodItem: foodItem)
                         PortionPickerCard(
                             source: source,
-                            selection: $selection
+                            selection: $selection,
+                            autoFocus: false
                         )
                         .onChange(of: selection) { _, newSelection in
                             // Recompute totals from the per-100 base whenever the

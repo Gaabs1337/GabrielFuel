@@ -27,11 +27,40 @@ struct AddFoodSheet: View {
     @State private var editingItem: FoodItem?
     @State private var deleteConfirmItem: FoodItem?
     @EnvironmentObject private var networkMonitor: NetworkMonitor
+    @EnvironmentObject private var healthKitService: HealthKitService
+    @Query private var settings: [UserSettings]
 
     init(mealType: MealType, date: Date, initialTab: AddFoodTab = .search) {
         self.mealType = mealType
         self.date = date
         self._activeTab = State(initialValue: initialTab)
+    }
+
+    /// One-tap log of an item's default serving. Named portions log 1×; the g/ml
+    /// base unit defaults to 100 (matching the picker's placeholder), since "1 g"
+    /// would be meaningless.
+    private func quickLog(_ item: FoodItem) {
+        let source = PortionSource(foodItem: item)
+        let opt = source.option(at: item.defaultServingIndex)
+        let qty: Double = opt.gramEquivalent == 1 ? 100 : 1
+        let t = source.totals(grams: opt.gramEquivalent * qty)
+        FoodLogger.log(
+            foodItem: item,
+            foodName: item.name,
+            servings: qty,
+            servingLabel: opt.name,
+            calories: t.kcal,
+            protein: t.protein,
+            carbs: t.carbs,
+            fat: t.fat,
+            mealType: mealType,
+            date: date,
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: modelContext.ensuredUserSettings(from: settings)
+        )
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        dismiss()
     }
 
     var body: some View {
@@ -63,6 +92,7 @@ struct AddFoodSheet: View {
                             newFoodInitialName = viewModel.searchText
                             showNewFoodItem = true
                         },
+                        onQuickLog: { item in quickLog(item) },
                         onEditItem: { item in editingItem = item },
                         onDeleteItem: { item in deleteConfirmItem = item }
                     )
@@ -169,6 +199,8 @@ struct SearchFoodView: View {
     let onSelectFoodItem: (FoodItem) -> Void
     let onSelectOFFProduct: (OFFProduct) -> Void
     let onCreateNew: () -> Void
+    /// One-tap log of an item's default serving (the trailing "+").
+    let onQuickLog: (FoodItem) -> Void
     /// Stage 10A: edit/delete callbacks let parent present FoodItemDetailView
     /// and a ConfirmSheet — replacing the deleted Lebensmittel tab's flows.
     let onEditItem: (FoodItem) -> Void
@@ -190,7 +222,7 @@ struct SearchFoodView: View {
 
                 Section("Zuletzt verwendet") {
                     ForEach(viewModel.recentItems(from: allFoodItems)) { item in
-                        FoodItemRow(item: item) { onSelectFoodItem(item) }
+                        FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) { onDeleteItem(item) } label: {
                                     Label("Löschen", systemImage: "trash")
@@ -206,7 +238,7 @@ struct SearchFoodView: View {
                 if viewModel.searchText.isEmpty {
                     Section("Favoriten") {
                         ForEach(viewModel.favorites(from: allFoodItems)) { item in
-                            FoodItemRow(item: item) { onSelectFoodItem(item) }
+                            FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) { onDeleteItem(item) } label: {
                                         Label("Löschen", systemImage: "trash")
@@ -223,7 +255,7 @@ struct SearchFoodView: View {
                     if !localResults.isEmpty {
                         Section("Lokal") {
                             ForEach(localResults) { item in
-                                FoodItemRow(item: item) { onSelectFoodItem(item) }
+                                FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
                                     .swipeActions(edge: .trailing) {
                                         Button(role: .destructive) { onDeleteItem(item) } label: {
                                             Label("Löschen", systemImage: "trash")
@@ -275,23 +307,39 @@ struct SearchFoodView: View {
 
 struct FoodItemRow: View {
     let item: FoodItem
+    /// When set, a trailing "+" logs the item's default serving in one tap.
+    var onQuickLog: (() -> Void)? = nil
     let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).font(.appBody)
-                    Text("\(Int(item.caloriesPerServing).formatted()) kcal · \(Int(item.servingSize))\(item.servingUnit)")
-                        .font(.appCaption).foregroundStyle(Color.textSecondary)
+        HStack(spacing: 10) {
+            Button(action: onTap) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.name).font(.appBody)
+                        Text("\(Int(item.caloriesPerServing).formatted()) kcal · \(Int(item.servingSize))\(item.servingUnit)")
+                            .font(.appCaption).foregroundStyle(Color.textSecondary)
+                    }
+                    Spacer()
+                    if item.isFavorite {
+                        Image(systemName: "star.fill").foregroundStyle(Color.seaGlass).font(.appCaption)
+                    }
                 }
-                Spacer()
-                if item.isFavorite {
-                    Image(systemName: "star.fill").foregroundStyle(Color.seaGlass).font(.appCaption)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.textPrimary)
+
+            if let onQuickLog {
+                Button(action: onQuickLog) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(Color.seaGlass)
                 }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("\(item.name) sofort loggen")
             }
         }
-        .foregroundStyle(Color.textPrimary)
     }
 }
 

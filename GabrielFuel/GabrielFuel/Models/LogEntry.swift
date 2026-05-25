@@ -68,3 +68,61 @@ class LogEntry {
         self.createdAt = Date()
     }
 }
+
+/// Single entry point for creating a food log entry and mirroring it to HealthKit.
+/// The add / quick-add / recipe flows each inline this create-insert-mirror
+/// sequence; the convenience features (duplicate, 1-tap log, copy-day) route
+/// through here so logging stays consistent and the HK mirror can't drift.
+@MainActor
+enum FoodLogger {
+    /// Builds a `LogEntry`, inserts it, and (when sync is on) writes the matching
+    /// HealthKit samples tagged with the entry's id. Returns the created entry.
+    @discardableResult
+    static func log(
+        foodItem: FoodItem? = nil,
+        foodName: String,
+        servings: Double,
+        servingLabel: String?,
+        calories: Double,
+        protein: Double?,
+        carbs: Double?,
+        fat: Double?,
+        mealType: MealType,
+        date: Date,
+        context: ModelContext,
+        healthKit: HealthKitService,
+        settings: UserSettings?
+    ) -> LogEntry {
+        let entry = LogEntry(
+            foodItem: foodItem,
+            foodName: foodName,
+            servings: servings,
+            servingLabel: servingLabel,
+            calories: calories,
+            protein: protein,
+            carbs: carbs,
+            fat: fat,
+            mealType: mealType,
+            date: date
+        )
+        foodItem?.updatedAt = Date()
+        context.insert(entry)
+
+        if settings?.healthKitSyncEnabled == true {
+            let id = entry.id
+            let entryDate = entry.date
+            Task {
+                if calories > 0 {
+                    try? await healthKit.writeCalories(calories, date: entryDate, externalId: id)
+                }
+                if protein != nil || carbs != nil || fat != nil {
+                    try? await healthKit.writeMacros(
+                        protein: protein, carbs: carbs, fat: fat, date: entryDate, externalId: id
+                    )
+                }
+                await MainActor.run { settings?.healthKitLastSync = Date() }
+            }
+        }
+        return entry
+    }
+}

@@ -457,6 +457,105 @@ struct HomeView: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
+    /// "Nochmal loggen" — logs an identical entry on the same day + meal slot.
+    private func handleDuplicate(_ entry: LogEntry) {
+        FoodLogger.log(
+            foodItem: entry.foodItem,
+            foodName: entry.foodName,
+            servings: entry.servings,
+            servingLabel: entry.servingLabel,
+            calories: entry.calories,
+            protein: entry.protein,
+            carbs: entry.carbs,
+            fat: entry.fat,
+            mealType: entry.mealType,
+            date: entry.date,
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: currentSettings
+        )
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    /// "Verschieben zu…" — reassigns the meal slot. HealthKit tracks dietary
+    /// energy/macros by date only (not meal), so no HK rewrite is needed.
+    private func handleMove(_ entry: LogEntry, to meal: MealType) {
+        guard entry.mealType != meal else { return }
+        entry.mealType = meal
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    /// The most recent day before the selected day that has at least one entry —
+    /// powers the "copy that day" prompt on an otherwise empty day.
+    private var mostRecentPriorLoggedDay: Date? {
+        let cal = Calendar.current
+        let selDay = cal.startOfDay(for: viewModel.selectedDate)
+        return Set(entries.map { cal.startOfDay(for: $0.date) })
+            .filter { $0 < selDay }
+            .max()
+    }
+
+    private func copyDayLabel(_ source: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDateInToday(viewModel.selectedDate), cal.isDateInYesterday(source) {
+            return "Von gestern übernehmen"
+        }
+        return "Vom \(DateHelper.shortFormatted(source)) übernehmen"
+    }
+
+    /// Copies every entry from `sourceDay` into the selected day (same meals,
+    /// servings, macros) via FoodLogger so the HealthKit mirror stays in sync.
+    private func copyDay(from sourceDay: Date) {
+        let cal = Calendar.current
+        let src = cal.startOfDay(for: sourceDay)
+        let toCopy = entries.filter { cal.startOfDay(for: $0.date) == src }
+        for e in toCopy {
+            FoodLogger.log(
+                foodItem: e.foodItem,
+                foodName: e.foodName,
+                servings: e.servings,
+                servingLabel: e.servingLabel,
+                calories: e.calories,
+                protein: e.protein,
+                carbs: e.carbs,
+                fat: e.fat,
+                mealType: e.mealType,
+                date: viewModel.selectedDate,
+                context: modelContext,
+                healthKit: healthKitService,
+                settings: currentSettings
+            )
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    @ViewBuilder
+    private func copyDayPrompt(source: Date) -> some View {
+        Button {
+            copyDay(from: source)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "doc.on.doc.fill")
+                    .font(.appBody.weight(.semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(copyDayLabel(source))
+                        .font(.appBody.weight(.semibold))
+                    Text("Alle Mahlzeiten dieses Tages übernehmen")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.seaGlass.opacity(0.12))
+            .foregroundStyle(Color.seaGlass)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -576,6 +675,13 @@ struct HomeView: View {
                                 .transition(.opacity)
                         }
 
+                        // On an empty day with prior history, offer a one-tap copy
+                        // of the most recent logged day — the routine-eater shortcut.
+                        if dayEntries.isEmpty, let source = mostRecentPriorLoggedDay {
+                            copyDayPrompt(source: source)
+                                .transition(.opacity)
+                        }
+
                         ForEach(MealType.allCases, id: \.self) { mealType in
                             MealSlotView(
                                 mealType: mealType,
@@ -590,6 +696,12 @@ struct HomeView: View {
                                 },
                                 onEdit: { entry in
                                     editingEntry = entry
+                                },
+                                onDuplicate: { entry in
+                                    handleDuplicate(entry)
+                                },
+                                onMove: { entry, meal in
+                                    handleMove(entry, to: meal)
                                 }
                             )
                         }
