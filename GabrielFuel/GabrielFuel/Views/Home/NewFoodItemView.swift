@@ -1,26 +1,131 @@
 import SwiftUI
 import SwiftData
 
+/// Editable serving-option list shared by NewFoodItemView and FoodItemDetailView.
+/// The base unit (g/ml, gramEquivalent 1) is implicit and not shown here — this
+/// edits only the *named* servings beyond the base. A checkmark marks which named
+/// serving is the default (nil ⇒ the base unit is the default).
+struct ServingOptionEditor: View {
+    let baseUnit: String
+    /// Named servings only (base unit excluded). gramEquivalent is the exact grams/ml.
+    @Binding var servingOptions: [ServingOption]
+    /// Index into `servingOptions` marked as default; nil ⇒ base unit is default.
+    @Binding var defaultNamedIndex: Int?
+
+    /// Preset unit names offered by "+ Einheit".
+    private let presets = ["Portion", "Stück", "Glas", "Tasse", "EL", "TL", "Handvoll"]
+
+    var body: some View {
+        Section("Einheiten") {
+            HStack {
+                Text(baseUnit)
+                    .font(.appBody).foregroundStyle(Color.textPrimary)
+                Spacer()
+                Text("Basis (1 \(baseUnit))")
+                    .font(.appCaption).foregroundStyle(Color.textTertiary)
+                defaultMarker(isDefault: defaultNamedIndex == nil) {
+                    defaultNamedIndex = nil
+                }
+            }
+
+            ForEach(servingOptions.indices, id: \.self) { i in
+                HStack {
+                    TextField("Einheit", text: Binding(
+                        get: { servingOptions[i].name },
+                        set: { servingOptions[i].name = $0 }
+                    ))
+                    .font(.appBody).foregroundStyle(Color.textPrimary)
+                    Spacer()
+                    TextField("Gramm", value: Binding(
+                        get: { servingOptions[i].gramEquivalent },
+                        set: { servingOptions[i].gramEquivalent = $0 }
+                    ), format: .number)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 70)
+                    .font(.appNumericSm).foregroundStyle(Color.textPrimary)
+                    Text(baseUnit)
+                        .font(.appCaption).foregroundStyle(Color.textSecondary)
+                    defaultMarker(isDefault: defaultNamedIndex == i) {
+                        defaultNamedIndex = i
+                    }
+                }
+            }
+            .onDelete { offsets in
+                deleteOptions(at: offsets)
+            }
+
+            Menu {
+                ForEach(presets, id: \.self) { preset in
+                    Button(preset) { addOption(named: preset) }
+                }
+            } label: {
+                Label("Einheit hinzufügen", systemImage: "plus.circle")
+                    .foregroundStyle(Color.seaGlass)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func defaultMarker(isDefault: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: isDefault ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(isDefault ? Color.seaGlass : Color.textTertiary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func addOption(named name: String) {
+        servingOptions.append(ServingOption(name: name, gramEquivalent: 0))
+        // First added named serving becomes the default for convenience.
+        if defaultNamedIndex == nil { defaultNamedIndex = servingOptions.count - 1 }
+    }
+
+    private func deleteOptions(at offsets: IndexSet) {
+        // Resolve which option is currently default before mutating.
+        let currentDefault = defaultNamedIndex
+        servingOptions.remove(atOffsets: offsets)
+        if let d = currentDefault {
+            if offsets.contains(d) {
+                defaultNamedIndex = servingOptions.isEmpty ? nil : 0
+            } else {
+                // Shift default index down by the number of removed entries before it.
+                let removedBefore = offsets.filter { $0 < d }.count
+                defaultNamedIndex = d - removedBefore
+            }
+        }
+    }
+}
+
 struct NewFoodItemView: View {
     let onCreate: (FoodItem) -> Void
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @State private var name: String
-    @State private var caloriesText: String = ""
+    @State private var caloriesPer100Text: String = ""
+    @State private var baseUnit: String = "g"
+    @State private var proteinPer100Text: String = ""
+    @State private var carbsPer100Text: String = ""
+    @State private var fatPer100Text: String = ""
+    @State private var servingOptions: [ServingOption] = []
+    @State private var defaultNamedIndex: Int? = nil
 
     init(initialName: String = "", onCreate: @escaping (FoodItem) -> Void) {
         self.onCreate = onCreate
         self._name = State(initialValue: initialName)
     }
-    @State private var servingSizeText: String = "100"
-    @State private var servingUnit: String = "g"
-    @State private var proteinText: String = ""
-    @State private var carbsText: String = ""
-    @State private var fatText: String = ""
 
     private var isValid: Bool {
-        !name.isEmpty && Double(caloriesText) != nil && Double(servingSizeText) != nil
+        !name.isEmpty
+            && Double(caloriesPer100Text) != nil
+            && servingOptions.allSatisfy { $0.gramEquivalent > 0 }
+    }
+
+    /// Index into the final `servingOptions` (base auto-prepended at 0) to mark default.
+    private var chosenDefaultIndex: Int {
+        guard let named = defaultNamedIndex else { return 0 }
+        return named + 1  // +1 for the auto-prepended base unit
     }
 
     var body: some View {
@@ -28,29 +133,36 @@ struct NewFoodItemView: View {
             Form {
                 Section("Pflichtangaben") {
                     TextField("Name", text: $name)
+                    Picker("Basiseinheit", selection: $baseUnit) {
+                        Text("g").tag("g")
+                        Text("ml").tag("ml")
+                    }
+                    .pickerStyle(.segmented)
                     HStack {
-                        TextField("Kalorien", text: $caloriesText).keyboardType(.decimalPad)
+                        TextField("Kalorien pro 100 \(baseUnit)", text: $caloriesPer100Text)
+                            .keyboardType(.decimalPad)
                         Text("kcal").foregroundStyle(Color.textSecondary)
                     }
-                    HStack {
-                        TextField("Portionsgröße", text: $servingSizeText).keyboardType(.decimalPad)
-                        TextField("Einheit (g, ml, Stück…)", text: $servingUnit)
-                    }
                 }
-                Section("Makros (optional)") {
+                Section("Makros pro 100 \(baseUnit) (optional)") {
                     HStack {
-                        TextField("Protein", text: $proteinText).keyboardType(.decimalPad)
+                        TextField("Protein", text: $proteinPer100Text).keyboardType(.decimalPad)
                         Text("g").foregroundStyle(Color.textSecondary)
                     }
                     HStack {
-                        TextField("Kohlenhydrate", text: $carbsText).keyboardType(.decimalPad)
+                        TextField("Kohlenhydrate", text: $carbsPer100Text).keyboardType(.decimalPad)
                         Text("g").foregroundStyle(Color.textSecondary)
                     }
                     HStack {
-                        TextField("Fett", text: $fatText).keyboardType(.decimalPad)
+                        TextField("Fett", text: $fatPer100Text).keyboardType(.decimalPad)
                         Text("g").foregroundStyle(Color.textSecondary)
                     }
                 }
+                ServingOptionEditor(
+                    baseUnit: baseUnit,
+                    servingOptions: $servingOptions,
+                    defaultNamedIndex: $defaultNamedIndex
+                )
             }
             .navigationTitle("Neues Lebensmittel")
             .navigationBarTitleDisplayMode(.inline)
@@ -63,12 +175,13 @@ struct NewFoodItemView: View {
                         guard isValid else { return }
                         let item = FoodItem(
                             name: name,
-                            caloriesPerServing: Double(caloriesText) ?? 0,
-                            servingSize: Double(servingSizeText) ?? 100,
-                            servingUnit: servingUnit,
-                            proteinPerServing: Double(proteinText),
-                            carbsPerServing: Double(carbsText),
-                            fatPerServing: Double(fatText),
+                            caloriesPer100: Double(caloriesPer100Text) ?? 0,
+                            baseUnit: baseUnit,
+                            proteinPer100: Double(proteinPer100Text),
+                            carbsPer100: Double(carbsPer100Text),
+                            fatPer100: Double(fatPer100Text),
+                            servingOptions: servingOptions,   // base unit auto-prepended by FoodItem.init
+                            defaultServingIndex: chosenDefaultIndex,
                             source: .manual
                         )
                         modelContext.insert(item)
