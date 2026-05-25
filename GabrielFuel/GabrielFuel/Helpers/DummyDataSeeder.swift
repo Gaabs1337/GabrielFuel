@@ -79,12 +79,13 @@ enum DummyDataSeeder {
 
     private struct SeedFood {
         let name: String
-        let kcal: Double
-        let p: Double
-        let c: Double
-        let f: Double
-        let servingSize: Double
-        let servingUnit: String
+        let kcalPer100: Double
+        let p: Double         // per 100
+        let c: Double         // per 100
+        let f: Double         // per 100
+        let baseUnit: String
+        /// Optional named serving: its name + exact grams/ml.
+        let serving: (name: String, grams: Double)?
         let favorite: Bool
     }
 
@@ -98,46 +99,53 @@ enum DummyDataSeeder {
     }
 
     private static func seedFoodItems(context: ModelContext) -> [FoodItem] {
-        // Per-serving values are realistic per-100g (or per-explicit-portion)
-        // figures pulled from common nutrition tables. They don't have to be
-        // pharmacy-accurate — the goal is to look believable in the UI.
+        // Canonical per-100 (g/ml) figures pulled from common nutrition tables, plus a
+        // sensible named serving with its exact gram/ml equivalent. They don't have to be
+        // pharmacy-accurate — the goal is to look believable in the UI and demonstrate the
+        // multi-unit display. Rows previously stored per-serving were converted to per-100
+        // via per100 = kcal / servingSize × 100 (e.g. Haferflocken 152 @ 40g → 380).
         let seeds: [SeedFood] = [
             // Breakfast
-            SeedFood(name: "Haferflocken", kcal: 152, p: 5.4, c: 27.0, f: 2.6, servingSize: 40, servingUnit: "g", favorite: true),
-            SeedFood(name: "Banane",       kcal: 89,  p: 1.1, c: 23.0, f: 0.3, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Vollmilch",    kcal: 65,  p: 3.4, c: 4.8,  f: 3.6, servingSize: 100, servingUnit: "ml", favorite: false),
-            SeedFood(name: "Vollkornbrot", kcal: 247, p: 13.0, c: 41.0, f: 3.4, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Joghurt",      kcal: 79,  p: 5.4, c: 5.7,  f: 4.2, servingSize: 150, servingUnit: "g", favorite: false),
-            SeedFood(name: "Ei gekocht",   kcal: 78,  p: 6.3, c: 0.6,  f: 5.3, servingSize: 50, servingUnit: "g", favorite: true),
-            SeedFood(name: "Erdnussbutter", kcal: 188, p: 7.7, c: 6.7, f: 16.0, servingSize: 30, servingUnit: "g", favorite: false),
+            SeedFood(name: "Haferflocken", kcalPer100: 380, p: 13.5, c: 67.5, f: 6.5, baseUnit: "g", serving: ("Portion", 40), favorite: true),
+            SeedFood(name: "Banane",       kcalPer100: 89,  p: 1.1,  c: 23.0, f: 0.3, baseUnit: "g", serving: ("Stück", 120), favorite: false),
+            SeedFood(name: "Vollmilch",    kcalPer100: 65,  p: 3.4,  c: 4.8,  f: 3.6, baseUnit: "ml", serving: ("Glas", 200), favorite: false),
+            SeedFood(name: "Vollkornbrot", kcalPer100: 247, p: 13.0, c: 41.0, f: 3.4, baseUnit: "g", serving: ("Scheibe", 45), favorite: false),
+            SeedFood(name: "Joghurt",      kcalPer100: 79,  p: 5.4,  c: 5.7,  f: 4.2, baseUnit: "g", serving: ("Becher", 150), favorite: false),
+            SeedFood(name: "Ei gekocht",   kcalPer100: 156, p: 12.6, c: 1.2,  f: 10.6, baseUnit: "g", serving: ("Stück", 50), favorite: true),
+            SeedFood(name: "Erdnussbutter", kcalPer100: 627, p: 25.7, c: 22.3, f: 53.3, baseUnit: "g", serving: ("EL", 30), favorite: false),
             // Lunch
-            SeedFood(name: "Hähnchenbrust", kcal: 165, p: 31.0, c: 0.0, f: 3.6, servingSize: 100, servingUnit: "g", favorite: true),
-            SeedFood(name: "Reis gekocht", kcal: 130, p: 2.7, c: 28.0, f: 0.3, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Brokkoli",     kcal: 34,  p: 2.8, c: 7.0,  f: 0.4, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Olivenöl",     kcal: 884, p: 0.0, c: 0.0,  f: 100.0, servingSize: 10, servingUnit: "ml", favorite: false),
-            SeedFood(name: "Avocado",      kcal: 160, p: 2.0, c: 9.0,  f: 15.0, servingSize: 100, servingUnit: "g", favorite: false),
+            SeedFood(name: "Hähnchenbrust", kcalPer100: 165, p: 31.0, c: 0.0, f: 3.6, baseUnit: "g", serving: ("Portion", 150), favorite: true),
+            SeedFood(name: "Reis gekocht", kcalPer100: 130, p: 2.7,  c: 28.0, f: 0.3, baseUnit: "g", serving: ("Portion", 150), favorite: false),
+            SeedFood(name: "Brokkoli",     kcalPer100: 34,  p: 2.8,  c: 7.0,  f: 0.4, baseUnit: "g", serving: ("Portion", 150), favorite: false),
+            SeedFood(name: "Olivenöl",     kcalPer100: 884, p: 0.0,  c: 0.0,  f: 100.0, baseUnit: "ml", serving: ("EL", 10), favorite: false),
+            SeedFood(name: "Avocado",      kcalPer100: 160, p: 2.0,  c: 9.0,  f: 15.0, baseUnit: "g", serving: ("Stück", 150), favorite: false),
             // Dinner
-            SeedFood(name: "Lachs",        kcal: 208, p: 20.0, c: 0.0, f: 13.0, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Kartoffeln",   kcal: 77,  p: 2.0, c: 17.0, f: 0.1, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Pasta gekocht", kcal: 158, p: 5.8, c: 31.0, f: 0.9, servingSize: 100, servingUnit: "g", favorite: false),
-            SeedFood(name: "Tomatensoße",  kcal: 32,  p: 1.6, c: 7.0,  f: 0.2, servingSize: 100, servingUnit: "g", favorite: false),
+            SeedFood(name: "Lachs",        kcalPer100: 208, p: 20.0, c: 0.0, f: 13.0, baseUnit: "g", serving: ("Filet", 125), favorite: false),
+            SeedFood(name: "Kartoffeln",   kcalPer100: 77,  p: 2.0,  c: 17.0, f: 0.1, baseUnit: "g", serving: ("Portion", 200), favorite: false),
+            SeedFood(name: "Pasta gekocht", kcalPer100: 158, p: 5.8, c: 31.0, f: 0.9, baseUnit: "g", serving: ("Portion", 200), favorite: false),
+            SeedFood(name: "Tomatensoße",  kcalPer100: 32,  p: 1.6,  c: 7.0,  f: 0.2, baseUnit: "g", serving: ("Portion", 125), favorite: false),
             // Snacks
-            SeedFood(name: "Apfel",        kcal: 52,  p: 0.3, c: 14.0, f: 0.2, servingSize: 100, servingUnit: "g", favorite: true),
-            SeedFood(name: "Mandeln",      kcal: 579, p: 21.0, c: 22.0, f: 50.0, servingSize: 30, servingUnit: "g", favorite: false),
-            SeedFood(name: "Schoko-Riegel", kcal: 535, p: 7.0, c: 60.0, f: 30.0, servingSize: 30, servingUnit: "g", favorite: false),
-            SeedFood(name: "Kaffee schwarz", kcal: 2, p: 0.1, c: 0.0,  f: 0.0, servingSize: 100, servingUnit: "ml", favorite: true),
+            SeedFood(name: "Apfel",        kcalPer100: 52,  p: 0.3,  c: 14.0, f: 0.2, baseUnit: "g", serving: ("Stück", 150), favorite: true),
+            SeedFood(name: "Mandeln",      kcalPer100: 579, p: 21.0, c: 22.0, f: 50.0, baseUnit: "g", serving: ("Handvoll", 30), favorite: false),
+            SeedFood(name: "Schoko-Riegel", kcalPer100: 535, p: 7.0, c: 60.0, f: 30.0, baseUnit: "g", serving: ("Stück", 30), favorite: false),
+            SeedFood(name: "Kaffee schwarz", kcalPer100: 2,  p: 0.1, c: 0.0,  f: 0.0, baseUnit: "ml", serving: ("Tasse", 200), favorite: true),
         ]
 
         var items: [FoodItem] = []
         for s in seeds {
+            var opts: [ServingOption] = []
+            if let serving = s.serving {
+                opts.append(ServingOption(name: serving.name, gramEquivalent: serving.grams))
+            }
             let f = FoodItem(
                 name: s.name,
-                caloriesPerServing: s.kcal,
-                servingSize: s.servingSize,
-                servingUnit: s.servingUnit,
-                proteinPerServing: s.p,
-                carbsPerServing: s.c,
-                fatPerServing: s.f,
+                caloriesPer100: s.kcalPer100,
+                baseUnit: s.baseUnit,
+                proteinPer100: s.p,
+                carbsPer100: s.c,
+                fatPer100: s.f,
+                servingOptions: opts,
+                defaultServingIndex: opts.isEmpty ? 0 : 1,
                 isFavorite: s.favorite
             )
             context.insert(f)
@@ -223,14 +231,18 @@ enum DummyDataSeeder {
     }
 
     private static func insertEntry(context: ModelContext, item: FoodItem, servings: Double, meal: MealType, date: Date) {
+        // `servings` is the quantity of the item's default serving unit (e.g. 2 Stück).
+        let grams = item.servingSize * servings
+        let t = item.totals(grams: grams)
         let entry = LogEntry(
             foodItem: item,
             foodName: item.name,
             servings: servings,
-            calories: item.caloriesPerServing * servings,
-            protein: (item.proteinPerServing ?? 0) * servings,
-            carbs: (item.carbsPerServing ?? 0) * servings,
-            fat: (item.fatPerServing ?? 0) * servings,
+            servingLabel: item.servingUnit,
+            calories: t.kcal,
+            protein: t.protein,
+            carbs: t.carbs,
+            fat: t.fat,
             mealType: meal,
             date: date
         )
