@@ -378,13 +378,17 @@ struct PortionPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @State private var factor: Double = 1.0
+    @State private var selection = PortionSelection(optionIndex: 0, quantity: 1)
+    @State private var didSeedSelection = false
 
     private var source: PortionSource { PortionSource(foodItem: foodItem) }
-    private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
-        source.totals(factor: factor)
+    private var resolvedGrams: Double {
+        source.option(at: selection.optionIndex).gramEquivalent * selection.quantity
     }
-    private var isValid: Bool { factor > 0 }
+    private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
+        source.totals(grams: resolvedGrams)
+    }
+    private var isValid: Bool { selection.quantity > 0 }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     var body: some View {
@@ -393,7 +397,7 @@ struct PortionPickerView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(foodItem.name).font(.appHeadline)
-                        Text("Pro Portion: \(Int(foodItem.caloriesPerServing)) kcal · \(Int(foodItem.servingSize))\(foodItem.servingUnit)")
+                        Text("100 \(source.baseUnit) = \(Int(source.caloriesPer100)) kcal")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -401,11 +405,16 @@ struct PortionPickerView: View {
                     .padding(16)
                     .premiumCard()
 
-                    PortionPickerCard(source: source, factor: $factor)
+                    PortionPickerCard(source: source, selection: $selection)
                         .padding(16)
                         .premiumCard()
                 }
                 .padding(16)
+            }
+            .onAppear {
+                guard !didSeedSelection else { return }
+                selection.optionIndex = source.defaultServingIndex
+                didSeedSelection = true
             }
             .navigationTitle("Portion wählen")
             .navigationBarTitleDisplayMode(.inline)
@@ -416,11 +425,13 @@ struct PortionPickerView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Hinzufügen") {
                         guard isValid else { return }
+                        let opt = source.option(at: selection.optionIndex)
                         let t = totals
                         let entry = LogEntry(
                             foodItem: foodItem,
                             foodName: foodItem.name,
-                            servings: factor,
+                            servings: selection.quantity,
+                            servingLabel: opt.name,
                             calories: t.kcal,
                             protein: t.protein,
                             carbs: t.carbs,
@@ -467,13 +478,17 @@ struct OFFPortionPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @State private var factor: Double = 1.0
+    @State private var selection = PortionSelection(optionIndex: 0, quantity: 1)
+    @State private var didSeedSelection = false
 
     private var source: PortionSource { PortionSource(offProduct: product) }
-    private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
-        source.totals(factor: factor)
+    private var resolvedGrams: Double {
+        source.option(at: selection.optionIndex).gramEquivalent * selection.quantity
     }
-    private var isValid: Bool { factor > 0 }
+    private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
+        source.totals(grams: resolvedGrams)
+    }
+    private var isValid: Bool { selection.quantity > 0 }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     var body: some View {
@@ -482,7 +497,7 @@ struct OFFPortionPickerView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(product.name).font(.appHeadline)
-                        Text("Pro Portion: \(Int(source.kcalPerPortion)) kcal · \(Int(source.portionSize))\(source.portionUnit)")
+                        Text("100 \(source.baseUnit) = \(Int(source.caloriesPer100)) kcal")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
                         if product.proteinPer100g == nil || product.carbsPer100g == nil || product.fatPer100g == nil {
@@ -494,11 +509,16 @@ struct OFFPortionPickerView: View {
                     .padding(16)
                     .premiumCard()
 
-                    PortionPickerCard(source: source, factor: $factor)
+                    PortionPickerCard(source: source, selection: $selection)
                         .padding(16)
                         .premiumCard()
                 }
                 .padding(16)
+            }
+            .onAppear {
+                guard !didSeedSelection else { return }
+                selection.optionIndex = source.defaultServingIndex
+                didSeedSelection = true
             }
             .navigationTitle("Portion wählen")
             .navigationBarTitleDisplayMode(.inline)
@@ -509,12 +529,14 @@ struct OFFPortionPickerView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Hinzufügen") {
                         guard isValid else { return }
+                        let opt = source.option(at: selection.optionIndex)
                         let t = totals
                         let item = viewModel.createFoodItem(from: product, context: modelContext)
                         let entry = LogEntry(
                             foodItem: item,
                             foodName: product.name,
-                            servings: factor,
+                            servings: selection.quantity,
+                            servingLabel: opt.name,
                             calories: t.kcal,
                             protein: t.protein,
                             carbs: t.carbs,
