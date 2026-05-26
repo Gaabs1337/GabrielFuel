@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Charts
 
 /// Inline weight tracking on Home (Stage 10B-B1).
 ///
@@ -51,6 +52,21 @@ struct WeightTrackingCard: View {
         return "Vor \(days) Tagen gewogen"
     }
 
+    /// Earliest lifetime weigh-in — the reference point for goal progress.
+    /// `weightEntries` is reverse-sorted by date, so `.last` is the oldest.
+    private var startWeightKg: Double? { weightEntries.last?.weight }
+
+    private var goalProgress: WeightCardMetrics.GoalProgress? {
+        guard let target = settings.targetWeightKg,
+              let start = startWeightKg,
+              let current = displayedWeight else { return nil }
+        return WeightCardMetrics.goalProgress(startKg: start, currentKg: current, targetKg: target)
+    }
+
+    private var sparklineData: WeightCardMetrics.SparklineData {
+        WeightCardMetrics.sparkline(entries: weightEntries)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -58,6 +74,11 @@ struct WeightTrackingCard: View {
                     .font(.appPill).tracking(1.5)
                     .foregroundStyle(Color.seaGlass)
                 Spacer()
+                if displayedWeight != nil {
+                    Text(lastWeighedText)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
             }
 
             if let weight = displayedWeight {
@@ -65,10 +86,15 @@ struct WeightTrackingCard: View {
                     Button {
                         showAddWeightSheet = true
                     } label: {
-                        Text(String(format: "%.1f kg", weight))
-                            .font(.appNumericLg)
-                            .foregroundStyle(Color.textPrimary)
-                            .contentTransition(.numericText())
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(String(format: "%.1f", weight))
+                                .font(.system(size: 40, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.textPrimary)
+                                .contentTransition(.numericText())
+                            Text("kg")
+                                .font(.system(size: 20, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.textSecondary)
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Aktuelles Gewicht: \(String(format: "%.1f", weight)) kg. Tippen für freie Eingabe.")
@@ -79,17 +105,16 @@ struct WeightTrackingCard: View {
 
                     Spacer()
 
-                    stepperButton(systemImage: "minus", label: "Gewicht verringern") {
-                        adjust(by: -0.1)
-                    }
-                    stepperButton(systemImage: "plus", label: "Gewicht erhöhen") {
-                        adjust(by: 0.1)
-                    }
+                    glowStepper
                 }
 
-                Text(lastWeighedText)
-                    .font(.appCaption)
-                    .foregroundStyle(Color.textTertiary)
+                if sparklineData.isVisible {
+                    sparkline(sparklineData)
+                }
+
+                if let gp = goalProgress, let target = settings.targetWeightKg {
+                    goalBar(gp, target: target)
+                }
             } else {
                 Button {
                     showAddWeightSheet = true
@@ -157,17 +182,100 @@ struct WeightTrackingCard: View {
         .background(Capsule().fill(color.opacity(0.12)))
     }
 
-    private func stepperButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
+    private var glowStepper: some View {
+        HStack(spacing: 0) {
+            stepperGlyph(systemImage: "minus", label: "Gewicht verringern") {
+                adjust(by: -0.1)
+            }
+            Rectangle()
+                .fill(Color.seaGlass.opacity(0.4))
+                .frame(width: 0.75, height: 26)
+            stepperGlyph(systemImage: "plus", label: "Gewicht erhöhen") {
+                adjust(by: 0.1)
+            }
+        }
+        .background(
+            LinearGradient(
+                colors: [Color.seaGlass.opacity(0.26), Color.seaGlass.opacity(0.14)],
+                startPoint: .top, endPoint: .bottom
+            )
+        )
+        .overlay(Capsule().strokeBorder(Color.seaGlass.opacity(0.45), lineWidth: 0.75))
+        .clipShape(Capsule())
+        .shadow(color: Color.seaGlass.opacity(0.30), radius: 9, y: 2)
+    }
+
+    private func stepperGlyph(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .heavy))
-                .foregroundStyle(Color.seaGlass)
-                .frame(width: 36, height: 36)
-                .background(Color.seaGlass.opacity(0.13))
-                .clipShape(Circle())
+                .font(.system(size: 22, weight: .heavy))
+                .foregroundStyle(Color.seaGlassGlow)
+                .frame(width: 52, height: 46)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+
+    private func sparkline(_ data: WeightCardMetrics.SparklineData) -> some View {
+        let line = data.trendPoints.isEmpty ? data.rawPoints : data.trendPoints
+        return ZStack(alignment: .topTrailing) {
+            Chart {
+                ForEach(line, id: \.date) { p in
+                    AreaMark(x: .value("Tag", p.date), y: .value("kg", p.value))
+                        .foregroundStyle(
+                            LinearGradient(colors: [Color.seaGlass.opacity(0.28), .clear],
+                                           startPoint: .top, endPoint: .bottom)
+                        )
+                        .interpolationMethod(.catmullRom)
+                }
+                ForEach(line, id: \.date) { p in
+                    LineMark(x: .value("Tag", p.date), y: .value("kg", p.value))
+                        .foregroundStyle(Color.seaGlass)
+                        .interpolationMethod(.catmullRom)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                }
+                ForEach(data.rawPoints, id: \.date) { p in
+                    PointMark(x: .value("Tag", p.date), y: .value("kg", p.value))
+                        .foregroundStyle(Color.textPrimary.opacity(0.35))
+                        .symbolSize(16)
+                }
+                if let last = data.rawPoints.last {
+                    PointMark(x: .value("Tag", last.date), y: .value("kg", last.value))
+                        .foregroundStyle(Color.seaGlass)
+                        .symbolSize(42)
+                }
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis(.hidden)
+            .chartLegend(.hidden)
+            .frame(height: 56)
+
+            Text("30 TAGE")
+                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.textTertiary)
+        }
+    }
+
+    private func goalBar(_ progress: WeightCardMetrics.GoalProgress, target: Double) -> some View {
+        HStack(spacing: 10) {
+            Text(String(format: "Ziel %.1f kg", target))
+                .font(.appCaption)
+                .foregroundStyle(Color.textSecondary)
+                .fixedSize()
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.themeBorder)
+                    Capsule().fill(Color.seaGlass)
+                        .frame(width: max(0, geo.size.width * progress.fraction))
+                }
+            }
+            .frame(height: 6)
+            Text(String(format: "noch %+.1f kg", progress.remainingKg))
+                .font(.appCaption)
+                .foregroundStyle(Color.seaGlass)
+                .fixedSize()
+        }
     }
 
     /// Defensive fallback for `adjust(by:)` when the stepper somehow fires before
