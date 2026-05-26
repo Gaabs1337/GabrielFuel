@@ -43,6 +43,7 @@
 		AAA003AAAAAAAAAAAAAAAAAA /* MifflinStJeor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */; };
 		AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */; };
 		AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */; };
+		AAA201AAAAAAAAAAAAAAAAAA /* WeightCardMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */; };
 		AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */; };
 		AAA007AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier1View.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB007BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier1View.swift */; };
 		AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */; };
@@ -91,6 +92,7 @@
 		AAA071AAAAAAAAAAAAAAAAAA /* BentoInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */; };
 		AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */; };
 		AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */; };
+		AAA200AAAAAAAAAAAAAAAAAA /* WeightCardMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB200BBBBBBBBBBBBBBBBBB /* WeightCardMetricsTests.swift */; };
 		AAA101AAAAAAAAAAAAAAAAAA /* PortionSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */; };
 		AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */; };
 		AAA103AAAAAAAAAAAAAAAAAA /* PeriodInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */; };
@@ -183,6 +185,7 @@
 		BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MifflinStJeor.swift; sourceTree = "<group>"; };
 		BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepMultiplier.swift; sourceTree = "<group>"; };
 		BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendWeightCalculator.swift; sourceTree = "<group>"; };
+		BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightCardMetrics.swift; sourceTree = "<group>"; };
 		BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyCheckin.swift; sourceTree = "<group>"; };
 		BBB007BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier1View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveOnboardingTier1View.swift; sourceTree = "<group>"; };
 		BBB008BBBBBBBBBBBBBBBBBB /* AdaptiveOnboardingTier2View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveOnboardingTier2View.swift; sourceTree = "<group>"; };
@@ -231,6 +234,7 @@
 		BBB071BBBBBBBBBBBBBBBBBB /* BentoInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoInsights.swift; sourceTree = "<group>"; };
 		BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServingOption.swift; sourceTree = "<group>"; };
 		BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServingMathTests.swift; sourceTree = "<group>"; };
+		BBB200BBBBBBBBBBBBBBBBBB /* WeightCardMetricsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeightCardMetricsTests.swift; sourceTree = "<group>"; };
 		BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuel.entitlements; sourceTree = "<group>"; };
 		BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionSource.swift; sourceTree = "<group>"; };
 		BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerCard.swift; sourceTree = "<group>"; };
@@ -399,6 +403,7 @@
 				BBB003BBBBBBBBBBBBBBBBBB /* MifflinStJeor.swift */,
 				BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */,
 				BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */,
+				BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */,
 				BBB051BBBBBBBBBBBBBBBBBB /* DummyDataSeeder.swift */,
 				BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */,
 				BBB107BBBBBBBBBBBBBBBBBB /* ChartResolution.swift */,
@@ -440,6 +445,7 @@
 				C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */,
 				A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */,
 				BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */,
+				BBB200BBBBBBBBBBBBBBBBBB /* WeightCardMetricsTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -715,6 +721,7 @@
 				C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */,
 				A4D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift in Sources */,
 				AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */,
+				AAA200AAAAAAAAAAAAAAAAAA /* WeightCardMetricsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -763,6 +770,7 @@
 				AAA003AAAAAAAAAAAAAAAAAA /* MifflinStJeor.swift in Sources */,
 				AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */,
 				AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */,
+				AAA201AAAAAAAAAAAAAAAAAA /* WeightCardMetrics.swift in Sources */,
 				AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */,
 				AAA007AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier1View.swift in Sources */,
 				AAA008AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier2View.swift in Sources */,
