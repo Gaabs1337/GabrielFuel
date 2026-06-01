@@ -14,7 +14,7 @@ import SwiftData
 // `SchemaV2` references the LIVE top-level model types, so it always tracks the current shape.
 // Today V1 and V2 are shape-identical (the V1→V2 stage is a no-op), but the instant a live
 // model gains/loses/renames a property, the V1→V2 diff becomes a real lightweight migration
-// with no new plumbing — and `SchemaMigrationTests` proves a v1 store upgrades without loss.
+// with no new plumbing.
 //
 // To evolve the schema (e.g. add a property to UserSettings):
 //   1. Edit the live model class (the property add).
@@ -434,8 +434,9 @@ struct GabrielFuelApp: App {
             )
         } catch {
             // Pre-v1 dev databases may still exist on simulators / TestFlight builds without
-            // a registered migration. Wipe + retry stays as last-resort fallback. Once v1 ships
-            // and SchemaV2 is added, this branch should rarely fire (migrations handle it).
+            // a registered migration. Wipe + retry stays as last-resort fallback. Now that
+            // SchemaV2 and an explicit migration plan are in place, this branch should only
+            // fire for truly corrupt stores (migrations handle ordinary shape changes).
             print("ModelContainer init failed (\(error)) — wiping store and retrying.")
             Self.wipeStore(at: config.url)
             do {
