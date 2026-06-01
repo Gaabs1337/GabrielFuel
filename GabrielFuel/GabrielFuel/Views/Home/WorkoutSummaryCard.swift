@@ -48,9 +48,12 @@ struct WorkoutSummaryCard: View {
             if pendingLogManual {
                 pendingLogManual = false
                 showLogManual = true
+            } else {
+                // Pick up any deletions made inside the detail sheet.
+                Task { await refresh() }
             }
         }) {
-            WorkoutDetailSheet(summary: summary, onAddManual: {
+            WorkoutDetailSheet(date: date, summary: summary, onAddManual: {
                 pendingLogManual = true
                 showDetail = false
             })

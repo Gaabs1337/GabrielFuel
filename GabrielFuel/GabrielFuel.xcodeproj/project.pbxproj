@@ -95,6 +95,7 @@
 		AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */; };
 		AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */; };
 		AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */; };
+		AAA202AAAAAAAAAAAAAAAAAA /* WorkoutAuthorizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */; };
 		AAA101AAAAAAAAAAAAAAAAAA /* PortionSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */; };
 		AAA102AAAAAAAAAAAAAAAAAA /* PortionPickerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */; };
 		AAA103AAAAAAAAAAAAAAAAAA /* PeriodInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB103BBBBBBBBBBBBBBBBBB /* PeriodInsights.swift */; };
@@ -239,6 +240,7 @@
 		BBB072BBBBBBBBBBBBBBBBBB /* ServingOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServingOption.swift; sourceTree = "<group>"; };
 		BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServingMathTests.swift; sourceTree = "<group>"; };
 		BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EntryStoreTests.swift; sourceTree = "<group>"; };
+		BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutAuthorizationTests.swift; sourceTree = "<group>"; };
 		BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GabrielFuel.entitlements; sourceTree = "<group>"; };
 		BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionSource.swift; sourceTree = "<group>"; };
 		BBB102BBBBBBBBBBBBBBBBBB /* PortionPickerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerCard.swift; sourceTree = "<group>"; };
@@ -451,6 +453,7 @@
 				A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */,
 				BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */,
 				BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */,
+				BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -728,6 +731,7 @@
 				A4D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift in Sources */,
 				AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */,
 				AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */,
+				AAA202AAAAAAAAAAAAAAAAAA /* WorkoutAuthorizationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -20,6 +20,7 @@ struct LogWorkoutSheet: View {
     @State private var showConflictAlert: Bool = false
     @State private var showTypePicker: Bool = false
     @State private var isSaving: Bool = false
+    @State private var saveErrorMessage: String?
 
     private var types: [(HKWorkoutActivityType, String, Double)] {
         WorkoutService.manualEntryTypes
@@ -126,7 +127,19 @@ struct LogWorkoutSheet: View {
                 .presentationDetents([.height(560)])
                 .presentationDragIndicator(.hidden)
             }
+            .alert("Speichern fehlgeschlagen", isPresented: Binding(
+                get: { saveErrorMessage != nil },
+                set: { if !$0 { saveErrorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { saveErrorMessage = nil }
+            } message: {
+                Text(saveErrorMessage ?? "")
+            }
             .onAppear {
+                // Ensure we hold write permission for BOTH the workout and its
+                // active-energy sample. Users who onboarded before the energy type
+                // was added still get prompted here — without it the save throws.
+                Task { await workoutService.requestAuthorizationIfNeeded() }
                 // Anchor the workout to the day the user is viewing. For today that's
                 // "now minus duration" (a session just finished). For a past day we
                 // keep the current time-of-day on that day so the HKWorkout lands on
@@ -187,8 +200,7 @@ struct LogWorkoutSheet: View {
         } catch {
             await MainActor.run {
                 isSaving = false
-                // For v1 we just log; toast notification is Phase 3 polish
-                print("Workout save failed: \(error)")
+                saveErrorMessage = "Workout konnte nicht in Apple Health gespeichert werden. Prüfe unter Einstellungen > Datenschutz > Health, ob GabrielFuel Schreibrechte für 'Workouts' und 'Aktive Energie' hat.\n\n(\(error.localizedDescription))"
             }
         }
     }

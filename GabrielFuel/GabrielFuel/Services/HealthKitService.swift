@@ -5,7 +5,7 @@ import HealthKit
 /// unavailable (older devices) or permission is denied — the app never crashes or blocks.
 ///
 /// **Write types:** dietaryEnergyConsumed, dietaryProtein, dietaryCarbohydrates,
-/// dietaryFatTotal, bodyMass.
+/// dietaryFatTotal, bodyMass, workoutType, activeEnergyBurned (manual workout energy).
 /// **Read types:** bodyMass (weight import), stepCount, activeEnergyBurned.
 class HealthKitService: ObservableObject {
     private let store = HKHealthStore()
@@ -21,7 +21,8 @@ class HealthKitService: ObservableObject {
             HKQuantityType(.dietaryProtein),
             HKQuantityType(.dietaryCarbohydrates),
             HKQuantityType(.dietaryFatTotal),
-            HKObjectType.workoutType()           // Wave C: manual workout entry
+            HKObjectType.workoutType(),          // Wave C: manual workout entry
+            HKQuantityType(.activeEnergyBurned)  // manual workout energy sample — required or the save throws
         ]
     }
 
