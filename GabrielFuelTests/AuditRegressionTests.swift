@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import GabrielFuel
 
 /// Regression tests covering the 2026-05-16 audit fixes.
@@ -188,5 +189,126 @@ final class AuditRegressionTests: XCTestCase {
             WorkoutService.WorkoutInterval(start: 2000, end: 3000, duration: 1000, energy: 200)
         ]
         XCTAssertEqual(WorkoutService.keptIndices(of: items), [0, 1])
+    }
+}
+
+// MARK: - Crash-recovery: SwiftData store location + wipe
+
+/// The app carries the `group.com.gabrielfuel.app` App Group entitlement, so SwiftData's
+/// default `ModelConfiguration` store resolves into the *App Group container*, not the
+/// app-sandbox Application Support directory. The crash-recovery `wipe+retry` in
+/// `GabrielFuelApp.init` must therefore delete the store at the resolved
+/// `ModelConfiguration.url`. The previous implementation deleted a hand-computed Application
+/// Support path (a stale copy), leaving the live corrupt store untouched — so a
+/// non-auto-migratable schema change made the retry reopen the same broken store, fail again,
+/// and hit `fatalError`: an unrecoverable launch crash for every existing install.
+final class SwiftDataStoreRecoveryTests: XCTestCase {
+
+    private static let appGroupID = "group.com.gabrielfuel.app"
+
+    /// Root-cause guard: the default store URL must resolve *inside* the App Group container
+    /// (where the live `-wal`/`-shm` are written), not the app-sandbox Application Support
+    /// directory the old wipe targeted. Skips only if the test host lacks the entitlement.
+    func test_defaultStore_resolvesIntoAppGroupContainer() throws {
+        let fm = FileManager.default
+        guard let groupContainer = fm.containerURL(
+            forSecurityApplicationGroupIdentifier: Self.appGroupID
+        ) else {
+            throw XCTSkip("App Group \(Self.appGroupID) unavailable in this test host")
+        }
+
+        let schema = Schema(versionedSchema: SchemaV1.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+
+        XCTAssertTrue(
+            config.url.path.hasPrefix(groupContainer.path),
+            "default store \(config.url.path) must live under the App Group container \(groupContainer.path)"
+        )
+
+        // It must NOT sit under the app-sandbox Application Support dir — that stale location is
+        // exactly what the old wipe deleted, which is what made recovery fail.
+        if let appSupport = try? fm.url(
+            for: .applicationSupportDirectory, in: .userDomainMask,
+            appropriateFor: nil, create: false
+        ) {
+            XCTAssertFalse(
+                config.url.path.hasPrefix(appSupport.path),
+                "store must not be in the app-sandbox Application Support dir (\(appSupport.path))"
+            )
+        }
+    }
+
+    /// `wipeStore(at:)` must remove the store *and* its `-shm`/`-wal` sidecars at the exact URL
+    /// it is handed — proving the fix wipes the live store SwiftData opened, sidecars included.
+    func test_wipeStore_removesStoreAndSidecars() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: dir) }
+
+        let storeURL = dir.appendingPathComponent("default.store")
+        let files = [
+            storeURL,
+            dir.appendingPathComponent("default.store-shm"),
+            dir.appendingPathComponent("default.store-wal")
+        ]
+        for url in files {
+            try Data("x".utf8).write(to: url)
+            XCTAssertTrue(fm.fileExists(atPath: url.path), "fixture \(url.lastPathComponent) should exist")
+        }
+
+        GabrielFuelApp.wipeStore(at: storeURL)
+
+        for url in files {
+            XCTAssertFalse(
+                fm.fileExists(atPath: url.path),
+                "\(url.lastPathComponent) must be removed by wipeStore(at:)"
+            )
+        }
+    }
+
+    /// Wiping when no store exists must be a safe no-op (the fallback may fire before any file
+    /// is written). Guards against `wipeStore` throwing on missing files.
+    func test_wipeStore_missingFilesIsNoOp() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: dir) }
+
+        let storeURL = dir.appendingPathComponent("default.store")
+        GabrielFuelApp.wipeStore(at: storeURL) // must not throw/crash
+        XCTAssertFalse(fm.fileExists(atPath: storeURL.path))
+    }
+
+    /// End-to-end self-heal: a corrupt store makes the first `ModelContainer` init fail, the
+    /// recovery wipes the store at `config.url`, and the retry succeeds — i.e. the app recovers
+    /// instead of hitting `fatalError`. Mirrors the do/catch/wipe/retry in `GabrielFuelApp.init`,
+    /// pinned to an explicit URL so it never touches the real store.
+    func test_wipeRetry_recoversFromCorruptStore() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: dir) }
+
+        let storeURL = dir.appendingPathComponent("default.store")
+        try Data("definitely not a sqlite database".utf8).write(to: storeURL)
+
+        let schema = Schema(versionedSchema: SchemaV1.self)
+        let config = ModelConfiguration(schema: schema, url: storeURL)
+
+        // 1) Corrupt store → first open fails (the trigger the app's catch handles).
+        XCTAssertThrowsError(
+            try ModelContainer(for: schema, migrationPlan: AppMigrationPlan.self, configurations: [config]),
+            "a corrupt store must make ModelContainer init throw, not silently succeed"
+        )
+
+        // 2) Recovery wipes the live store at the resolved URL.
+        GabrielFuelApp.wipeStore(at: config.url)
+
+        // 3) Retry succeeds against a fresh store → app self-heals instead of crashing.
+        XCTAssertNoThrow(
+            try ModelContainer(for: schema, migrationPlan: AppMigrationPlan.self, configurations: [config]),
+            "after wiping the corrupt store, init must succeed"
+        )
     }
 }

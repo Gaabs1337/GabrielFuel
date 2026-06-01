@@ -66,7 +66,7 @@ struct GabrielFuelApp: App {
             // a registered migration. Wipe + retry stays as last-resort fallback. Once v1 ships
             // and SchemaV2 is added, this branch should rarely fire (migrations handle it).
             print("ModelContainer init failed (\(error)) — wiping store and retrying.")
-            Self.wipeLocalStore()
+            Self.wipeStore(at: config.url)
             do {
                 container = try ModelContainer(
                     for: schema,
@@ -85,21 +85,17 @@ struct GabrielFuelApp: App {
         #endif
     }
 
-    /// Removes the SwiftData default store files (.store, .store-shm, .store-wal) from the
-    /// Application Support directory so the next ModelContainer init creates a fresh store.
-    private static func wipeLocalStore() {
+    /// Deletes the SwiftData store and its `-shm`/`-wal` sidecars at the URL SwiftData actually
+    /// opened. Must use `ModelConfiguration.url` rather than a hand-computed Application Support
+    /// path: the app-group entitlement makes the default store resolve into the App Group
+    /// container, so wiping the sandbox path would leave the live (corrupt) store untouched and
+    /// turn the wipe+retry fallback into an unrecoverable launch crash.
+    static func wipeStore(at storeURL: URL) {
         let fm = FileManager.default
-        guard let appSupport = try? fm.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: false
-        ) else { return }
-
-        // SwiftData uses `default.store` as the default filename.
-        for suffix in ["default.store", "default.store-shm", "default.store-wal"] {
-            let url = appSupport.appendingPathComponent(suffix)
-            try? fm.removeItem(at: url)
+        let directory = storeURL.deletingLastPathComponent()
+        let storeName = storeURL.lastPathComponent
+        for name in [storeName, storeName + "-shm", storeName + "-wal"] {
+            try? fm.removeItem(at: directory.appendingPathComponent(name))
         }
     }
 
