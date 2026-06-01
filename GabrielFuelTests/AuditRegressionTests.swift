@@ -318,6 +318,10 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
 /// `GabrielFuelApp.init`. `SchemaV1` is the frozen launch baseline; `AppMigrationPlan` bridges
 /// it to the live `SchemaV2` shape via a lightweight stage. As `SchemaV2` evolves, this test
 /// keeps verifying a true-v1 store still migrates cleanly.
+///
+/// NOTE: today V1≡V2, so the lightweight stage performs no field changes — this currently
+/// validates a no-op reopen-through-the-plan (the wipe+retry path is NOT taken). It becomes a
+/// genuine data-transforming migration test the moment a live model diverges from `SchemaV1`.
 final class SchemaMigrationTests: XCTestCase {
 
     func test_v1Store_migratesToV2_withoutDataLoss() throws {
