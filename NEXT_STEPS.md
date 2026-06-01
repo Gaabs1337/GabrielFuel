@@ -91,7 +91,6 @@ In **Signing & Capabilities** → click **+** → add **HealthKit**. Without thi
 ### Still open (Phase 3 candidates)
 - Log-entry edit/delete sync to HealthKit
 - Push notifications for Sunday check-in
-- Real `SchemaMigrationPlan` (currently wipe-on-mismatch fallback)
 
 ---
 

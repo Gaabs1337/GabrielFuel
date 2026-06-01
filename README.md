@@ -231,7 +231,7 @@ Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchen
 - Push-Notifications (Daily-Reminder + Sunday-Check-in)
 - Rezepte / Meal-Templates
 - HealthKit-Delete-Sync (gelöschte Log-Einträge entfernen die zugehörigen HK-Samples)
-- `SchemaMigrationPlan` mit `SchemaV1`-Wrapper (Framework für künftige Migrationen)
+- `SchemaMigrationPlan` mit expliziter `SchemaV1 → SchemaV2` Lightweight-Stage (frozen V1-Snapshot + live V2)
 - App-Icon-Platzhalter
 
 ### ⏳ Phase 3 — Geplant, nicht gebaut
@@ -252,7 +252,6 @@ Cloud-Sync · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachig
 
 | Bereich | Issue | Wo gefixt werden würde |
 |---------|-------|------------------------|
-| Pre-v1 Dev-DBs | `SchemaMigrationPlan` ist verdrahtet, Stages sind aber leer (nur SchemaV1). Pre-versionierte Datenbanken aus der Dev-Phase fallen weiter auf wipe-on-mismatch zurück. Bei v1.1: SchemaV2 + MigrationStage ergänzen. | `GabrielFuelApp.swift` |
 | Tier-2-Onboarding-Reihenfolge | Demografie wird vor HealthKit-Prompt gefragt. Bessere UX: HealthKit zuerst (wenn Apple Watch → Demografie unnötig). | `AdaptiveOnboardingTier2View.swift` |
 | Sonntag-Card erscheint nicht von selbst | Check-in-Card rendert beim nächsten App-Open. Die Sonntag-10:00-Push zieht den User in die App; ein zusätzlicher BGAppRefreshTask wäre Polish. | `HomeView.shouldShowCheckinCard` |
 
