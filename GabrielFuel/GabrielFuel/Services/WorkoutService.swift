@@ -18,6 +18,9 @@ struct DedupedWorkout: Identifiable {
     let durationMinutes: Int
     /// Calories from this workout in kcal.
     let kcal: Double
+    /// True when this workout was saved by this app and can therefore be deleted
+    /// from within it. Workouts from Apple Watch / other apps are read-only here.
+    var isDeletable: Bool = false
 }
 
 struct DailyWorkoutSummary {
@@ -33,13 +36,29 @@ class WorkoutService: ObservableObject {
     private let store = HKHealthStore()
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
-    /// Request workout-type read permission. Idempotent.
+    /// Sample types the app must be authorized to SHARE (write) in order to save
+    /// a manual workout. `saveManualWorkout` writes both an `HKWorkout` AND an
+    /// `activeEnergyBurned` quantity sample, so BOTH types must be requested —
+    /// missing the energy type makes the energy-sample write throw and the whole
+    /// save silently abort.
+    static var manualWorkoutShareTypes: Set<HKSampleType> {
+        [
+            HKObjectType.workoutType(),
+            HKQuantityType(.activeEnergyBurned)
+        ]
+    }
+
+    /// Request workout + active-energy write permission. Idempotent. Called when
+    /// the manual-entry sheet appears so users who onboarded before this type set
+    /// existed still get prompted for the missing energy-share permission.
     func requestAuthorizationIfNeeded() async {
         guard isAvailable else { return }
-        let workoutType = HKObjectType.workoutType()
         // Read AND write permissions — write needed for manual entry.
         do {
-            try await store.requestAuthorization(toShare: [workoutType], read: [workoutType])
+            try await store.requestAuthorization(
+                toShare: Self.manualWorkoutShareTypes,
+                read: [HKObjectType.workoutType()]
+            )
         } catch {
             // Permission denied — graceful degradation
         }
@@ -90,6 +109,7 @@ class WorkoutService: ObservableObject {
         let keptIndices = keptIndices(of: intervals)
 
         // Phase 2: build display tuples in original sort order
+        let appBundleId = HKSource.default().bundleIdentifier
         let deduped = sorted.enumerated().map { (idx, w) -> DedupedWorkout in
             let kcal = energy(of: w)
             let activity = activityName(for: w.workoutActivityType)
@@ -101,12 +121,25 @@ class WorkoutService: ObservableObject {
                 activityName: activity,
                 sourceName: source,
                 durationMinutes: Int(w.duration / 60),
-                kcal: kcal
+                kcal: kcal,
+                isDeletable: canDelete(
+                    workoutSourceBundleId: w.sourceRevision.source.bundleIdentifier,
+                    appBundleId: appBundleId
+                )
             )
         }
 
         let total = deduped.filter { $0.isUsedInTotal }.reduce(0.0) { $0 + $1.kcal }
         return DailyWorkoutSummary(totalKcal: total, workouts: deduped)
+    }
+
+    /// Whether a workout can be deleted from within this app. HealthKit only lets
+    /// an app delete objects it saved itself, so a workout is deletable only when
+    /// its source bundle id matches this app's. Workouts from Apple Watch or other
+    /// apps must be removed in their own source.
+    static func canDelete(workoutSourceBundleId: String?, appBundleId: String) -> Bool {
+        guard let workoutSourceBundleId else { return false }
+        return workoutSourceBundleId == appBundleId
     }
 
     /// Save a manually-logged workout to HealthKit. Returns the saved UUID.
@@ -135,6 +168,23 @@ class WorkoutService: ObservableObject {
 
         try await builder.endCollection(at: end)
         _ = try await builder.finishWorkout()
+    }
+
+    /// Delete a workout this app saved. Removes the active-energy sample(s)
+    /// associated with the workout first — otherwise the burned energy lingers in
+    /// Apple Health and keeps skewing TDEE — then deletes the workout itself.
+    /// Throws if HealthKit rejects the delete (e.g. the workout isn't ours).
+    func deleteWorkout(_ workout: HKWorkout) async throws {
+        guard isAvailable else { return }
+        let associated = HKQuery.predicateForObjects(from: workout)
+        let energyDescriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.activeEnergyBurned), predicate: associated)],
+            sortDescriptors: []
+        )
+        if let energySamples = try? await energyDescriptor.result(for: store), !energySamples.isEmpty {
+            try? await store.delete(energySamples)
+        }
+        try await store.delete(workout)
     }
 
     /// Returns true if any existing workout on `date` overlaps the proposed manual entry by >50%.
