@@ -16,13 +16,17 @@ import SwiftData
 // model gains/loses/renames a property, the V1→V2 diff becomes a real lightweight migration
 // with no new plumbing.
 //
-// To evolve the schema (e.g. add a property to UserSettings):
-//   1. Edit the live model class (the property add).
-//   2. Freeze the *current* live shape as a new `SchemaV2`-style nested snapshot, rename the
-//      existing live-referencing enum to `SchemaV3` and bump its version to (3,0,0).
-//   3. Add `.lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)` to `stages`
+// To evolve the schema (e.g. add a property to UserSettings), follow the same V1→V2 pattern:
+//   1. Freeze the OUTGOING shape: convert the current latest enum (`SchemaV2`) from
+//      live-referencing into a frozen snapshot by giving it nested `@Model` copies of the
+//      live classes exactly as they are now — mirroring how `SchemaV1` is written today.
+//   2. Add a NEW live-referencing `enum SchemaV3: VersionedSchema` at version (3,0,0),
+//      mirroring how `SchemaV2` references the top-level types today.
+//   3. Edit the live model class (the actual property add) — the live shape now diverges
+//      from the frozen `SchemaV2`.
+//   4. Append `.lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)` to `stages`
 //      (or `.custom(...)` if the change needs data transformation).
-//   4. Point `Schema(versionedSchema:)` at the new latest schema.
+//   5. Point `Schema(versionedSchema:)` in `init` at the new latest schema (`SchemaV3`).
 // The wipe+retry fallback in `GabrielFuelApp.init` then only fires for truly corrupt stores.
 
 /// Frozen snapshot of the v1.0 launch model shapes. IMMUTABLE — see file header.
