@@ -217,7 +217,7 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
             throw XCTSkip("App Group \(Self.appGroupID) unavailable in this test host")
         }
 
-        let schema = Schema(versionedSchema: SchemaV1.self)
+        let schema = Schema(versionedSchema: SchemaV2.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         XCTAssertTrue(
@@ -293,7 +293,7 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
         let storeURL = dir.appendingPathComponent("default.store")
         try Data("definitely not a sqlite database".utf8).write(to: storeURL)
 
-        let schema = Schema(versionedSchema: SchemaV1.self)
+        let schema = Schema(versionedSchema: SchemaV2.self)
         let config = ModelConfiguration(schema: schema, url: storeURL)
 
         // 1) Corrupt store → first open fails (the trigger the app's catch handles).
