@@ -29,6 +29,9 @@ extension Color {
     /// Sea Glass Teal — primary brand tint for GabrielFuel.
     static let seaGlass      = Color(UIColor.adaptive(light: "0E9F8A", dark: "3FCBAE"))
     static let seaGlassDim   = Color.seaGlass.opacity(0.12)
+    /// Brighter SeaGlass for "glowing" controls (e.g. the Home weight stepper).
+    /// Falls back to the standard tint in light mode so it doesn't blow out.
+    static let seaGlassGlow  = Color(UIColor.adaptive(light: "0E9F8A", dark: "5FE0C6"))
     /// Apple Health signature red — used for HealthKit-related UI so the
     /// brand association is immediately recognisable.
     static let healthKitRed  = Color(hex: "FB2D54")
