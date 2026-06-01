@@ -84,3 +84,63 @@ extension PortionSource {
         return (grams, baseUnit, unitLabel)
     }
 }
+
+// MARK: - Quantity wheel presets, formatting & amount-preserving unit conversion
+
+extension PortionSource {
+    /// Wheel presets for the g/ml base unit: a weight stride.
+    static let baseUnitQuantityPresets: [Double] = [25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500]
+    /// Wheel presets for a named serving: a fraction-rich list (eighths/thirds/quarters … up to 4×).
+    static let servingQuantityPresets: [Double] = [0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 0.75, 1, 1.5, 2, 3, 4]
+
+    /// Presets for the wheel given the option at `index`: weights for the base unit, fractions for named servings.
+    func quantityPresets(forOptionAt index: Int) -> [Double] {
+        option(at: index).isBaseUnit ? Self.baseUnitQuantityPresets : Self.servingQuantityPresets
+    }
+
+    /// Index of the preset nearest to `target` (0 when `presets` is empty).
+    static func closestIndex(in presets: [Double], to target: Double) -> Int {
+        var bestIdx = 0, bestDist = Double.infinity
+        for (i, v) in presets.enumerated() {
+            let d = abs(v - target)
+            if d < bestDist { bestDist = d; bestIdx = i }
+        }
+        return bestIdx
+    }
+
+    /// Display label for a wheel quantity: common fractions as 1/8…3/4, whole numbers without a
+    /// decimal, anything else compact.
+    static func formatQuantity(_ v: Double) -> String {
+        let tol = 0.001
+        if abs(v - 0.125) < tol { return "1/8" }
+        if abs(v - 0.25) < tol { return "1/4" }
+        if abs(v - 1.0 / 3.0) < tol { return "1/3" }
+        if abs(v - 0.5) < tol { return "1/2" }
+        if abs(v - 2.0 / 3.0) < tol { return "2/3" }
+        if abs(v - 0.75) < tol { return "3/4" }
+        if v == floor(v) { return "\(Int(v))" }
+        return String(format: "%g", v)
+    }
+
+    /// Snap `target` to the nearest preset for the option at `index`. The raw-weight base unit
+    /// tolerates free-typed values that are off-wheel (e.g. "89 g") by passing them through when
+    /// they sit more than 0.5 from the nearest preset; named servings always snap.
+    func snapQuantity(_ target: Double, forOptionAt index: Int) -> Double {
+        let presets = quantityPresets(forOptionAt: index)
+        guard !presets.isEmpty else { return target }
+        let preset = presets[Self.closestIndex(in: presets, to: target)]
+        if option(at: index).isBaseUnit && abs(target - preset) > 0.5 { return target }
+        return preset
+    }
+
+    /// Amount-preserving unit switch: convert `quantity` of the `from` option into the equivalent
+    /// quantity of the `to` option (conserving grams = gramEquivalent × quantity), then snap to the
+    /// new unit's presets. Replaces resetting the quantity on a unit change, so "150 g → Stück"
+    /// logs the same food amount instead of "150 Stück".
+    func convertedQuantity(_ quantity: Double, fromOptionAt fromIndex: Int, toOptionAt toIndex: Int) -> Double {
+        let priorGrams = quantity * option(at: fromIndex).gramEquivalent
+        let toEquivalent = option(at: toIndex).gramEquivalent
+        guard toEquivalent > 0 else { return quantity }
+        return snapQuantity(priorGrams / toEquivalent, forOptionAt: toIndex)
+    }
+}

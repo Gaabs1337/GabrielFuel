@@ -29,10 +29,9 @@ struct PortionPickerCard: View {
     private var totals: (kcal: Double, protein: Double?, carbs: Double?, fat: Double?) {
         source.totals(grams: grams)
     }
-    private var quickValues: [Double] {
-        isBaseUnit ? [50, 100, 150] : [0.5, 1, 2]
-    }
-    private var isBaseUnit: Bool { option.gramEquivalent == 1 }
+    /// Adaptive wheel presets for the selected unit (weights for g/ml, fractions for named servings).
+    private var quantityPresets: [Double] { source.quantityPresets(forOptionAt: selection.optionIndex) }
+    private var isBaseUnit: Bool { option.isBaseUnit }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -70,34 +69,19 @@ struct PortionPickerCard: View {
                     .font(.appCaption).foregroundStyle(Color.textTertiary)
             }
 
-            HStack(spacing: 8) {
-                ForEach(quickValues, id: \.self) { v in
-                    Button {
-                        quantityText = formatAmount(v)
-                        quantityFocused = false
-                    } label: {
-                        Text(quickLabel(v))
-                            .font(.appPill).tracking(0.3)
-                            .foregroundStyle(isSelected(v) ? .white : Color.seaGlass)
-                            .frame(maxWidth: .infinity).padding(.vertical, 8)
-                            .background(Capsule().fill(isSelected(v) ? Color.seaGlass : Color.seaGlass.opacity(0.12)))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+            wheel
 
             totalsRow
         }
         .onChange(of: quantityText) { _, _ in selection.quantity = quantity }
-        .onChange(of: selection.optionIndex) { _, newIndex in
-            // On a user-initiated unit switch, reset the quantity to a sensible
-            // default for the new unit (100 for the g/ml base, 1 for a named
-            // serving). Without this, typing "150" in grams then switching to
-            // "Stück" would silently log 150 Stück. The `didInit` guard keeps
-            // seeding the picker from an existing entry (which sets optionIndex)
-            // from clobbering the restored quantity.
+        .onChange(of: selection.optionIndex) { oldIndex, newIndex in
+            // On a user-initiated unit switch, preserve the actual food amount by
+            // converting grams into the new unit (then snapping to its presets)
+            // instead of resetting. So "150 g → Stück" logs the equivalent amount,
+            // not "150 Stück". The `didInit` guard keeps seeding the picker from an
+            // existing entry (which sets optionIndex) from clobbering the restored quantity.
             guard didInit else { return }
-            quantityText = source.option(at: newIndex).gramEquivalent == 1 ? "100" : "1"
+            quantityText = formatAmount(source.convertedQuantity(quantity, fromOptionAt: oldIndex, toOptionAt: newIndex))
         }
         .onAppear(perform: initialize)
         .toolbar {
@@ -133,6 +117,32 @@ struct PortionPickerCard: View {
                 .padding(.vertical, 8)
             }
         }
+    }
+
+    /// Primary quantity input: a wheel of unit-adaptive presets (weights for g/ml, fractions like
+    /// 1/3 for named servings). The free-text field above stays available for exact entry.
+    private var wheel: some View {
+        Picker("Menge", selection: quantityIndexBinding) {
+            ForEach(quantityPresets.indices, id: \.self) { i in
+                Text(PortionSource.formatQuantity(quantityPresets[i])).tag(i)
+            }
+        }
+        .pickerStyle(.wheel)
+        .frame(height: 150)
+        .clipped()
+    }
+
+    /// Bridges the wheel's integer selection to the free-text quantity: reads the preset nearest the
+    /// current value, writes the chosen preset back as text (and dismisses the keyboard).
+    private var quantityIndexBinding: Binding<Int> {
+        Binding(
+            get: { PortionSource.closestIndex(in: quantityPresets, to: quantity) },
+            set: { i in
+                guard quantityPresets.indices.contains(i) else { return }
+                quantityText = formatAmount(quantityPresets[i])
+                quantityFocused = false
+            }
+        )
     }
 
     private var totalsRow: some View {
@@ -173,8 +183,9 @@ struct PortionPickerCard: View {
         }
     }
 
-    private func isSelected(_ v: Double) -> Bool { abs(quantity - v) < 0.0001 }
-    private func formatAmount(_ v: Double) -> String { v == floor(v) ? String(Int(v)) : String(format: "%g", v) }
+    private func formatAmount(_ v: Double) -> String {
+        if v == floor(v) { return String(Int(v)) }
+        return String(format: "%g", (v * 1000).rounded() / 1000)  // ≤3 decimals keeps "1/3" tidy as 0.333
+    }
     private func formatGrams(_ v: Double) -> String { v == floor(v) ? String(Int(v)) : String(format: "%.1f", v) }
-    private func quickLabel(_ v: Double) -> String { isBaseUnit ? "\(Int(v)) \(source.baseUnit)" : formatAmount(v) + " ×" }
 }

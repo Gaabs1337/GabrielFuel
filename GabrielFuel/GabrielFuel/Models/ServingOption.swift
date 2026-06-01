@@ -13,3 +13,8 @@ struct ServingOption: Codable, Hashable, Identifiable {
         self.gramEquivalent = gramEquivalent
     }
 }
+
+extension ServingOption {
+    /// The g/ml base unit is the option where one unit equals one gram/ml.
+    var isBaseUnit: Bool { gramEquivalent == 1 }
+}
