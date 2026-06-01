@@ -324,6 +324,14 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
 /// genuine data-transforming migration test the moment a live model diverges from `SchemaV1`.
 final class SchemaMigrationTests: XCTestCase {
 
+    /// Negative control: catches future edits that silently break the plan's wiring
+    /// (e.g. `stages = []`, swapped from/toVersion). Without this, today's V1≡V2 makes the
+    /// reopen succeed even with no stage at all, so the data-loss test below would still pass.
+    func test_appMigrationPlan_declaresExpectedShape() {
+        XCTAssertEqual(AppMigrationPlan.schemas.count, 2, "plan must register both V1 and V2")
+        XCTAssertEqual(AppMigrationPlan.stages.count, 1, "plan must declare exactly one V1→V2 stage")
+    }
+
     func test_v1Store_migratesToV2_withoutDataLoss() throws {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -338,7 +346,10 @@ final class SchemaMigrationTests: XCTestCase {
         let day = Calendar.current.startOfDay(for: Date())
 
         // 1) Write a pure V1 store (stamped at SchemaV1's version — no migration plan).
-        do {
+        // autoreleasepool ensures SwiftData's autoreleased internals drain at scope-exit so
+        // SQLite's WAL is flushed before the reopen below — relying on ARC + `do {}` alone
+        // is timing-dependent and can flake under CI contention.
+        try autoreleasepool {
             let v1Schema = Schema(versionedSchema: SchemaV1.self)
             let config = ModelConfiguration(schema: v1Schema, url: storeURL)
             let container = try ModelContainer(for: v1Schema, configurations: [config])
@@ -387,9 +398,12 @@ final class SchemaMigrationTests: XCTestCase {
             ingredient.recipe = recipe
             recipe.ingredients = [ingredient]
             ctx.insert(recipe)
+            // Explicit insert of the inverse — don't rely on SwiftData's reachability-on-save
+            // (silent-drop bugs reported on iOS 17.0/17.1).
+            ctx.insert(ingredient)
 
             try ctx.save()
-        } // container released → store file unlocked for reopen
+        }
 
         // 2) Reopen the SAME store through the migration plan, targeting the live V2 shape.
         let v2Schema = Schema(versionedSchema: SchemaV2.self)
@@ -425,9 +439,27 @@ final class SchemaMigrationTests: XCTestCase {
         XCTAssertEqual(migratedSettings.dailyWaterGoalMl, 2500)
         XCTAssertEqual(migratedSettings.adaptiveBannerDismissedAt, day)
 
-        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeightEntry>()).count, 1)
-        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WaterEntry>()).count, 1)
-        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeeklyCheckin>()).count, 1)
+        let weights = try ctx.fetch(FetchDescriptor<WeightEntry>())
+        XCTAssertEqual(weights.count, 1)
+        let migratedWeight = try XCTUnwrap(weights.first)
+        XCTAssertEqual(migratedWeight.weight, 82.4)
+        XCTAssertEqual(migratedWeight.note, "Morgens")
+
+        let waters = try ctx.fetch(FetchDescriptor<WaterEntry>())
+        XCTAssertEqual(waters.count, 1)
+        XCTAssertEqual(waters.first?.amountMl, 500)
+
+        let checkins = try ctx.fetch(FetchDescriptor<WeeklyCheckin>())
+        XCTAssertEqual(checkins.count, 1)
+        let migratedCheckin = try XCTUnwrap(checkins.first)
+        XCTAssertEqual(migratedCheckin.oldTarget, 2000)
+        XCTAssertEqual(migratedCheckin.suggestedTarget, 2100)
+        XCTAssertEqual(migratedCheckin.weighingsCount7d, 5)
+        XCTAssertEqual(migratedCheckin.logDaysCount7d, 7)
+        // Raw strings must round-trip into the live semantic enums — otherwise a future
+        // CheckinStatus/ReasonCode rawValue rename silently downgrades every persisted row.
+        XCTAssertEqual(migratedCheckin.status, .applied, "statusRaw must decode to .applied")
+        XCTAssertEqual(migratedCheckin.reasonCode, .trendLag, "reasonCodeRaw must decode to .trendLag")
 
         let recipes = try ctx.fetch(FetchDescriptor<Recipe>())
         XCTAssertEqual(recipes.count, 1)
