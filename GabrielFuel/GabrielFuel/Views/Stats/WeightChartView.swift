@@ -16,6 +16,9 @@ struct WeightChartView: View {
     /// HK sample per tap. Audit fix I-3.
     @State private var hkSyncTask: Task<Void, Never>? = nil
 
+    /// Presents the full weight history (edit + delete each entry).
+    @State private var showHistory = false
+
     private var sorted: [WeightEntry] { entries.sorted { $0.date < $1.date } }
 
     private var todayEntry: WeightEntry? {
@@ -41,6 +44,13 @@ struct WeightChartView: View {
                 if let d = delta {
                     deltaPill(d)
                 }
+                Button { showHistory = true } label: {
+                    Image(systemName: "list.bullet")
+                        .foregroundStyle(Color.textSecondary)
+                        .font(.appHeadline)
+                }
+                .accessibilityLabel("Gewichtsverlauf bearbeiten")
+                .padding(.leading, 8)
                 Button(action: onAddWeight) {
                     Image(systemName: "plus.circle.fill")
                         .foregroundStyle(Color.seaGlass)
@@ -73,6 +83,9 @@ struct WeightChartView: View {
         }
         .padding()
         .premiumCard()
+        .sheet(isPresented: $showHistory) {
+            WeightHistorySheet()
+        }
     }
 
     // MARK: - Subviews

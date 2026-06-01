@@ -6,10 +6,23 @@ struct AddWeightSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
+    @Query private var allWeights: [WeightEntry]
+
+    /// When non-nil the sheet edits this existing entry in place instead of
+    /// creating a new one. Drives the title and the save path (direct mutation
+    /// vs. same-day upsert).
+    let editing: WeightEntry?
+
     @State private var weightText: String = ""
     @State private var note: String = ""
     @State private var date: Date = Date()
+    @State private var didPrefill = false
 
+    init(editing: WeightEntry? = nil) {
+        self.editing = editing
+    }
+
+    private var isEditing: Bool { editing != nil }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     private var isValid: Bool {
@@ -27,7 +40,7 @@ struct AddWeightSheet: View {
                     Text("GEWICHT")
                         .font(.appPill).tracking(1.5)
                         .foregroundStyle(Color.seaGlass)
-                    Text("Neuer Eintrag")
+                    Text(isEditing ? "Eintrag bearbeiten" : "Neuer Eintrag")
                         .font(.appTitle)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -48,10 +61,21 @@ struct AddWeightSheet: View {
                         }
                     }
                     Section("Datum") {
-                        // Audit fix P-5: prevent future-dated weight entries so they
-                        // don't pollute `latest` / trend calculations.
-                        DatePicker("Datum", selection: $date, in: ...Date(), displayedComponents: .date)
-                            .labelsHidden()
+                        if isEditing {
+                            // Editing changes a day's measurement, not which day it
+                            // belongs to — keeping the date fixed sidesteps same-day
+                            // collisions (two entries fighting for one day).
+                            HStack {
+                                Text(date.formatted(.dateTime.day().month(.wide).year()))
+                                    .foregroundStyle(Color.textSecondary)
+                                Spacer()
+                            }
+                        } else {
+                            // Audit fix P-5: prevent future-dated weight entries so they
+                            // don't pollute `latest` / trend calculations.
+                            DatePicker("Datum", selection: $date, in: ...Date(), displayedComponents: .date)
+                                .labelsHidden()
+                        }
                     }
                     Section("Notiz (optional)") {
                         TextField("z.B. nach dem Urlaub", text: $note)
@@ -67,27 +91,57 @@ struct AddWeightSheet: View {
                         .foregroundStyle(Color.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") {
-                        guard let v = Double(weightText.replacingOccurrences(of: ",", with: ".")) else { return }
-                        let entry = WeightEntry(weight: v, date: date, note: note.isEmpty ? nil : note)
-                        modelContext.insert(entry)
-                        if syncEnabled {
-                            let entryId = entry.id
-                            // Audit fix I-1: capture rooted settings before the Task so the
-                            // post-write mutation can't silently no-op on first-session installs.
-                            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
-                            Task {
-                                try? await healthKitService.writeWeight(v, date: date, externalId: entryId)
-                                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
-                            }
-                        }
-                        dismiss()
-                    }
+                    Button("Speichern") { save() }
                     .font(.appHeadline)
                     .foregroundStyle(isValid ? Color.seaGlass : Color.textTertiary)
                     .disabled(!isValid)
                 }
             }
+            .onAppear {
+                guard !didPrefill else { return }
+                didPrefill = true
+                if let editing {
+                    weightText = String(format: "%.1f", editing.weight)
+                    note = editing.note ?? ""
+                    date = editing.date
+                }
+            }
         }
+    }
+
+    private func save() {
+        guard let v = Double(weightText.replacingOccurrences(of: ",", with: ".")) else { return }
+        let trimmedNote = note.isEmpty ? nil : note
+
+        let entryId: UUID
+        let entryDate: Date
+        if let editing {
+            // Edit-in-place: mutate the existing entry (date stays fixed).
+            editing.weight = v
+            editing.note = trimmedNote
+            entryId = editing.id
+            entryDate = editing.date
+        } else {
+            // Same-day upsert: updates today's entry if one exists instead of
+            // inserting a duplicate (the bug this sheet previously had).
+            let result = WeightEntryStore.upsert(
+                weight: v, note: trimmedNote, date: date,
+                in: modelContext, existing: allWeights
+            )
+            entryId = result.entry.id
+            entryDate = result.entry.date
+        }
+
+        if syncEnabled {
+            // Audit fix I-1: capture rooted settings before the Task so the
+            // post-write mutation can't silently no-op on first-session installs.
+            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
+            Task {
+                try? await healthKitService.writeWeight(v, date: entryDate, externalId: entryId)
+                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
+            }
+        }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        dismiss()
     }
 }

@@ -127,6 +127,19 @@ class HealthKitService: ObservableObject {
         }
     }
 
+    /// Deletes bodyMass samples this app wrote that carry the given WeightEntry UUID.
+    /// Called when the user deletes a weight entry in-app so synced measurements don't
+    /// orphan in Apple Health. Best-effort: HK can only delete its own writes, so
+    /// entries imported from other apps (no matching external UUID) are silent no-ops.
+    func deleteWeightSamples(externalId: UUID) async {
+        guard isAvailable else { return }
+        let predicate = HKQuery.predicateForObjects(
+            withMetadataKey: HKMetadataKeyExternalUUID,
+            allowedValues: [externalId.uuidString]
+        )
+        _ = try? await store.deleteObjects(of: HKQuantityType(.bodyMass), predicate: predicate)
+    }
+
     /// Fetches body mass samples from the last `days` days. Filters out samples written
     /// by GabrielFuel itself — otherwise our own writes round-trip back as duplicates.
     /// Used at app start to pre-populate the weight chart with data entered in OTHER apps
