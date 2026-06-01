@@ -83,24 +83,28 @@ struct WeightTrackingCard: View {
 
             if let weight = displayedWeight {
                 HStack(alignment: .center, spacing: 12) {
-                    Button {
-                        showAddWeightSheet = true
-                    } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(String(format: "%.1f", weight))
-                                .font(.system(size: 40, weight: .heavy, design: .rounded))
-                                .foregroundStyle(Color.textPrimary)
-                                .contentTransition(.numericText())
-                            Text("kg")
-                                .font(.system(size: 20, weight: .bold, design: .rounded))
-                                .foregroundStyle(Color.textSecondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button {
+                            showAddWeightSheet = true
+                        } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Text(String(format: "%.1f", weight))
+                                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Color.textPrimary)
+                                    .contentTransition(.numericText())
+                                    .lineLimit(1)
+                                    .fixedSize()
+                                Text("kg")
+                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Color.textSecondary)
+                            }
                         }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Aktuelles Gewicht: \(String(format: "%.1f", weight)) kg. Tippen für freie Eingabe.")
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Aktuelles Gewicht: \(String(format: "%.1f", weight)) kg. Tippen für freie Eingabe.")
 
-                    if let trend = trend7dKg {
-                        trendPill(trend)
+                        if let trend = trend7dKg {
+                            trendPill(trend)
+                        }
                     }
 
                     Spacer()
