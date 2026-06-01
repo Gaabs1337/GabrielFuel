@@ -13,8 +13,9 @@ import SwiftData
 //
 // `SchemaV2` references the LIVE top-level model types, so it always tracks the current shape.
 // Today V1 and V2 are shape-identical (the V1→V2 stage is a no-op), but the instant a live
-// model gains/loses/renames a property, the V1→V2 diff becomes a real lightweight migration
-// with no new plumbing.
+// model gains or loses an optional property, the V1→V2 diff becomes a real lightweight
+// migration with no new plumbing. Renames and type changes do NOT qualify as lightweight —
+// see step 4 below.
 //
 // To evolve the schema (e.g. add a property to UserSettings), follow the same V1→V2 pattern:
 //   1. Freeze the OUTGOING shape: convert the current latest enum (`SchemaV2`) from
@@ -24,10 +25,19 @@ import SwiftData
 //      mirroring how `SchemaV2` references the top-level types today.
 //   3. Edit the live model class (the actual property add) — the live shape now diverges
 //      from the frozen `SchemaV2`.
-//   4. Append `.lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)` to `stages`
-//      (or `.custom(...)` if the change needs data transformation).
-//   5. Point `Schema(versionedSchema:)` in `init` at the new latest schema (`SchemaV3`).
-// The wipe+retry fallback in `GabrielFuelApp.init` then only fires for truly corrupt stores.
+//   4. Append a stage to `AppMigrationPlan.stages` between SchemaV2 and SchemaV3.
+//      Use `.lightweight(fromVersion:toVersion:)` ONLY when the diff is purely additive
+//      optionals, additive properties with defaults, or pure column drops. For property
+//      RENAMES, TYPE CHANGES, or value transforms, use `.custom(fromVersion:toVersion:
+//      willMigrate:didMigrate:)` with an explicit migration handler — a `.lightweight`
+//      stage will silently null the old column on a rename.
+//   5. Point `Schema(versionedSchema:)` in `init` (this file) at the new latest schema
+//      (`SchemaV3`). Update the THREE test sites that also pin a schema version:
+//      `AuditRegressionTests.swift` lines ~220, ~296, ~395 — otherwise the recovery
+//      and migration tests stop covering the shipping schema.
+// The wipe+retry fallback in `GabrielFuelApp.init` is the last-resort safety net for truly
+// corrupt stores; treat any throw from a registered migration stage as a real bug and fix
+// the stage, since the fallback silently deletes the user's data.
 
 /// Frozen snapshot of the v1.0 launch model shapes. IMMUTABLE — see file header.
 enum SchemaV1: VersionedSchema {
