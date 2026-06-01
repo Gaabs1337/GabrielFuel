@@ -312,3 +312,128 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
         )
     }
 }
+
+/// Proves the explicit V1→V2 SwiftData migration upgrades an on-disk v1 store without data
+/// loss — i.e. a normal versioned upgrade does NOT trip the wipe+retry fallback in
+/// `GabrielFuelApp.init`. `SchemaV1` is the frozen launch baseline; `AppMigrationPlan` bridges
+/// it to the live `SchemaV2` shape via a lightweight stage. As `SchemaV2` evolves, this test
+/// keeps verifying a true-v1 store still migrates cleanly.
+final class SchemaMigrationTests: XCTestCase {
+
+    func test_v1Store_migratesToV2_withoutDataLoss() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("migration.store")
+
+        let foodID = UUID()
+        let logID = UUID()
+        let recipeID = UUID()
+        let ingredientID = UUID()
+        let day = Calendar.current.startOfDay(for: Date())
+
+        // 1) Write a pure V1 store (stamped at SchemaV1's version — no migration plan).
+        do {
+            let v1Schema = Schema(versionedSchema: SchemaV1.self)
+            let config = ModelConfiguration(schema: v1Schema, url: storeURL)
+            let container = try ModelContainer(for: v1Schema, configurations: [config])
+            let ctx = ModelContext(container)
+
+            let food = SchemaV1.FoodItem(
+                id: foodID,
+                name: "Hähnchenbrust",
+                caloriesPer100: 165,
+                proteinPer100: 31,
+                baseUnit: "g",
+                servingOptions: [
+                    ServingOption(name: "g", gramEquivalent: 1),
+                    ServingOption(name: "Portion", gramEquivalent: 150)
+                ],
+                defaultServingIndex: 1,
+                source: .manual
+            )
+            ctx.insert(food)
+
+            let log = SchemaV1.LogEntry(
+                id: logID, foodItem: food, foodName: "Hähnchenbrust",
+                servings: 1.5, calories: 247.5, protein: 46.5,
+                mealType: .lunch, servingLabel: "Portion", date: day
+            )
+            ctx.insert(log)
+
+            let settings = SchemaV1.UserSettings(dailyCalorieGoal: 2200, adaptiveModeEnabled: true)
+            settings.dailyWaterGoalMl = 2500
+            settings.adaptiveBannerDismissedAt = day
+            ctx.insert(settings)
+
+            ctx.insert(SchemaV1.WeightEntry(weight: 82.4, date: day, note: "Morgens"))
+            ctx.insert(SchemaV1.WaterEntry(amountMl: 500, date: day))
+            ctx.insert(SchemaV1.WeeklyCheckin(
+                date: day, statusRaw: "applied", oldTarget: 2000,
+                suggestedTarget: 2100, reasonCodeRaw: "trendLag",
+                weighingsCount7d: 5, logDaysCount7d: 7
+            ))
+
+            let recipe = SchemaV1.Recipe(id: recipeID, name: "Protein Bowl", servingsYield: 2, totalCalories: 600)
+            let ingredient = SchemaV1.RecipeIngredient(
+                id: ingredientID, foodItem: food, foodName: "Hähnchenbrust",
+                servings: 2, calories: 330, protein: 62
+            )
+            ingredient.recipe = recipe
+            recipe.ingredients = [ingredient]
+            ctx.insert(recipe)
+
+            try ctx.save()
+        } // container released → store file unlocked for reopen
+
+        // 2) Reopen the SAME store through the migration plan, targeting the live V2 shape.
+        let v2Schema = Schema(versionedSchema: SchemaV2.self)
+        let v2Config = ModelConfiguration(schema: v2Schema, url: storeURL)
+        let migrated = try ModelContainer(
+            for: v2Schema, migrationPlan: AppMigrationPlan.self, configurations: [v2Config]
+        )
+        let ctx = ModelContext(migrated)
+
+        // 3) Every row survived, keyed by the live (top-level) model types.
+        let foods = try ctx.fetch(FetchDescriptor<FoodItem>())
+        XCTAssertEqual(foods.count, 1, "FoodItem must survive migration")
+        let migratedFood = try XCTUnwrap(foods.first)
+        XCTAssertEqual(migratedFood.id, foodID)
+        XCTAssertEqual(migratedFood.name, "Hähnchenbrust")
+        XCTAssertEqual(migratedFood.caloriesPer100, 165)
+        XCTAssertEqual(migratedFood.proteinPer100, 31)
+        XCTAssertEqual(migratedFood.servingOptions.count, 2)
+        XCTAssertEqual(migratedFood.defaultServingIndex, 1)
+
+        let logs = try ctx.fetch(FetchDescriptor<LogEntry>())
+        XCTAssertEqual(logs.count, 1)
+        let migratedLog = try XCTUnwrap(logs.first)
+        XCTAssertEqual(migratedLog.id, logID)
+        XCTAssertEqual(migratedLog.servingLabel, "Portion")
+        XCTAssertEqual(migratedLog.foodItem?.id, foodID, "to-one relationship must survive")
+
+        let settingsRows = try ctx.fetch(FetchDescriptor<UserSettings>())
+        XCTAssertEqual(settingsRows.count, 1)
+        let migratedSettings = try XCTUnwrap(settingsRows.first)
+        XCTAssertEqual(migratedSettings.dailyCalorieGoal, 2200)
+        XCTAssertTrue(migratedSettings.adaptiveModeEnabled)
+        XCTAssertEqual(migratedSettings.dailyWaterGoalMl, 2500)
+        XCTAssertEqual(migratedSettings.adaptiveBannerDismissedAt, day)
+
+        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeightEntry>()).count, 1)
+        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WaterEntry>()).count, 1)
+        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeeklyCheckin>()).count, 1)
+
+        let recipes = try ctx.fetch(FetchDescriptor<Recipe>())
+        XCTAssertEqual(recipes.count, 1)
+        let migratedRecipe = try XCTUnwrap(recipes.first)
+        XCTAssertEqual(migratedRecipe.id, recipeID)
+        XCTAssertEqual(migratedRecipe.ingredients.count, 1, "cascade relationship must survive")
+        XCTAssertEqual(migratedRecipe.ingredients.first?.id, ingredientID)
+
+        let ingredients = try ctx.fetch(FetchDescriptor<RecipeIngredient>())
+        XCTAssertEqual(ingredients.count, 1)
+        XCTAssertEqual(ingredients.first?.recipe?.id, recipeID, "inverse relationship must survive")
+    }
+}
