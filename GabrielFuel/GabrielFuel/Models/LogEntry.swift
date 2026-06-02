@@ -2,6 +2,9 @@ import Foundation
 import SwiftData
 
 /// The four fixed meal slots shown on the home screen.
+/// PERSISTED rawValue contract: do NOT change the German strings without a `.custom` migration
+/// stage — every existing `LogEntry.mealType` row on disk decodes through this enum.
+/// Locked by `PersistedSchemaStabilityTests.test_MealType_rawValues_locked`.
 enum MealType: String, Codable, CaseIterable {
     case breakfast = "Frühstück"
     case lunch = "Mittagessen"

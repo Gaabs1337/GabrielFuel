@@ -2,6 +2,9 @@ import Foundation
 import SwiftData
 
 /// Where the food item originated — affects how it is displayed and whether it can be synced back.
+/// PERSISTED rawValue contract: do NOT change the strings without a `.custom` migration stage —
+/// every existing `FoodItem.source` row on disk decodes through this enum.
+/// Locked by `PersistedSchemaStabilityTests.test_FoodSource_rawValues_locked`.
 enum FoodSource: String, Codable {
     case manual = "manual"
     case openFoodFacts = "openfoodfacts"

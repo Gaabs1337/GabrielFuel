@@ -1,5 +1,11 @@
 import Foundation
 
+// Every enum in this file is persisted via a `*Raw: String` field on a SwiftData @Model and
+// surfaced through a computed enum getter. The `rawValue` strings are part of the on-disk
+// SchemaV1 contract — do NOT rename a case (which changes the implicit rawValue) without
+// adding a `.custom` migration stage that translates old rows. Locked by
+// `PersistedSchemaStabilityTests` (every enum below has a dedicated `*_rawValues_locked` test).
+
 /// Biological sex used by Mifflin-St. Jeor BMR formula. Only used as a Tier-4 fallback
 /// when no HealthKit data is available — real-world data overrides demographics within ~14 days.
 enum Sex: String, Codable {

@@ -2,6 +2,9 @@ import Foundation
 
 /// A named serving unit with its precise gram/ml equivalent.
 /// Persisted as a Codable array on FoodItem (SwiftData stores Codable value types natively).
+/// PERSISTED Codable contract: do NOT rename, retype, add, or drop stored properties without a
+/// `.custom` migration stage — every existing `FoodItem.servingOptions` JSON blob decodes through
+/// this struct. Locked by `PersistedSchemaStabilityTests.test_ServingOption_codingShape_locked`.
 struct ServingOption: Codable, Hashable, Identifiable {
     var id: UUID
     var name: String            // "g", "ml", "Portion", "Stück", "Glas", "EL", "TL", "Tasse"

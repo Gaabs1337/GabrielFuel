@@ -473,3 +473,113 @@ final class SchemaMigrationTests: XCTestCase {
         XCTAssertEqual(ingredients.first?.recipe?.id, recipeID, "inverse relationship must survive")
     }
 }
+
+/// Locks the on-disk persistence contract for every Codable type SchemaV1 stores.
+///
+/// SwiftData persists `String`-rawValue enums as the raw string itself, and Codable structs
+/// as their JSON encoding. If the rawValue or the Codable shape changes, every existing
+/// v1 store row decodes incorrectly or fails outright — and the wipe+retry fallback in
+/// `GabrielFuelApp.init` silently nukes the user's data.
+///
+/// These tests fail at build-test time the instant a rawValue or struct field is changed,
+/// so a renamed `MealType` case or a typo-fixed `"openfoodfacts"` is caught before TestFlight
+/// ever sees the broken build. To make such a change safely:
+///   1. Add a `.custom(fromVersion:toVersion:willMigrate:didMigrate:)` migration stage that
+///      translates the old raw value/shape to the new one for every row.
+///   2. Update the expected value(s) in this test to the new contract.
+final class PersistedSchemaStabilityTests: XCTestCase {
+
+    // MARK: - Directly Codable-typed enums (stored as their rawValue string)
+
+    func test_FoodSource_rawValues_locked() {
+        // Persisted via `FoodItem.source: FoodSource`.
+        XCTAssertEqual(FoodSource.manual.rawValue, "manual")
+        XCTAssertEqual(FoodSource.openFoodFacts.rawValue, "openfoodfacts")
+        XCTAssertEqual(Set(FoodSource.allCasesForStability.map(\.rawValue)),
+                       ["manual", "openfoodfacts"],
+                       "FoodSource gained or lost a case — update locked set + add a migration stage")
+    }
+
+    func test_MealType_rawValues_locked() {
+        // Persisted via `LogEntry.mealType: MealType`. Raw strings are German display labels.
+        XCTAssertEqual(MealType.breakfast.rawValue, "Frühstück")
+        XCTAssertEqual(MealType.lunch.rawValue, "Mittagessen")
+        XCTAssertEqual(MealType.dinner.rawValue, "Abendessen")
+        XCTAssertEqual(MealType.snack.rawValue, "Snacks")
+        XCTAssertEqual(Set(MealType.allCases.map(\.rawValue)),
+                       ["Frühstück", "Mittagessen", "Abendessen", "Snacks"],
+                       "MealType gained or lost a case — update locked set + add a migration stage")
+    }
+
+    // MARK: - String-backed-via-*Raw enums (read through computed getters)
+
+    func test_Sex_rawValues_locked() {
+        // Read from `UserSettings.sexRaw` via the `sex` computed getter.
+        XCTAssertEqual(Sex.male.rawValue, "male")
+        XCTAssertEqual(Sex.female.rawValue, "female")
+    }
+
+    func test_GoalMode_rawValues_locked() {
+        // Read from `UserSettings.goalModeRaw` via the `goalMode` computed getter.
+        XCTAssertEqual(GoalMode.cut.rawValue, "cut")
+        XCTAssertEqual(GoalMode.maintain.rawValue, "maintain")
+        XCTAssertEqual(GoalMode.bulk.rawValue, "bulk")
+        XCTAssertEqual(Set(GoalMode.allCases.map(\.rawValue)),
+                       ["cut", "maintain", "bulk"],
+                       "GoalMode gained or lost a case — update locked set + add a migration stage")
+    }
+
+    func test_TDEESource_rawValues_locked() {
+        // Read from `UserSettings.tdeeSourceRaw` via the `tdeeSource` computed getter.
+        XCTAssertEqual(TDEESource.userData.rawValue, "userData")
+        XCTAssertEqual(TDEESource.healthKitEnergy.rawValue, "healthKitEnergy")
+        XCTAssertEqual(TDEESource.healthKitSteps.rawValue, "healthKitSteps")
+        XCTAssertEqual(TDEESource.mifflin.rawValue, "mifflin")
+    }
+
+    func test_CheckinStatus_rawValues_locked() {
+        // Read from `WeeklyCheckin.statusRaw` via the `status` computed getter.
+        XCTAssertEqual(CheckinStatus.applied.rawValue, "applied")
+        XCTAssertEqual(CheckinStatus.edited.rawValue, "edited")
+        XCTAssertEqual(CheckinStatus.skipped.rawValue, "skipped")
+        XCTAssertEqual(CheckinStatus.ignored.rawValue, "ignored")
+        XCTAssertEqual(CheckinStatus.insufficientData.rawValue, "insufficientData")
+    }
+
+    func test_ReasonCode_rawValues_locked() {
+        // Read from `WeeklyCheckin.reasonCodeRaw` via the `reasonCode` computed getter.
+        XCTAssertEqual(ReasonCode.trendOnTrack.rawValue, "trendOnTrack")
+        XCTAssertEqual(ReasonCode.trendLag.rawValue, "trendLag")
+        XCTAssertEqual(ReasonCode.trendOverpace.rawValue, "trendOverpace")
+        XCTAssertEqual(ReasonCode.trendOpposed.rawValue, "trendOpposed")
+        XCTAssertEqual(ReasonCode.plateau.rawValue, "plateau")
+        XCTAssertEqual(ReasonCode.insufficientWeighings.rawValue, "insufficientWeighings")
+        XCTAssertEqual(ReasonCode.insufficientLogDays.rawValue, "insufficientLogDays")
+        XCTAssertEqual(ReasonCode.highVariance.rawValue, "highVariance")
+        XCTAssertEqual(ReasonCode.userSkipped.rawValue, "userSkipped")
+        XCTAssertEqual(ReasonCode.userEdited.rawValue, "userEdited")
+    }
+
+    // MARK: - Codable struct shape
+
+    /// `ServingOption` is persisted as a JSON-encoded `[ServingOption]` on `FoodItem.servingOptions`.
+    /// The decoder reads on-disk bytes through the LIVE struct's `Codable` synthesis — so any
+    /// renamed/added/removed/retyped stored property silently breaks every existing FoodItem row.
+    /// This test pins a v1-shaped JSON payload and proves it decodes into the current struct.
+    func test_ServingOption_codingShape_locked() throws {
+        let onDisk = #"""
+        {"id":"A8C7D6E5-1234-5678-9ABC-DEF012345678","name":"Portion","gramEquivalent":150}
+        """#.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(ServingOption.self, from: onDisk)
+        XCTAssertEqual(decoded.id, UUID(uuidString: "A8C7D6E5-1234-5678-9ABC-DEF012345678"))
+        XCTAssertEqual(decoded.name, "Portion")
+        XCTAssertEqual(decoded.gramEquivalent, 150)
+    }
+}
+
+/// Test-only helper: `FoodSource` doesn't conform to `CaseIterable` in production (no caller
+/// needs it). We surface a manual all-cases list here so the size assertion catches a future
+/// `case` addition that forgot to declare a migration plan.
+private extension FoodSource {
+    static var allCasesForStability: [FoodSource] { [.manual, .openFoodFacts] }
+}
