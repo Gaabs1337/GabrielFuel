@@ -27,6 +27,13 @@ struct PortionSource: Equatable {
         guard !servingOptions.isEmpty else { return ServingOption(name: baseUnit, gramEquivalent: 1) }
         return servingOptions[min(max(index, 0), servingOptions.count - 1)]
     }
+
+    /// Sensible opening amount for a fresh log surface: 1 whole serving for a named unit,
+    /// or 100 for a raw g/ml base unit (mirrors the "100 g = X kcal" reference). Uses
+    /// `option(at:)`, so an out-of-range `defaultServingIndex` is clamped safely.
+    var defaultQuantity: Double {
+        option(at: defaultServingIndex).isBaseUnit ? 100 : 1
+    }
 }
 
 extension PortionSource {
@@ -122,6 +129,20 @@ extension PortionSource {
         return String(format: "%g", v)
     }
 
+    /// Unicode vulgar-fraction glyph for a wheel fraction (⅛ ¼ ⅓ ½ ⅔ ¾), or `nil` for whole
+    /// numbers and anything off the fraction grid. Used by the composing-wheel labels and the
+    /// hero readout to render "1½" instead of "1.5".
+    static func fractionGlyph(_ v: Double) -> String? {
+        let tol = 0.001
+        if abs(v - 0.125) < tol { return "⅛" }
+        if abs(v - 0.25) < tol { return "¼" }
+        if abs(v - 1.0 / 3.0) < tol { return "⅓" }
+        if abs(v - 0.5) < tol { return "½" }
+        if abs(v - 2.0 / 3.0) < tol { return "⅔" }
+        if abs(v - 0.75) < tol { return "¾" }
+        return nil
+    }
+
     /// Snap `target` to the nearest preset for the option at `index`. The raw-weight base unit
     /// tolerates free-typed values that are off-wheel (e.g. "89 g") by passing them through when
     /// they sit more than 0.5 from the nearest preset; named servings always snap.
@@ -142,5 +163,84 @@ extension PortionSource {
         let toEquivalent = option(at: toIndex).gramEquivalent
         guard toEquivalent > 0 else { return quantity }
         return snapQuantity(priorGrams / toEquivalent, forOptionAt: toIndex)
+    }
+}
+
+// MARK: - Composing digit wheels: a multi-column quantity picker (YAZIO-style)
+
+/// A multi-column wheel picker whose output is the **sum of one pick per column** — the user
+/// composes an exact quantity from coarse→fine columns without ever touching a keyboard:
+/// grams = hundreds + tens + ones (exact to 1 g); a named serving = whole + fraction (e.g. 1½).
+/// Pure value type; the SwiftUI wheel view renders the columns and reports selected indices back.
+struct WheelSet: Equatable {
+    /// Ascending value lists, coarsest column first
+    /// (e.g. `[[0,100,…,900],[0,10,…,90],[0,…,9]]` for grams).
+    let columns: [[Double]]
+
+    /// Largest index whose value does not exceed `value` (ascending column; 0 when none fit).
+    private static func floorIndex(_ column: [Double], notExceeding value: Double) -> Int {
+        var best = 0
+        for (i, v) in column.enumerated() where v <= value + 1e-9 { best = i }
+        return best
+    }
+
+    /// Index of the column value nearest to `value` (0 for an empty column).
+    private static func nearestIndex(_ column: [Double], to value: Double) -> Int {
+        var bestIdx = 0, bestDist = Double.infinity
+        for (i, v) in column.enumerated() {
+            let d = abs(v - value)
+            if d < bestDist { bestDist = d; bestIdx = i }
+        }
+        return bestIdx
+    }
+
+    /// Per-column selected indices best representing `value`: greedy "largest that fits" for every
+    /// column except the last (the additive digits), then nearest for the final residual column —
+    /// so 137 → [100, 30, 7] and 1.5 → [1, ½], while a typed 137.6 rounds its ones digit to 138.
+    /// Values above the composable maximum clamp (1500 g → 999 g).
+    func indices(for value: Double) -> [Int] {
+        var remaining = value
+        var out: [Int] = []
+        for (i, col) in columns.enumerated() {
+            if i == columns.count - 1 {
+                out.append(Self.nearestIndex(col, to: remaining))
+            } else {
+                let idx = Self.floorIndex(col, notExceeding: remaining)
+                out.append(idx)
+                remaining -= col[idx]
+            }
+        }
+        return out
+    }
+
+    /// Sum of the picked value in each column (indices clamped into range).
+    func value(forIndices indices: [Int]) -> Double {
+        var sum = 0.0
+        for (i, col) in columns.enumerated() where !col.isEmpty {
+            let raw = i < indices.count ? indices[i] : 0
+            sum += col[min(max(raw, 0), col.count - 1)]
+        }
+        return sum
+    }
+}
+
+extension PortionSource {
+    /// Grams composed from hundreds (0…900) × tens (0…90) × ones (0…9): exact to 1 g, max 999 g.
+    static let gramsWheelSet = WheelSet(columns: [
+        stride(from: 0, through: 900, by: 100).map(Double.init),
+        stride(from: 0, through: 90, by: 10).map(Double.init),
+        stride(from: 0, through: 9, by: 1).map(Double.init)
+    ])
+
+    /// Named-serving quantity composed from whole (0…20) × fraction (0, ⅛, ¼, ⅓, ½, ⅔, ¾).
+    static let servingsWheelSet = WheelSet(columns: [
+        stride(from: 0, through: 20, by: 1).map(Double.init),
+        [0, 0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 0.75]
+    ])
+
+    /// The composing-wheel set for the option at `index`: gram digits for the raw base unit,
+    /// whole + fraction for a named serving.
+    func wheelSet(forOptionAt index: Int) -> WheelSet {
+        option(at: index).isBaseUnit ? Self.gramsWheelSet : Self.servingsWheelSet
     }
 }

@@ -173,4 +173,128 @@ final class ServingMathTests: XCTestCase {
         XCTAssertNotEqual(q, 100)                          // not a naive carry-over
         XCTAssertEqual(q * 30, 90, accuracy: 0.0001)       // within one 30 g step of 100
     }
+
+    // MARK: - Default opening amount (Stage 5)
+
+    func test_defaultQuantity_namedDefaultUnit_opensAtOneServing() {
+        // Default unit is a named serving ("Handvoll", 30 g). A fresh log surface should open
+        // at "1 Handvoll", NOT a tiny snapped fraction like 1/8 — that 0.125 default was a
+        // seeding bug (grams→Handvoll conversion fired on the initial unit switch).
+        let src = PortionSource(displayName: "Mandeln", caloriesPer100: 579,
+            proteinPer100: 21, carbsPer100: 22, fatPer100: 49, baseUnit: "g",
+            servingOptions: [ServingOption(name: "g", gramEquivalent: 1),
+                             ServingOption(name: "Handvoll", gramEquivalent: 30)],
+            defaultServingIndex: 1)
+        XCTAssertEqual(src.defaultQuantity, 1, accuracy: 0.0001)
+    }
+
+    func test_defaultQuantity_baseUnitDefault_opensAt100() {
+        // Default unit is the raw g/ml base — open at the conventional 100 (mirrors the
+        // "100 g = X kcal" reference shown above the picker), not a lonely 1 g.
+        let src = PortionSource(displayName: "Olivenöl", caloriesPer100: 884,
+            proteinPer100: 0, carbsPer100: 0, fatPer100: 100, baseUnit: "g",
+            servingOptions: [ServingOption(name: "g", gramEquivalent: 1)],
+            defaultServingIndex: 0)
+        XCTAssertEqual(src.defaultQuantity, 100, accuracy: 0.0001)
+    }
+
+    func test_defaultQuantity_clampsOutOfRangeDefaultIndex() {
+        // A stored defaultServingIndex past the option list must not crash; it clamps to the
+        // last option (here the named "Portion") and still opens at one serving.
+        let src = PortionSource(displayName: "X", caloriesPer100: 100, proteinPer100: nil,
+            carbsPer100: nil, fatPer100: nil, baseUnit: "g",
+            servingOptions: [ServingOption(name: "g", gramEquivalent: 1),
+                             ServingOption(name: "Portion", gramEquivalent: 50)],
+            defaultServingIndex: 99)
+        XCTAssertEqual(src.defaultQuantity, 1, accuracy: 0.0001)
+    }
+
+    // MARK: - Composing digit wheels (Stage 6: YAZIO-style multi-wheel picker)
+
+    func test_gramsWheelSet_columnsAreHundredsTensOnes() {
+        let ws = PortionSource.gramsWheelSet
+        XCTAssertEqual(ws.columns.count, 3)
+        XCTAssertEqual(ws.columns[0], stride(from: 0, through: 900, by: 100).map(Double.init)) // hundreds
+        XCTAssertEqual(ws.columns[1], stride(from: 0, through: 90, by: 10).map(Double.init))   // tens
+        XCTAssertEqual(ws.columns[2], stride(from: 0, through: 9, by: 1).map(Double.init))     // ones
+    }
+
+    func test_gramsWheelSet_decomposePicksDigitColumns() {
+        let ws = PortionSource.gramsWheelSet
+        XCTAssertEqual(ws.indices(for: 137), [1, 3, 7])   // 100 + 30 + 7
+        XCTAssertEqual(ws.indices(for: 250), [2, 5, 0])   // 200 + 50 + 0
+        XCTAssertEqual(ws.indices(for: 909), [9, 0, 9])   // 900 +  0 + 9
+        XCTAssertEqual(ws.indices(for: 0),   [0, 0, 0])
+    }
+
+    func test_gramsWheelSet_decomposeComposeRoundTrip() {
+        let ws = PortionSource.gramsWheelSet
+        for g in [0.0, 7, 30, 100, 137, 250, 505, 999] {
+            XCTAssertEqual(ws.value(forIndices: ws.indices(for: g)), g, accuracy: 0.0001)
+        }
+    }
+
+    func test_gramsWheelSet_clampsAboveMax() {
+        let ws = PortionSource.gramsWheelSet
+        // 999 is the max representable (900 + 90 + 9); anything larger clamps to it.
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 1500)), 999, accuracy: 0.0001)
+    }
+
+    func test_gramsWheelSet_snapsTypedDecimalToNearestGram() {
+        let ws = PortionSource.gramsWheelSet
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 137.6)), 138, accuracy: 0.0001)
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 137.4)), 137, accuracy: 0.0001)
+    }
+
+    func test_servingsWheelSet_columnsAreWholeAndFraction() {
+        let ws = PortionSource.servingsWheelSet
+        XCTAssertEqual(ws.columns.count, 2)
+        XCTAssertEqual(ws.columns[0], stride(from: 0, through: 20, by: 1).map(Double.init)) // wholes
+        XCTAssertEqual(ws.columns[1].first, 0)
+        XCTAssertEqual(ws.columns[1].count, 7)  // 0, 1/8, 1/4, 1/3, 1/2, 2/3, 3/4
+        XCTAssertEqual(ws.columns[1].last ?? -1, 0.75, accuracy: 0.0001)
+        XCTAssertTrue(ws.columns[1].contains { abs($0 - 1.0 / 3.0) < 0.0001 })
+    }
+
+    func test_servingsWheelSet_decomposeWholePlusFraction() {
+        let ws = PortionSource.servingsWheelSet
+        XCTAssertEqual(ws.indices(for: 1.5),  [1, 4])   // 1 + 1/2 (fraction index 4)
+        XCTAssertEqual(ws.indices(for: 0.25), [0, 2])   // 0 + 1/4
+        XCTAssertEqual(ws.indices(for: 3),    [3, 0])   // whole only
+    }
+
+    func test_servingsWheelSet_decomposeComposeRoundTrip() {
+        let ws = PortionSource.servingsWheelSet
+        for v in [0.0, 0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 0.75, 1, 1.5, 3.75] {
+            XCTAssertEqual(ws.value(forIndices: ws.indices(for: v)), v, accuracy: 0.0001)
+        }
+    }
+
+    func test_servingsWheelSet_snapsFractionToNearest() {
+        let ws = PortionSource.servingsWheelSet
+        // 0.4 → nearest fraction 1/3 (whole 0). Mirrors snapQuantity(0.4) → 1/3.
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 0.4)), 1.0 / 3.0, accuracy: 0.0001)
+    }
+
+    func test_wheelSet_baseUnitUsesGramDigits_namedUsesWholeFraction() {
+        let src = makeSource([ServingOption(name: "g", gramEquivalent: 1),
+                              ServingOption(name: "Stück", gramEquivalent: 150)])
+        XCTAssertEqual(src.wheelSet(forOptionAt: 0).columns.count, 3)  // grams: hundreds/tens/ones
+        XCTAssertEqual(src.wheelSet(forOptionAt: 1).columns.count, 2)  // servings: whole + fraction
+    }
+
+    func test_fractionGlyph_mapsCommonFractionsToUnicode() {
+        XCTAssertEqual(PortionSource.fractionGlyph(0.125), "⅛")
+        XCTAssertEqual(PortionSource.fractionGlyph(0.25), "¼")
+        XCTAssertEqual(PortionSource.fractionGlyph(1.0 / 3.0), "⅓")
+        XCTAssertEqual(PortionSource.fractionGlyph(0.5), "½")
+        XCTAssertEqual(PortionSource.fractionGlyph(2.0 / 3.0), "⅔")
+        XCTAssertEqual(PortionSource.fractionGlyph(0.75), "¾")
+    }
+
+    func test_fractionGlyph_nilForNonFractions() {
+        XCTAssertNil(PortionSource.fractionGlyph(0))     // whole, shown as "0"
+        XCTAssertNil(PortionSource.fractionGlyph(1))     // whole
+        XCTAssertNil(PortionSource.fractionGlyph(0.4))   // not a wheel fraction
+    }
 }

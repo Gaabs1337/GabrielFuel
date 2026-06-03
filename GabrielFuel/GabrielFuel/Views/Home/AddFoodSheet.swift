@@ -426,8 +426,21 @@ struct PortionPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @State private var selection = PortionSelection(optionIndex: 0, quantity: 1)
-    @State private var didSeedSelection = false
+    @State private var selection: PortionSelection
+
+    init(foodItem: FoodItem, mealType: MealType, date: Date, onDone: @escaping () -> Void) {
+        self.foodItem = foodItem
+        self.mealType = mealType
+        self.date = date
+        self.onDone = onDone
+        // Seed the opening selection at frame 0 so the picker never starts mid-conversion
+        // (which produced the "0.125 Handvoll" default when seeded racily in onAppear).
+        let src = PortionSource(foodItem: foodItem)
+        _selection = State(initialValue: PortionSelection(
+            optionIndex: src.defaultServingIndex,
+            quantity: src.defaultQuantity
+        ))
+    }
 
     private var source: PortionSource { PortionSource(foodItem: foodItem) }
     private var resolvedGrams: Double {
@@ -458,11 +471,6 @@ struct PortionPickerView: View {
                         .premiumCard()
                 }
                 .padding(16)
-            }
-            .onAppear {
-                guard !didSeedSelection else { return }
-                selection.optionIndex = source.defaultServingIndex
-                didSeedSelection = true
             }
             .navigationTitle("Portion wählen")
             .navigationBarTitleDisplayMode(.inline)
@@ -526,8 +534,21 @@ struct OFFPortionPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @State private var selection = PortionSelection(optionIndex: 0, quantity: 1)
-    @State private var didSeedSelection = false
+    @State private var selection: PortionSelection
+
+    init(product: OFFProduct, mealType: MealType, date: Date, viewModel: FoodDatabaseViewModel, onDone: @escaping () -> Void) {
+        self.product = product
+        self.mealType = mealType
+        self.date = date
+        self.viewModel = viewModel
+        self.onDone = onDone
+        // Seed at frame 0 (see PortionPickerView) to avoid the racy "0.125" opening default.
+        let src = PortionSource(offProduct: product)
+        _selection = State(initialValue: PortionSelection(
+            optionIndex: src.defaultServingIndex,
+            quantity: src.defaultQuantity
+        ))
+    }
 
     private var source: PortionSource { PortionSource(offProduct: product) }
     private var resolvedGrams: Double {
@@ -562,11 +583,6 @@ struct OFFPortionPickerView: View {
                         .premiumCard()
                 }
                 .padding(16)
-            }
-            .onAppear {
-                guard !didSeedSelection else { return }
-                selection.optionIndex = source.defaultServingIndex
-                didSeedSelection = true
             }
             .navigationTitle("Portion wählen")
             .navigationBarTitleDisplayMode(.inline)
