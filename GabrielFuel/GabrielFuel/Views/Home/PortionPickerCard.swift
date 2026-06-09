@@ -61,15 +61,6 @@ struct PortionPickerCard: View {
             totalsRow
         }
         .onChange(of: quantityText) { _, _ in selection.quantity = quantity }
-        .onChange(of: selection.optionIndex) { oldIndex, newIndex in
-            // On a user-initiated unit switch, preserve the actual food amount by
-            // converting grams into the new unit (then snapping to its presets)
-            // instead of resetting. So "150 g → Stück" logs the equivalent amount,
-            // not "150 Stück". The `didInit` guard keeps seeding the picker from an
-            // existing entry (which sets optionIndex) from clobbering the restored quantity.
-            guard didInit else { return }
-            quantityText = formatAmount(source.convertedQuantity(quantity, fromOptionAt: oldIndex, toOptionAt: newIndex))
-        }
         .onChange(of: quantityFocused) { _, focused in
             // Leaving the field (Fertig / tap-away) ends typing and, in wheel mode, snaps the
             // typed value onto the wheel grid so the drums and readout always agree.
@@ -93,6 +84,17 @@ struct PortionPickerCard: View {
             value: quantityBinding,
             onInteract: { if quantityFocused { quantityFocused = false } }
         )
+        // A unit switch flips the column set (e.g. 3 gram digits ⟷ whole+fraction). Tying the
+        // wheel's identity to the unit means a switch tears the old wheel down and builds a fresh
+        // one — already seeded with the correct column count and centred rows from `init`. Without
+        // this, a *single* WheelPicker reshaped its `ForEach(columns)` 2⟷3 in place while `selected`
+        // resized and `binding(forColumn:)` briefly returned nil, all interpolated by the selector's
+        // `withAnimation(.spring)`. That transient column/state mismatch feeding `.scrollPosition` +
+        // `.scrollTransition` was the AttributeGraph commit loop that hung the app (0x8BADF00D).
+        .id(selection.optionIndex)
+        // Keep the identity swap instantaneous (no cross-fade) so the rebuild reads as "opened here".
+        // The selector pill still slides via its own matchedGeometryEffect.
+        .animation(nil, value: selection.optionIndex)
     }
 
     /// Bridges a continuous picker value to the free-text quantity: reads the current amount,
@@ -122,9 +124,7 @@ struct PortionPickerCard: View {
                 ForEach(source.servingOptions.indices, id: \.self) { i in
                     let selected = i == selection.optionIndex
                     Button {
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
-                            selection.optionIndex = i
-                        }
+                        switchUnit(to: i)
                     } label: {
                         Text(source.servingOptions[i].name)
                             .font(.appHeadline)
@@ -152,7 +152,7 @@ struct PortionPickerCard: View {
         } else {
             Menu {
                 ForEach(source.servingOptions.indices, id: \.self) { i in
-                    Button(source.servingOptions[i].name) { selection.optionIndex = i }
+                    Button(source.servingOptions[i].name) { switchUnit(to: i) }
                 }
             } label: {
                 HStack {
@@ -293,6 +293,27 @@ struct PortionPickerCard: View {
         }
     }
 
+    // MARK: - Unit switching
+
+    /// User-initiated unit switch. Convert the amount into the new unit *before* flipping the
+    /// option, so the wheel — which rebuilds fresh on a unit change (`.id(optionIndex)`) — seeds
+    /// from the converted value rather than the stale pre-switch one. Both writes happen in one
+    /// synchronous action, so SwiftUI batches them into a single render and the new wheel opens
+    /// already centred on the right rows.
+    ///
+    /// Previously the conversion lived in `.onChange(of: optionIndex)`, which fires *after* the
+    /// rebuild has already seeded from the old value: switching 100 g → Stück seeded the named
+    /// wheel with "100", which clamped to its max (20 Stück) and stuck — then switching back read
+    /// 20 Stück → 600 g. Converting up-front removes that race entirely.
+    private func switchUnit(to newIndex: Int) {
+        guard didInit, newIndex != selection.optionIndex else { return }
+        let converted = source.convertedQuantity(quantity, fromOptionAt: selection.optionIndex, toOptionAt: newIndex)
+        quantityText = formatAmount(converted)
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+            selection.optionIndex = newIndex
+        }
+    }
+
     // MARK: - Lifecycle & formatting
 
     private func initialize() {
@@ -393,12 +414,14 @@ private struct WheelPicker: View {
 
     private func column(_ col: Int) -> some View {
         let values = wheelSet.columns[col]
-        // Eager VStack (not Lazy): the drums are tiny (≤21 rows) and an eager layout lets
-        // `scrollTo` reach any seeded row reliably, including high indices that a lazy stack
-        // wouldn't have materialised yet on first appear.
+        // LazyVStack: only the handful of *visible* rows materialise and run the (expensive)
+        // `.scrollTransition` (opacity/scale/rotation3DEffect) per scroll frame. An eager VStack
+        // ran that 3-D transform on ALL ~10–21 rows × 3 columns every frame, pegging the main
+        // thread until the watchdog killed the app (0x8BADF00D hang). `scrollTo` still reaches
+        // any row in a lazy stack — it materialises rows along the way.
         return ScrollViewReader { proxy in
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(values.indices, id: \.self) { idx in
                         Text(Self.label(values[idx]))
                             .font(.system(size: 23, weight: .semibold, design: .rounded).monospacedDigit())
