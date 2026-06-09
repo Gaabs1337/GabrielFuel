@@ -177,40 +177,30 @@ struct WheelSet: Equatable {
     /// (e.g. `[[0,100,…,900],[0,10,…,90],[0,…,9]]` for grams).
     let columns: [[Double]]
 
-    /// Largest index whose value does not exceed `value` (ascending column; 0 when none fit).
-    private static func floorIndex(_ column: [Double], notExceeding value: Double) -> Int {
-        var best = 0
-        for (i, v) in column.enumerated() where v <= value + 1e-9 { best = i }
-        return best
-    }
-
-    /// Index of the column value nearest to `value` (0 for an empty column).
-    private static func nearestIndex(_ column: [Double], to value: Double) -> Int {
-        var bestIdx = 0, bestDist = Double.infinity
-        for (i, v) in column.enumerated() {
-            let d = abs(v - value)
-            if d < bestDist { bestDist = d; bestIdx = i }
-        }
-        return bestIdx
-    }
-
-    /// Per-column selected indices best representing `value`: greedy "largest that fits" for every
-    /// column except the last (the additive digits), then nearest for the final residual column —
-    /// so 137 → [100, 30, 7] and 1.5 → [1, ½], while a typed 137.6 rounds its ones digit to 138.
-    /// Values above the composable maximum clamp (1500 g → 999 g).
+    /// Per-column selected indices whose summed value is the **nearest representable** to `value`
+    /// (one pick per column). Exact composites resolve exactly — 137 → [100, 30, 7], 1.5 → [1, ½] —
+    /// while off-grid input snaps to the closest sum: a typed 137.6 → 138 g, and 0.9 servings → a
+    /// whole 1 (nearer than 3/4, which a per-column greedy floor would wrongly clamp to). Values above
+    /// the composable maximum clamp to it (1500 g → 999 g). Ties resolve toward the lower sum.
+    ///
+    /// Brute-forces every column combination; the wheel sets are tiny (grams 10×10×10, servings 21×7)
+    /// so this is trivially cheap and avoids the greedy carry bug at column boundaries.
     func indices(for value: Double) -> [Int] {
-        var remaining = value
-        var out: [Int] = []
-        for (i, col) in columns.enumerated() {
-            if i == columns.count - 1 {
-                out.append(Self.nearestIndex(col, to: remaining))
-            } else {
-                let idx = Self.floorIndex(col, notExceeding: remaining)
-                out.append(idx)
-                remaining -= col[idx]
+        guard !columns.isEmpty else { return [] }
+        var best = [Int](repeating: 0, count: columns.count)
+        var bestDist = Double.infinity
+        func search(_ col: Int, _ picks: [Int], _ sum: Double) {
+            if col == columns.count {
+                let d = abs(sum - value)
+                if d < bestDist { bestDist = d; best = picks }
+                return
+            }
+            for (i, v) in columns[col].enumerated() {
+                search(col + 1, picks + [i], sum + v)
             }
         }
-        return out
+        search(0, [], 0)
+        return best
     }
 
     /// Sum of the picked value in each column (indices clamped into range).

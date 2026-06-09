@@ -276,6 +276,17 @@ final class ServingMathTests: XCTestCase {
         XCTAssertEqual(ws.value(forIndices: ws.indices(for: 0.4)), 1.0 / 3.0, accuracy: 0.0001)
     }
 
+    func test_servingsWheelSet_valueInGapAboveTopFractionRoundsUpToWhole() {
+        let ws = PortionSource.servingsWheelSet
+        // The fraction column tops out at 3/4 (0.75), so values in the gap (0.75, 1.0) must snap to
+        // the *nearest representable* combination — not greedily floor the whole to 0 and clamp the
+        // fraction. 0.9 is closer to 1.0 than to 3/4, so it rounds UP to a whole 1, not down to 3/4.
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 0.9)), 1.0, accuracy: 0.0001)
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 1.9)), 2.0, accuracy: 0.0001)
+        // Just below the midpoint still rounds down to 3/4.
+        XCTAssertEqual(ws.value(forIndices: ws.indices(for: 0.8)), 0.75, accuracy: 0.0001)
+    }
+
     func test_wheelSet_baseUnitUsesGramDigits_namedUsesWholeFraction() {
         let src = makeSource([ServingOption(name: "g", gramEquivalent: 1),
                               ServingOption(name: "Stück", gramEquivalent: 150)])

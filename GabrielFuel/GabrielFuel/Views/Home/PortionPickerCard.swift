@@ -30,6 +30,20 @@ struct PortionPickerCard: View {
     @FocusState private var quantityFocused: Bool
     @Namespace private var unitSelNS
 
+    init(source: PortionSource, selection: Binding<PortionSelection>, autoFocus: Bool = true) {
+        self.source = source
+        self._selection = selection
+        self.autoFocus = autoFocus
+        // Seed the hero text from the bound selection at init so the wheel's drums open already
+        // centred on the real opening amount. Leaving it "" let `quantity` read 0 for the first
+        // frame, which made the drums visibly spin up from 0 on every open.
+        let opening = selection.wrappedValue
+        let seed = opening.quantity > 0
+            ? opening.quantity
+            : (source.option(at: opening.optionIndex).isBaseUnit ? 100 : 1)
+        _quantityText = State(initialValue: PortionPickerCard.formatAmountString(seed))
+    }
+
     private var option: ServingOption { source.option(at: selection.optionIndex) }
     private var quantity: Double { Double(quantityText.replacingOccurrences(of: ",", with: ".")) ?? 0 }
     private var grams: Double { option.gramEquivalent * quantity }
@@ -285,7 +299,7 @@ struct PortionPickerCard: View {
         guard !didInit else { return }
         didInit = true
         selection.optionIndex = min(max(selection.optionIndex, 0), max(source.servingOptions.count - 1, 0))
-        if selection.quantity <= 0 { selection.quantity = 1 }
+        if selection.quantity <= 0 { selection.quantity = option.isBaseUnit ? 100 : 1 }
         quantityText = formatAmount(selection.quantity)
         // Keyboard-on-demand: no auto-focus. The keyboard appears only when the user taps the
         // hero number, so it never buries the wheel/ruler or the sheet's controls on open.
@@ -305,10 +319,11 @@ struct PortionPickerCard: View {
         quantityText = formatAmount(ws.value(forIndices: ws.indices(for: quantity)))
     }
 
-    private func formatAmount(_ v: Double) -> String {
+    private static func formatAmountString(_ v: Double) -> String {
         if v == floor(v) { return String(Int(v)) }
         return String(format: "%g", (v * 1000).rounded() / 1000)  // ≤3 decimals keeps "1/3" tidy as 0.333
     }
+    private func formatAmount(_ v: Double) -> String { Self.formatAmountString(v) }
     private func formatGrams(_ v: Double) -> String { v == floor(v) ? String(Int(v)) : String(format: "%.1f", v) }
 }
 
@@ -378,30 +393,45 @@ private struct WheelPicker: View {
 
     private func column(_ col: Int) -> some View {
         let values = wheelSet.columns[col]
-        return ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(spacing: 0) {
-                ForEach(values.indices, id: \.self) { idx in
-                    Text(Self.label(values[idx]))
-                        .font(.system(size: 23, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(Color.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: itemHeight)
-                        .scrollTransition(.interactive, axis: .vertical) { content, phase in
-                            let p = max(-1, min(1, Double(phase.value)))
-                            return content
-                                .opacity(1 - abs(p) * 0.62)
-                                .scaleEffect(1 - abs(p) * 0.16)
-                                .rotation3DEffect(.degrees(p * -38), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
-                        }
-                        .id(idx)
+        // Eager VStack (not Lazy): the drums are tiny (≤21 rows) and an eager layout lets
+        // `scrollTo` reach any seeded row reliably, including high indices that a lazy stack
+        // wouldn't have materialised yet on first appear.
+        return ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 0) {
+                    ForEach(values.indices, id: \.self) { idx in
+                        Text(Self.label(values[idx]))
+                            .font(.system(size: 23, weight: .semibold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(Color.textPrimary)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: itemHeight)
+                            .scrollTransition(.interactive, axis: .vertical) { content, phase in
+                                let p = max(-1, min(1, Double(phase.value)))
+                                return content
+                                    .opacity(1 - abs(p) * 0.62)
+                                    .scaleEffect(1 - abs(p) * 0.16)
+                                    .rotation3DEffect(.degrees(p * -38), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+                            }
+                            .id(idx)
+                    }
                 }
+                .scrollTargetLayout()
             }
-            .scrollTargetLayout()
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: binding(forColumn: col))
+            .contentMargins(.vertical, verticalInset, for: .scrollContent)
+            .frame(maxWidth: .infinity)
+            .onAppear {
+                // `.scrollPosition(id:)` doesn't reliably apply a non-zero *initial* value on first
+                // appear — the drum rests at the top (index 0) even though `selected` is seeded to the
+                // opening row, leaving the wheel showing "0" while the hero/total read the real amount.
+                // Once the scroll view has laid out, snap the seeded row to centre (no animation, so it
+                // reads as "opened here"). Post-appear changes (typing, unit switch) already re-centre
+                // via `.scrollPosition`, so this only covers the first frame.
+                guard let target = (col < selected.count ? selected[col] : nil) else { return }
+                DispatchQueue.main.async { proxy.scrollTo(target, anchor: .center) }
+            }
         }
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: binding(forColumn: col))
-        .contentMargins(.vertical, verticalInset, for: .scrollContent)
-        .frame(maxWidth: .infinity)
     }
 
     private func binding(forColumn col: Int) -> Binding<Int?> {
