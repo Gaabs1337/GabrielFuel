@@ -3,6 +3,7 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
     @Query private var weightEntries: [WeightEntry]
@@ -11,21 +12,15 @@ struct ContentView: View {
     @State private var selectedTab: Int = 0
 
     private var currentSettings: UserSettings {
-        if let s = settings.first { return s }
-        let s = UserSettings()
-        modelContext.insert(s)
-        return s
+        modelContext.ensuredUserSettings(from: settings)
     }
 
-    /// True only for genuinely fresh installs. If the user already has data
-    /// (LogEntries from Phase 1 testing), set the flag and skip onboarding.
+    /// True only for genuinely fresh installs. Users with existing data (LogEntries
+    /// from Phase 1 testing) skip onboarding — the flag itself is persisted in `.task`
+    /// below, NOT here: mutating the model during body evaluation re-triggered view
+    /// updates and could race the singleton insert.
     private var shouldShowOnboarding: Bool {
-        // If entries exist, this is an upgrade from Phase 1 — auto-mark seen.
-        if !entries.isEmpty && !currentSettings.hasSeenOnboarding {
-            currentSettings.hasSeenOnboarding = true
-            return false
-        }
-        return !currentSettings.hasSeenOnboarding
+        entries.isEmpty && !currentSettings.hasSeenOnboarding
     }
 
     var body: some View {
@@ -53,15 +48,53 @@ struct ContentView: View {
             OnboardingFlow(settings: currentSettings)
         }
         .task {
-            guard settings.first?.healthKitSyncEnabled == true else { return }
-            let hkWeights = await healthKitService.fetchRecentWeights(days: 7)
-            let existingDates = Set(weightEntries.map { Calendar.current.startOfDay(for: $0.date) })
-            for hkEntry in hkWeights {
-                let day = Calendar.current.startOfDay(for: hkEntry.date)
-                if !existingDates.contains(day) {
-                    modelContext.insert(WeightEntry(weight: hkEntry.weight, date: hkEntry.date))
-                }
+            dedupeSettingsIfNeeded()
+            // Upgrade path: existing data means the user already knows the app.
+            if !entries.isEmpty && !currentSettings.hasSeenOnboarding {
+                currentSettings.hasSeenOnboarding = true
+            }
+            await importHealthKitWeights()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Re-import on every foreground pass so weights logged on the watch /
+            // in Health while the app was backgrounded show up without a relaunch.
+            if phase == .active {
+                Task { await importHealthKitWeights() }
             }
         }
+    }
+
+    /// Imports body-mass samples written by OTHER apps into the local store.
+    /// One entry per day: only days without a local entry are imported, and the
+    /// newest HK sample wins when a day has several (morning + evening weigh-in
+    /// previously created duplicate rows for the same day).
+    private func importHealthKitWeights() async {
+        guard settings.first?.healthKitSyncEnabled == true else { return }
+        let hkWeights = await healthKitService.fetchRecentWeights(days: 7)
+        guard !hkWeights.isEmpty else { return }
+        let cal = Calendar.current
+        var coveredDays = Set(weightEntries.map { cal.startOfDay(for: $0.date) })
+        // Newest first so the first sample we see for a day is the latest measurement.
+        for hkEntry in hkWeights.sorted(by: { $0.date > $1.date }) {
+            let day = cal.startOfDay(for: hkEntry.date)
+            guard !coveredDays.contains(day) else { continue }
+            coveredDays.insert(day)
+            modelContext.insert(WeightEntry(weight: hkEntry.weight, date: hkEntry.date))
+        }
+        try? modelContext.save()
+    }
+
+    /// One-time repair: earlier builds could insert more than one UserSettings row
+    /// (every view recreated the "singleton" while the @Query was still empty).
+    /// All readers use `settings.first`, so surplus rows made goal/sync state flip
+    /// nondeterministically. Keep the row that finished onboarding, drop the rest.
+    private func dedupeSettingsIfNeeded() {
+        let all = (try? modelContext.fetch(FetchDescriptor<UserSettings>())) ?? []
+        guard all.count > 1 else { return }
+        let keeper = all.first(where: { $0.hasSeenOnboarding }) ?? all[0]
+        for surplus in all where surplus !== keeper {
+            modelContext.delete(surplus)
+        }
+        try? modelContext.save()
     }
 }

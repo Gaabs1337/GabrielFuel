@@ -100,6 +100,10 @@ extension ModelContext {
     /// silently no-op'd. Audit fix I-1.
     func ensuredUserSettings(from existing: [UserSettings]) -> UserSettings {
         if let s = existing.first { return s }
+        // The @Query array lags within a render pass: two call sites in the same
+        // body evaluation would each insert "the" singleton. The store fetch sees
+        // pending (unsaved) inserts, so the second caller finds the first one's row.
+        if let s = (try? fetch(FetchDescriptor<UserSettings>()))?.first { return s }
         let s = UserSettings()
         self.insert(s)
         return s
