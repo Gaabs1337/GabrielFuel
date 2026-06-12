@@ -176,6 +176,9 @@ struct EditLogEntrySheet: View {
         entry.protein = protein
         entry.carbs = carbs
         entry.fat = fat
+        // Persist before mirroring — see FoodLogger: HK writes fire immediately,
+        // autosave-only persistence left a crash window with HK/store drift.
+        try? modelContext.save()
 
         // Mirror to HealthKit if enabled. Audit fix C-2: writing a negative delta would crash
         // HK's `store.save()` (HKQuantity rejects negative kcal/macros) and `try?` silently
@@ -195,21 +198,19 @@ struct EditLogEntrySheet: View {
                 let newProtein = protein
                 let newCarbs = carbs
                 let newFat = fat
+                let sampleDate = HealthKitService.sampleDate(forDay: entryDate)
+                let rootedSettings = modelContext.ensuredUserSettings(from: settings)
                 Task {
                     // Step 1: delete the old samples for this entry across all dietary types.
                     await healthKitService.deleteLogEntrySamples(externalId: entryId)
-                    // Step 2: write the new totals fresh (always positive).
-                    if newKcal > 0 {
-                        try? await healthKitService.writeCalories(newKcal, date: entryDate, externalId: entryId)
-                    }
-                    if newProtein != nil || newCarbs != nil || newFat != nil {
-                        try? await healthKitService.writeMacros(
-                            protein: newProtein,
-                            carbs: newCarbs,
-                            fat: newFat,
-                            date: entryDate,
-                            externalId: entryId
-                        )
+                    // Step 2: write the new totals fresh (always positive). lastSync only
+                    // bumps on success so Settings can't claim a sync HK rejected.
+                    let ok = await healthKitService.mirrorDietary(
+                        calories: newKcal, protein: newProtein, carbs: newCarbs, fat: newFat,
+                        date: sampleDate, externalId: entryId
+                    )
+                    if ok {
+                        await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                     }
                 }
             }
@@ -225,6 +226,7 @@ struct EditLogEntrySheet: View {
         let entryId = entry.id
         let syncEnabled = self.syncEnabled
         modelContext.delete(entry)
+        try? modelContext.save()
         if syncEnabled {
             Task {
                 await healthKitService.deleteLogEntrySamples(externalId: entryId)

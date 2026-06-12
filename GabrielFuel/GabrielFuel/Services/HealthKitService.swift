@@ -37,9 +37,67 @@ class HealthKitService: ObservableObject {
     }
 
     /// Presents the system HealthKit permission dialog. Must be called on first toggle in Settings.
+    /// Note: this does NOT throw when the user denies — denial only shows up in the
+    /// share-authorization status afterwards, so callers must check `dietaryWriteDenied`.
     func requestAuthorization() async throws {
         guard isAvailable else { return }
         try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+        await MainActor.run { refreshAuthorizationStatus() }
+    }
+
+    /// Re-reads the share status of the dietary-energy type into `authorizationStatus`.
+    /// That type is the proxy for "can this app write to Health" — HealthKit hides
+    /// read-authorization by design, so only write status is surfaced in the UI.
+    @MainActor
+    func refreshAuthorizationStatus() {
+        guard isAvailable else { return }
+        authorizationStatus = store.authorizationStatus(for: HKQuantityType(.dietaryEnergyConsumed))
+    }
+
+    /// True when the user explicitly denied write access for dietary energy.
+    var dietaryWriteDenied: Bool {
+        isAvailable && store.authorizationStatus(for: HKQuantityType(.dietaryEnergyConsumed)) == .sharingDenied
+    }
+
+    /// Timestamp for HK dietary samples. `LogEntry.date` is normalised to midnight,
+    /// which put every meal at 00:00 in Apple Health. Same-day logs use the actual
+    /// log time; backdated logs use noon of that day as a neutral default.
+    static func sampleDate(forDay day: Date, loggedAt: Date = Date()) -> Date {
+        let cal = Calendar.current
+        if cal.isDate(day, inSameDayAs: loggedAt) { return loggedAt }
+        return cal.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+    }
+
+    /// Writes calories + macros for one log entry. Returns true only when every write
+    /// succeeded — callers gate `healthKitLastSync` on this so Settings can't claim a
+    /// sync that never reached Health (denied write permission, transient HK errors).
+    func mirrorDietary(
+        calories: Double, protein: Double?, carbs: Double?, fat: Double?,
+        date: Date, externalId: UUID
+    ) async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            if calories > 0 {
+                try await writeCalories(calories, date: date, externalId: externalId)
+            }
+            if protein != nil || carbs != nil || fat != nil {
+                try await writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: externalId)
+            }
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Weight counterpart of `mirrorDietary` — success-gated so lastSync stays honest.
+    func mirrorWeight(_ kg: Double, date: Date, externalId: UUID) async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            try await writeWeight(kg, date: date, externalId: externalId)
+            return true
+        } catch {
+            return false
+        }
     }
 
     func writeCalories(_ kcal: Double, date: Date, externalId: UUID? = nil) async throws {

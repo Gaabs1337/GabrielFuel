@@ -23,8 +23,6 @@ struct LogRecipeSheet: View {
     private var loggedCarbs: Double? { recipe.carbsPerServing.map { $0 * portion } }
     private var loggedFat: Double? { recipe.fatPerServing.map { $0 * portion } }
 
-    private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
-
     /// Human-readable explanation of the recipe yield, formatted in clean German.
     private var yieldExplanation: String {
         if recipe.servingsYield <= 1.05 {
@@ -131,31 +129,21 @@ struct LogRecipeSheet: View {
     }
 
     private func log() {
-        let entry = LogEntry(
+        recipe.lastUsedAt = Date()
+        FoodLogger.log(
             foodName: recipe.name,
             servings: portion,
+            servingLabel: nil,
             calories: loggedKcal,
             protein: loggedProtein,
             carbs: loggedCarbs,
             fat: loggedFat,
             mealType: mealType,
-            date: date
+            date: date,
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: modelContext.ensuredUserSettings(from: settings)
         )
-        modelContext.insert(entry)
-        recipe.lastUsedAt = Date()
-
-        if syncEnabled {
-            let kcal = loggedKcal
-            let p = loggedProtein
-            let c = loggedCarbs
-            let f = loggedFat
-            let entryDate = date
-            let entryId = entry.id
-            Task {
-                try? await healthKitService.writeCalories(kcal, date: entryDate, externalId: entryId)
-                try? await healthKitService.writeMacros(protein: p, carbs: c, fat: f, date: entryDate, externalId: entryId)
-            }
-        }
 
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         dismiss()

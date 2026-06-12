@@ -320,10 +320,13 @@ struct WeightTrackingCard: View {
             entryId = new.id
             entryDate = new.date
         }
+        try? modelContext.save()
         if settings.healthKitSyncEnabled {
             Task {
-                try? await healthKitService.writeWeight(value, date: entryDate, externalId: entryId)
-                await MainActor.run { settings.healthKitLastSync = Date() }
+                let ok = await healthKitService.mirrorWeight(value, date: entryDate, externalId: entryId)
+                if ok {
+                    await MainActor.run { settings.healthKitLastSync = Date() }
+                }
             }
         }
         localWeight = nil

@@ -444,6 +444,9 @@ struct HomeView: View {
         let entryId = entry.id
         let syncEnabled = currentSettings.healthKitSyncEnabled
         modelContext.delete(entry)
+        // Persist immediately: the HK sample delete below fires right away, and an
+        // app kill before autosave would resurrect the entry while HK lost its samples.
+        try? modelContext.save()
         if syncEnabled {
             Task {
                 await healthKitService.deleteLogEntrySamples(externalId: entryId)

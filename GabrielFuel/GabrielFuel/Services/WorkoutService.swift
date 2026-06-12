@@ -181,8 +181,12 @@ class WorkoutService: ObservableObject {
             predicates: [.quantitySample(type: HKQuantityType(.activeEnergyBurned), predicate: associated)],
             sortDescriptors: []
         )
-        if let energySamples = try? await energyDescriptor.result(for: store), !energySamples.isEmpty {
-            try? await store.delete(energySamples)
+        // Energy cleanup must succeed BEFORE the workout goes away. The old `try?`
+        // swallowed failures here and deleted the workout anyway, leaving orphaned
+        // energy samples that invisibly skewed TDEE (no workout left to expose them).
+        let energySamples = try await energyDescriptor.result(for: store)
+        if !energySamples.isEmpty {
+            try await store.delete(energySamples)
         }
         try await store.delete(workout)
     }

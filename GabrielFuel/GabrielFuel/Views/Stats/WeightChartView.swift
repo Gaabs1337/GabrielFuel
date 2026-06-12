@@ -324,8 +324,9 @@ struct WeightChartView: View {
         hkSyncTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 500_000_000) // 0.5s
             guard !Task.isCancelled else { return }
-            try? await healthKitService.writeWeight(newWeight, date: entryDate, externalId: entryId)
-            rootedSettings.healthKitLastSync = Date()
+            try? modelContext.save()
+            let ok = await healthKitService.mirrorWeight(newWeight, date: entryDate, externalId: entryId)
+            if ok { rootedSettings.healthKitLastSync = Date() }
         }
     }
 }

@@ -110,20 +110,22 @@ enum FoodLogger {
         )
         foodItem?.updatedAt = Date()
         context.insert(entry)
+        // Persist before mirroring: the HK write below fires immediately, while
+        // autosave-only persistence left a window where Health had samples for an
+        // entry that never reached disk (crash / background kill).
+        try? context.save()
 
         if settings?.healthKitSyncEnabled == true {
             let id = entry.id
-            let entryDate = entry.date
+            let sampleDate = HealthKitService.sampleDate(forDay: entry.date, loggedAt: entry.createdAt)
             Task {
-                if calories > 0 {
-                    try? await healthKit.writeCalories(calories, date: entryDate, externalId: id)
+                let ok = await healthKit.mirrorDietary(
+                    calories: calories, protein: protein, carbs: carbs, fat: fat,
+                    date: sampleDate, externalId: id
+                )
+                if ok {
+                    await MainActor.run { settings?.healthKitLastSync = Date() }
                 }
-                if protein != nil || carbs != nil || fat != nil {
-                    try? await healthKit.writeMacros(
-                        protein: protein, carbs: carbs, fat: fat, date: entryDate, externalId: id
-                    )
-                }
-                await MainActor.run { settings?.healthKitLastSync = Date() }
             }
         }
         return entry

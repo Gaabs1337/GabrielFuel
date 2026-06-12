@@ -17,10 +17,7 @@ struct SettingsView: View {
     @State private var showGoalSheet = false
 
     private var currentSettings: UserSettings {
-        if let s = settings.first { return s }
-        let s = UserSettings()
-        modelContext.insert(s)
-        return s
+        modelContext.ensuredUserSettings(from: settings)
     }
 
     var body: some View {
@@ -107,8 +104,12 @@ struct SettingsView: View {
                                         Task {
                                             do {
                                                 try await healthKitService.requestAuthorization()
+                                                // requestAuthorization succeeds even when the user
+                                                // denies — only the share status reveals the denial.
                                                 await MainActor.run {
-                                                    syncStatus = "Verbunden"
+                                                    syncStatus = healthKitService.dietaryWriteDenied
+                                                        ? "" // persistent warning row below takes over
+                                                        : "Verbunden"
                                                 }
                                             } catch {
                                                 await MainActor.run {
@@ -121,6 +122,14 @@ struct SettingsView: View {
                                 }
                             ))
                             .font(.appHeadline)
+                        }
+                        if currentSettings.healthKitSyncEnabled && healthKitService.authorizationStatus == .sharingDenied {
+                            Label(
+                                "Health blockiert Schreibzugriffe – Einträge werden nicht synchronisiert. Aktiviere GabrielFuel in der Health-App unter Profil → Apps.",
+                                systemImage: "exclamationmark.triangle.fill"
+                            )
+                            .font(.appCaption)
+                            .foregroundStyle(Color.warningRed)
                         }
                         if !syncStatus.isEmpty {
                             Text(syncStatus).font(.appCaption).foregroundStyle(Color.textSecondary)
@@ -197,6 +206,7 @@ struct SettingsView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
+            .onAppear { healthKitService.refreshAuthorizationStatus() }
             .sheet(isPresented: $showGoalSheet) {
                 CalorieGoalDetailSheet(settings: currentSettings)
             }

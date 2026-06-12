@@ -132,13 +132,16 @@ struct AddWeightSheet: View {
             entryDate = result.entry.date
         }
 
+        try? modelContext.save()
         if syncEnabled {
             // Audit fix I-1: capture rooted settings before the Task so the
             // post-write mutation can't silently no-op on first-session installs.
             let rootedSettings = modelContext.ensuredUserSettings(from: settings)
             Task {
-                try? await healthKitService.writeWeight(v, date: entryDate, externalId: entryId)
-                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
+                let ok = await healthKitService.mirrorWeight(v, date: entryDate, externalId: entryId)
+                if ok {
+                    await MainActor.run { rootedSettings.healthKitLastSync = Date() }
+                }
             }
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()

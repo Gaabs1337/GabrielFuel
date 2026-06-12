@@ -22,6 +22,11 @@ struct AddFoodSheet: View {
     @State private var selectedFoodItem: FoodItem?
     @State private var showPortionPicker = false
     @State private var showScanNotFound = false
+    /// Non-"not found" lookup failures (rate-limit, OFF down, offline). Shown in a
+    /// separate sheet so users aren't told a product "doesn't exist" when OFF is
+    /// merely unreachable — that prompted needless manual duplicates.
+    @State private var scanErrorMessage: String?
+    @State private var lookupTask: Task<Void, Never>?
     /// Stage 10A: search-row swipe actions surface the food-management flows
     /// that used to live in the deleted Lebensmittel tab.
     @State private var editingItem: FoodItem?
@@ -63,6 +68,41 @@ struct AddFoodSheet: View {
         dismiss()
     }
 
+    /// Resolves a scanned barcode against OFF. Distinguishes "doesn't exist"
+    /// (offer manual entry) from transient failures (rate-limit, server down,
+    /// offline) and keeps the lookup cancellable from the scanner overlay.
+    private func handleBarcodeScan(_ barcode: String) {
+        guard networkMonitor.isConnected else {
+            scanErrorMessage = "Du bist offline. Barcode-Suche braucht eine Internetverbindung."
+            return
+        }
+        lookupTask?.cancel()
+        lookupTask = Task {
+            do {
+                let product = try await viewModel.lookupBarcode(barcode)
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    selectedProduct = product
+                    showPortionPicker = true
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    switch error {
+                    case OFFError.notFound, OFFError.incompleteData:
+                        showScanNotFound = true
+                    case OFFError.rateLimited:
+                        scanErrorMessage = "Zu viele Anfragen an OpenFoodFacts. Warte einen Moment und scanne erneut."
+                    default:
+                        scanErrorMessage = "OpenFoodFacts ist gerade nicht erreichbar. Versuch es später noch einmal."
+                    }
+                }
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -98,23 +138,15 @@ struct AddFoodSheet: View {
                     )
                 case .barcode:
                     BarcodeScannerView(
-                        onScan: { barcode in
-                            Task {
-                                do {
-                                    let product = try await viewModel.lookupBarcode(barcode)
-                                    await MainActor.run {
-                                        selectedProduct = product
-                                        showPortionPicker = true
-                                    }
-                                } catch {
-                                    await MainActor.run { showScanNotFound = true }
-                                }
-                            }
-                        },
+                        onScan: { barcode in handleBarcodeScan(barcode) },
                         isActive: Binding(
-                            get: { activeTab == .barcode && !showPortionPicker && !showScanNotFound && !showNewFoodItem },
+                            get: { activeTab == .barcode && !showPortionPicker && !showScanNotFound && !showNewFoodItem && scanErrorMessage == nil },
                             set: { _ in }
-                        )
+                        ),
+                        onCancelLookup: {
+                            lookupTask?.cancel()
+                            lookupTask = nil
+                        }
                     )
                     .sheet(isPresented: $showScanNotFound) {
                         ConfirmSheet(
@@ -127,6 +159,16 @@ struct AddFoodSheet: View {
                                 },
                                 .init(label: "Abbrechen", role: .neutral) {}
                             ]
+                        )
+                    }
+                    .sheet(isPresented: Binding(
+                        get: { scanErrorMessage != nil },
+                        set: { if !$0 { scanErrorMessage = nil } }
+                    )) {
+                        ConfirmSheet(
+                            title: "Suche fehlgeschlagen",
+                            message: scanErrorMessage ?? "",
+                            actions: [.init(label: "OK", role: .neutral) {}]
                         )
                     }
                 case .quickAdd:
@@ -371,7 +413,6 @@ struct QuickAddView: View {
     @State private var caloriesText: String = ""
     @State private var name: String = "Quick-Add"
 
-    private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     var body: some View {
         Form {
@@ -388,24 +429,20 @@ struct QuickAddView: View {
             }
             Button("Hinzufügen") {
                 guard let kcal = Double(caloriesText), kcal > 0 else { return }
-                let entry = LogEntry(
+                FoodLogger.log(
                     foodName: name,
+                    servings: 1,
+                    servingLabel: nil,
                     calories: kcal,
+                    protein: nil,
+                    carbs: nil,
+                    fat: nil,
                     mealType: mealType,
-                    date: date
+                    date: date,
+                    context: modelContext,
+                    healthKit: healthKitService,
+                    settings: modelContext.ensuredUserSettings(from: settings)
                 )
-                modelContext.insert(entry)
-                if syncEnabled {
-                    let entryId = entry.id
-                    // Audit fix I-1: capture a guaranteed-rooted settings instance
-                    // BEFORE the Task so the post-write mutation can't silently no-op
-                    // on a first-session install with no UserSettings row yet.
-                    let rootedSettings = modelContext.ensuredUserSettings(from: settings)
-                    Task {
-                        try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
-                        await MainActor.run { rootedSettings.healthKitLastSync = Date() }
-                    }
-                }
                 let gen = UIImpactFeedbackGenerator(style: .medium)
                 gen.impactOccurred()
                 onDone()
@@ -450,7 +487,6 @@ struct PortionPickerView: View {
         source.totals(grams: resolvedGrams)
     }
     private var isValid: Bool { selection.quantity > 0 }
-    private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     var body: some View {
         NavigationStack {
@@ -483,7 +519,7 @@ struct PortionPickerView: View {
                         guard isValid else { return }
                         let opt = source.option(at: selection.optionIndex)
                         let t = totals
-                        let entry = LogEntry(
+                        FoodLogger.log(
                             foodItem: foodItem,
                             foodName: foodItem.name,
                             servings: selection.quantity,
@@ -493,24 +529,11 @@ struct PortionPickerView: View {
                             carbs: t.carbs,
                             fat: t.fat,
                             mealType: mealType,
-                            date: date
+                            date: date,
+                            context: modelContext,
+                            healthKit: healthKitService,
+                            settings: modelContext.ensuredUserSettings(from: settings)
                         )
-                        foodItem.updatedAt = Date()
-                        modelContext.insert(entry)
-                        if syncEnabled {
-                            let entryId = entry.id
-                            // Audit fix I-1: rooted settings (see QuickAddView for rationale).
-                            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
-                            let kcal = t.kcal
-                            let protein = t.protein
-                            let carbs = t.carbs
-                            let fat = t.fat
-                            Task {
-                                try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
-                                try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
-                                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
-                            }
-                        }
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismiss()
                         onDone()
@@ -558,7 +581,6 @@ struct OFFPortionPickerView: View {
         source.totals(grams: resolvedGrams)
     }
     private var isValid: Bool { selection.quantity > 0 }
-    private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
 
     var body: some View {
         NavigationStack {
@@ -596,7 +618,7 @@ struct OFFPortionPickerView: View {
                         let opt = source.option(at: selection.optionIndex)
                         let t = totals
                         let item = viewModel.createFoodItem(from: product, context: modelContext)
-                        let entry = LogEntry(
+                        FoodLogger.log(
                             foodItem: item,
                             foodName: product.name,
                             servings: selection.quantity,
@@ -606,23 +628,11 @@ struct OFFPortionPickerView: View {
                             carbs: t.carbs,
                             fat: t.fat,
                             mealType: mealType,
-                            date: date
+                            date: date,
+                            context: modelContext,
+                            healthKit: healthKitService,
+                            settings: modelContext.ensuredUserSettings(from: settings)
                         )
-                        modelContext.insert(entry)
-                        if syncEnabled {
-                            let entryId = entry.id
-                            // Audit fix I-1: rooted settings (see QuickAddView for rationale).
-                            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
-                            let kcal = t.kcal
-                            let protein = t.protein
-                            let carbs = t.carbs
-                            let fat = t.fat
-                            Task {
-                                try? await healthKitService.writeCalories(kcal, date: date, externalId: entryId)
-                                try? await healthKitService.writeMacros(protein: protein, carbs: carbs, fat: fat, date: date, externalId: entryId)
-                                await MainActor.run { rootedSettings.healthKitLastSync = Date() }
-                            }
-                        }
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismiss()
                         onDone()
