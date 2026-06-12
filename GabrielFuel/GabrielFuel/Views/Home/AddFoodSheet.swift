@@ -27,6 +27,14 @@ struct AddFoodSheet: View {
     /// merely unreachable — that prompted needless manual duplicates.
     @State private var scanErrorMessage: String?
     @State private var lookupTask: Task<Void, Never>?
+    /// Multi-scan flow: after logging a scanned product the sheet stays on the
+    /// scanner (ready for the next package) and this toast confirms what landed.
+    @State private var scanSuccess: ScanSuccess?
+
+    struct ScanSuccess: Equatable {
+        let name: String
+        let kcal: Int
+    }
     /// Stage 10A: search-row swipe actions surface the food-management flows
     /// that used to live in the deleted Lebensmittel tab.
     @State private var editingItem: FoodItem?
@@ -175,6 +183,14 @@ struct AddFoodSheet: View {
                             actions: [.init(label: "OK", role: .neutral) {}]
                         )
                     }
+                    .overlay(alignment: .top) {
+                        if let success = scanSuccess {
+                            ScanSuccessToast(name: success.name, kcal: success.kcal)
+                                .padding(.top, 24)
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                    }
+                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: scanSuccess)
                 case .quickAdd:
                     QuickAddView(mealType: mealType, date: date) {
                         dismiss()
@@ -209,8 +225,20 @@ struct AddFoodSheet: View {
                         mealType: mealType,
                         date: date,
                         viewModel: viewModel
-                    ) {
-                        dismiss()
+                    ) { loggedKcal in
+                        if activeTab == .barcode {
+                            // Multi-scan: stay on the scanner, confirm via toast, and
+                            // arm the session for the next package.
+                            selectedProduct = nil
+                            scanSuccess = ScanSuccess(name: product.name, kcal: Int(loggedKcal.rounded()))
+                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            Task {
+                                try? await Task.sleep(for: .seconds(1.8))
+                                scanSuccess = nil
+                            }
+                        } else {
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -318,7 +346,11 @@ struct SearchFoodView: View {
                     if isConnected {
                         Section("OpenFoodFacts") {
                             if viewModel.isSearchingOFF {
-                                ProgressView().frame(maxWidth: .infinity)
+                                // Skeleton rows instead of a bare spinner: the list keeps
+                                // its shape, so results don't jump in from an empty section.
+                                ForEach(0..<3, id: \.self) { _ in
+                                    OFFSkeletonRow()
+                                }
                             } else if let err = viewModel.offError {
                                 Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
                             } else {
@@ -386,6 +418,27 @@ struct FoodItemRow: View {
                 .accessibilityLabel("\(item.name) sofort loggen")
             }
         }
+    }
+}
+
+/// Pulsing placeholder row shown while an OFF search is in flight.
+struct OFFSkeletonRow: View {
+    @State private var pulsing = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.themeBorder)
+                .frame(width: 170, height: 12)
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.themeBorder.opacity(0.6))
+                .frame(width: 90, height: 9)
+        }
+        .padding(.vertical, 4)
+        .opacity(pulsing ? 0.45 : 1.0)
+        .animation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true), value: pulsing)
+        .onAppear { pulsing = true }
+        .accessibilityHidden(true)
     }
 }
 
@@ -567,14 +620,16 @@ struct OFFPortionPickerView: View {
     let mealType: MealType
     let date: Date
     let viewModel: FoodDatabaseViewModel
-    let onDone: () -> Void
+    /// Called after a successful log with the logged kcal (drives the scanner's
+    /// multi-scan success toast). Cancelling never invokes this.
+    let onDone: (Double) -> Void
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
     @State private var selection: PortionSelection
 
-    init(product: OFFProduct, mealType: MealType, date: Date, viewModel: FoodDatabaseViewModel, onDone: @escaping () -> Void) {
+    init(product: OFFProduct, mealType: MealType, date: Date, viewModel: FoodDatabaseViewModel, onDone: @escaping (Double) -> Void) {
         self.product = product
         self.mealType = mealType
         self.date = date
@@ -661,11 +716,40 @@ struct OFFPortionPickerView: View {
                         )
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismiss()
-                        onDone()
+                        onDone(t.kcal)
                     }
                     .disabled(!isValid)
                 }
             }
         }
+    }
+}
+
+/// Brief confirmation banner after a scanned product was logged — keeps the
+/// multi-scan loop tight: scan → portion → toast → next scan.
+struct ScanSuccessToast: View {
+    let name: String
+    let kcal: Int
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 22))
+                .foregroundStyle(Color.seaGlass)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name)
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
+                    .lineLimit(1)
+                Text("\(kcal) kcal geloggt")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
+        .clipShape(Capsule())
+        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
     }
 }

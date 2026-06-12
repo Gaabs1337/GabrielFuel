@@ -32,12 +32,23 @@ enum OFFError: Error {
 
 /// Client for the OpenFoodFacts public API (no key required).
 /// Marked `actor` to serialise the rate-limit throttle across concurrent callers.
-/// Max request rate: 10 per minute → enforced via a 6-second minimum interval.
+/// Max request rate: 10 per minute → enforced via a minimum request interval.
 actor OpenFoodFactsService {
+    /// Process-wide instance. The throttle only limits what shares an instance —
+    /// per-ViewModel instances each had their own budget, so the app could
+    /// silently exceed OFF's rate limit while individual searches felt slow.
+    static let shared = OpenFoodFactsService()
+
     private let baseURL = "https://world.openfoodfacts.org"
     private let userAgent = "GabrielFuel iOS App"
-    private var lastRequestTime: Date = .distantPast
-    private let minRequestInterval: TimeInterval = 6.0
+    /// 3s keeps us safely under 10 req/min for interactive typing bursts while
+    /// halving the worst-case wait the old 6s interval imposed on every keystroke.
+    private let minRequestInterval: TimeInterval = 3.0
+    /// Next slot a request may fire at. Reserved BEFORE any await: the previous
+    /// `lastRequestTime` bookkeeping updated after sleeping, so two callers
+    /// suspended in the same throttle window both woke and fired simultaneously
+    /// (actor reentrancy).
+    private var nextAllowedRequest: Date = .distantPast
     /// Dedicated session with short timeouts. `URLSession.shared` defaults to 60s
     /// per request — a dead connection froze the scanner's "Suche Produkt…" overlay
     /// for a full minute before failing.
@@ -61,11 +72,13 @@ actor OpenFoodFactsService {
     }
 
     private func throttle() async throws {
-        let elapsed = Date().timeIntervalSince(lastRequestTime)
-        if elapsed < minRequestInterval {
-            try await Task.sleep(nanoseconds: UInt64((minRequestInterval - elapsed) * 1_000_000_000))
+        let now = Date()
+        let slot = max(now, nextAllowedRequest)
+        nextAllowedRequest = slot.addingTimeInterval(minRequestInterval)
+        let delay = slot.timeIntervalSince(now)
+        if delay > 0 {
+            try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
         }
-        lastRequestTime = Date()
     }
 
     /// Full-text search filtered to DACH products via `countries_tags=de`.

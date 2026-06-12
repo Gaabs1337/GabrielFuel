@@ -11,7 +11,7 @@ class FoodDatabaseViewModel {
     var isSearchingOFF: Bool = false
     var offError: String?
     private var searchTask: Task<Void, Never>?
-    private let offService = OpenFoodFactsService()
+    private let offService = OpenFoodFactsService.shared
 
     /// Case-insensitive contains-search on the local database, with favorites sorted first.
     func search(localItems: [FoodItem], isConnected: Bool) -> [FoodItem] {
@@ -43,13 +43,18 @@ class FoodDatabaseViewModel {
             offResults = []
             return
         }
+        // Pin the query NOW: the network await reads state later, and a slow
+        // response for an old query must never overwrite results of a newer one.
+        let query = searchText
         searchTask = Task {
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run { isSearchingOFF = true; offError = nil }
             do {
-                let results = try await offService.search(query: searchText)
+                let results = try await offService.search(query: query)
+                guard !Task.isCancelled else { return }
                 await MainActor.run {
+                    guard self.searchText == query else { return } // stale response
                     self.offResults = results
                     self.isSearchingOFF = false
                 }
@@ -58,8 +63,15 @@ class FoodDatabaseViewModel {
                 // superseding task will drive the UI. Don't flash the
                 // "nicht erreichbar" banner for it.
                 if Task.isCancelled { return }
+                let message: String
+                if case OFFError.rateLimited = error {
+                    message = "Zu viele Anfragen – gleich nochmal versuchen"
+                } else {
+                    message = "OpenFoodFacts nicht erreichbar"
+                }
                 await MainActor.run {
-                    self.offError = "OpenFoodFacts nicht erreichbar"
+                    guard self.searchText == query else { return }
+                    self.offError = message
                     self.isSearchingOFF = false
                 }
             }
