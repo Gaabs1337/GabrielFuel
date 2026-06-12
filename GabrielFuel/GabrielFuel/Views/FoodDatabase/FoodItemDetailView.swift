@@ -75,6 +75,11 @@ struct FoodItemDetailView: View {
                         .listRowBackground(Color.clear)
                     }
                 }
+                Section("Weitere Nährwerte pro 100 \(item.baseUnit) (optional)") {
+                    OptionalDoubleField(label: "Zucker (g)", value: $item.sugarPer100)
+                    OptionalDoubleField(label: "Ballaststoffe (g)", value: $item.fiberPer100)
+                    OptionalDoubleField(label: "Salz (g)", value: $item.saltPer100)
+                }
                 ServingOptionEditor(
                     baseUnit: item.baseUnit,
                     servingOptions: $namedServings,

@@ -24,6 +24,12 @@ class FoodItem {
     var proteinPer100: Double?
     var carbsPer100: Double?
     var fatPer100: Double?
+    // Secondary nutrients per 100 (optional additions — lightweight-migration safe,
+    // see the schema convention in GabrielFuelApp.swift: new properties must be
+    // optional or defaulted).
+    var sugarPer100: Double?
+    var fiberPer100: Double?
+    var saltPer100: Double?
     /// "g" or "ml" — physical unit of the per-100 base and all gramEquivalents.
     var baseUnit: String
 
@@ -52,6 +58,9 @@ class FoodItem {
         proteinPer100: Double? = nil,
         carbsPer100: Double? = nil,
         fatPer100: Double? = nil,
+        sugarPer100: Double? = nil,
+        fiberPer100: Double? = nil,
+        saltPer100: Double? = nil,
         servingOptions: [ServingOption]? = nil,
         defaultServingIndex: Int = 0,
         isFavorite: Bool = false,
@@ -67,6 +76,9 @@ class FoodItem {
         self.proteinPer100 = proteinPer100
         self.carbsPer100 = carbsPer100
         self.fatPer100 = fatPer100
+        self.sugarPer100 = sugarPer100
+        self.fiberPer100 = fiberPer100
+        self.saltPer100 = saltPer100
         // Guarantee the base unit is always present as the first option.
         let base = ServingOption(name: baseUnit, gramEquivalent: 1)
         var opts = servingOptions ?? []
@@ -109,6 +121,15 @@ class FoodItem {
             protein: proteinPer100.map { $0 / 100 * grams },
             carbs:   carbsPer100.map   { $0 / 100 * grams },
             fat:     fatPer100.map     { $0 / 100 * grams }
+        )
+    }
+
+    /// Secondary-nutrient totals for an absolute gram/ml amount.
+    func micros(grams: Double) -> (sugar: Double?, fiber: Double?, salt: Double?) {
+        (
+            sugar: sugarPer100.map { $0 / 100 * grams },
+            fiber: fiberPer100.map { $0 / 100 * grams },
+            salt:  saltPer100.map  { $0 / 100 * grams }
         )
     }
 }

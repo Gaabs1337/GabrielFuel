@@ -92,6 +92,10 @@ class FoodDatabaseViewModel {
     /// Stores the OFF per-100 base directly (lossless) + a parsed named serving option.
     func createFoodItem(from product: OFFProduct, context: ModelContext) -> FoodItem {
         if let existing = existingItem(matching: product, in: context) {
+            // Backfill secondary nutrients added after the item was first imported.
+            existing.sugarPer100 = existing.sugarPer100 ?? product.sugarPer100g
+            existing.fiberPer100 = existing.fiberPer100 ?? product.fiberPer100g
+            existing.saltPer100 = existing.saltPer100 ?? product.saltPer100g
             existing.updatedAt = Date()
             return existing
         }
@@ -109,6 +113,9 @@ class FoodDatabaseViewModel {
             proteinPer100: product.proteinPer100g,
             carbsPer100: product.carbsPer100g,
             fatPer100: product.fatPer100g,
+            sugarPer100: product.sugarPer100g,
+            fiberPer100: product.fiberPer100g,
+            saltPer100: product.saltPer100g,
             servingOptions: options,
             defaultServingIndex: defaultIndex,
             barcode: product.barcode,

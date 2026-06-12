@@ -34,6 +34,18 @@ enum NutritionCalculator {
         entries.compactMap(\.fat).reduce(0, +)
     }
 
+    static func totalSugar(from entries: [LogEntry]) -> Double {
+        entries.compactMap(\.sugar).reduce(0, +)
+    }
+
+    static func totalFiber(from entries: [LogEntry]) -> Double {
+        entries.compactMap(\.fiber).reduce(0, +)
+    }
+
+    static func totalSalt(from entries: [LogEntry]) -> Double {
+        entries.compactMap(\.salt).reduce(0, +)
+    }
+
     /// Converts kcal to kilojoules (1 kcal = 4.184 kJ).
     static func toKilojoules(_ kcal: Double) -> Double {
         kcal * 4.184
@@ -51,5 +63,22 @@ enum NutritionCalculator {
     static func macroPercentage(macro: Double, totalCalories: Double) -> Double {
         guard totalCalories > 0 else { return 0 }
         return (macro / totalCalories) * 100
+    }
+}
+
+/// Compact secondary-nutrient line ("Zucker 12g · Ballaststoffe 3g · Salz 0,5g").
+/// Returns nil when no value is present so callers can hide the row entirely.
+enum MicroSummaryLine {
+    static func text(sugar: Double?, fiber: Double?, salt: Double?) -> String? {
+        var parts: [String] = []
+        if let s = sugar { parts.append("Zucker \(format(s))") }
+        if let f = fiber { parts.append("Ballaststoffe \(format(f))") }
+        if let sa = salt { parts.append("Salz \(format(sa))") }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    static func format(_ v: Double) -> String {
+        if v == v.rounded() { return "\(Int(v))g" }
+        return String(format: "%.1fg", v).replacingOccurrences(of: ".", with: ",")
     }
 }

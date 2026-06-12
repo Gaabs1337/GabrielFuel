@@ -49,6 +49,7 @@ struct AddFoodSheet: View {
         let opt = source.option(at: item.defaultServingIndex)
         let qty: Double = opt.gramEquivalent == 1 ? 100 : 1
         let t = source.totals(grams: opt.gramEquivalent * qty)
+        let m = source.micros(grams: opt.gramEquivalent * qty)
         FoodLogger.log(
             foodItem: item,
             foodName: item.name,
@@ -58,6 +59,9 @@ struct AddFoodSheet: View {
             protein: t.protein,
             carbs: t.carbs,
             fat: t.fat,
+            sugar: m.sugar,
+            fiber: m.fiber,
+            salt: m.salt,
             mealType: mealType,
             date: date,
             context: modelContext,
@@ -497,6 +501,13 @@ struct PortionPickerView: View {
                         Text("100 \(source.baseUnit) = \(Int(source.caloriesPer100)) kcal")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
+                        if let microLine = MicroSummaryLine.text(
+                            sugar: foodItem.sugarPer100, fiber: foodItem.fiberPer100, salt: foodItem.saltPer100
+                        ) {
+                            Text(microLine)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
@@ -519,6 +530,7 @@ struct PortionPickerView: View {
                         guard isValid else { return }
                         let opt = source.option(at: selection.optionIndex)
                         let t = totals
+                        let m = source.micros(grams: resolvedGrams)
                         FoodLogger.log(
                             foodItem: foodItem,
                             foodName: foodItem.name,
@@ -528,6 +540,9 @@ struct PortionPickerView: View {
                             protein: t.protein,
                             carbs: t.carbs,
                             fat: t.fat,
+                            sugar: m.sugar,
+                            fiber: m.fiber,
+                            salt: m.salt,
                             mealType: mealType,
                             date: date,
                             context: modelContext,
@@ -595,6 +610,13 @@ struct OFFPortionPickerView: View {
                             Label("Nährwerte unvollständig", systemImage: "exclamationmark.triangle.fill")
                                 .foregroundStyle(Color.warningRed).font(.appCaption)
                         }
+                        if let microLine = MicroSummaryLine.text(
+                            sugar: product.sugarPer100g, fiber: product.fiberPer100g, salt: product.saltPer100g
+                        ) {
+                            Text(microLine)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
@@ -617,6 +639,7 @@ struct OFFPortionPickerView: View {
                         guard isValid else { return }
                         let opt = source.option(at: selection.optionIndex)
                         let t = totals
+                        let m = source.micros(grams: resolvedGrams)
                         let item = viewModel.createFoodItem(from: product, context: modelContext)
                         FoodLogger.log(
                             foodItem: item,
@@ -627,6 +650,9 @@ struct OFFPortionPickerView: View {
                             protein: t.protein,
                             carbs: t.carbs,
                             fat: t.fat,
+                            sugar: m.sugar,
+                            fiber: m.fiber,
+                            salt: m.salt,
                             mealType: mealType,
                             date: date,
                             context: modelContext,

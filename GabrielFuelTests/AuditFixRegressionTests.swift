@@ -54,6 +54,56 @@ final class OpenFoodFactsParsingTests: XCTestCase {
     func test_parseProduct_nilWithoutName() {
         XCTAssertNil(OpenFoodFactsService.parseProduct(product(nutriments: ["energy-kcal_100g": 100.0], name: nil)))
     }
+
+    func test_parseProduct_readsSecondaryNutrients() {
+        let parsed = OpenFoodFactsService.parseProduct(product(nutriments: [
+            "energy-kcal_100g": 100.0,
+            "sugars_100g": 12.5,
+            "fiber_100g": 3.0,
+            "salt_100g": 0.5,
+        ]))
+        XCTAssertEqual(parsed?.sugarPer100g ?? 0, 12.5, accuracy: 0.01)
+        XCTAssertEqual(parsed?.fiberPer100g ?? 0, 3.0, accuracy: 0.01)
+        XCTAssertEqual(parsed?.saltPer100g ?? 0, 0.5, accuracy: 0.01)
+    }
+
+    func test_parseProduct_secondaryNutrientsNilWhenMissing() {
+        let parsed = OpenFoodFactsService.parseProduct(product(nutriments: ["energy-kcal_100g": 100.0]))
+        XCTAssertNil(parsed?.sugarPer100g)
+        XCTAssertNil(parsed?.fiberPer100g)
+        XCTAssertNil(parsed?.saltPer100g)
+    }
+}
+
+final class SecondaryNutrientMathTests: XCTestCase {
+
+    func test_foodItem_micros_scaleWithGrams() {
+        let item = FoodItem(
+            name: "Test", caloriesPer100: 100,
+            sugarPer100: 10, fiberPer100: 4, saltPer100: 1
+        )
+        let m = item.micros(grams: 50)
+        XCTAssertEqual(m.sugar ?? 0, 5, accuracy: 0.001)
+        XCTAssertEqual(m.fiber ?? 0, 2, accuracy: 0.001)
+        XCTAssertEqual(m.salt ?? 0, 0.5, accuracy: 0.001)
+    }
+
+    func test_foodItem_micros_nilWhenUnset() {
+        let item = FoodItem(name: "Test", caloriesPer100: 100)
+        let m = item.micros(grams: 100)
+        XCTAssertNil(m.sugar)
+        XCTAssertNil(m.fiber)
+        XCTAssertNil(m.salt)
+    }
+
+    func test_microSummaryLine_hiddenWithoutValues() {
+        XCTAssertNil(MicroSummaryLine.text(sugar: nil, fiber: nil, salt: nil))
+    }
+
+    func test_microSummaryLine_formatsGermanDecimals() {
+        let line = MicroSummaryLine.text(sugar: 12.5, fiber: nil, salt: 1.0)
+        XCTAssertEqual(line, "Zucker 12,5g · Salz 1g")
+    }
 }
 
 final class HealthKitSampleDateTests: XCTestCase {

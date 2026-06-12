@@ -8,6 +8,11 @@ struct PortionSource: Equatable {
     let proteinPer100: Double?
     let carbsPer100: Double?
     let fatPer100: Double?
+    /// Secondary nutrients per 100 — defaulted so the memberwise init keeps
+    /// working for call sites (and tests) that only care about the macro base.
+    var sugarPer100: Double? = nil
+    var fiberPer100: Double? = nil
+    var saltPer100: Double? = nil
     let baseUnit: String
     let servingOptions: [ServingOption]
     let defaultServingIndex: Int
@@ -19,6 +24,15 @@ struct PortionSource: Equatable {
             protein: proteinPer100.map { $0 / 100 * grams },
             carbs:   carbsPer100.map   { $0 / 100 * grams },
             fat:     fatPer100.map     { $0 / 100 * grams }
+        )
+    }
+
+    /// Secondary-nutrient totals for an absolute gram/ml amount.
+    func micros(grams: Double) -> (sugar: Double?, fiber: Double?, salt: Double?) {
+        (
+            sugar: sugarPer100.map { $0 / 100 * grams },
+            fiber: fiberPer100.map { $0 / 100 * grams },
+            salt:  saltPer100.map  { $0 / 100 * grams }
         )
     }
 
@@ -43,6 +57,9 @@ extension PortionSource {
         proteinPer100 = foodItem.proteinPer100
         carbsPer100 = foodItem.carbsPer100
         fatPer100 = foodItem.fatPer100
+        sugarPer100 = foodItem.sugarPer100
+        fiberPer100 = foodItem.fiberPer100
+        saltPer100 = foodItem.saltPer100
         baseUnit = foodItem.baseUnit
         servingOptions = foodItem.servingOptions
         defaultServingIndex = foodItem.defaultServingIndex
@@ -54,6 +71,9 @@ extension PortionSource {
         proteinPer100 = product.proteinPer100g
         carbsPer100 = product.carbsPer100g
         fatPer100 = product.fatPer100g
+        sugarPer100 = product.sugarPer100g
+        fiberPer100 = product.fiberPer100g
+        saltPer100 = product.saltPer100g
 
         let parsed = PortionSource.parseServing(product.servingSize)
         baseUnit = parsed.baseUnit

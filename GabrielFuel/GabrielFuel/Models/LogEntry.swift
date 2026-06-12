@@ -37,6 +37,10 @@ class LogEntry {
     var protein: Double?
     var carbs: Double?
     var fat: Double?
+    // Secondary nutrients (optional additions — lightweight-migration safe).
+    var sugar: Double?
+    var fiber: Double?
+    var salt: Double?
     var mealType: MealType
     /// Unit name chosen at log time ("Stück", "Portion", "g"). nil ⇒ legacy/"Portion".
     var servingLabel: String?
@@ -54,6 +58,9 @@ class LogEntry {
         protein: Double? = nil,
         carbs: Double? = nil,
         fat: Double? = nil,
+        sugar: Double? = nil,
+        fiber: Double? = nil,
+        salt: Double? = nil,
         mealType: MealType,
         date: Date = Date()
     ) {
@@ -66,6 +73,9 @@ class LogEntry {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.sugar = sugar
+        self.fiber = fiber
+        self.salt = salt
         self.mealType = mealType
         self.date = Calendar.current.startOfDay(for: date)
         self.createdAt = Date()
@@ -90,6 +100,9 @@ enum FoodLogger {
         protein: Double?,
         carbs: Double?,
         fat: Double?,
+        sugar: Double? = nil,
+        fiber: Double? = nil,
+        salt: Double? = nil,
         mealType: MealType,
         date: Date,
         context: ModelContext,
@@ -105,6 +118,9 @@ enum FoodLogger {
             protein: protein,
             carbs: carbs,
             fat: fat,
+            sugar: sugar,
+            fiber: fiber,
+            salt: salt,
             mealType: mealType,
             date: date
         )

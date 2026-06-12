@@ -108,6 +108,9 @@ struct NewFoodItemView: View {
     @State private var proteinPer100Text: String = ""
     @State private var carbsPer100Text: String = ""
     @State private var fatPer100Text: String = ""
+    @State private var sugarPer100Text: String = ""
+    @State private var fiberPer100Text: String = ""
+    @State private var saltPer100Text: String = ""
     @State private var servingOptions: [ServingOption] = []
     @State private var defaultNamedIndex: Int? = nil
 
@@ -165,6 +168,20 @@ struct NewFoodItemView: View {
                         Text("g").foregroundStyle(Color.textSecondary)
                     }
                 }
+                Section("Weitere Nährwerte pro 100 \(baseUnit) (optional)") {
+                    HStack {
+                        TextField("Zucker", text: $sugarPer100Text).keyboardType(.decimalPad)
+                        Text("g").foregroundStyle(Color.textSecondary)
+                    }
+                    HStack {
+                        TextField("Ballaststoffe", text: $fiberPer100Text).keyboardType(.decimalPad)
+                        Text("g").foregroundStyle(Color.textSecondary)
+                    }
+                    HStack {
+                        TextField("Salz", text: $saltPer100Text).keyboardType(.decimalPad)
+                        Text("g").foregroundStyle(Color.textSecondary)
+                    }
+                }
                 ServingOptionEditor(
                     baseUnit: baseUnit,
                     servingOptions: $servingOptions,
@@ -187,6 +204,9 @@ struct NewFoodItemView: View {
                             proteinPer100: parseDecimal(proteinPer100Text),
                             carbsPer100: parseDecimal(carbsPer100Text),
                             fatPer100: parseDecimal(fatPer100Text),
+                            sugarPer100: parseDecimal(sugarPer100Text),
+                            fiberPer100: parseDecimal(fiberPer100Text),
+                            saltPer100: parseDecimal(saltPer100Text),
                             servingOptions: servingOptions,   // base unit auto-prepended by FoodItem.init
                             defaultServingIndex: chosenDefaultIndex,
                             source: .manual

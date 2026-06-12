@@ -8,6 +8,10 @@ struct OFFProduct {
     let proteinPer100g: Double?
     let carbsPer100g: Double?
     let fatPer100g: Double?
+    /// Secondary nutrients (per 100g). All optional — OFF coverage is spotty.
+    var sugarPer100g: Double? = nil
+    var fiberPer100g: Double? = nil
+    var saltPer100g: Double? = nil
     /// Raw serving size string from the API (e.g. "30g", "1 biscuit"). May be nil or unparseable.
     let servingSize: String?
     let imageURL: String?
@@ -149,6 +153,9 @@ actor OpenFoodFactsService {
             proteinPer100g: doubleValue(nutriments["proteins_100g"]),
             carbsPer100g: doubleValue(nutriments["carbohydrates_100g"]),
             fatPer100g: doubleValue(nutriments["fat_100g"]),
+            sugarPer100g: doubleValue(nutriments["sugars_100g"]),
+            fiberPer100g: doubleValue(nutriments["fiber_100g"]),
+            saltPer100g: doubleValue(nutriments["salt_100g"]),
             servingSize: dict["serving_size"] as? String,
             imageURL: dict["image_front_small_url"] as? String,
             barcode: dict["code"] as? String,
