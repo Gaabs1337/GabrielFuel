@@ -1,11 +1,14 @@
 import SwiftUI
 import SwiftData
 
-/// Browse all saved recipes. Tap to log, swipe to favorite or delete, "+" to create new.
+/// Browse all saved meals. Tap to log/edit, trailing "+" logs one portion
+/// instantly, swipe to favorite or delete, toolbar "+" creates a new one.
 /// Used as the body of the top-level `RezepteView` tab and as the content of
-/// the "Rezept" tab in AddFoodSheet.
+/// the "Mahlzeit" tab in AddFoodSheet.
 struct RecipeListView: View {
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var healthKitService: HealthKitService
+    @Query private var settings: [UserSettings]
     @Query(sort: \Recipe.lastUsedAt, order: .reverse)
     private var rawRecipes: [Recipe]
     /// Favorites first, then by lastUsedAt desc. We sort in-memory because SwiftData @Query
@@ -75,7 +78,7 @@ struct RecipeListView: View {
                     Image(systemName: "plus")
                         .foregroundStyle(Color.seaGlass)
                 }
-                .accessibilityLabel("Neues Rezept anlegen")
+                .accessibilityLabel("Neue Mahlzeit anlegen")
             }
         }
         .sheet(isPresented: $showBuilder) {
@@ -99,16 +102,16 @@ struct RecipeListView: View {
             Image(systemName: "book.closed")
                 .font(.system(size: 48))
                 .foregroundStyle(Color.textSecondary)
-            Text("Keine Rezepte gespeichert")
+            Text("Keine Mahlzeiten gespeichert")
                 .font(.appHeadline)
                 .foregroundStyle(Color.textPrimary)
-            Text("Speichere wiederkehrende Mahlzeiten als Rezept und logge sie mit einem Tap.")
+            Text("Speichere wiederkehrende Mahlzeiten und logge sie mit einem Tap.")
                 .font(.appBody)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
             Button(action: { showBuilder = true }) {
-                Label("Erstes Rezept anlegen", systemImage: "plus")
+                Label("Erste Mahlzeit anlegen", systemImage: "plus")
                     .font(.appHeadline)
                     .padding(.horizontal)
             }
@@ -152,14 +155,17 @@ struct RecipeListView: View {
                 }
             }
             Spacer()
-            if logContext != nil {
+            // One-tap log of a single portion — the meal-template promise.
+            // Row tap still opens the portion sheet (log mode) or editor (browse).
+            Button {
+                quickLog(recipe)
+            } label: {
                 Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 22))
                     .foregroundStyle(Color.seaGlass)
-            } else {
-                Image(systemName: "chevron.right")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.textTertiary)
             }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("\(recipe.name) sofort loggen")
         }
         .padding(.vertical, 4)
     }
@@ -170,5 +176,30 @@ struct RecipeListView: View {
         } else {
             editingRecipe = recipe
         }
+    }
+
+    /// Logs exactly one portion without any sheet. In log mode the meal/date come
+    /// from the context; in browse mode (Mahlzeiten tab) it targets today's
+    /// time-of-day meal slot.
+    private func quickLog(_ recipe: Recipe) {
+        let meal = logContext?.mealType ?? MealType.suggestedForCurrentTime()
+        let date = logContext?.date ?? Date()
+        recipe.lastUsedAt = Date()
+        FoodLogger.log(
+            foodName: recipe.name,
+            servings: 1,
+            servingLabel: nil,
+            calories: recipe.caloriesPerServing,
+            protein: recipe.proteinPerServing,
+            carbs: recipe.carbsPerServing,
+            fat: recipe.fatPerServing,
+            mealType: meal,
+            date: date,
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: modelContext.ensuredUserSettings(from: settings)
+        )
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        onLogged?()
     }
 }

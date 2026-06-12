@@ -5,7 +5,7 @@ enum AddFoodTab: String, CaseIterable {
     case search = "Suche"
     case barcode = "Barcode"
     case quickAdd = "Quick-Add"
-    case recipe = "Rezept"
+    case recipe = "Mahlzeit"
 }
 
 struct AddFoodSheet: View {

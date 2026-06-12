@@ -335,6 +335,8 @@ struct HomeView: View {
     @State private var editingEntry: LogEntry? = nil
     @State private var deleteTask: Task<Void, Never>? = nil
     @State private var showSettings = false
+    /// Freshly saved slot-as-meal Recipe — presented in the builder for naming.
+    @State private var namingMealRecipe: Recipe? = nil
     @State private var showAdaptiveIntro = false
     @State private var adaptiveIntroContinueRequested = false
     @AppStorage("hasSeenFirstUseHint") private var hasSeenFirstUseHint = false
@@ -480,6 +482,34 @@ struct HomeView: View {
             settings: currentSettings
         )
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    /// Bundles the slot's current entries into a Recipe (meal template) with
+    /// exact quantities snapshotted from the LogEntries — works for quick-adds
+    /// too, since RecipeIngredient tolerates a nil foodItem. Opens the builder
+    /// right away so the user can name it.
+    private func saveSlotAsMeal(_ mealType: MealType) {
+        let slotEntries = dayEntries.filter { $0.mealType == mealType }
+        guard !slotEntries.isEmpty else { return }
+        let recipe = Recipe(name: mealType.rawValue)
+        modelContext.insert(recipe)
+        for e in slotEntries {
+            let ingredient = RecipeIngredient(
+                foodItem: e.foodItem,
+                foodName: e.foodName,
+                servings: e.servings,
+                calories: e.calories,
+                protein: e.protein,
+                carbs: e.carbs,
+                fat: e.fat
+            )
+            ingredient.recipe = recipe
+            modelContext.insert(ingredient)
+        }
+        recipe.recomputeTotals()
+        try? modelContext.save()
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        namingMealRecipe = recipe
     }
 
     /// "Verschieben zu…" — reassigns the meal slot. HealthKit tracks dietary
@@ -736,6 +766,9 @@ struct HomeView: View {
                                 },
                                 onMove: { entry, meal in
                                     handleMove(entry, to: meal)
+                                },
+                                onSaveAsMeal: {
+                                    saveSlotAsMeal(mealType)
                                 }
                             )
                         }
@@ -786,6 +819,9 @@ struct HomeView: View {
             }
             .sheet(item: $editingEntry) { entry in
                 EditLogEntrySheet(entry: entry)
+            }
+            .sheet(item: $namingMealRecipe) { recipe in
+                RecipeBuilderView(recipe: recipe)
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()

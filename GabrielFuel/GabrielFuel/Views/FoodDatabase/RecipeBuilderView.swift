@@ -124,7 +124,7 @@ struct RecipeBuilderView: View {
                     }
                 }
             }
-            .navigationTitle(existingRecipe == nil ? "Rezept erstellen" : "Rezept bearbeiten")
+            .navigationTitle(existingRecipe == nil ? "Mahlzeit erstellen" : "Mahlzeit bearbeiten")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

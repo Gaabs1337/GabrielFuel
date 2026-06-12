@@ -21,10 +21,10 @@ struct RezepteView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(spacing: 4) {
-                        Text("MAHLZEITEN")
+                        Text("GESPEICHERT")
                             .font(.appPill).tracking(1.5)
                             .foregroundStyle(Color.seaGlass)
-                        Text("Rezepte")
+                        Text("Mahlzeiten")
                             .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
                     }

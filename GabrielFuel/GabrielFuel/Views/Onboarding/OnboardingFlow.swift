@@ -145,8 +145,8 @@ struct OnboardingFlow: View {
                           title: "Quick-Add",
                           text: "Nur Kalorien eingeben, in 5 Sekunden geloggt")
                 bulletRow(icon: "book.closed", color: .seaGlass,
-                          title: "Rezept",
-                          text: "Wiederkehrende Mahlzeiten als Template speichern und mit einem Tap loggen")
+                          title: "Mahlzeiten",
+                          text: "Wiederkehrende Mahlzeiten speichern und mit einem Tap loggen")
             }
             .padding(.horizontal, 24)
             Spacer()

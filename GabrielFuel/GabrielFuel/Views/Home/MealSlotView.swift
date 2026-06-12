@@ -9,6 +9,8 @@ struct MealSlotView: View {
     let onEdit: (LogEntry) -> Void
     let onDuplicate: (LogEntry) -> Void
     let onMove: (LogEntry, MealType) -> Void
+    /// Saves the slot's current entries as a reusable Mahlzeit (meal template).
+    var onSaveAsMeal: (() -> Void)? = nil
 
     private var totalCalories: Double {
         NutritionCalculator.totalCalories(from: entries)
@@ -35,6 +37,18 @@ struct MealSlotView: View {
                         .foregroundStyle(Color.textPrimary.opacity(0.75))
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.25), value: totalCalories)
+                }
+
+                if !entries.isEmpty, let onSaveAsMeal {
+                    Button(action: onSaveAsMeal) {
+                        Image(systemName: "bookmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(Color.seaGlass)
+                            .frame(width: 30, height: 30)
+                            .background(Color.seaGlass.opacity(0.13))
+                            .clipShape(Circle())
+                    }
+                    .accessibilityLabel("\(mealType.rawValue) als Mahlzeit speichern")
                 }
 
                 Button(action: onAdd) {

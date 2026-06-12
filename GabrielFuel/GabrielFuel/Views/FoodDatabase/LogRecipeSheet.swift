@@ -26,18 +26,18 @@ struct LogRecipeSheet: View {
     /// Human-readable explanation of the recipe yield, formatted in clean German.
     private var yieldExplanation: String {
         if recipe.servingsYield <= 1.05 {
-            return "Das Rezept ergibt eine Portion — wenn du alles isst, gib 1.0 ein. Bei der Hälfte: 0.5."
+            return "Die Mahlzeit ergibt eine Portion — wenn du alles isst, gib 1.0 ein. Bei der Hälfte: 0.5."
         }
         let yieldStr = recipe.servingsYield.truncatingRemainder(dividingBy: 1) == 0
             ? "\(Int(recipe.servingsYield))"
             : String(format: "%.1f", recipe.servingsYield)
-        return "Das Rezept ergibt \(yieldStr) Portionen. Eine 1.0-Portion entspricht einem dieser Anteile — bei zwei Portionen tippe 2.0."
+        return "Die Mahlzeit ergibt \(yieldStr) Portionen. Eine 1.0-Portion entspricht einem dieser Anteile — bei zwei Portionen tippe 2.0."
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Rezept") {
+                Section("Mahlzeit") {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(recipe.name)
                             .font(.appHeadline)
@@ -98,7 +98,7 @@ struct LogRecipeSheet: View {
                     }
                 }
             }
-            .navigationTitle("Rezept loggen")
+            .navigationTitle("Mahlzeit loggen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
