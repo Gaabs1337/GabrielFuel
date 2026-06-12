@@ -326,6 +326,7 @@ struct HomeView: View {
     @Query private var entries: [LogEntry]
     @Query private var settings: [UserSettings]
     @Query private var allWeighings: [WeightEntry]
+    @Query private var allWaterEntries: [WaterEntry]
     @Query(sort: \WeeklyCheckin.date, order: .reverse) private var allCheckins: [WeeklyCheckin]
     @State private var viewModel = HomeViewModel()
     @State private var showAddFood: Bool = false
@@ -497,6 +498,12 @@ struct HomeView: View {
     private var todayConsumed: Double {
         NutritionCalculator.totalCalories(from: todaysEntries)
     }
+    private var todayWaterMl: Int {
+        let day = Calendar.current.startOfDay(for: Date())
+        return allWaterEntries
+            .filter { Calendar.current.startOfDay(for: $0.date) == day }
+            .reduce(0) { $0 + $1.amountMl }
+    }
     /// Publishes today's totals to the shared App Group so the home-screen widget
     /// can render the ring without its own data store.
     private func updateWidgetSnapshot() {
@@ -506,7 +513,9 @@ struct HomeView: View {
             goal: currentSettings.dailyCalorieGoal,
             protein: NutritionCalculator.totalProtein(from: today),
             carbs: NutritionCalculator.totalCarbs(from: today),
-            fat: NutritionCalculator.totalFat(from: today)
+            fat: NutritionCalculator.totalFat(from: today),
+            waterMl: todayWaterMl,
+            waterGoalMl: currentSettings.dailyWaterGoalMl
         )
     }
 
@@ -802,6 +811,7 @@ struct HomeView: View {
             // today's totals, the goal, or when the view appears.
             .onChange(of: todayConsumed) { _, _ in updateWidgetSnapshot() }
             .onChange(of: currentSettings.dailyCalorieGoal) { _, _ in updateWidgetSnapshot() }
+            .onChange(of: todayWaterMl) { _, _ in updateWidgetSnapshot() }
             .onAppear { updateWidgetSnapshot() }
         }
     }
@@ -822,6 +832,9 @@ struct FuelWidgetSnapshot: Codable {
     var protein: Double
     var carbs: Double
     var fat: Double
+    // Optional so snapshots written by pre-water builds still decode.
+    var waterMl: Int? = nil
+    var waterGoalMl: Int? = nil
 }
 
 /// Writes the snapshot to the shared App Group and asks WidgetKit to refresh.
@@ -830,7 +843,10 @@ enum WidgetSnapshotWriter {
     static let key = "fuelWidgetSnapshot"
 
     @MainActor
-    static func write(consumed: Double, goal: Double, protein: Double, carbs: Double, fat: Double) {
+    static func write(
+        consumed: Double, goal: Double, protein: Double, carbs: Double, fat: Double,
+        waterMl: Int, waterGoalMl: Int
+    ) {
         guard let defaults = UserDefaults(suiteName: appGroup) else { return }
         let snapshot = FuelWidgetSnapshot(
             dayStart: Calendar.current.startOfDay(for: Date()).timeIntervalSince1970,
@@ -838,7 +854,9 @@ enum WidgetSnapshotWriter {
             goal: goal,
             protein: protein,
             carbs: carbs,
-            fat: fat
+            fat: fat,
+            waterMl: waterMl,
+            waterGoalMl: waterGoalMl
         )
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: key)

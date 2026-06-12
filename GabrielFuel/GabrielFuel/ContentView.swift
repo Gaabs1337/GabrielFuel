@@ -10,6 +10,11 @@ struct ContentView: View {
     @Query private var entries: [LogEntry]
 
     @State private var selectedTab: Int = 0
+    /// Global add-sheet (centre FAB + widget deep link). Independent of the
+    /// per-meal-slot sheet HomeView owns — always logs to today with a
+    /// time-of-day meal default.
+    @State private var showGlobalAdd = false
+    @State private var globalAddMeal: MealType = .breakfast
 
     private var currentSettings: UserSettings {
         modelContext.ensuredUserSettings(from: settings)
@@ -41,9 +46,21 @@ struct ContentView: View {
             // the last card right up against the tab bar's top edge.
             .padding(.bottom, 70)
 
-            CustomTabBar(selectedTab: $selectedTab)
+            CustomTabBar(selectedTab: $selectedTab) {
+                presentGlobalAdd()
+            }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .sheet(isPresented: $showGlobalAdd) {
+            AddFoodSheet(mealType: globalAddMeal, date: Date())
+        }
+        // Widget deep link: the home-screen "+" routes here (gabrielfuel://add).
+        .onOpenURL { url in
+            guard url.scheme == "gabrielfuel" else { return }
+            if url.host == "add" {
+                presentGlobalAdd()
+            }
+        }
         .fullScreenCover(isPresented: .constant(shouldShowOnboarding)) {
             OnboardingFlow(settings: currentSettings)
         }
@@ -53,15 +70,49 @@ struct ContentView: View {
             if !entries.isEmpty && !currentSettings.hasSeenOnboarding {
                 currentSettings.hasSeenOnboarding = true
             }
+            drainWaterOutbox()
             await importHealthKitWeights()
         }
         .onChange(of: scenePhase) { _, phase in
             // Re-import on every foreground pass so weights logged on the watch /
-            // in Health while the app was backgrounded show up without a relaunch.
+            // in Health while the app was backgrounded show up without a relaunch,
+            // and widget water taps reconcile into SwiftData.
             if phase == .active {
+                drainWaterOutbox()
                 Task { await importHealthKitWeights() }
             }
         }
+    }
+
+    /// One pending widget water tap. KEEP IN SYNC with the struct of the same
+    /// name in WaterIntent.swift (widget target) — shared JSON contract.
+    private struct PendingWaterLog: Codable {
+        let timestamp: Double
+        let ml: Int
+    }
+
+    /// Moves water logged via the interactive widget (App-Group outbox) into
+    /// SwiftData. The widget process can't open the store, so taps queue up as
+    /// JSON and reconcile here on every foreground pass.
+    private func drainWaterOutbox() {
+        guard let defaults = UserDefaults(suiteName: WidgetSnapshotWriter.appGroup),
+              let data = defaults.data(forKey: "fuelWaterOutbox"),
+              let pending = try? JSONDecoder().decode([PendingWaterLog].self, from: data),
+              !pending.isEmpty else { return }
+        for log in pending {
+            modelContext.insert(WaterEntry(
+                amountMl: log.ml,
+                date: Date(timeIntervalSince1970: log.timestamp)
+            ))
+        }
+        defaults.removeObject(forKey: "fuelWaterOutbox")
+        try? modelContext.save()
+    }
+
+    private func presentGlobalAdd() {
+        globalAddMeal = MealType.suggestedForCurrentTime()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        showGlobalAdd = true
     }
 
     /// Imports body-mass samples written by OTHER apps into the local store.

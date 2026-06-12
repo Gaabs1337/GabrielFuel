@@ -1,24 +1,32 @@
 import SwiftUI
 
-/// Flat 4-tab bar. Stage 10A dropped the elevated centre "+" — per-meal "+"
-/// buttons in `MealSlotView` are the primary logging affordance and require
-/// fewer taps than centre "+" + action sheet routing. Tab tags are now a
-/// contiguous 0/1/2/3 (no skipped slot).
+/// 4-tab bar with an elevated centre "+" FAB. Stage 10A dropped the original
+/// centre "+" because it routed through an action sheet; this one opens
+/// AddFoodSheet directly with a time-of-day meal default, so it's strictly
+/// fewer taps than scrolling to a meal slot — the per-slot "+" buttons remain
+/// for explicit slot targeting.
 struct CustomTabBar: View {
     @Binding var selectedTab: Int
+    /// Centre-FAB action — parent presents the global AddFoodSheet.
+    var onAddTapped: () -> Void = {}
 
-    private let tabs: [(icon: String, label: String, tag: Int)] = [
-        ("house.fill",              "Heute",   0),
-        ("chart.bar.fill",          "Stats",   1),
-        // Audit fix P-3: fork.knife.circle.fill is more semantically "recipes"
-        // than book.fill (which reads as "diary" in this context).
-        ("fork.knife.circle.fill",  "Rezepte", 2),
-        ("gearshape.fill",          "Profil",  3),
+    private let leftTabs: [(icon: String, label: String, tag: Int)] = [
+        ("house.fill",     "Heute", 0),
+        ("chart.bar.fill", "Stats", 1),
+    ]
+    private let rightTabs: [(icon: String, label: String, tag: Int)] = [
+        // Meal-template reframe: the tab logs saved meals, not cooking recipes.
+        ("fork.knife.circle.fill", "Mahlzeiten", 2),
+        ("gearshape.fill",         "Profil",     3),
     ]
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(tabs, id: \.tag) { tab in
+            ForEach(leftTabs, id: \.tag) { tab in
+                tabButton(icon: tab.icon, label: tab.label, tag: tab.tag)
+            }
+            addButton
+            ForEach(rightTabs, id: \.tag) { tab in
                 tabButton(icon: tab.icon, label: tab.label, tag: tab.tag)
             }
         }
@@ -35,6 +43,30 @@ struct CustomTabBar: View {
                 )
                 .ignoresSafeArea(edges: .bottom)
         )
+    }
+
+    private var addButton: some View {
+        Button(action: onAddTapped) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.seaGlass, Color.seaGlass.opacity(0.75)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 52, height: 52)
+                    .shadow(color: Color.seaGlass.opacity(0.45), radius: 10, y: 4)
+                Image(systemName: "plus")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .offset(y: -14)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .accessibilityLabel("Essen loggen")
     }
 
     private func tabButton(icon: String, label: String, tag: Int) -> some View {

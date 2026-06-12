@@ -8,6 +8,7 @@
 
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 // MARK: - Shared data contract
 
@@ -20,9 +21,12 @@ struct FuelWidgetSnapshot: Codable {
     var protein: Double
     var carbs: Double
     var fat: Double
+    // Optional so snapshots written by pre-water builds still decode.
+    var waterMl: Int? = nil
+    var waterGoalMl: Int? = nil
 }
 
-private enum FuelStore {
+enum FuelStore {
     static let appGroup = "group.com.gabrielfuel.app"
     static let key = "fuelWidgetSnapshot"
 
@@ -40,6 +44,7 @@ private enum FuelStore {
             snap.protein = 0
             snap.carbs = 0
             snap.fat = 0
+            snap.waterMl = 0
         }
         return snap
     }
@@ -177,10 +182,12 @@ struct GabrielFuelWidgetEntryView: View {
         }
     }
 
+    private var waterMl: Int { entry.snapshot?.waterMl ?? 0 }
+
     private var mediumView: some View {
         HStack(spacing: 18) {
             ring(lineWidth: 10).frame(width: 104, height: 104)
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text("HEUTE")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .tracking(1.5)
@@ -200,9 +207,50 @@ struct GabrielFuelWidgetEntryView: View {
                     macro("KH", entry.snapshot?.carbs ?? 0, macroCarbs)
                     macro("F", entry.snapshot?.fat ?? 0, macroFat)
                 }
+                actionRow
             }
             Spacer(minLength: 0)
         }
+    }
+
+    /// Interactive row: one-tap water logging (AppIntent, runs without opening
+    /// the app) + a deep link straight into the add-food sheet.
+    private var actionRow: some View {
+        HStack(spacing: 8) {
+            Button(intent: LogWaterIntent()) {
+                HStack(spacing: 4) {
+                    Image(systemName: "drop.fill")
+                        .font(.system(size: 10, weight: .bold))
+                    Text("+250 ml")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(.blue.opacity(0.16)))
+                .foregroundStyle(.blue)
+            }
+            .buttonStyle(.plain)
+
+            Link(destination: URL(string: "gabrielfuel://add")!) {
+                HStack(spacing: 4) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 10, weight: .bold))
+                    Text("Loggen")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(tealDeep.opacity(0.16)))
+                .foregroundStyle(tealDeep)
+            }
+
+            if waterMl > 0 {
+                Text("\(waterMl) ml")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.top, 1)
     }
 
     private func macro(_ label: String, _ grams: Double, _ color: Color) -> some View {
