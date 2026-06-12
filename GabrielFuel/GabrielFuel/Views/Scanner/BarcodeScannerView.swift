@@ -8,10 +8,16 @@ struct BarcodeScannerView: View {
     /// AVCaptureSession is paused while inactive so the live feed doesn't keep running
     /// behind the modal sheet — was the root cause of the "video bleibt offen" bug.
     @Binding var isActive: Bool
+    /// Called when the user cancels an in-flight product lookup from the overlay.
+    var onCancelLookup: (() -> Void)? = nil
     @State private var coordinator: ScannerCoordinator?
     @State private var torchOn: Bool = false
     @State private var lastScanned: String?
     @State private var isProcessing: Bool = false
+    /// True when camera access is denied/restricted — drives the explainer overlay.
+    /// Previously the session setup just bailed silently and users saw a black
+    /// screen that looked like a crash.
+    @State private var cameraDenied: Bool = false
 
     var body: some View {
         ZStack {
@@ -50,12 +56,50 @@ struct BarcodeScannerView: View {
             if isProcessing {
                 Color.black.opacity(0.65)
                     .ignoresSafeArea()
-                ProgressView("Suche Produkt…")
-                    .tint(.white)
+                VStack(spacing: 16) {
+                    ProgressView("Suche Produkt…")
+                        .tint(.white)
+                        .foregroundStyle(.white)
+                        .padding(20)
+                        .background(.ultraThinMaterial)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                    Button("Abbrechen") { cancelLookup() }
+                        .font(.appHeadline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .background(.ultraThinMaterial)
+                        .clipShape(Capsule())
+                }
+            }
+
+            if cameraDenied {
+                Color.black.ignoresSafeArea()
+                VStack(spacing: 12) {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 40))
+                        .foregroundStyle(.white.opacity(0.7))
+                    Text("Kein Kamerazugriff")
+                        .font(.appHeadline)
+                        .foregroundStyle(.white)
+                    Text("Erlaube GabrielFuel den Kamerazugriff in den Einstellungen, um Barcodes zu scannen.")
+                        .font(.appCaption)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                    Button("Einstellungen öffnen") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                    .font(.appHeadline)
                     .foregroundStyle(.white)
-                    .padding(20)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
                     .background(.ultraThinMaterial)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .clipShape(Capsule())
+                    .padding(.top, 8)
+                }
             }
         }
         .onChange(of: isActive) { _, nowActive in
@@ -68,9 +112,35 @@ struct BarcodeScannerView: View {
                 coordinator?.stopSession()
             }
         }
+        .onAppear { checkCameraAuthorization() }
         .onDisappear {
             coordinator?.stopSession()
         }
+    }
+
+    /// Surfaces denied camera access instead of failing silently; requests access
+    /// on first use and (re)starts the capture session once it's granted.
+    private func checkCameraAuthorization() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            cameraDenied = false
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    cameraDenied = !granted
+                    if granted { coordinator?.startAfterPermissionGranted() }
+                }
+            }
+        default:
+            cameraDenied = true
+        }
+    }
+
+    private func cancelLookup() {
+        isProcessing = false
+        lastScanned = nil
+        coordinator?.startSession()
+        onCancelLookup?()
     }
 
     private func handleScan(_ barcode: String) {

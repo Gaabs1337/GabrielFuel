@@ -70,9 +70,31 @@ class FoodDatabaseViewModel {
         try await offService.lookup(barcode: barcode)
     }
 
-    /// Converts an OFF product into a local `FoodItem` and inserts it into the model context.
+    /// Returns the already-imported `FoodItem` for this OFF product, if any.
+    /// `openFoodFactsId` exists exactly for this dedup but was never checked —
+    /// re-scanning a daily product created an identical FoodItem every time.
+    private func existingItem(matching product: OFFProduct, in context: ModelContext) -> FoodItem? {
+        if let bc = product.barcode, !bc.isEmpty {
+            var d = FetchDescriptor<FoodItem>(predicate: #Predicate { $0.barcode == bc })
+            d.fetchLimit = 1
+            if let hit = (try? context.fetch(d))?.first { return hit }
+        }
+        if let oid = product.offId, !oid.isEmpty {
+            var d = FetchDescriptor<FoodItem>(predicate: #Predicate { $0.openFoodFactsId == oid })
+            d.fetchLimit = 1
+            if let hit = (try? context.fetch(d))?.first { return hit }
+        }
+        return nil
+    }
+
+    /// Converts an OFF product into a local `FoodItem` and inserts it into the model
+    /// context — or returns the existing item when the product was imported before.
     /// Stores the OFF per-100 base directly (lossless) + a parsed named serving option.
     func createFoodItem(from product: OFFProduct, context: ModelContext) -> FoodItem {
+        if let existing = existingItem(matching: product, in: context) {
+            existing.updatedAt = Date()
+            return existing
+        }
         let parsed = PortionSource.parseServing(product.servingSize)
         var options = [ServingOption(name: parsed.baseUnit, gramEquivalent: 1)]
         var defaultIndex = 0

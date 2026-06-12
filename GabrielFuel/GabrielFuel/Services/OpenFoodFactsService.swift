@@ -20,6 +20,10 @@ enum OFFError: Error {
     case networkError(Error)
     case invalidResponse
     case incompleteData
+    /// HTTP 429 — OFF throttled us; retrying after a pause helps.
+    case rateLimited
+    /// HTTP 5xx — OFF is down/degraded; the product may well exist.
+    case serverUnavailable
 }
 
 /// Client for the OpenFoodFacts public API (no key required).
@@ -30,6 +34,27 @@ actor OpenFoodFactsService {
     private let userAgent = "GabrielFuel iOS App"
     private var lastRequestTime: Date = .distantPast
     private let minRequestInterval: TimeInterval = 6.0
+    /// Dedicated session with short timeouts. `URLSession.shared` defaults to 60s
+    /// per request — a dead connection froze the scanner's "Suche Produkt…" overlay
+    /// for a full minute before failing.
+    private let session: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 20
+        return URLSession(configuration: config)
+    }()
+
+    /// Maps a non-200 HTTP status to the matching OFFError. Treating every status
+    /// as "not found" told users a product doesn't exist when OFF was merely
+    /// rate-limiting (429) or down (5xx).
+    private static func error(forStatus status: Int) -> OFFError {
+        switch status {
+        case 404: return .notFound
+        case 429: return .rateLimited
+        case 500...599: return .serverUnavailable
+        default: return .invalidResponse
+        }
+    }
 
     private func throttle() async throws {
         let elapsed = Date().timeIntervalSince(lastRequestTime)
@@ -49,17 +74,16 @@ actor OpenFoodFactsService {
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw OFFError.invalidResponse
-        }
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw OFFError.invalidResponse }
+        guard http.statusCode == 200 else { throw Self.error(forStatus: http.statusCode) }
 
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let products = json["products"] as? [[String: Any]] else {
             throw OFFError.invalidResponse
         }
 
-        return products.compactMap { parseProduct($0) }
+        return products.compactMap { Self.parseProduct($0) }
     }
 
     /// Barcode lookup via `/api/v2/product/{barcode}.json`. Returns a single product or throws.
@@ -75,10 +99,9 @@ actor OpenFoodFactsService {
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw OFFError.notFound
-        }
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw OFFError.invalidResponse }
+        guard http.statusCode == 200 else { throw Self.error(forStatus: http.statusCode) }
 
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let status = json["status"] as? Int, status == 1,
@@ -86,7 +109,7 @@ actor OpenFoodFactsService {
             throw OFFError.notFound
         }
 
-        guard let parsed = parseProduct(product) else {
+        guard let parsed = Self.parseProduct(product) else {
             throw OFFError.incompleteData
         }
         return parsed
@@ -96,18 +119,29 @@ actor OpenFoodFactsService {
     /// most of the time, but user-contributed products sometimes encode them as
     /// strings ("250" / "12,5"). Plain `as? Double` fails on the string form and
     /// silently drops an otherwise-valid product.
-    private func doubleValue(_ any: Any?) -> Double? {
+    static func doubleValue(_ any: Any?) -> Double? {
         if let d = any as? Double { return d }
         if let n = any as? NSNumber { return n.doubleValue }
         if let s = any as? String { return Double(s.replacingOccurrences(of: ",", with: ".")) }
         return nil
     }
 
-    /// Maps raw OFF JSON dict to `OFFProduct`. Returns nil if mandatory fields (name, kcal) are missing.
-    private func parseProduct(_ dict: [String: Any]) -> OFFProduct? {
+    /// Energy in kcal/100g. Many user-contributed (esp. EU) products only carry kJ —
+    /// requiring `energy-kcal_100g` silently dropped those as "not found". OFF's
+    /// plain `energy_100g` is also in kJ.
+    static func kcalPer100g(from nutriments: [String: Any]) -> Double? {
+        if let kcal = doubleValue(nutriments["energy-kcal_100g"]) { return kcal }
+        if let kj = doubleValue(nutriments["energy-kj_100g"]) { return kj / 4.184 }
+        if let kj = doubleValue(nutriments["energy_100g"]) { return kj / 4.184 }
+        return nil
+    }
+
+    /// Maps raw OFF JSON dict to `OFFProduct`. Returns nil if mandatory fields (name, energy) are missing.
+    /// Static + internal so parsing stays unit-testable without network access.
+    static func parseProduct(_ dict: [String: Any]) -> OFFProduct? {
         guard let name = dict["product_name"] as? String, !name.isEmpty else { return nil }
         let nutriments = dict["nutriments"] as? [String: Any] ?? [:]
-        guard let kcal = doubleValue(nutriments["energy-kcal_100g"]) else { return nil }
+        guard let kcal = kcalPer100g(from: nutriments) else { return nil }
 
         return OFFProduct(
             name: name,

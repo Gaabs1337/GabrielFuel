@@ -6,14 +6,30 @@ class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
     let onScan: (String) -> Void
     private var captureSession: AVCaptureSession?
     private var previewLayer: AVCaptureVideoPreviewLayer?
+    /// Kept so the session can be configured lazily once camera permission arrives
+    /// (setup runs in makeUIView, which can precede the user's permission answer).
+    private weak var hostView: UIView?
 
     init(onScan: @escaping (String) -> Void) {
         self.onScan = onScan
     }
 
     func setupSession(in view: UIView) {
+        hostView = view
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+        configureSession()
+    }
+
+    /// Called after the user grants camera access mid-flow: builds the session that
+    /// `setupSession` skipped and starts it.
+    func startAfterPermissionGranted() {
+        configureSession()
+        startSession()
+    }
+
+    private func configureSession() {
+        guard captureSession == nil, let view = hostView else { return }
         let session = AVCaptureSession()
-        captureSession = session
 
         guard let device = AVCaptureDevice.default(for: .video),
               let input = try? AVCaptureDeviceInput(device: device),
@@ -37,6 +53,10 @@ class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         if let container = view as? ScannerContainerView {
             container.previewLayer = layer
         }
+
+        // Only publish a fully-configured session — a half-built one (input guard
+        // failed) used to leave `captureSession` non-nil and start an empty feed.
+        captureSession = session
 
         DispatchQueue.global(qos: .userInitiated).async {
             session.startRunning()
