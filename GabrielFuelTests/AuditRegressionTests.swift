@@ -495,8 +495,9 @@ final class PersistedSchemaStabilityTests: XCTestCase {
         // Persisted via `FoodItem.source: FoodSource`.
         XCTAssertEqual(FoodSource.manual.rawValue, "manual")
         XCTAssertEqual(FoodSource.openFoodFacts.rawValue, "openfoodfacts")
+        XCTAssertEqual(FoodSource.generic.rawValue, "generic")
         XCTAssertEqual(Set(FoodSource.allCasesForStability.map(\.rawValue)),
-                       ["manual", "openfoodfacts"],
+                       ["manual", "openfoodfacts", "generic"],
                        "FoodSource gained or lost a case — update locked set + add a migration stage")
     }
 
@@ -581,5 +582,5 @@ final class PersistedSchemaStabilityTests: XCTestCase {
 /// needs it). We surface a manual all-cases list here so the size assertion catches a future
 /// `case` addition that forgot to declare a migration plan.
 private extension FoodSource {
-    static var allCasesForStability: [FoodSource] { [.manual, .openFoodFacts] }
+    static var allCasesForStability: [FoodSource] { [.manual, .openFoodFacts, .generic] }
 }

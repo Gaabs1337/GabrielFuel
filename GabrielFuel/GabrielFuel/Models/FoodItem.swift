@@ -8,6 +8,8 @@ import SwiftData
 enum FoodSource: String, Codable {
     case manual = "manual"
     case openFoodFacts = "openfoodfacts"
+    /// Bundled BLS generic-food catalog. Additive — no existing row decodes to it.
+    case generic = "generic"
 }
 
 /// Persistent food item stored in the local SwiftData database.
@@ -43,6 +45,8 @@ class FoodItem {
     var barcode: String?
     /// OpenFoodFacts product `_id` for deduplication on re-import.
     var openFoodFactsId: String?
+    /// Bundled-catalog id (BLS SBLS code) for dedup on re-log. Optional → lightweight-migration safe.
+    var catalogId: String?
     /// Front thumbnail URL from OpenFoodFacts (optional display).
     var imageURL: String?
     var source: FoodSource
@@ -66,6 +70,7 @@ class FoodItem {
         isFavorite: Bool = false,
         barcode: String? = nil,
         openFoodFactsId: String? = nil,
+        catalogId: String? = nil,
         imageURL: String? = nil,
         source: FoodSource = .manual
     ) {
@@ -91,6 +96,7 @@ class FoodItem {
         self.isFavorite = isFavorite
         self.barcode = barcode
         self.openFoodFactsId = openFoodFactsId
+        self.catalogId = catalogId
         self.imageURL = imageURL
         self.source = source
         self.createdAt = Date()
