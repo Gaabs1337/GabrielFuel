@@ -136,9 +136,26 @@ struct AddFoodSheet: View {
                             selectedFoodItem = item
                             showPortionPicker = true
                         },
-                        onSelectOFFProduct: { product in
-                            selectedProduct = product
-                            showPortionPicker = true
+                        onSelectResult: { result in
+                            switch result {
+                            case .generic(let food):
+                                // Materialize the catalog food, then present the local
+                                // portion picker exactly like an existing local item.
+                                let item = viewModel.createFoodItem(from: food, context: modelContext)
+                                selectedProduct = nil
+                                selectedFoodItem = item
+                                showPortionPicker = true
+                            case .local(let item):
+                                selectedProduct = nil
+                                selectedFoodItem = item
+                                showPortionPicker = true
+                            case .off(let product):
+                                // Mirror the old onSelectOFFProduct path: the sheet picks
+                                // the OFF picker only when selectedFoodItem is nil.
+                                selectedFoodItem = nil
+                                selectedProduct = product
+                                showPortionPicker = true
+                            }
                         },
                         onCreateNew: {
                             newFoodInitialName = viewModel.searchText
@@ -271,7 +288,8 @@ struct SearchFoodView: View {
     let allFoodItems: [FoodItem]
     let isConnected: Bool
     let onSelectFoodItem: (FoodItem) -> Void
-    let onSelectOFFProduct: (OFFProduct) -> Void
+    /// One seamless ranked list ("Treffer") routes every source through here.
+    let onSelectResult: (SearchResult) -> Void
     let onCreateNew: () -> Void
     /// One-tap log of an item's default serving (the trailing "+").
     let onQuickLog: (FoodItem) -> Void
@@ -325,39 +343,14 @@ struct SearchFoodView: View {
                         }
                     }
                 } else {
-                    let localResults = viewModel.search(localItems: allFoodItems, isConnected: isConnected)
-                    if !localResults.isEmpty {
-                        Section("Lokal") {
-                            ForEach(localResults) { item in
-                                FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
-                                    .swipeActions(edge: .trailing) {
-                                        Button(role: .destructive) { onDeleteItem(item) } label: {
-                                            Label("Löschen", systemImage: "trash")
-                                        }
-                                        Button { onEditItem(item) } label: {
-                                            Label("Bearbeiten", systemImage: "pencil")
-                                        }
-                                        .tint(Color.seaGlass)
-                                    }
-                            }
+                    Section("Treffer") {
+                        ForEach(viewModel.results) { result in
+                            SearchResultRow(result: result) { onSelectResult(result) }
                         }
-                    }
-
-                    if isConnected {
-                        Section("OpenFoodFacts") {
-                            if viewModel.isSearchingOFF {
-                                // Skeleton rows instead of a bare spinner: the list keeps
-                                // its shape, so results don't jump in from an empty section.
-                                ForEach(0..<3, id: \.self) { _ in
-                                    OFFSkeletonRow()
-                                }
-                            } else if let err = viewModel.offError {
-                                Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
-                            } else {
-                                ForEach(viewModel.offResults, id: \.offId) { product in
-                                    OFFProductRow(product: product) { onSelectOFFProduct(product) }
-                                }
-                            }
+                        if viewModel.isSearchingOFF {
+                            OFFSkeletonRow()   // appended BELOW the instant local-first rows
+                        } else if viewModel.results.isEmpty, let err = viewModel.offError {
+                            Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
                         }
                     }
                 }
@@ -722,6 +715,66 @@ struct OFFPortionPickerView: View {
                 }
             }
         }
+    }
+}
+
+/// Maps a food to a uniform leading emoji so catalog and OFF rows look identical
+/// (no product photos — a photo-vs-icon split would reveal the source).
+enum FoodIcon {
+    static func emoji(category: String?, name: String) -> String {
+        switch category {
+        case "fruit": return "🍓"
+        case "vegetable": return "🥦"
+        case "grain": return "🌾"
+        case "dairy": return "🥛"
+        case "meat": return "🍗"
+        case "fish": return "🐟"
+        case "egg": return "🥚"
+        case "nuts": return "🥜"
+        case "drink": return "🥤"
+        default: return "🍽️"
+        }
+    }
+}
+
+/// One seamless result row — identical styling for every source. ★ only for favorites.
+struct SearchResultRow: View {
+    let result: SearchResult
+    let onTap: () -> Void
+
+    private var icon: String {
+        switch result {
+        case .generic(let g): return FoodIcon.emoji(category: g.category, name: g.name)
+        case .local(let f):   return FoodIcon.emoji(category: nil, name: f.name)
+        case .off:            return "🍽️"
+        }
+    }
+    private var kcalPer100: Int {
+        switch result {
+        case .generic(let g): return Int(g.kcal)
+        case .local(let f):   return Int(f.caloriesPer100)
+        case .off(let p):     return Int(p.caloriesPer100g)
+        }
+    }
+    private var isFavorite: Bool { if case .local(let f) = result { return f.isFavorite }; return false }
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                Text(icon).font(.system(size: 20))
+                    .frame(width: 34, height: 34)
+                    .background(Color.themeBorder.opacity(0.4), in: RoundedRectangle(cornerRadius: 9))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(result.displayName).font(.appBody)
+                    Text("\(kcalPer100.formatted()) kcal / 100").font(.appCaption).foregroundStyle(Color.textSecondary)
+                }
+                Spacer()
+                if isFavorite { Image(systemName: "star.fill").foregroundStyle(Color.seaGlass).font(.appCaption) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.textPrimary)
     }
 }
 
