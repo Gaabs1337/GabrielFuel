@@ -1,0 +1,8 @@
+id,name,kcal,protein,carbs,fat,sugar,fiber,salt,baseUnit,category,defaultServingName,defaultServingGrams
+core-banane,Banane,89,1.1,20.0,0.3,12.2,2.6,0.0,g,fruit,Stück,120
+core-apfel,Apfel,52,0.3,14.0,0.2,10.4,2.4,0.0,g,fruit,Stück,150
+core-ei,Ei,155,13.0,1.1,11.0,1.1,0.0,0.3,g,egg,Stück,58
+core-reis-gekocht,"Reis, gekocht",130,2.7,28.0,0.3,0.1,0.4,0.0,g,grain,Portion,150
+core-magerquark,Magerquark,67,12.0,4.0,0.2,4.0,0.0,0.1,g,dairy,Becher,250
+core-haferflocken,Haferflocken,372,13.5,58.7,7.0,0.7,10.0,0.0,g,grain,Portion,50
+core-haehnchenbrust,Hähnchenbrust,108,23.0,0.0,1.8,0.0,0.0,0.1,g,meat,Portion,150
