@@ -191,6 +191,12 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Datenquellen") {
+                    Text("Nährwertdaten: Bundeslebensmittelschlüssel (BLS) 4.0 © Max-Rubner-Institut (CC BY 4.0) · OpenFoodFacts (ODbL)")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
+                }
+
                 Section {
                     Button(role: .destructive) {
                         showDeleteConfirmation = true
