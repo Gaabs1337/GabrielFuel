@@ -25,7 +25,9 @@
 		4311A6C533A7445AAC8C79A2 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCFB984B9DA5441DB695DFA2 /* HomeView.swift */; };
 		47146A3C767DF27F043B5450 /* WeeklyCheckinComputationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171B753B1A7053BB7167D65C /* WeeklyCheckinComputationTests.swift */; };
 		4960E60FD21D497B8734661F /* NewFoodItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB57305632554FECAB851FC5 /* NewFoodItemView.swift */; };
+		53A12FB8526520A5E03922C6 /* GenericFoodCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */; };
 		551A9CFE0EA0445C95D72EE2 /* AddWeightSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */; };
+		5A884C71B8A5AE24582DD5F8 /* GenericFoods.json in Resources */ = {isa = PBXBuildFile; fileRef = 83EFB2C24151B5074541ADAB /* GenericFoods.json */; };
 		68D9AE1DA21149A3849C705B /* LogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63D212F07E74AC5B21AC91B /* LogEntry.swift */; };
 		6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272009E55BB0473FADF9FF71 /* FoodItem.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
@@ -111,11 +113,13 @@
 		AAA301AAAAAAAAAAAAAAAAAA /* AuditFixRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		AE0C2A5859EA4A0079BC21BB /* FoodTextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E4F73A38D50195E23B003C /* FoodTextNormalizer.swift */; };
+		B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686F4DFB07425CAB75EE17A6 /* GenericFood.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
 		C0FFEE01D17A001E5F607182 /* WeightHistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE02D17A001F71984832 /* WeightHistorySheet.swift */; };
 		C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */; };
 		CB4C3CD2A3EF44FFB2340D12 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */; };
+		D3903A621A148A2210E0CBD1 /* GenericFoodCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 747501A58D34D623BF146057 /* GenericFoodCatalog.swift */; };
 		DD339AD472C06E244C30C333 /* AdaptiveAlgorithmServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90E25B7D953CBA66A9CB653 /* AdaptiveAlgorithmServiceTests.swift */; };
 		E98A6D7E632141369FA2D239 /* UserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D003795B6B4AFB8921B2DE /* UserSettings.swift */; };
 		EB6C9AA0B77F48079A5DDF27 /* OpenFoodFactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */; };
@@ -167,6 +171,7 @@
 		171B753B1A7053BB7167D65C /* WeeklyCheckinComputationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeeklyCheckinComputationTests.swift; sourceTree = "<group>"; };
 		1D0A69A5F85848B896030FA7 /* WeightEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightEntry.swift; sourceTree = "<group>"; };
 		21E4F73A38D50195E23B003C /* FoodTextNormalizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodTextNormalizer.swift; sourceTree = "<group>"; };
+		2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GenericFoodCatalogTests.swift; sourceTree = "<group>"; };
 		272009E55BB0473FADF9FF71 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodSheet.swift; sourceTree = "<group>"; };
 		47CFF60252974DE19A3395DD /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
@@ -174,10 +179,13 @@
 		58CA24FEAD6B4E6D8CA34D03 /* FoodDatabaseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodDatabaseViewModel.swift; sourceTree = "<group>"; };
 		59C22F0CA5134E1C928F9474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCalculator.swift; sourceTree = "<group>"; };
+		686F4DFB07425CAB75EE17A6 /* GenericFood.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GenericFood.swift; sourceTree = "<group>"; };
 		6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieChartView.swift; sourceTree = "<group>"; };
+		747501A58D34D623BF146057 /* GenericFoodCatalog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GenericFoodCatalog.swift; sourceTree = "<group>"; };
 		7848BA46121310DB62600962 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		816E0DD4C7624222B0A90F41 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		83EFB2C24151B5074541ADAB /* GenericFoods.json */ = {isa = PBXFileReference; includeInIndex = 1; path = GenericFoods.json; sourceTree = "<group>"; };
 		8784592A19DD426CBEDA1663 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
 		8F89E7FD551F492BB1E1022E /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelper.swift; sourceTree = "<group>"; };
 		923C863E9F0D4B649F64C380 /* GabrielFuel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GabrielFuel.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -362,6 +370,7 @@
 				BBB006BBBBBBBBBBBBBBBBBB /* WeeklyCheckin.swift */,
 				BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */,
 				BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */,
+				686F4DFB07425CAB75EE17A6 /* GenericFood.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -376,6 +385,7 @@
 				BBB020BBBBBBBBBBBBBBBBBB /* WorkoutService.swift */,
 				BBB025BBBBBBBBBBBBBBBBBB /* NotificationScheduler.swift */,
 				BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */,
+				747501A58D34D623BF146057 /* GenericFoodCatalog.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -404,8 +414,18 @@
 				59C22F0CA5134E1C928F9474 /* Assets.xcassets */,
 				BBB016BBBBBBBBBBBBBBBBBB /* PrivacyInfo.xcprivacy */,
 				BBB100BBBBBBBBBBBBBBBBBB /* GabrielFuel.entitlements */,
+				825020C356FFBEB075E45495 /* Resources */,
 			);
 			path = GabrielFuel;
+			sourceTree = "<group>";
+		};
+		825020C356FFBEB075E45495 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				83EFB2C24151B5074541ADAB /* GenericFoods.json */,
+			);
+			name = Resources;
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		8C2E9FC848B747B885FBE706 /* Settings */ = {
@@ -480,6 +500,7 @@
 				BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */,
 				BBB200BBBBBBBBBBBBBBBBBB /* WeightCardMetricsTests.swift */,
 				0E2A5AED4396A8A8B842470A /* FoodTextNormalizerTests.swift */,
+				2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -729,6 +750,7 @@
 			files = (
 				2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */,
 				AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */,
+				5A884C71B8A5AE24582DD5F8 /* GenericFoods.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -759,6 +781,7 @@
 				AAA202AAAAAAAAAAAAAAAAAA /* WorkoutAuthorizationTests.swift in Sources */,
 				AAA200AAAAAAAAAAAAAAAAAA /* WeightCardMetricsTests.swift in Sources */,
 				EC81193A6FC67B7C51E5527D /* FoodTextNormalizerTests.swift in Sources */,
+				53A12FB8526520A5E03922C6 /* GenericFoodCatalogTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -862,6 +885,8 @@
 				AAA111AAAAAAAAAAAAAAAAAA /* StatsDetailViews.swift in Sources */,
 				AAA112AAAAAAAAAAAAAAAAAA /* StatsTint.swift in Sources */,
 				AE0C2A5859EA4A0079BC21BB /* FoodTextNormalizer.swift in Sources */,
+				B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */,
+				D3903A621A148A2210E0CBD1 /* GenericFoodCatalog.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
