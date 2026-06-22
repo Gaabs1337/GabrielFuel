@@ -115,6 +115,7 @@
 		AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */; };
 		AE0C2A5859EA4A0079BC21BB /* FoodTextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E4F73A38D50195E23B003C /* FoodTextNormalizer.swift */; };
 		B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686F4DFB07425CAB75EE17A6 /* GenericFood.swift */; };
+		B5C1B6B6F45F052C1D45A609 /* OFFSearchParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
 		C0FFEE01D17A001E5F607182 /* WeightHistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE02D17A001F71984832 /* WeightHistorySheet.swift */; };
@@ -278,6 +279,7 @@
 		CF55933B61054740A196CD17 /* MealSlotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSlotView.swift; sourceTree = "<group>"; };
 		CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangePicker.swift; sourceTree = "<group>"; };
 		D15BE08294A5493A9E3400A9 /* FoodItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItemDetailView.swift; sourceTree = "<group>"; };
+		D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OFFSearchParsingTests.swift; sourceTree = "<group>"; };
 		DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenFoodFactsService.swift; sourceTree = "<group>"; };
 		EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrendWeightCalculatorTests.swift; sourceTree = "<group>"; };
 		EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodSearchRankerTests.swift; sourceTree = "<group>"; };
@@ -507,6 +509,7 @@
 				0E2A5AED4396A8A8B842470A /* FoodTextNormalizerTests.swift */,
 				2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */,
 				EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */,
+				D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -789,6 +792,7 @@
 				EC81193A6FC67B7C51E5527D /* FoodTextNormalizerTests.swift in Sources */,
 				53A12FB8526520A5E03922C6 /* GenericFoodCatalogTests.swift in Sources */,
 				AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */,
+				B5C1B6B6F45F052C1D45A609 /* OFFSearchParsingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

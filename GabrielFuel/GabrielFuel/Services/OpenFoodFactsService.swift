@@ -17,6 +17,11 @@ struct OFFProduct {
     let imageURL: String?
     let barcode: String?
     let offId: String?
+    /// Ranking signals (Search-a-licious). Empty/nil for legacy results.
+    var categoriesTags: [String] = []
+    var novaGroup: Int? = nil
+    var uniqueScansN: Int? = nil
+    var completeness: Double? = nil
 }
 
 enum OFFError: Error {
@@ -40,10 +45,13 @@ actor OpenFoodFactsService {
     static let shared = OpenFoodFactsService()
 
     private let baseURL = "https://world.openfoodfacts.org"
-    private let userAgent = "GabrielFuel iOS App"
-    /// 3s keeps us safely under 10 req/min for interactive typing bursts while
-    /// halving the worst-case wait the old 6s interval imposed on every keystroke.
-    private let minRequestInterval: TimeInterval = 3.0
+    /// OFF requires "AppName/Version (contact)". The old "GabrielFuel iOS App"
+    /// violated the format and risked an IP ban.
+    static let userAgentValue = "GabrielFuel/1.0 (gfelb@hotmail.com)"
+    /// 1s keeps a single user well under OFF's 10 req/min-per-IP limit.
+    /// The ViewModel's debounce + cancel-in-flight is the real rate limiter for
+    /// interactive typing; this floor just prevents thundering-herd from bulk calls.
+    private let minRequestInterval: TimeInterval = 1.0
     /// Next slot a request may fire at. Reserved BEFORE any await: the previous
     /// `lastRequestTime` bookkeeping updated after sleeping, so two callers
     /// suspended in the same throttle window both woke and fired simultaneously
@@ -81,15 +89,43 @@ actor OpenFoodFactsService {
         }
     }
 
-    /// Full-text search filtered to DACH products via `countries_tags=de`.
+    /// Full-text search: tries Search-a-licious first for ranking signals,
+    /// falls back to the legacy cgi/search.pl endpoint if it is unavailable.
     func search(query: String) async throws -> [OFFProduct] {
+        do {
+            return try await searchALicious(query: query)
+        } catch {
+            // Search-a-licious has no SLA — fall back to the legacy endpoint so
+            // search never hard-fails when the new host is degraded.
+            return try await searchLegacy(query: query)
+        }
+    }
+
+    private func searchALicious(query: String) async throws -> [OFFProduct] {
+        try await throttle()
+        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
+        let fields = "product_name,code,nutriments,serving_size,image_front_small_url,categories_tags,nova_groups_tags,unique_scans_n,completeness"
+        let urlString = "https://search.openfoodfacts.org/search?q=\(encoded)&langs=de&countries_tags=en:germany&sort_by=-popularity_key&page_size=20&fields=\(fields)"
+        guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
+        var request = URLRequest(url: url)
+        request.setValue(Self.userAgentValue, forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw OFFError.invalidResponse }
+        guard http.statusCode == 200 else { throw Self.error(forStatus: http.statusCode) }
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hits = json["hits"] as? [[String: Any]] else { throw OFFError.invalidResponse }
+        return hits.compactMap { Self.parseProduct($0) }
+    }
+
+    /// Legacy full-text search filtered to DACH products via `countries_tags=de`.
+    private func searchLegacy(query: String) async throws -> [OFFProduct] {
         try await throttle()
         let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
         let urlString = "\(baseURL)/cgi/search.pl?search_terms=\(encoded)&search_simple=1&action=process&json=1&page_size=20&countries_tags=de"
         guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
 
         var request = URLRequest(url: url)
-        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue(Self.userAgentValue, forHTTPHeaderField: "User-Agent")
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw OFFError.invalidResponse }
@@ -114,7 +150,7 @@ actor OpenFoodFactsService {
         guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
 
         var request = URLRequest(url: url)
-        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue(Self.userAgentValue, forHTTPHeaderField: "User-Agent")
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw OFFError.invalidResponse }
@@ -160,6 +196,15 @@ actor OpenFoodFactsService {
         let nutriments = dict["nutriments"] as? [String: Any] ?? [:]
         guard let kcal = kcalPer100g(from: nutriments) else { return nil }
 
+        let categories = dict["categories_tags"] as? [String] ?? []
+        // nova: prefer nova_groups_tags ["1"], fall back to nova_group number.
+        let nova: Int? = {
+            if let tags = dict["nova_groups_tags"] as? [String], let first = tags.first { return Int(first) }
+            return doubleValue(dict["nova_group"]).map { Int($0) }
+        }()
+        let scans = doubleValue(dict["unique_scans_n"]).map { Int($0) }
+        let completeness = doubleValue(dict["completeness"])
+
         return OFFProduct(
             name: name,
             caloriesPer100g: kcal,
@@ -172,7 +217,11 @@ actor OpenFoodFactsService {
             servingSize: dict["serving_size"] as? String,
             imageURL: dict["image_front_small_url"] as? String,
             barcode: dict["code"] as? String,
-            offId: dict["_id"] as? String
+            offId: dict["_id"] as? String,
+            categoriesTags: categories,
+            novaGroup: nova,
+            uniqueScansN: scans,
+            completeness: completeness
         )
     }
 }
