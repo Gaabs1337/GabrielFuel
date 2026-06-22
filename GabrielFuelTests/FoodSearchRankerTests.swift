@@ -49,3 +49,20 @@ final class FoodSearchRankerTests: XCTestCase {
         XCTAssertEqual(ranked.first?.source, .generic)
     }
 }
+
+extension FoodSearchRankerTests {
+    func test_merge_dedups_catalog_over_off_by_name() {
+        let g = GenericFood(id: "core-banane", name: "Banane", kcal: 89, protein: 1.1, carbs: 20, fat: 0.3,
+                            sugar: 12, fiber: 2.6, salt: 0, baseUnit: "g", category: "fruit",
+                            defaultServingName: "Stück", defaultServingGrams: 120)
+        let offDup = OFFProduct(name: "Banane", caloriesPer100g: 90, proteinPer100g: nil, carbsPer100g: nil,
+                                fatPer100g: nil, servingSize: nil, imageURL: nil, barcode: nil, offId: "x")
+        let offDistinct = OFFProduct(name: "Bananenchips", caloriesPer100g: 519, proteinPer100g: nil, carbsPer100g: nil,
+                                     fatPer100g: nil, servingSize: nil, imageURL: nil, barcode: nil, offId: "y")
+        let merged = FoodDatabaseViewModel.mergeRankDedup(
+            query: "Banane", generic: [g], local: [], off: [offDup, offDistinct])
+        XCTAssertEqual(merged.filter { $0.displayName == "Banane" }.count, 1)
+        XCTAssertEqual(merged.first, .generic(g))
+        XCTAssertTrue(merged.contains(.off(offDistinct)))
+    }
+}

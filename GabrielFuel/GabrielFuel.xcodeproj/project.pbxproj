@@ -28,6 +28,7 @@
 		53A12FB8526520A5E03922C6 /* GenericFoodCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */; };
 		551A9CFE0EA0445C95D72EE2 /* AddWeightSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */; };
 		5A884C71B8A5AE24582DD5F8 /* GenericFoods.json in Resources */ = {isa = PBXBuildFile; fileRef = 83EFB2C24151B5074541ADAB /* GenericFoods.json */; };
+		68D3B38670D80EA412BCC725 /* SearchResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E2CB6D9BC17CCE1E7FE1E7 /* SearchResult.swift */; };
 		68D9AE1DA21149A3849C705B /* LogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63D212F07E74AC5B21AC91B /* LogEntry.swift */; };
 		6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272009E55BB0473FADF9FF71 /* FoodItem.swift */; };
 		704C67B5AA1447F99DE28389 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4A434768544391BF5816C1 /* CSVExporter.swift */; };
@@ -185,6 +186,7 @@
 		63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCalculator.swift; sourceTree = "<group>"; };
 		686F4DFB07425CAB75EE17A6 /* GenericFood.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GenericFood.swift; sourceTree = "<group>"; };
 		6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieChartView.swift; sourceTree = "<group>"; };
+		70E2CB6D9BC17CCE1E7FE1E7 /* SearchResult.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SearchResult.swift; sourceTree = "<group>"; };
 		747501A58D34D623BF146057 /* GenericFoodCatalog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GenericFoodCatalog.swift; sourceTree = "<group>"; };
 		7848BA46121310DB62600962 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
@@ -377,6 +379,7 @@
 				BBB024BBBBBBBBBBBBBBBBBB /* WaterEntry.swift */,
 				BBB029BBBBBBBBBBBBBBBBBB /* Recipe.swift */,
 				686F4DFB07425CAB75EE17A6 /* GenericFood.swift */,
+				70E2CB6D9BC17CCE1E7FE1E7 /* SearchResult.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -899,6 +902,7 @@
 				B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */,
 				D3903A621A148A2210E0CBD1 /* GenericFoodCatalog.swift in Sources */,
 				CF8FA5A48DBAB2852A07B319 /* FoodSearchRanker.swift in Sources */,
+				68D3B38670D80EA412BCC725 /* SearchResult.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

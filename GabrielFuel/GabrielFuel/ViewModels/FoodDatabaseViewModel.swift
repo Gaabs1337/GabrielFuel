@@ -12,6 +12,8 @@ class FoodDatabaseViewModel {
     var offError: String?
     private var searchTask: Task<Void, Never>?
     private let offService = OpenFoodFactsService.shared
+    private let catalog = GenericFoodCatalog.shared
+    var results: [SearchResult] = []
 
     /// Case-insensitive contains-search on the local database, with favorites sorted first.
     func search(localItems: [FoodItem], isConnected: Bool) -> [FoodItem] {
@@ -35,27 +37,71 @@ class FoodDatabaseViewModel {
         allItems.filter(\.isFavorite).sorted { $0.name < $1.name }
     }
 
-    /// Debounced (300ms) remote search. Cancels the previous in-flight task on each keystroke.
-    /// Skips the network call when offline.
-    func triggerOFFSearch(isConnected: Bool) {
-        searchTask?.cancel()
-        guard !searchText.isEmpty, isConnected else {
-            offResults = []
-            return
+    /// Builds a RankableCandidate for any result (favorites/recents from the local set).
+    static func candidate(for result: SearchResult, favoriteIds: Set<UUID>) -> RankableCandidate {
+        switch result {
+        case .generic(let g):
+            return RankableCandidate(name: g.name, source: .generic, isFavorite: false, isRecent: false,
+                                     novaGroup: g.novaGroup, isGenericCategory: g.category != nil,
+                                     uniqueScansN: nil, completeness: nil)
+        case .local(let f):
+            return RankableCandidate(name: f.name, source: .local, isFavorite: f.isFavorite, isRecent: false,
+                                     novaGroup: nil, isGenericCategory: false,
+                                     uniqueScansN: nil, completeness: nil)
+        case .off(let p):
+            let generic = p.categoriesTags.contains { $0 == "en:fruits" || $0 == "en:vegetables" }
+            return RankableCandidate(name: p.name, source: .off, isFavorite: false, isRecent: false,
+                                     novaGroup: p.novaGroup, isGenericCategory: generic,
+                                     uniqueScansN: p.uniqueScansN, completeness: p.completeness)
         }
+    }
+
+    /// Merge the three sources, drop cross-source duplicates (prefer generic > local > off),
+    /// then rank. Pure & static for testability.
+    static func mergeRankDedup(query: String, generic: [GenericFood],
+                               local: [FoodItem], off: [OFFProduct]) -> [SearchResult] {
+        var byKey: [String: SearchResult] = [:]
+        func key(_ name: String) -> String { FoodTextNormalizer.matchKey(name) }
+        for g in generic { byKey[key(g.name)] = byKey[key(g.name)] ?? .generic(g) }
+        for f in local   { byKey[key(f.name)] = byKey[key(f.name)] ?? .local(f) }
+        for p in off     { byKey[key(p.name)] = byKey[key(p.name)] ?? .off(p) }
+        let deduped = Array(byKey.values)
+        let favIds: Set<UUID> = Set(local.filter(\.isFavorite).map(\.id))
+        return FoodSearchRanker.rank(query: query, items: deduped,
+                                     name: { $0.displayName },
+                                     candidate: { candidate(for: $0, favoriteIds: favIds) })
+    }
+
+    /// Synchronous local-first results (catalog + local SwiftData). Call on every keystroke.
+    func recomputeLocalFirst(localItems: [FoodItem]) {
+        guard !searchText.isEmpty else { results = []; return }
+        let generic = catalog.search(searchText)
+        let local = localItems.filter { FoodTextNormalizer.normalize($0.name).contains(FoodTextNormalizer.normalize(searchText)) }
+        results = Self.mergeRankDedup(query: searchText, generic: generic, local: local, off: [])
+    }
+
+    /// Debounced (350ms) local-first + remote merge. Cancels the previous in-flight task
+    /// on each keystroke. Local-first results show instantly (offline-safe); OFF merges in
+    /// after the debounce. Skips the network call when offline.
+    func triggerOFFSearch(isConnected: Bool, localItems: [FoodItem]) {
+        searchTask?.cancel()
+        recomputeLocalFirst(localItems: localItems)   // instant, offline-safe
+        guard !searchText.isEmpty, isConnected else { return }
         // Pin the query NOW: the network await reads state later, and a slow
         // response for an old query must never overwrite results of a newer one.
         let query = searchText
+        let generic = catalog.search(query)
+        let local = localItems.filter { FoodTextNormalizer.normalize($0.name).contains(FoodTextNormalizer.normalize(query)) }
         searchTask = Task {
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 350_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run { isSearchingOFF = true; offError = nil }
             do {
-                let results = try await offService.search(query: query)
+                let off = try await offService.search(query: query)
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
                     guard self.searchText == query else { return } // stale response
-                    self.offResults = results
+                    self.results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: off)
                     self.isSearchingOFF = false
                 }
             } catch {
@@ -134,6 +180,32 @@ class FoodDatabaseViewModel {
             openFoodFactsId: product.offId,
             imageURL: product.imageURL,
             source: .openFoodFacts
+        )
+        context.insert(item)
+        return item
+    }
+
+    /// Materializes a catalog food into a persisted FoodItem (or returns the existing one).
+    /// Mirrors createFoodItem(from: OFFProduct). Generic foods enter the store only on log.
+    func createFoodItem(from food: GenericFood, context: ModelContext) -> FoodItem {
+        if !food.id.isEmpty {
+            let id = food.id
+            var d = FetchDescriptor<FoodItem>(predicate: #Predicate { $0.catalogId == id })
+            d.fetchLimit = 1
+            if let hit = (try? context.fetch(d))?.first { return hit }
+        }
+        var options = [ServingOption(name: food.baseUnit, gramEquivalent: 1)]
+        var defaultIndex = 0
+        if let name = food.defaultServingName, let g = food.defaultServingGrams, g > 0 {
+            options.append(ServingOption(name: name, gramEquivalent: g))
+            defaultIndex = 1
+        }
+        let item = FoodItem(
+            name: food.name, caloriesPer100: food.kcal, baseUnit: food.baseUnit,
+            proteinPer100: food.protein, carbsPer100: food.carbs, fatPer100: food.fat,
+            sugarPer100: food.sugar, fiberPer100: food.fiber, saltPer100: food.salt,
+            servingOptions: options, defaultServingIndex: defaultIndex,
+            catalogId: food.id, source: .generic
         )
         context.insert(item)
         return item

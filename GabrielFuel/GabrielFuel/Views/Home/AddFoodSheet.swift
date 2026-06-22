@@ -243,7 +243,7 @@ struct AddFoodSheet: View {
                 }
             }
             .onChange(of: networkMonitor.isConnected) {
-                viewModel.triggerOFFSearch(isConnected: networkMonitor.isConnected)
+                viewModel.triggerOFFSearch(isConnected: networkMonitor.isConnected, localItems: allFoodItems)
             }
             .sheet(item: $editingItem) { item in
                 FoodItemDetailView(item: item)
@@ -378,7 +378,7 @@ struct SearchFoodView: View {
             }
         }
         .onChange(of: viewModel.searchText) {
-            viewModel.triggerOFFSearch(isConnected: isConnected)
+            viewModel.triggerOFFSearch(isConnected: isConnected, localItems: allFoodItems)
         }
     }
 }
