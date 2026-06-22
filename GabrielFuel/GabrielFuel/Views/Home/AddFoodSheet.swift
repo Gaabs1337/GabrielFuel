@@ -94,6 +94,10 @@ struct AddFoodSheet: View {
                 let product = try await viewModel.lookupBarcode(barcode)
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
+                    // Clear any stale Search-tab selection so the shared portion
+                    // picker routes to the OFF picker (it checks selectedFoodItem
+                    // first) — mirrors the `.off` case in onSelectResult.
+                    selectedFoodItem = nil
                     selectedProduct = product
                     showPortionPicker = true
                 }
@@ -435,22 +439,6 @@ struct OFFSkeletonRow: View {
     }
 }
 
-struct OFFProductRow: View {
-    let product: OFFProduct
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(product.name).font(.appBody)
-                Text("\(Int(product.caloriesPer100g).formatted()) kcal / 100g")
-                    .font(.appCaption).foregroundStyle(Color.textSecondary)
-            }
-        }
-        .foregroundStyle(Color.textPrimary)
-    }
-}
-
 // MARK: - Quick Add
 
 struct QuickAddView: View {
@@ -721,7 +709,7 @@ struct OFFPortionPickerView: View {
 /// Maps a food to a uniform leading emoji so catalog and OFF rows look identical
 /// (no product photos — a photo-vs-icon split would reveal the source).
 enum FoodIcon {
-    static func emoji(category: String?, name: String) -> String {
+    static func emoji(category: String?) -> String {
         switch category {
         case "fruit": return "🍓"
         case "vegetable": return "🥦"
@@ -744,8 +732,8 @@ struct SearchResultRow: View {
 
     private var icon: String {
         switch result {
-        case .generic(let g): return FoodIcon.emoji(category: g.category, name: g.name)
-        case .local(let f):   return FoodIcon.emoji(category: nil, name: f.name)
+        case .generic(let g): return FoodIcon.emoji(category: g.category)
+        case .local:          return FoodIcon.emoji(category: nil)
         case .off:            return "🍽️"
         }
     }

@@ -17,6 +17,8 @@ final class GenericFoodCatalog {
              FoodTextNormalizer.normalize(food.name),
              FoodTextNormalizer.tokens(food.name))
         }
+        assert(Set(keys.map(\.matchKey)).count == keys.count,
+               "Duplicate match-key in GenericFoods.json — a staple would be silently dropped during merge dedup")
     }
 
     private static func load(from bundle: Bundle) -> [GenericFood] {

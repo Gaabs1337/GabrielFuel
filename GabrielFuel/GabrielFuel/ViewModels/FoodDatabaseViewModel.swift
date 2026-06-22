@@ -7,24 +7,12 @@ import SwiftData
 @Observable
 class FoodDatabaseViewModel {
     var searchText: String = ""
-    var offResults: [OFFProduct] = []
     var isSearchingOFF: Bool = false
     var offError: String?
     private var searchTask: Task<Void, Never>?
     private let offService = OpenFoodFactsService.shared
     private let catalog = GenericFoodCatalog.shared
     var results: [SearchResult] = []
-
-    /// Case-insensitive contains-search on the local database, with favorites sorted first.
-    func search(localItems: [FoodItem], isConnected: Bool) -> [FoodItem] {
-        guard !searchText.isEmpty else { return [] }
-        let q = searchText.lowercased()
-        return localItems.filter { $0.name.lowercased().contains(q) }
-            .sorted { a, b in
-                if a.isFavorite != b.isFavorite { return a.isFavorite }
-                return a.name < b.name
-            }
-    }
 
     /// Returns the most-recently-logged items, ranked by `updatedAt`. Shown above search results.
     func recentItems(from allItems: [FoodItem], limit: Int = 10) -> [FoodItem] {
@@ -213,7 +201,7 @@ class FoodDatabaseViewModel {
 
     func clearSearch() {
         searchText = ""
-        offResults = []
+        results = []
         searchTask?.cancel()
     }
 }

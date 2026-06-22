@@ -104,7 +104,7 @@ actor OpenFoodFactsService {
     private func searchALicious(query: String) async throws -> [OFFProduct] {
         try await throttle()
         let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
-        let fields = "product_name,code,nutriments,serving_size,image_front_small_url,categories_tags,nova_groups_tags,unique_scans_n,completeness"
+        let fields = "product_name,code,nutriments,serving_size,image_front_small_url,categories_tags,nova_group,unique_scans_n,completeness"
         let urlString = "https://search.openfoodfacts.org/search?q=\(encoded)&langs=de&countries_tags=en:germany&sort_by=-popularity_key&page_size=20&fields=\(fields)"
         guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
         var request = URLRequest(url: url)
@@ -197,10 +197,15 @@ actor OpenFoodFactsService {
         guard let kcal = kcalPer100g(from: nutriments) else { return nil }
 
         let categories = dict["categories_tags"] as? [String] ?? []
-        // nova: prefer nova_groups_tags ["1"], fall back to nova_group number.
         let nova: Int? = {
-            if let tags = dict["nova_groups_tags"] as? [String], let first = tags.first { return Int(first) }
-            return doubleValue(dict["nova_group"]).map { Int($0) }
+            if let n = doubleValue(dict["nova_group"]) { return Int(n) }
+            // Legacy endpoint exposes nova_groups_tags like ["1"] or ["en:4-ultra-processed-…"].
+            if let tags = dict["nova_groups_tags"] as? [String],
+               let first = tags.first,
+               let digit = first.first(where: { $0.isNumber }) {
+                return Int(String(digit))
+            }
+            return nil
         }()
         let scans = doubleValue(dict["unique_scans_n"]).map { Int($0) }
         let completeness = doubleValue(dict["completeness"])

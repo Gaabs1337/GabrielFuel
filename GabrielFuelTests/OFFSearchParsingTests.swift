@@ -9,7 +9,7 @@ final class OFFSearchParsingTests: XCTestCase {
             "code": "1234567890123",
             "nutriments": ["energy-kcal_100g": 89.0, "proteins_100g": 1.1, "carbohydrates_100g": 20.0, "fat_100g": 0.3],
             "categories_tags": ["en:fruits", "en:bananas"],
-            "nova_groups_tags": ["1"],
+            "nova_group": 1,
             "unique_scans_n": 812,
             "completeness": 0.85,
             "serving_size": "118g",
@@ -23,6 +23,15 @@ final class OFFSearchParsingTests: XCTestCase {
         XCTAssertEqual(p?.novaGroup, 1)
         XCTAssertEqual(p?.uniqueScansN, 812)
         XCTAssertEqual(p?.completeness ?? 0, 0.85, accuracy: 0.001)
+    }
+
+    func test_parses_legacy_nova_groups_tags_form() {
+        let dict: [String: Any] = [
+            "product_name": "Chips",
+            "nutriments": ["energy-kcal_100g": 500.0],
+            "nova_groups_tags": ["en:4-ultra-processed-food-and-drink-products"]
+        ]
+        XCTAssertEqual(OpenFoodFactsService.parseProduct(dict)?.novaGroup, 4)
     }
 
     /// Legacy products[] entries (no signals) still parse — fields default to nil.
