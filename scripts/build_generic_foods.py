@@ -25,6 +25,7 @@ OUT = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/GenericFoods.json")
 CORE = os.path.join(REPO, "scripts/generic_foods_core.csv")
 DISHES = os.path.join(REPO, "scripts/dishes_zeitgeist.csv")  # curated contemporary dishes
 FASTFOOD = os.path.join(REPO, "scripts/fastfood_brands.csv")  # official fast-food chain items
+BRANDS = os.path.join(REPO, "scripts/brands_dach.csv")        # packaged DACH brand products
 
 # --- BLS 4.0 "Daten" column headers (exact match against the workbook header row) ---
 COL = {
@@ -201,6 +202,9 @@ def load_dishes():
 def load_fastfood():
     return load_curated(FASTFOOD, "fastfood")
 
+def load_brands():
+    return load_curated(BRANDS, "brands")
+
 def load_bls(path):
     try:
         from openpyxl import load_workbook
@@ -281,6 +285,7 @@ def main():
         foods += load_bls(a.bls)             # real BLS data wins over dish estimates
     foods += load_dishes()                   # curated dishes fill the composite-meal gap
     foods += load_fastfood()                 # official fast-food chain items
+    foods += load_brands()                   # packaged DACH brand products
     foods = dedup_by_matchkey(foods)
     errors = validate(foods)
     if errors:
