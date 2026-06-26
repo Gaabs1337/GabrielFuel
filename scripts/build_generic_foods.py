@@ -23,6 +23,7 @@ import argparse, csv, json, os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/GenericFoods.json")
 CORE = os.path.join(REPO, "scripts/generic_foods_core.csv")
+DISHES = os.path.join(REPO, "scripts/dishes_zeitgeist.csv")  # curated contemporary dishes
 
 # --- BLS 4.0 "Daten" column headers (exact match against the workbook header row) ---
 COL = {
@@ -186,6 +187,13 @@ def load_core():
     with open(CORE, newline="", encoding="utf-8") as f:
         return [row_to_food(r) for r in csv.DictReader(f)]
 
+def load_dishes():
+    if not os.path.exists(DISHES): return []
+    with open(DISHES, newline="", encoding="utf-8") as f:
+        rows = [row_to_food(r) for r in csv.DictReader(f)]
+    print(f"dishes: {len(rows)} curated contemporary dishes")
+    return rows
+
 def load_bls(path):
     try:
         from openpyxl import load_workbook
@@ -263,7 +271,8 @@ def main():
     a = ap.parse_args()
     foods = load_core()                      # core first → wins match-key ties
     if a.bls:
-        foods += load_bls(a.bls)
+        foods += load_bls(a.bls)             # real BLS data wins over dish estimates
+    foods += load_dishes()                   # curated dishes fill the composite-meal gap
     foods = dedup_by_matchkey(foods)
     errors = validate(foods)
     if errors:

@@ -1,0 +1,220 @@
+id,name,kcal,protein,carbs,fat,sugar,fiber,salt,baseUnit,category,defaultServingName,defaultServingGrams
+dish-doener,Döner Kebab,215,10.5,17,11,3,2,1.0,g,,Stück,350
+dish-duerum,Dürüm Döner,225,11,22,10,3,2,1.1,g,,Stück,380
+dish-doenerteller,Dönerteller,170,12,12,9,3,2,0.9,g,,Portion,450
+dish-doenerbox,Döner Box,210,8,24,9,2,2,0.8,g,,Portion,300
+dish-falafel,Falafel,333,13,32,18,2,5,1.0,g,,Portion,150
+dish-falafelwrap,Falafel Wrap,210,8,26,8,3,4,1.0,g,,Stück,350
+dish-currywurst,Currywurst,250,11,9,20,5,1,1.5,g,,Portion,200
+dish-currywurstpommes,Currywurst mit Pommes,215,7,22,12,4,2,1.2,g,,Portion,400
+dish-pommes,Pommes Frites,290,3.4,41,14,0.5,3.8,0.6,g,,Portion,150
+dish-pommesmayo,Pommes mit Mayo,360,3,38,22,0.8,3.5,0.7,g,,Portion,170
+dish-suesskartoffelpommes,Süßkartoffel-Pommes,180,2,28,7,6,3,0.6,g,,Portion,150
+dish-onionrings,Onion Rings,330,4,40,17,4,2,0.9,g,,Portion,100
+dish-mozzarellasticks,Mozzarella Sticks,300,13,22,18,2,1,1.2,g,,Portion,120
+dish-loadedfries,Loaded Fries,250,7,25,13,1,2,0.9,g,,Portion,300
+dish-bratwurst,Bratwurst,290,12,1,27,0,0,1.8,g,,Stück,100
+dish-hotdog,Hot Dog,250,10,20,14,4,1,1.2,g,,Stück,100
+dish-leberkaessemmel,Leberkässemmel,270,11,22,15,2,1,1.5,g,,Stück,180
+dish-fischbroetchen,Fischbrötchen,180,12,18,6,2,1,1.0,g,,Stück,120
+dish-hamburger,Hamburger,250,13,24,11,5,1.5,1.1,g,,Stück,110
+dish-cheeseburger,Cheeseburger,270,14,23,13,5,1.5,1.3,g,,Stück,120
+dish-doppelburger,Doppel-Cheeseburger,260,15,18,14,4,1.5,1.4,g,,Stück,215
+dish-chickenburger,Chicken Burger,255,13,24,12,4,1.5,1.2,g,,Stück,160
+dish-veggieburger,Veggie Burger,220,9,24,10,4,4,1.0,g,,Stück,180
+dish-beyondburger,Beyond Burger,250,13,20,14,4,3,1.2,g,,Stück,180
+dish-pulledporkburger,Pulled Pork Burger,230,14,22,10,8,1.5,1.3,g,,Stück,220
+dish-chickennuggets,Chicken Nuggets,290,15,16,18,1,1,1.1,g,,Portion,100
+dish-chickenwings,Chicken Wings,250,26,1,16,0,0,1.0,g,,Portion,150
+dish-spareribs,Spareribs,280,20,5,20,4,0,1.2,g,,Portion,300
+dish-haehnchenspiess,Hähnchenspieß,170,20,3,9,2,0,0.8,g,,Spieß,120
+dish-fishandchips,Fish and Chips,230,11,24,11,1,2,0.9,g,,Portion,350
+dish-gyros,Gyros,210,18,2,15,1,0,1.0,g,,Portion,200
+dish-gyrospommes,Gyros mit Pommes,200,10,18,11,1,2,0.9,g,,Portion,400
+dish-pizzamargherita,Pizza Margherita,240,9,30,9,3,2,1.2,g,,Stück,300
+dish-pizzasalami,Pizza Salami,280,12,28,14,3,2,1.4,g,,Stück,350
+dish-pizzafunghi,Pizza Funghi,235,10,29,9,3,2,1.2,g,,Stück,330
+dish-pizzahawaii,Pizza Hawaii,235,11,30,8,6,2,1.3,g,,Stück,350
+dish-pizzaprosciutto,Pizza Prosciutto,250,12,29,10,3,2,1.4,g,,Stück,350
+dish-pizzadiavola,Pizza Diavola,270,12,28,13,3,2,1.4,g,,Stück,350
+dish-pizzavegetaria,Pizza Vegetaria,215,9,29,7,4,3,1.1,g,,Stück,350
+dish-pizzatonno,Pizza Tonno,235,13,28,8,3,2,1.3,g,,Stück,350
+dish-calzone,Calzone,250,11,28,10,3,2,1.3,g,,Stück,300
+dish-flammkuchen,Flammkuchen,250,8,24,13,3,2,1.1,g,,Stück,200
+dish-spaghettibolognese,Spaghetti Bolognese,150,7,18,5,3,2,0.6,g,,Portion,400
+dish-spaghetticarbonara,Spaghetti Carbonara,200,8,20,10,2,1.5,0.8,g,,Portion,400
+dish-spaghettiaglioolio,Spaghetti Aglio e Olio,185,6,26,6,1,2,0.5,g,,Portion,350
+dish-pastapesto,Pasta Pesto,215,7,26,9,2,2,0.7,g,,Portion,350
+dish-pennearrabbiata,Penne Arrabbiata,150,5,26,3,4,2,0.6,g,,Portion,400
+dish-lasagne,Lasagne,160,9,12,8,3,1.5,0.7,g,,Portion,400
+dish-tortellinipanna,Tortellini Panna,220,8,24,10,2,1.5,0.9,g,,Portion,350
+dish-gnocchi,Gnocchi mit Soße,160,4,24,5,2,1.5,0.7,g,,Portion,300
+dish-risotto,Risotto,150,4,22,5,1,1,0.7,g,,Portion,350
+dish-macandcheese,Mac and Cheese,190,8,20,9,3,1,0.9,g,,Portion,350
+dish-sushibox,Sushi-Box gemischt,150,5,28,2,4,1.5,0.8,g,,Portion,250
+dish-makirolle,Maki Sushi,140,4,28,1,3,1,0.7,g,,Stück,30
+dish-nigiri,Nigiri Sushi,140,6,24,2,2,0.5,0.6,g,,Stück,30
+dish-californiaroll,California Roll,130,4,22,3,4,1,0.7,g,,Stück,35
+dish-ramen,Ramen,90,5,12,2,1,1,1.2,g,,Portion,500
+dish-pho,Pho,55,4,8,1,1,0.5,1.0,g,,Portion,500
+dish-padthai,Pad Thai,170,8,22,6,6,2,1.0,g,,Portion,400
+dish-gebratenenudeln,Gebratene Nudeln,160,7,20,6,3,2,1.0,g,,Portion,400
+dish-gebratenerreis,Gebratener Reis,170,5,24,6,2,1,0.9,g,,Portion,350
+dish-rotescurry,Rotes Thai-Curry mit Reis,135,6,17,5,3,1.5,0.9,g,,Portion,400
+dish-gruenescurry,Grünes Thai-Curry mit Reis,125,6,16,5,3,1.5,0.9,g,,Portion,400
+dish-tikkamasala,Chicken Tikka Masala,150,11,8,8,4,1.5,0.9,g,,Portion,350
+dish-fruehlingsrolle,Frühlingsrolle,210,5,25,10,2,2,1.0,g,,Stück,60
+dish-gyoza,Gyoza Dumplings,200,8,24,8,2,1,1.0,g,,Portion,150
+dish-baobun,Bao Bun,230,9,30,8,6,1.5,0.9,g,,Stück,90
+dish-edamame,Edamame,120,11,9,5,2,5,0.8,g,,Portion,100
+dish-misosuppe,Miso Suppe,35,3,4,1,1,1,1.5,g,,Schale,250
+dish-pokebowllachs,Poke Bowl Lachs,130,9,16,4,4,2,0.9,g,,Bowl,400
+dish-naan,Naan Brot,310,9,48,8,3,2,1.1,g,,Stück,90
+dish-samosa,Samosa,260,5,30,13,2,2,1.0,g,,Stück,50
+dish-burrito,Burrito,210,9,25,8,2,3,0.9,g,,Stück,350
+dish-burritobowl,Burrito Bowl,150,8,18,5,2,3,0.8,g,,Bowl,450
+dish-taco,Taco,200,9,18,10,2,2,0.8,g,,Stück,90
+dish-quesadilla,Quesadilla,290,12,26,15,2,2,1.1,g,,Stück,200
+dish-nachoskaese,Nachos mit Käse,330,8,35,17,2,3,1.2,g,,Portion,200
+dish-guacamole,Guacamole,160,2,8,14,1,5,0.6,g,,Portion,80
+dish-acaibowl,Açaí Bowl,120,3,22,3,15,4,0.1,g,,Bowl,350
+dish-smoothiebowl,Smoothie Bowl,110,3,20,3,14,3,0.1,g,,Bowl,350
+dish-porridge,Porridge mit Milch,95,4,15,3,5,2,0.2,g,,Portion,300
+dish-overnightoats,Overnight Oats,140,5,20,4,8,3,0.2,g,,Portion,300
+dish-birchermuesli,Bircher Müsli,150,5,24,4,12,3,0.2,g,,Portion,250
+dish-granolajoghurt,Granola mit Joghurt,150,6,20,5,11,2,0.2,g,,Portion,250
+dish-avocadotoast,Avocado Toast,210,6,18,13,2,4,0.8,g,,Stück,150
+dish-caesarsalad,Caesar Salad mit Hähnchen,150,11,6,9,2,1.5,0.9,g,,Portion,300
+dish-griechischersalat,Griechischer Salat,110,3,5,8,4,2,0.9,g,,Portion,300
+dish-couscoussalat,Couscous-Salat,150,4,22,5,3,2,0.6,g,,Portion,300
+dish-quinoasalat,Quinoa-Salat,140,5,18,5,2,3,0.6,g,,Portion,300
+dish-buddhabowl,Buddha Bowl,135,6,18,4,3,4,0.7,g,,Bowl,400
+dish-proteinbowl,Protein Bowl,140,12,12,5,2,3,0.8,g,,Bowl,400
+dish-caprese,Caprese,190,9,4,15,3,1,0.7,g,,Portion,200
+dish-hummus,Hummus,280,8,15,22,1,6,1.2,g,,Portion,60
+dish-shakshuka,Shakshuka,110,6,7,6,4,2,0.8,g,,Portion,350
+dish-tofugebraten,Tofu gebraten,180,16,4,11,1,1,0.7,g,,Portion,150
+dish-halloumigebraten,Halloumi gebraten,330,22,2,26,2,0,2.5,g,,Portion,100
+dish-antipasti,Antipasti,150,4,8,11,3,2,1.0,g,,Portion,150
+dish-bruschetta,Bruschetta,200,5,24,9,3,2,0.9,g,,Stück,60
+dish-wienerschnitzel,Wiener Schnitzel,250,15,12,15,1,1,0.9,g,,Stück,180
+dish-schnitzelpommes,Schnitzel mit Pommes,240,11,22,12,1,2,0.9,g,,Portion,400
+dish-jaegerschnitzel,Jägerschnitzel,190,13,8,11,2,1,0.9,g,,Portion,300
+dish-frikadelle,Frikadelle,250,15,6,18,1,1,1.2,g,,Stück,100
+dish-koenigsbergerklopse,Königsberger Klopse,150,9,7,9,2,1,0.9,g,,Portion,350
+dish-gulasch,Gulasch,130,12,5,7,2,1,1.0,g,,Portion,350
+dish-rinderroulade,Rinderroulade,180,16,4,11,2,1,1.0,g,,Stück,200
+dish-sauerbraten,Sauerbraten,170,17,5,9,3,0.5,0.9,g,,Portion,250
+dish-kartoffelsalat,Kartoffelsalat,150,2,15,9,2,2,0.8,g,,Portion,200
+dish-nudelsalat,Nudelsalat,200,4,22,10,3,1.5,0.8,g,,Portion,200
+dish-kartoffelpueree,Kartoffelpüree,110,2,15,4,2,1.5,0.6,g,,Portion,200
+dish-bratkartoffeln,Bratkartoffeln,150,3,20,6,1,2,0.7,g,,Portion,200
+dish-kaesespaetzle,Käsespätzle,215,9,22,10,2,1.5,1.0,g,,Portion,350
+dish-maultaschen,Maultaschen,180,9,18,8,2,1.5,1.0,g,,Portion,300
+dish-semmelknoedel,Semmelknödel,180,5,28,5,2,2,0.8,g,,Stück,100
+dish-linseneintopf,Linseneintopf,90,5,12,2,2,4,0.8,g,,Portion,400
+dish-erbsensuppe,Erbsensuppe,80,5,10,2,2,3,0.8,g,,Portion,400
+dish-gemuesesuppe,Gemüsesuppe,40,2,6,1,2,1.5,0.7,g,,Teller,350
+dish-tomatensuppe,Tomatensuppe,50,1.5,7,2,4,1,0.8,g,,Teller,300
+dish-kuerbissuppe,Kürbissuppe,60,2,8,2,4,1.5,0.7,g,,Teller,300
+dish-ruehrei,Rührei,150,11,1,11,1,0,0.8,g,,Portion,120
+dish-spiegelei,Spiegelei,160,11,1,12,0.5,0,0.6,g,,Stück,60
+dish-omelett,Omelett,155,11,2,11,1,0,0.8,g,,Portion,150
+dish-ruehreispeck,Rührei mit Speck,200,13,1,16,1,0,1.2,g,,Portion,150
+dish-pancakes,Pancakes,230,6,35,7,8,1.5,0.6,g,,Portion,150
+dish-pancakessirup,Pancakes mit Sirup,250,5,42,7,20,1,0.5,g,,Portion,200
+dish-waffeln,Waffeln,290,6,40,12,15,1,0.6,g,,Stück,80
+dish-frenchtoast,French Toast,220,7,28,9,8,1,0.6,g,,Stück,80
+dish-bagelfrischkaese,Bagel mit Frischkäse,270,9,38,9,4,2,1.0,g,,Stück,130
+dish-mueslimilch,Müsli mit Milch,120,5,18,3,8,2,0.2,g,,Portion,250
+dish-matchalatte,Matcha Latte,60,2,8,2,7,0,0.1,ml,drink,Glas,300
+dish-chailatte,Chai Latte,70,2,11,2,10,0,0.1,ml,drink,Glas,300
+dish-cappuccino,Cappuccino,45,3,4,2,4,0,0.1,ml,drink,Tasse,150
+dish-lattemacchiato,Latte Macchiato,50,3,5,2,5,0,0.1,ml,drink,Glas,250
+dish-flatwhite,Flat White,55,3,4,3,4,0,0.1,ml,drink,Tasse,180
+dish-caffelatte,Caffè Latte,50,3,5,2,5,0,0.1,ml,drink,Glas,250
+dish-espresso,Espresso,3,0.1,0.5,0,0,0,0,ml,drink,Tasse,30
+dish-coldbrew,Cold Brew,5,0.2,0.8,0,0,0,0,ml,drink,Glas,300
+dish-eiskaffee,Eiskaffee,110,3,14,5,12,0,0.1,ml,drink,Glas,300
+dish-cappuccinohafer,Cappuccino mit Hafermilch,40,1,6,1.5,4,0.3,0.1,ml,drink,Tasse,150
+dish-heisseschokolade,Heiße Schokolade,80,3,12,2.5,11,0.5,0.1,ml,drink,Tasse,250
+dish-bubbletea,Bubble Tea,90,0.5,20,0.5,18,0,0.1,ml,drink,Becher,500
+dish-fruchtsmoothie,Frucht-Smoothie,55,1,12,0.3,11,1.5,0,ml,drink,Glas,300
+dish-gruenersmoothie,Grüner Smoothie,45,1.5,9,0.3,7,2,0,ml,drink,Glas,300
+dish-proteinshakemilch,Protein Shake mit Milch,70,8,6,1.5,5,0.3,0.1,ml,drink,Glas,400
+dish-proteinshakewasser,Protein Shake mit Wasser,40,9,1,0.5,0.5,0.2,0.1,ml,drink,Glas,400
+dish-orangensaft,Orangensaft,45,0.7,10,0.2,9,0.2,0,ml,drink,Glas,250
+dish-apfelschorle,Apfelschorle,25,0.1,6,0,6,0,0,ml,drink,Glas,300
+dish-limonade,Limonade,40,0,10,0,10,0,0,ml,drink,Glas,330
+dish-cola,Cola,42,0,11,0,11,0,0,ml,drink,Glas,330
+dish-colazero,Cola Zero,0.3,0,0,0,0,0,0,ml,drink,Glas,330
+dish-energydrink,Energy Drink,45,0,11,0,11,0,0.1,ml,drink,Dose,250
+dish-eistee,Eistee,30,0,7.5,0,7,0,0,ml,drink,Glas,330
+dish-kombucha,Kombucha,25,0,6,0,5,0,0,ml,drink,Glas,250
+dish-aperolspritz,Aperol Spritz,120,0,12,0,11,0,0,ml,drink,Glas,200
+dish-hugo,Hugo,90,0,9,0,8,0,0,ml,drink,Glas,200
+dish-gintonic,Gin Tonic,80,0,7,0,7,0,0,ml,drink,Glas,250
+dish-bierpils,Bier Pils,42,0.5,3.3,0,0,0,0,ml,drink,Glas,500
+dish-weissbier,Weißbier,45,0.5,3.5,0,0.3,0,0,ml,drink,Glas,500
+dish-radler,Radler,40,0.3,5,0,4.5,0,0,ml,drink,Glas,500
+dish-rotwein,Rotwein,85,0.1,2.6,0,0.6,0,0,ml,drink,Glas,200
+dish-weisswein,Weißwein,80,0.1,2.6,0,1,0,0,ml,drink,Glas,200
+dish-prosecco,Prosecco,80,0.2,2,0,1,0,0,ml,drink,Glas,100
+dish-proteinriegel,Proteinriegel,350,30,30,10,3,8,0.5,g,sweets,Riegel,60
+dish-proteinpudding,Proteinpudding,80,10,6,1,5,0.5,0.1,g,dairy,Becher,200
+dish-skyr,Skyr,63,11,4,0.2,4,0,0.1,g,dairy,Becher,150
+dish-muesliriegel,Müsliriegel,420,6,60,15,25,5,0.4,g,sweets,Riegel,25
+dish-bananabread,Banana Bread,330,5,48,13,28,2,0.5,g,sweets,Stück,80
+dish-cookie,Cookie,480,6,60,24,35,2,0.5,g,sweets,Stück,50
+dish-brownie,Brownie,450,6,55,23,40,2,0.4,g,sweets,Stück,60
+dish-muffin,Muffin,390,5,50,19,30,1.5,0.5,g,sweets,Stück,90
+dish-donut,Donut,420,5,50,22,25,1.5,0.6,g,sweets,Stück,60
+dish-cheesecake,Cheesecake,320,6,30,19,24,0.5,0.4,g,sweets,Stück,120
+dish-kaesekuchen,Käsekuchen,250,7,25,13,18,0.5,0.4,g,sweets,Stück,120
+dish-apfelstrudel,Apfelstrudel,240,3,35,10,20,2,0.3,g,sweets,Stück,150
+dish-tiramisu,Tiramisu,280,5,30,15,22,0.5,0.2,g,sweets,Portion,120
+dish-schokoriegel,Schokoriegel,480,5,60,23,50,1.5,0.4,g,sweets,Riegel,50
+dish-eiskugel,Eiskugel,200,4,24,10,22,0.5,0.1,g,sweets,Kugel,50
+dish-eisbecher,Eisbecher,180,3,24,8,20,0.5,0.1,g,sweets,Becher,200
+dish-magnum,Magnum Eis,270,4,30,15,28,1,0.1,g,sweets,Stück,80
+dish-chips,Chips,530,6,53,33,1,4,1.5,g,sweets,Portion,50
+dish-popcorn,Popcorn,480,8,60,22,1,8,1.0,g,sweets,Portion,30
+dish-salzbrezel,Salzbrezel,380,10,72,4,2,3,2.5,g,sweets,Stück,80
+dish-gummibaerchen,Gummibärchen,340,7,77,0.1,55,0,0.1,g,sweets,Portion,40
+dish-energyballs,Energy Balls,400,8,45,20,28,6,0.1,g,sweets,Stück,20
+dish-quarkmitfruechten,Quark mit Früchten,90,9,8,1,7,0.5,0.1,g,dairy,Becher,250
+dish-joghurtgranola,Joghurt mit Granola,120,5,18,3,11,1.5,0.1,g,dairy,Becher,250
+dish-obstsalat,Obstsalat,55,0.7,12,0.3,11,2,0,g,fruit,Portion,200
+dish-smoothierot,Erdbeer-Bananen-Smoothie,60,1.2,13,0.4,11,1.8,0,ml,drink,Glas,300
+dish-wraphaehnchen,Wrap mit Hähnchen,200,11,22,8,3,2,0.9,g,,Stück,250
+dish-wrapveggie,Wrap vegetarisch,190,6,24,8,3,3,0.8,g,,Stück,250
+dish-sandwichschinkenkaese,Sandwich Schinken-Käse,250,12,24,12,3,2,1.3,g,,Stück,150
+dish-baguettesandwich,Baguette Sandwich,240,10,28,10,3,2,1.2,g,,Stück,200
+dish-clubsandwich,Club Sandwich,250,13,22,12,3,2,1.3,g,,Stück,220
+dish-toasthawaii,Toast Hawaii,230,12,22,10,6,1.5,1.3,g,,Stück,150
+dish-kaesebroetchen,Käsebrötchen,300,12,34,12,2,2,1.2,g,,Stück,90
+dish-laugenbrezel,Laugenbrezel,290,9,55,3,2,2.5,2.2,g,,Stück,80
+dish-croissantschoko,Schoko-Croissant,440,7,46,25,18,2,0.7,g,sweets,Stück,70
+dish-zimtschnecke,Zimtschnecke,360,6,52,14,24,2,0.5,g,sweets,Stück,90
+dish-pancakebowl,Protein Pancakes,200,15,20,6,5,2,0.5,g,,Portion,200
+dish-chiapudding,Chia Pudding,130,4,12,7,6,5,0.1,g,,Portion,200
+dish-smoothiebowlmango,Mango Smoothie Bowl,115,3,21,3,16,3,0.1,g,,Bowl,350
+dish-poemealnudelnasia,Asia-Nudeln Instant,170,5,24,6,3,2,1.4,g,,Portion,350
+dish-curryreishuhn,Curry-Reis mit Huhn,150,10,18,4,3,1.5,0.9,g,,Portion,400
+dish-reispfanne,Gemüse-Reispfanne,140,4,22,4,3,2,0.8,g,,Portion,400
+dish-bowlfalafel,Falafel Bowl,180,8,22,7,3,5,0.9,g,,Bowl,400
+dish-pokebowltofu,Poke Bowl Tofu,125,7,18,3,4,2,0.8,g,,Bowl,400
+dish-saladbowlhaehnchen,Chicken Salad Bowl,130,12,8,5,3,2,0.8,g,,Bowl,350
+dish-spaghettinapoli,Spaghetti Napoli,130,4,24,2,4,2,0.6,g,,Portion,400
+dish-tomatemozzarella,Tomate-Mozzarella,180,9,4,14,3,1,0.6,g,,Portion,200
+dish-frikadellenbroetchen,Frikadellenbrötchen,260,13,24,12,3,2,1.3,g,,Stück,180
+dish-bratwurstbroetchen,Bratwurst im Brötchen,290,12,24,16,3,2,1.5,g,,Stück,170
+dish-pommesschranke,Pommes rot-weiß,330,3,38,18,3,3,0.8,g,,Portion,200
+dish-doenerveggie,Veggie Döner,180,7,22,7,3,3,0.9,g,,Stück,350
+dish-wienerwuerstchen,Wiener Würstchen,270,12,1,24,0,0,2.0,g,,Paar,100
+dish-frikassee,Hähnchenfrikassee,120,9,8,5,2,1,0.8,g,,Portion,350
+dish-chilliconcarne,Chili con Carne,120,8,12,4,3,4,0.8,g,,Portion,400
+dish-chillisincarne,Chili sin Carne,100,5,14,2,3,5,0.7,g,,Portion,400
+dish-shakshukabrot,Shakshuka mit Brot,130,6,12,6,3,2,0.9,g,,Portion,400
+dish-proteinriegelschoko,Schoko-Proteinriegel,360,32,28,11,2,7,0.6,g,sweets,Riegel,60
+dish-haferflockenpfannkuchen,Haferflocken-Pfannkuchen,180,9,22,6,4,3,0.4,g,,Portion,200
