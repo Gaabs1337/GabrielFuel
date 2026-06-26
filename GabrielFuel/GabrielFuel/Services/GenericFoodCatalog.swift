@@ -42,8 +42,11 @@ final class GenericFoodCatalog {
         let qTokens = FoodTextNormalizer.tokens(query)
         var hits: [GenericFood] = []
         for (i, k) in keys.enumerated() {
+            // Token clause requires EVERY query token to prefix-match some food
+            // token (AND, not OR): otherwise a short token like "m" in "big m"
+            // matches every m-word and floods out the relevant hit before the limit.
             if k.normalizedName.contains(nq) || k.matchKey == kq
-                || qTokens.contains(where: { qt in k.tokens.contains(where: { $0.hasPrefix(qt) }) }) {
+                || qTokens.allSatisfy({ qt in k.tokens.contains(where: { $0.hasPrefix(qt) }) }) {
                 hits.append(all[i])
                 if hits.count >= limit { break }
             }
