@@ -567,12 +567,21 @@ struct HomeView: View {
         return "Vom \(DateHelper.shortFormatted(source)) übernehmen"
     }
 
-    /// Copies every entry from `sourceDay` into the selected day (same meals,
-    /// servings, macros) via FoodLogger so the HealthKit mirror stays in sync.
+    /// True when the source day has entries in at least one meal slot the selected day hasn't logged yet.
+    private func copyDayWouldAdd(from sourceDay: Date) -> Bool {
+        let cal = Calendar.current
+        let src = cal.startOfDay(for: sourceDay)
+        let filledSlots = Set(dayEntries.map(\.mealType))
+        return entries.contains { cal.startOfDay(for: $0.date) == src && !filledSlots.contains($0.mealType) }
+    }
+
+    /// Copies entries from `sourceDay` into the selected day for meal slots not
+    /// yet logged today — idempotent and safe on a partially-filled day.
     private func copyDay(from sourceDay: Date) {
         let cal = Calendar.current
         let src = cal.startOfDay(for: sourceDay)
-        let toCopy = entries.filter { cal.startOfDay(for: $0.date) == src }
+        let filledSlots = Set(dayEntries.map(\.mealType))
+        let toCopy = entries.filter { cal.startOfDay(for: $0.date) == src && !filledSlots.contains($0.mealType) }
         for e in toCopy {
             FoodLogger.log(
                 foodItem: e.foodItem,
@@ -604,7 +613,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(copyDayLabel(source))
                         .font(.appBody.weight(.semibold))
-                    Text("Alle Mahlzeiten dieses Tages übernehmen")
+                    Text("Übernimmt die noch leeren Mahlzeiten dieses Tages")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -739,9 +748,10 @@ struct HomeView: View {
                                 .transition(.opacity)
                         }
 
-                        // On an empty day with prior history, offer a one-tap copy
-                        // of the most recent logged day — the routine-eater shortcut.
-                        if dayEntries.isEmpty, let source = mostRecentPriorLoggedDay {
+                        // Offer a one-tap copy of the most recent logged day whenever
+                        // it would add at least one new meal slot — works on empty and
+                        // partially-filled days alike; never duplicates existing slots.
+                        if let source = mostRecentPriorLoggedDay, copyDayWouldAdd(from: source) {
                             copyDayPrompt(source: source)
                                 .transition(.opacity)
                         }
