@@ -61,6 +61,82 @@ GROUP_CATEGORY = {
 }
 EXCLUDE_GROUPS = set("UXY")
 
+# Per-category fallback serving for foods no keyword rule matches — so EVERY food
+# opens at a sensible named portion instead of a useless raw 100 g.
+CATEGORY_DEFAULT_SERVING = {
+    "fruit":     ("Portion", 120),
+    "vegetable": ("Portion", 100),
+    "grain":     ("Portion", 60),
+    "legume":    ("Portion", 100),
+    "dairy":     ("Portion", 150),
+    "meat":      ("Portion", 125),
+    "fish":      ("Portion", 125),
+    "drink":     ("Glas", 200),
+    "sweets":    ("Portion", 30),
+    "fat":       ("EL", 10),
+    "spice":     ("Prise", 2),
+    "egg":       ("Stück", 58),
+}
+
+# Keyword → (serving name, grams). Matched as SUBSTRINGS against the normalized
+# (umlaut-folded, lowercased) German name; FIRST match wins, so order specific →
+# general. Keywords are written in folded form (ä→ae, ö→oe, ü→ue, ß→ss).
+SERVING_RULES = [
+    # cooked vs raw staples (two keywords, most specific first)
+    (("reis", "gekocht"), "Portion", 180), (("reis", "roh"), "Portion", 60),
+    (("nudeln", "gekocht"), "Portion", 200), (("nudeln", "roh"), "Portion", 75),
+    (("teigwaren", "gekocht"), "Portion", 200), (("teigwaren", "roh"), "Portion", 75),
+    (("kartoffel", "gekocht"), "Portion", 200),
+    # drinks before fruit (so "apfelsaft" → Glas, not Stück)
+    (("saft",), "Glas", 200), (("smoothie",), "Glas", 250), (("limonade",), "Glas", 250),
+    (("cola",), "Glas", 250), (("bier",), "Glas", 330), (("wein",), "Glas", 150),
+    (("kaffee",), "Tasse", 200), (("tee",), "Tasse", 200), (("milch",), "Glas", 200),
+    # breads / baked (specific before "brot")
+    (("knaecke",), "Scheibe", 10), (("zwieback",), "Stück", 8), (("toast",), "Scheibe", 25),
+    (("broetchen",), "Stück", 50), (("semmel",), "Stück", 50), (("baguette",), "Stück", 50),
+    (("croissant",), "Stück", 50), (("brezel",), "Stück", 80), (("brot",), "Scheibe", 45),
+    # cereals / flour / grains
+    (("haferflocken",), "Portion", 50), (("muesli",), "Portion", 60),
+    (("cornflakes",), "Portion", 30), (("mehl",), "EL", 15),
+    (("reis",), "Portion", 60), (("nudeln",), "Portion", 75), (("teigwaren",), "Portion", 75),
+    (("kartoffel",), "Stück", 120),
+    # fruit (granatapfel/apfelsine before apfel)
+    (("granatapfel",), "Stück", 250), (("apfelsine",), "Stück", 180), (("ananas",), "Scheibe", 80),
+    (("banane",), "Stück", 120), (("apfel",), "Stück", 150), (("birne",), "Stück", 170),
+    (("orange",), "Stück", 180), (("mandarine",), "Stück", 70), (("clementine",), "Stück", 70),
+    (("kiwi",), "Stück", 75), (("pfirsich",), "Stück", 150), (("nektarine",), "Stück", 140),
+    (("pflaume",), "Stück", 35), (("aprikose",), "Stück", 40), (("kirsche",), "Handvoll", 100),
+    (("erdbeere",), "Handvoll", 120), (("heidelbeere",), "Handvoll", 80),
+    (("blaubeere",), "Handvoll", 80), (("himbeere",), "Handvoll", 60),
+    (("brombeere",), "Handvoll", 60), (("weintraube",), "Handvoll", 80), (("traube",), "Handvoll", 80),
+    (("zitrone",), "Stück", 90), (("grapefruit",), "Stück", 250), (("mango",), "Stück", 200),
+    (("wassermelone",), "Stück", 200), (("melone",), "Stück", 200), (("avocado",), "Stück", 150),
+    (("feige",), "Stück", 50), (("dattel",), "Stück", 8),
+    # dairy / eggs
+    (("huehnerei",), "Stück", 58), (("joghurt",), "Becher", 150), (("skyr",), "Becher", 150),
+    (("quark",), "Portion", 100), (("frischkaese",), "EL", 30), (("kaese",), "Scheibe", 30),
+    # cheeses named by variety (no "käse" in the name) → a slice, not the dairy default
+    (("gouda",), "Scheibe", 30), (("edamer",), "Scheibe", 30), (("emmentaler",), "Scheibe", 30),
+    (("tilsiter",), "Scheibe", 30), (("bergkaese",), "Scheibe", 30), (("appenzeller",), "Scheibe", 30),
+    (("cheddar",), "Scheibe", 30), (("gorgonzola",), "Scheibe", 30), (("edelpilz",), "Scheibe", 30),
+    (("camembert",), "Stück", 30), (("brie",), "Stück", 30), (("mozzarella",), "Portion", 50),
+    (("feta",), "Portion", 30), (("parmesan",), "EL", 10), (("harzer",), "Stück", 25),
+    (("raclette",), "Scheibe", 30), (("maasdamer",), "Scheibe", 30), (("butterkaese",), "Scheibe", 30),
+    (("butter",), "Portion", 10), (("sahne",), "EL", 15), (("schmand",), "EL", 30),
+    # meat / fish / cold cuts
+    (("schnitzel",), "Stück", 150), (("salami",), "Scheibe", 15), (("schinken",), "Scheibe", 25),
+    (("speck",), "Scheibe", 15), (("wurst",), "Scheibe", 25), (("aufschnitt",), "Scheibe", 25),
+    (("haehnchen",), "Portion", 150), (("haehnchenbrust",), "Portion", 150),
+    (("lachs",), "Portion", 125), (("thunfisch",), "Portion", 125), (("garnele",), "Portion", 80),
+    # nuts / fats
+    (("mandel",), "Handvoll", 25), (("walnuss",), "Handvoll", 25), (("haselnuss",), "Handvoll", 25),
+    (("cashew",), "Handvoll", 25), (("erdnuss",), "Handvoll", 25), (("nuesse",), "Handvoll", 25),
+    (("oel",), "EL", 10), (("essig",), "EL", 15),
+    # sweets / spreads
+    (("schokolade",), "Riegel", 25), (("honig",), "TL", 12), (("marmelade",), "TL", 15),
+    (("konfituere",), "TL", 15), (("zucker",), "TL", 5),
+]
+
 def num(v):
     if v is None or str(v).strip() in ("", "-"): return None
     try: return float(str(v).replace(",", "."))
@@ -80,6 +156,15 @@ def match_key(s):
         if len(n) > len(suf) + 2 and n.endswith(suf):
             return n[:-len(suf)]
     return n
+
+def assign_serving(name, category):
+    """Pick a natural default serving: first matching keyword rule, else the
+    category fallback, else None (→ plain 100 g/ml base)."""
+    n = normalize(name)
+    for needs, sname, grams in SERVING_RULES:
+        if all(k in n for k in needs):
+            return sname, grams
+    return CATEGORY_DEFAULT_SERVING.get(category, (None, None))
 
 def row_to_food(row):
     food = {
@@ -126,7 +211,7 @@ def load_bls(path):
         if kcal is None or kcal <= 0:
             skipped["kcal"] += 1
             continue
-        foods.append({
+        food = {
             "id": str(code).strip(),
             "name": str(r[idx["name"]]).strip(),
             "kcal": kcal,
@@ -138,9 +223,11 @@ def load_bls(path):
             "salt": num(r[idx["salt"]]),
             "baseUnit": "g",
             "category": GROUP_CATEGORY.get(group),
-            "defaultServingName": None,
-            "defaultServingGrams": None,
-        })
+        }
+        sname, sgrams = assign_serving(food["name"], food["category"])
+        food["defaultServingName"] = sname
+        food["defaultServingGrams"] = sgrams
+        foods.append(food)
     print(f"BLS: kept {len(foods)}, skipped {skipped['group']} (noise groups U/X/Y), "
           f"{skipped['kcal']} (no kcal)")
     return foods
