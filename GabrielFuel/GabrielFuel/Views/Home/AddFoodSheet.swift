@@ -49,13 +49,22 @@ struct AddFoodSheet: View {
         self._activeTab = State(initialValue: initialTab)
     }
 
-    /// One-tap log of an item's default serving. Named portions log 1×; the g/ml
-    /// base unit defaults to 100 (matching the picker's placeholder), since "1 g"
-    /// would be meaningless.
+    /// One-tap log of an item's portion. Seeds from the food's most recent prior
+    /// log (the quantity + unit the user last chose) so a repeat log lands at the
+    /// real last portion. Falls back to the default serving — named portions log
+    /// 1×; the g/ml base unit defaults to 100 (matching the picker's placeholder),
+    /// since "1 g" would be meaningless — when there is no prior entry.
     private func quickLog(_ item: FoodItem) {
         let source = PortionSource(foodItem: item)
-        let opt = source.option(at: item.defaultServingIndex)
-        let qty: Double = opt.gramEquivalent == 1 ? 100 : 1
+        let optionIndex: Int
+        let qty: Double
+        if let last = FoodLogger.mostRecentEntry(for: item, in: modelContext) {
+            (optionIndex, qty) = source.selection(forLastServings: last.servings, label: last.servingLabel)
+        } else {
+            optionIndex = item.defaultServingIndex
+            qty = source.option(at: item.defaultServingIndex).gramEquivalent == 1 ? 100 : 1
+        }
+        let opt = source.option(at: optionIndex)
         let t = source.totals(grams: opt.gramEquivalent * qty)
         let m = source.micros(grams: opt.gramEquivalent * qty)
         FoodLogger.log(
@@ -237,7 +246,11 @@ struct AddFoodSheet: View {
             }
             .sheet(isPresented: $showPortionPicker) {
                 if let item = selectedFoodItem {
-                    PortionPickerView(foodItem: item, mealType: mealType, date: date) {
+                    // Pre-fill the picker from the food's last-used portion when one exists.
+                    let remembered = FoodLogger.mostRecentEntry(for: item, in: modelContext).map {
+                        PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
+                    }
+                    PortionPickerView(foodItem: item, mealType: mealType, date: date, initialSelection: remembered) {
                         dismiss()
                     }
                 } else if let product = selectedProduct {
@@ -503,17 +516,25 @@ struct PortionPickerView: View {
     @Query private var settings: [UserSettings]
     @State private var selection: PortionSelection
 
-    init(foodItem: FoodItem, mealType: MealType, date: Date, onDone: @escaping () -> Void) {
+    init(
+        foodItem: FoodItem,
+        mealType: MealType,
+        date: Date,
+        initialSelection: (optionIndex: Int, quantity: Double)? = nil,
+        onDone: @escaping () -> Void
+    ) {
         self.foodItem = foodItem
         self.mealType = mealType
         self.date = date
         self.onDone = onDone
         // Seed the opening selection at frame 0 so the picker never starts mid-conversion
         // (which produced the "0.125 Handvoll" default when seeded racily in onAppear).
+        // When a remembered last-used portion is supplied, open pre-filled at it instead.
         let src = PortionSource(foodItem: foodItem)
+        let seed = initialSelection ?? (src.defaultServingIndex, src.defaultQuantity)
         _selection = State(initialValue: PortionSelection(
-            optionIndex: src.defaultServingIndex,
-            quantity: src.defaultQuantity
+            optionIndex: seed.optionIndex,
+            quantity: seed.quantity
         ))
     }
 

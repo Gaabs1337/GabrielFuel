@@ -48,6 +48,16 @@ struct PortionSource: Equatable {
     var defaultQuantity: Double {
         option(at: defaultServingIndex).isBaseUnit ? 100 : 1
     }
+
+    /// Maps a remembered last-logged portion onto this food's serving options.
+    /// If the label matches a known serving option, selects it with the remembered
+    /// quantity; otherwise falls back to the food's normal default selection.
+    func selection(forLastServings servings: Double, label: String?) -> (optionIndex: Int, quantity: Double) {
+        if let label, let idx = servingOptions.firstIndex(where: { $0.name == label }), servings > 0 {
+            return (idx, servings)
+        }
+        return (defaultServingIndex, defaultQuantity)
+    }
 }
 
 extension PortionSource {

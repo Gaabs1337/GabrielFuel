@@ -146,4 +146,17 @@ enum FoodLogger {
         }
         return entry
     }
+
+    /// The most recent prior log for `item`, used to seed quick-log + the portion
+    /// picker at the quantity/unit the user last chose for this food. Sorted by
+    /// `createdAt` descending, limited to one row.
+    static func mostRecentEntry(for item: FoodItem, in context: ModelContext) -> LogEntry? {
+        let itemId = item.id
+        var descriptor = FetchDescriptor<LogEntry>(
+            predicate: #Predicate { $0.foodItem?.id == itemId },
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return (try? context.fetch(descriptor))?.first
+    }
 }

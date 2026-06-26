@@ -308,4 +308,41 @@ final class ServingMathTests: XCTestCase {
         XCTAssertNil(PortionSource.fractionGlyph(1))     // whole
         XCTAssertNil(PortionSource.fractionGlyph(0.4))   // not a wheel fraction
     }
+
+    // MARK: - Last-used-portion memory (QW1)
+
+    func test_selectionForLastServings_matchingLabelSelectsThatOption() {
+        let src = makeSource([ServingOption(name: "g", gramEquivalent: 1),
+                              ServingOption(name: "Portion", gramEquivalent: 50)])
+        // Last logged "2 Portion" → option index 1 (the "Portion" unit) with the remembered 2.
+        let sel = src.selection(forLastServings: 2, label: "Portion")
+        XCTAssertEqual(sel.optionIndex, 1)
+        XCTAssertEqual(sel.quantity, 2, accuracy: 0.0001)
+    }
+
+    func test_selectionForLastServings_unknownOrNilLabelFallsBackToDefault() {
+        // Default unit is the named "Portion" (index 1), so the fallback opens at "1 Portion".
+        let src = PortionSource(displayName: "X", caloriesPer100: 100, proteinPer100: nil,
+            carbsPer100: nil, fatPer100: nil, baseUnit: "g",
+            servingOptions: [ServingOption(name: "g", gramEquivalent: 1),
+                             ServingOption(name: "Portion", gramEquivalent: 50)],
+            defaultServingIndex: 1)
+        // An unknown label can't be mapped → default selection.
+        let unknown = src.selection(forLastServings: 3, label: "Becher")
+        XCTAssertEqual(unknown.optionIndex, 1)
+        XCTAssertEqual(unknown.quantity, 1, accuracy: 0.0001)
+        // A nil label (legacy entry) → default selection too.
+        let nilLabel = src.selection(forLastServings: 3, label: nil)
+        XCTAssertEqual(nilLabel.optionIndex, 1)
+        XCTAssertEqual(nilLabel.quantity, 1, accuracy: 0.0001)
+    }
+
+    func test_selectionForLastServings_nonPositiveServingsFallsBackToDefault() {
+        let src = makeSource([ServingOption(name: "g", gramEquivalent: 1),
+                              ServingOption(name: "Portion", gramEquivalent: 50)])
+        // servings <= 0 is meaningless → fall back to the default (base unit, 100 g here).
+        let sel = src.selection(forLastServings: 0, label: "Portion")
+        XCTAssertEqual(sel.optionIndex, 0)
+        XCTAssertEqual(sel.quantity, 100, accuracy: 0.0001)
+    }
 }
