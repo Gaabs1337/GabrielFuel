@@ -365,6 +365,13 @@ struct SearchFoodView: View {
                             SearchResultRow(result: result) { onSelectResult(result) }
                         }
                         if viewModel.isSearchingOFF {
+                            // Labelled loading so the wait reads as activity, not a freeze.
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Suche läuft…")
+                                    .font(.appCaption)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
                             OFFSkeletonRow()   // appended BELOW the instant local-first rows
                         } else if viewModel.results.isEmpty, let err = viewModel.offError {
                             Text(err).foregroundStyle(Color.warningRed).font(.appCaption)
