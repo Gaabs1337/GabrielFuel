@@ -303,6 +303,9 @@ struct AddFoodSheet: View {
 struct SearchFoodView: View {
     @Bindable var viewModel: FoodDatabaseViewModel
     let allFoodItems: [FoodItem]
+    /// Recent log history (newest first) drives the frequency+recency ranking of
+    /// "Zuletzt verwendet" and the `isRecent` boost in the merged search reranker.
+    @Query(sort: \LogEntry.createdAt, order: .reverse) private var logEntries: [LogEntry]
     let isConnected: Bool
     let onSelectFoodItem: (FoodItem) -> Void
     /// One seamless ranked list ("Treffer") routes every source through here.
@@ -314,6 +317,12 @@ struct SearchFoodView: View {
     /// and a ConfirmSheet — replacing the deleted Lebensmittel tab's flows.
     let onEditItem: (FoodItem) -> Void
     let onDeleteItem: (FoodItem) -> Void
+
+    /// Frequency+recency score per FoodItem id from the recent log window.
+    /// Computed once per render; reused for the recents sort and the reranker ids.
+    private var recentScores: [UUID: Double] {
+        FoodDatabaseViewModel.recentLogScores(logEntries, now: Date())
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -330,7 +339,7 @@ struct SearchFoodView: View {
                 }
 
                 Section("Zuletzt verwendet") {
-                    ForEach(viewModel.recentItems(from: allFoodItems)) { item in
+                    ForEach(viewModel.recentItems(from: allFoodItems, scores: recentScores)) { item in
                         FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) { onDeleteItem(item) } label: {
@@ -394,7 +403,13 @@ struct SearchFoodView: View {
                 }
             }
         }
+        .onAppear {
+            // Seed the recency boost so the very first search already uses it.
+            viewModel.recentItemIds = Set(recentScores.filter { $0.value > 0 }.keys)
+        }
         .onChange(of: viewModel.searchText) {
+            // Refresh before searching: a log made earlier in this sheet can shift recents.
+            viewModel.recentItemIds = Set(recentScores.filter { $0.value > 0 }.keys)
             viewModel.triggerOFFSearch(isConnected: isConnected, localItems: allFoodItems)
         }
     }

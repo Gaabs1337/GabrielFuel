@@ -50,6 +50,96 @@ final class FoodSearchRankerTests: XCTestCase {
     }
 }
 
+// MARK: - Frequency+recency scoring of recent log history.
+
+extension FoodSearchRankerTests {
+    /// Builds a FoodItem with a stable name; identity is the auto-generated id.
+    private func item(_ name: String) -> FoodItem {
+        FoodItem(name: name, caloriesPer100: 100)
+    }
+
+    /// Builds a LogEntry pointing at `food`, then back-dates its `createdAt`
+    /// (the init hardcodes `createdAt = Date()`, so we override it afterward to
+    /// control age — `createdAt` is a mutable @Model var).
+    private func log(_ food: FoodItem, daysAgo: Double, now: Date = Date()) -> LogEntry {
+        let e = LogEntry(foodItem: food, foodName: food.name, calories: 100, mealType: .snack)
+        e.createdAt = now.addingTimeInterval(-daysAgo * 86_400)
+        return e
+    }
+
+    func test_recentLogScores_empty_input_yields_empty_map() {
+        XCTAssertTrue(FoodDatabaseViewModel.recentLogScores([], now: Date()).isEmpty)
+    }
+
+    func test_recentLogScores_more_logs_score_higher() {
+        let now = Date()
+        let staple = item("Magerquark")
+        let oneoff = item("Tiramisu")
+        // staple logged 5×, oneoff 1× — all within window, same age band.
+        let entries = (0..<5).map { log(staple, daysAgo: Double($0) + 1, now: now) }
+            + [log(oneoff, daysAgo: 1, now: now)]
+        let scores = FoodDatabaseViewModel.recentLogScores(entries, now: now)
+        XCTAssertNotNil(scores[staple.id])
+        XCTAssertNotNil(scores[oneoff.id])
+        XCTAssertGreaterThan(scores[staple.id]!, scores[oneoff.id]!,
+                             "5× logged staple should outscore a 1× one-off")
+    }
+
+    func test_recentLogScores_more_recent_wins_among_equal_counts() {
+        let now = Date()
+        let fresh = item("Apfel")
+        let stale = item("Birne")
+        // Both logged exactly once; fresh today, stale near the window edge.
+        let entries = [log(fresh, daysAgo: 0, now: now), log(stale, daysAgo: 13, now: now)]
+        let scores = FoodDatabaseViewModel.recentLogScores(entries, now: now)
+        XCTAssertGreaterThan(scores[fresh.id]!, scores[stale.id]!,
+                             "Among equal counts, the more recently logged item scores higher")
+    }
+
+    func test_recentLogScores_ignores_entries_older_than_window() {
+        let now = Date()
+        let old = item("Haferflocken")
+        let entries = [log(old, daysAgo: 20, now: now)]   // outside the 14-day window
+        let scores = FoodDatabaseViewModel.recentLogScores(entries, now: now)
+        XCTAssertNil(scores[old.id], "Entries older than the window must be ignored")
+        XCTAssertTrue(scores.isEmpty)
+    }
+
+    func test_recentLogScores_skips_entries_with_no_foodItem() {
+        let now = Date()
+        let quickAdd = LogEntry(foodItem: nil, foodName: "Quick-Add", calories: 200, mealType: .snack)
+        quickAdd.createdAt = now
+        XCTAssertTrue(FoodDatabaseViewModel.recentLogScores([quickAdd], now: now).isEmpty)
+    }
+
+    func test_recentItems_sorted_by_score_then_updatedAt() {
+        let staple = item("Magerquark")
+        let oneoff = item("Tiramisu")
+        // oneoff has the newer updatedAt, but staple has the higher score → staple first.
+        let scores: [UUID: Double] = [staple.id: 10, oneoff.id: 1]
+        let vm = FoodDatabaseViewModel()
+        let ranked = vm.recentItems(from: [oneoff, staple], scores: scores)
+        XCTAssertEqual(ranked.first?.id, staple.id)
+    }
+
+    func test_recentItems_falls_back_to_updatedAt_when_unscored() {
+        let a = item("A")
+        let b = item("B")
+        b.updatedAt = a.updatedAt.addingTimeInterval(60)   // b is newer
+        let vm = FoodDatabaseViewModel()
+        let ranked = vm.recentItems(from: [a, b], scores: [:])
+        XCTAssertEqual(ranked.first?.id, b.id, "With no scores, newer updatedAt wins")
+    }
+
+    func test_candidate_sets_isRecent_for_local_when_id_in_recentIds() {
+        let f = item("Magerquark")
+        let recent = FoodDatabaseViewModel.candidate(for: .local(f), favoriteIds: [], recentIds: [f.id])
+        XCTAssertTrue(recent.isRecent)
+        let notRecent = FoodDatabaseViewModel.candidate(for: .local(f), favoriteIds: [], recentIds: [])
+        XCTAssertFalse(notRecent.isRecent)
+    }
+}
+
 extension FoodSearchRankerTests {
     func test_merge_dedups_catalog_over_off_by_name() {
         let g = GenericFood(id: "core-banane", name: "Banane", kcal: 89, protein: 1.1, carbs: 20, fat: 0.3,

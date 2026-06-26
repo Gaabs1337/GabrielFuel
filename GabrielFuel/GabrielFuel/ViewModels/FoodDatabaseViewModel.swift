@@ -13,12 +13,38 @@ class FoodDatabaseViewModel {
     private let offService = OpenFoodFactsService.shared
     private let catalog = GenericFoodCatalog.shared
     var results: [SearchResult] = []
+    /// FoodItem ids the user has logged recently (score > 0). Drives the `isRecent`
+    /// boost in the merged-search reranker. Set from the view alongside `recentItems`.
+    var recentItemIds: Set<UUID> = []
 
-    /// Returns the most-recently-logged items, ranked by `updatedAt`. Shown above search results.
-    func recentItems(from allItems: [FoodItem], limit: Int = 10) -> [FoodItem] {
-        allItems.sorted { $0.updatedAt > $1.updatedAt }
-            .prefix(limit)
-            .map { $0 }
+    /// Frequency+recency score per FoodItem id from recent log history.
+    /// Each log in the last `windowDays` contributes 1 (frequency) plus a recency
+    /// bonus that decays linearly to 0 at the window edge. Higher = logged more/again recently.
+    /// Pure & deterministic: pass `now` in (do NOT call Date() inside).
+    static func recentLogScores(_ entries: [LogEntry], now: Date, windowDays: Int = 14) -> [UUID: Double] {
+        let cal = Calendar.current
+        guard let cutoff = cal.date(byAdding: .day, value: -windowDays, to: now) else { return [:] }
+        var scores: [UUID: Double] = [:]
+        let window = Double(windowDays)
+        for e in entries {
+            guard let id = e.foodItem?.id, e.createdAt >= cutoff else { continue }
+            let ageDays = now.timeIntervalSince(e.createdAt) / 86_400
+            let recency = max(0, (window - ageDays) / window)   // 1.0 today → 0 at edge
+            scores[id, default: 0] += 1.0 + recency
+        }
+        return scores
+    }
+
+    /// Returns the most-recently-used items, ranked by a frequency+recency `score`
+    /// (desc), falling back to `updatedAt` for ties / unscored items. Shown above search results.
+    func recentItems(from allItems: [FoodItem], scores: [UUID: Double] = [:], limit: Int = 10) -> [FoodItem] {
+        allItems.sorted { a, b in
+            let sa = scores[a.id] ?? 0, sb = scores[b.id] ?? 0
+            if sa != sb { return sa > sb }
+            return a.updatedAt > b.updatedAt
+        }
+        .prefix(limit)
+        .map { $0 }
     }
 
     func favorites(from allItems: [FoodItem]) -> [FoodItem] {
@@ -26,14 +52,15 @@ class FoodDatabaseViewModel {
     }
 
     /// Builds a RankableCandidate for any result (favorites/recents from the local set).
-    static func candidate(for result: SearchResult, favoriteIds: Set<UUID>) -> RankableCandidate {
+    static func candidate(for result: SearchResult, favoriteIds: Set<UUID>, recentIds: Set<UUID> = []) -> RankableCandidate {
         switch result {
         case .generic(let g):
             return RankableCandidate(name: g.name, source: .generic, isFavorite: false, isRecent: false,
                                      novaGroup: g.novaGroup, isGenericCategory: g.category != nil,
                                      uniqueScansN: nil, completeness: nil)
         case .local(let f):
-            return RankableCandidate(name: f.name, source: .local, isFavorite: f.isFavorite, isRecent: false,
+            return RankableCandidate(name: f.name, source: .local, isFavorite: f.isFavorite,
+                                     isRecent: recentIds.contains(f.id),
                                      novaGroup: nil, isGenericCategory: false,
                                      uniqueScansN: nil, completeness: nil)
         case .off(let p):
@@ -47,7 +74,8 @@ class FoodDatabaseViewModel {
     /// Merge the three sources, drop cross-source duplicates (prefer generic > local > off),
     /// then rank. Pure & static for testability.
     static func mergeRankDedup(query: String, generic: [GenericFood],
-                               local: [FoodItem], off: [OFFProduct]) -> [SearchResult] {
+                               local: [FoodItem], off: [OFFProduct],
+                               recentIds: Set<UUID> = []) -> [SearchResult] {
         var byKey: [String: SearchResult] = [:]
         func key(_ name: String) -> String { FoodTextNormalizer.matchKey(name) }
         for g in generic { byKey[key(g.name)] = byKey[key(g.name)] ?? .generic(g) }
@@ -57,7 +85,7 @@ class FoodDatabaseViewModel {
         let favIds: Set<UUID> = Set(local.filter(\.isFavorite).map(\.id))
         return FoodSearchRanker.rank(query: query, items: deduped,
                                      name: { $0.displayName },
-                                     candidate: { candidate(for: $0, favoriteIds: favIds) })
+                                     candidate: { candidate(for: $0, favoriteIds: favIds, recentIds: recentIds) })
     }
 
     /// Synchronous local-first results (catalog + local SwiftData). Call on every keystroke.
@@ -65,7 +93,7 @@ class FoodDatabaseViewModel {
         guard !searchText.isEmpty else { results = []; return }
         let generic = catalog.search(searchText)
         let local = localItems.filter { FoodTextNormalizer.normalize($0.name).contains(FoodTextNormalizer.normalize(searchText)) }
-        results = Self.mergeRankDedup(query: searchText, generic: generic, local: local, off: [])
+        results = Self.mergeRankDedup(query: searchText, generic: generic, local: local, off: [], recentIds: recentItemIds)
     }
 
     /// Debounced (350ms) local-first + remote merge. Cancels the previous in-flight task
@@ -89,7 +117,8 @@ class FoodDatabaseViewModel {
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
                     guard self.searchText == query else { return } // stale response
-                    self.results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: off)
+                    self.results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: off,
+                                                       recentIds: self.recentItemIds)
                     self.isSearchingOFF = false
                 }
             } catch {
