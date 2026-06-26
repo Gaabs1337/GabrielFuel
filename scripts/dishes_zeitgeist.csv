@@ -176,7 +176,7 @@ dish-tiramisu,Tiramisu,280,5,30,15,22,0.5,0.2,g,sweets,Portion,120
 dish-schokoriegel,Schokoriegel,480,5,60,23,50,1.5,0.4,g,sweets,Riegel,50
 dish-eiskugel,Eiskugel,200,4,24,10,22,0.5,0.1,g,sweets,Kugel,50
 dish-eisbecher,Eisbecher,180,3,24,8,20,0.5,0.1,g,sweets,Becher,200
-dish-magnum,Magnum Eis,270,4,30,15,28,1,0.1,g,sweets,Stück,80
+dish-magnum,Magnum Eis,300,4,30,17,28,1,0.1,g,sweets,Stück,80
 dish-chips,Chips,530,6,53,33,1,4,1.5,g,sweets,Portion,50
 dish-popcorn,Popcorn,480,8,60,22,1,8,1.0,g,sweets,Portion,30
 dish-salzbrezel,Salzbrezel,380,10,72,4,2,3,2.5,g,sweets,Stück,80
@@ -193,7 +193,7 @@ dish-baguettesandwich,Baguette Sandwich,240,10,28,10,3,2,1.2,g,,Stück,200
 dish-clubsandwich,Club Sandwich,250,13,22,12,3,2,1.3,g,,Stück,220
 dish-toasthawaii,Toast Hawaii,230,12,22,10,6,1.5,1.3,g,,Stück,150
 dish-kaesebroetchen,Käsebrötchen,300,12,34,12,2,2,1.2,g,,Stück,90
-dish-laugenbrezel,Laugenbrezel,290,9,55,3,2,2.5,2.2,g,,Stück,80
+dish-laugenbrezel,Laugenbrezel,320,9,60,3,2,2.5,2.3,g,,Stück,80
 dish-croissantschoko,Schoko-Croissant,440,7,46,25,18,2,0.7,g,sweets,Stück,70
 dish-zimtschnecke,Zimtschnecke,360,6,52,14,24,2,0.5,g,sweets,Stück,90
 dish-pancakebowl,Protein Pancakes,200,15,20,6,5,2,0.5,g,,Portion,200
