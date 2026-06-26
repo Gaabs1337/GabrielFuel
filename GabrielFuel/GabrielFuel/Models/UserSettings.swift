@@ -44,9 +44,14 @@ class UserSettings {
     // Onboarding state
     var hasSeenOnboarding: Bool = false
 
-    // Notification preferences (scheduling implemented in Wave D)
-    var wantsLoggingReminder: Bool = false
-    var loggingReminderHour: Int? = nil    // 0-23, e.g. 19 = 7pm daily reminder
+    // Notification preferences (scheduling implemented in Wave D).
+    // On-by-default at 19:00: the daily logging reminder is the core habit anchor.
+    // This is purely an INTENT default — NotificationScheduler.applyCurrentSettings
+    // only schedules when OS notification permission is actually .authorized, so a
+    // fresh install schedules nothing until the user grants permission (in onboarding
+    // OR later in iOS Settings), at which point the next launch wires up the reminder.
+    var wantsLoggingReminder: Bool = true
+    var loggingReminderHour: Int? = 19    // 0-23, e.g. 19 = 7pm daily reminder
     var wantsCheckinReminder: Bool = false // Sunday adaptive check-in reminder
 
     // Water tracking (Wave D)
