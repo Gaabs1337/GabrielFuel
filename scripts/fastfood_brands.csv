@@ -1,0 +1,47 @@
+id,name,kcal,protein,carbs,fat,sugar,fiber,salt,baseUnit,category,defaultServingName,defaultServingGrams
+ff-mcdonalds-big-mac,McDonald's Big Mac,234.9,11.6,18.1,12.5,3.7,,1.0,g,,Stück,232
+ff-mcdonalds-hamburger,McDonald's Hamburger,244.3,12.3,27.4,9.0,6.5,,1.0,g,,Stück,106
+ff-mcdonalds-cheeseburger,McDonald's Cheeseburger,253.7,13.2,24.8,10.7,6.1,,1.3,g,,Stück,121
+ff-mcdonalds-mcchicken-classic,McDonald's McChicken Classic,263.8,10.7,27.7,12.4,2.3,,1.1,g,,Stück,177
+ff-mcdonalds-6-chicken-mcnuggets,McDonald's 6 Chicken McNuggets,245.0,14.7,16.5,12.8,0.7,,1.0,g,,Portion,109
+ff-mcdonalds-9-chicken-mcnuggets,McDonald's 9 Chicken McNuggets,246.0,14.7,16.6,12.9,0.7,,1.0,g,,Portion,163
+ff-mcdonalds-pommes-frites-klein,McDonald's Pommes Frites klein,288.8,3.5,36.2,13.8,0.4,,0.5,g,,Portion,80
+ff-mcdonalds-pommes-frites-mittel,McDonald's Pommes Frites mittel,288.6,3.4,36.0,14.0,0.4,,0.5,g,,Portion,114
+ff-mcdonalds-pommes-frites-gross,McDonald's Pommes Frites groß,289.4,3.4,36.2,13.8,0.3,,0.5,g,,Portion,160
+ff-mcdonalds-filet-o-fish,McDonald's Filet-O-Fish,250.8,11.4,26.5,10.6,3.9,,1.1,g,,Stück,132
+ff-mcdonalds-big-tasty-bacon,McDonald's Big Tasty Bacon,254.0,13.6,14.2,15.9,3.3,,1.1,g,,Stück,359
+ff-mcdonalds-mcmuffin-bacon-egg,McDonald's McMuffin Bacon & Egg,233.1,13.2,19.1,11.0,2.4,,1.0,g,,Stück,136
+ff-mcdonalds-heisse-apfeltasche-apple-pie,McDonald's Heiße Apfeltasche (Apple Pie),285.0,2.9,35.0,15.0,11.5,,0.4,g,,Stück,80
+ff-mcdonalds-mcflurry-original-ohne-wahlzutat,McDonald's McFlurry Original (ohne Wahlzutat),138.7,3.4,23.2,3.7,21.1,,0.0,g,,Becher,142
+ff-mcdonalds-mcsundae-original,McDonald's McSundae Original,137.2,3.5,23.0,3.6,21.2,,0.1,g,,Becher,113
+ff-mcdonalds-milchshake-vanillegeschmack-0-4l,"McDonald's Milchshake Vanillegeschmack 0,4l",113.4,2.9,20.7,2.1,18.8,,0.1,ml,drink,Becher,276
+ff-mcdonalds-hamburger-royal-ts,McDonald's Hamburger Royal TS,222.4,12.4,14.9,12.0,3.7,,0.8,g,,Stück,241
+ff-mcdonalds-hamburger-royal-cheese-quarter-pounder,McDonald's Hamburger Royal Cheese (Quarter Pounder with Cheese),257.7,15.5,17.8,13.6,4.7,,1.2,g,,Stück,213
+ff-mcdonalds-roesti-sticks,McDonald's Rösti Sticks,276.2,3.0,32.3,13.8,0.8,,1.7,g,,Portion,130
+ff-burger-king-whopper,Burger King Whopper,214.3,9.5,17.3,11.7,4.0,,0.8,g,,Stück,286
+ff-burger-king-big-king,Burger King Big King,267.0,12.9,16.4,16.3,4.1,,1.4,g,,Stück,182
+ff-burger-king-cheeseburger,Burger King Cheeseburger,239.8,12.2,24.1,9.8,,,1.5,g,,Stück,128
+ff-burger-king-hamburger,Burger King Hamburger,230.2,11.5,26.3,8.1,,,1.3,g,,Stück,116
+ff-burger-king-long-chicken,Burger King Long Chicken,270.8,9.3,23.2,15.1,3.4,,1.4,g,,Stück,209
+ff-burger-king-9er-king-nuggets,Burger King 9er King Nuggets,245.0,14.0,20.2,11.8,0.8,,1.3,g,,Portion (9 Stück),171
+ff-burger-king-plant-based-whopper,Burger King Plant-based Whopper,206.8,7.7,17.1,11.3,3.3,,1.3,g,,Stück,294
+ff-burger-king-bacon-king,Burger King Bacon King,300.9,17.6,14.3,19.0,3.4,,1.2,g,,Stück,345
+ff-burger-king-crispy-chicken,Burger King Crispy Chicken,285.5,9.2,22.1,17.5,2.8,,1.2,g,,Stück,179
+ff-burger-king-king-pommes-mittel,Burger King King Pommes mittel,273.3,3.2,37.4,11.5,,,1.7,g,,Portion,116
+ff-kfc-original-recipe-haehnchen-brust,KFC Original Recipe Hähnchen (Brust),212.7,20.9,8.2,10.9,0.9,,1.6,g,,Stück,110
+ff-kfc-hot-wings-1-stueck,KFC Hot Wings (1 Stück),322.6,19.4,12.9,22.6,0.0,,2.3,g,,Stück,31
+ff-kfc-hot-wings-6er,KFC Hot Wings 6er,322.6,19.4,12.9,22.6,0.0,,2.3,g,,Portion (6 Stück),186
+ff-kfc-classic-zinger-burger,KFC Classic Zinger Burger,245.0,13.5,23.0,11.0,3.0,,1.1,g,,Stück,200
+ff-kfc-crispy-burger-filet-burger,KFC Crispy Burger (Filet Burger),222.2,12.0,26.3,7.2,6.0,,1.6,g,,Stück,167
+ff-kfc-crispy-strip-1-stueck,KFC Crispy Strip (1 Stück),236.6,19.5,9.8,12.2,0.0,,1.2,g,,Stück,41
+ff-kfc-original-bites-popcorn-chicken-1-stueck,KFC Original Bites / Popcorn Chicken (1 Stück),232.0,20.0,12.0,12.0,0.0,,2.4,g,,Stück,25
+ff-kfc-pommes-frites-klein,KFC Pommes frites klein,221.3,2.8,27.8,10.2,0.0,,0.5,g,,Portion,108
+ff-kfc-twister-crispy-twister,KFC Twister / Crispy Twister,194.2,9.4,18.8,8.5,1.3,,1.0,g,,Stück,223
+ff-subway-chicken-teriyaki-15-cm,Subway Chicken Teriyaki (15 cm),118.9,9.7,16.7,1.5,4.4,,0.6,g,,15-cm-Sub,227
+ff-subway-italian-b-m-t-15-cm,Subway Italian B.M.T. (15 cm),170.0,9.7,16.6,7.4,3.5,,1.1,g,,15-cm-Sub,217
+ff-subway-veggie-delite-15-cm,Subway Veggie Delite (15 cm),140.0,6.7,21.2,3.3,4.5,,0.5,g,,15-cm-Sub,165
+ff-subway-chicken-fajita-15-cm,Subway Chicken Fajita (15 cm),119.6,10.0,17.2,1.2,3.8,,0.9,g,,15-cm-Sub,209
+ff-starbucks-caff-latte-grande-mit-vollmilch,Starbucks Caffè Latte Grande mit Vollmilch,42.3,2.2,3.1,2.3,2.9,,0.1,ml,drink,Grande (Becher),473
+ff-starbucks-cappuccino-grande-mit-vollmilch,Starbucks Cappuccino Grande mit Vollmilch,36.2,1.9,2.7,2.0,2.5,,0.1,ml,drink,Grande (Becher),473
+ff-starbucks-caramel-frappuccino-grande-mit-vollmil,Starbucks Caramel Frappuccino Grande (mit Vollmilch),76.5,1.0,9.6,3.7,9.3,,0.1,ml,drink,Grande (Becher),473
+ff-vapiano-pasta-pomodoro-portion,Vapiano Pasta Pomodoro (Portion),187.5,7.9,23.8,3.9,2.1,,1.5,g,,Portion,160

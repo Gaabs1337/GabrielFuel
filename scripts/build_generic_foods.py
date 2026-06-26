@@ -24,6 +24,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/GenericFoods.json")
 CORE = os.path.join(REPO, "scripts/generic_foods_core.csv")
 DISHES = os.path.join(REPO, "scripts/dishes_zeitgeist.csv")  # curated contemporary dishes
+FASTFOOD = os.path.join(REPO, "scripts/fastfood_brands.csv")  # official fast-food chain items
 
 # --- BLS 4.0 "Daten" column headers (exact match against the workbook header row) ---
 COL = {
@@ -187,12 +188,18 @@ def load_core():
     with open(CORE, newline="", encoding="utf-8") as f:
         return [row_to_food(r) for r in csv.DictReader(f)]
 
-def load_dishes():
-    if not os.path.exists(DISHES): return []
-    with open(DISHES, newline="", encoding="utf-8") as f:
+def load_curated(path, label):
+    if not os.path.exists(path): return []
+    with open(path, newline="", encoding="utf-8") as f:
         rows = [row_to_food(r) for r in csv.DictReader(f)]
-    print(f"dishes: {len(rows)} curated contemporary dishes")
+    print(f"{label}: {len(rows)} rows")
     return rows
+
+def load_dishes():
+    return load_curated(DISHES, "dishes")
+
+def load_fastfood():
+    return load_curated(FASTFOOD, "fastfood")
 
 def load_bls(path):
     try:
@@ -273,6 +280,7 @@ def main():
     if a.bls:
         foods += load_bls(a.bls)             # real BLS data wins over dish estimates
     foods += load_dishes()                   # curated dishes fill the composite-meal gap
+    foods += load_fastfood()                 # official fast-food chain items
     foods = dedup_by_matchkey(foods)
     errors = validate(foods)
     if errors:
