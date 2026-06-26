@@ -36,6 +36,16 @@ final class FoodSearchRankerTests: XCTestCase {
         }
     }
 
+    /// Multi-word query: a candidate containing ALL query tokens must hit the
+    /// "all-tokens" tier and outscore one that shares only a partial token (B2).
+    func test_multiword_query_all_tokens_present_ranks_above_partial() {
+        let full = cand("Protein Pudding Schoko", .generic, nova: 1, generic: true)
+        let partial = cand("Schoko Riegel", .off, nova: 4, scans: 500)
+        let q = "protein pudding"
+        XCTAssertGreaterThan(FoodSearchRanker.score(query: q, candidate: full),
+                             FoodSearchRanker.score(query: q, candidate: partial))
+    }
+
     func test_favorite_local_outranks_unrelated_brand() {
         let fav = cand("Magerquark", .local, generic: false, favorite: true)
         let brand = cand("Quark Dessert Vanille", .off, nova: 4, scans: 2000)

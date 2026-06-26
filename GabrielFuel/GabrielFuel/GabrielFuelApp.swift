@@ -492,6 +492,10 @@ struct GabrielFuelApp: App {
                 .environmentObject(healthKitService)
                 .environmentObject(workoutService)
                 .task {
+                    // Warm the generic-food catalog off the main thread so the 1.3 MB
+                    // JSON decode + normalized-key build is done before AddFoodSheet first
+                    // opens (the lazy `shared` access would otherwise jank the main thread).
+                    Task.detached(priority: .utility) { _ = GenericFoodCatalog.shared }
                     // Re-sync local notifications on app launch from current UserSettings.
                     let context = container.mainContext
                     let descriptor = FetchDescriptor<UserSettings>()

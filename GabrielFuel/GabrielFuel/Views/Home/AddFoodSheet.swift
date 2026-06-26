@@ -305,7 +305,9 @@ struct SearchFoodView: View {
     let allFoodItems: [FoodItem]
     /// Recent log history (newest first) drives the frequency+recency ranking of
     /// "Zuletzt verwendet" and the `isRecent` boost in the merged search reranker.
-    @Query(sort: \LogEntry.createdAt, order: .reverse) private var logEntries: [LogEntry]
+    /// Windowed to the last ~14 days — only that window feeds the recency scoring,
+    /// so fetching the full history every render was wasted work.
+    @Query private var logEntries: [LogEntry]
     let isConnected: Bool
     let onSelectFoodItem: (FoodItem) -> Void
     /// One seamless ranked list ("Treffer") routes every source through here.
@@ -318,10 +320,47 @@ struct SearchFoodView: View {
     let onEditItem: (FoodItem) -> Void
     let onDeleteItem: (FoodItem) -> Void
 
+    init(
+        viewModel: FoodDatabaseViewModel,
+        allFoodItems: [FoodItem],
+        isConnected: Bool,
+        onSelectFoodItem: @escaping (FoodItem) -> Void,
+        onSelectResult: @escaping (SearchResult) -> Void,
+        onCreateNew: @escaping () -> Void,
+        onQuickLog: @escaping (FoodItem) -> Void,
+        onEditItem: @escaping (FoodItem) -> Void,
+        onDeleteItem: @escaping (FoodItem) -> Void
+    ) {
+        self.viewModel = viewModel
+        self.allFoodItems = allFoodItems
+        self.isConnected = isConnected
+        self.onSelectFoodItem = onSelectFoodItem
+        self.onSelectResult = onSelectResult
+        self.onCreateNew = onCreateNew
+        self.onQuickLog = onQuickLog
+        self.onEditItem = onEditItem
+        self.onDeleteItem = onDeleteItem
+        // Window the query to the last ~14 days (the recency-scoring window) so we
+        // don't load the entire log history every render. The cutoff is captured as a
+        // constant here so the #Predicate stays self-contained.
+        let cutoff = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? .distantPast
+        _logEntries = Query(
+            filter: #Predicate<LogEntry> { $0.createdAt >= cutoff },
+            sort: \LogEntry.createdAt,
+            order: .reverse
+        )
+    }
+
     /// Frequency+recency score per FoodItem id from the recent log window.
-    /// Computed once per render; reused for the recents sort and the reranker ids.
-    private var recentScores: [UUID: Double] {
-        FoodDatabaseViewModel.recentLogScores(logEntries, now: Date())
+    /// Memoized: recomputed only on appear and when the log set changes (not on every
+    /// render/keystroke). Drives the recents sort and the reranker's `recentItemIds`.
+    @State private var recentScores: [UUID: Double] = [:]
+
+    /// Recompute the memoized scores once (single `now`) and re-seed the reranker ids.
+    private func refreshRecentScores() {
+        let scores = FoodDatabaseViewModel.recentLogScores(logEntries, now: Date())
+        recentScores = scores
+        viewModel.recentItemIds = Set(scores.filter { $0.value > 0 }.keys)
     }
 
     var body: some View {
@@ -404,12 +443,15 @@ struct SearchFoodView: View {
             }
         }
         .onAppear {
-            // Seed the recency boost so the very first search already uses it.
-            viewModel.recentItemIds = Set(recentScores.filter { $0.value > 0 }.keys)
+            // Compute the memoized scores once and seed the recency boost so the very
+            // first search already uses it.
+            refreshRecentScores()
+        }
+        .onChange(of: logEntries.count) {
+            // A log made earlier in this sheet can shift recents — recompute once.
+            refreshRecentScores()
         }
         .onChange(of: viewModel.searchText) {
-            // Refresh before searching: a log made earlier in this sheet can shift recents.
-            viewModel.recentItemIds = Set(recentScores.filter { $0.value > 0 }.keys)
             viewModel.triggerOFFSearch(isConnected: isConnected, localItems: allFoodItems)
         }
     }

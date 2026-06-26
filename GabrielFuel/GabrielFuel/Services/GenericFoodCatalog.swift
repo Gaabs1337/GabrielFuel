@@ -17,8 +17,10 @@ final class GenericFoodCatalog {
              FoodTextNormalizer.normalize(food.name),
              FoodTextNormalizer.tokens(food.name))
         }
+        #if DEBUG
         assert(Set(keys.map(\.matchKey)).count == keys.count,
                "Duplicate match-key in GenericFoods.json — a staple would be silently dropped during merge dedup")
+        #endif
     }
 
     private static func load(from bundle: Bundle) -> [GenericFood] {
@@ -33,13 +35,15 @@ final class GenericFoodCatalog {
 
     /// Case/umlaut-insensitive search. Matches prefix, token, or substring on the
     /// normalized name (final ordering is decided later by FoodSearchRanker).
-    func search(_ query: String, limit: Int = 25) -> [GenericFood] {
+    func search(_ query: String, limit: Int = 200) -> [GenericFood] {
         let nq = FoodTextNormalizer.normalize(query)
         guard !nq.isEmpty else { return [] }
         let kq = FoodTextNormalizer.matchKey(query)
+        let qTokens = FoodTextNormalizer.tokens(query)
         var hits: [GenericFood] = []
         for (i, k) in keys.enumerated() {
-            if k.normalizedName.contains(nq) || k.matchKey == kq || k.tokens.contains(where: { $0.hasPrefix(nq) }) {
+            if k.normalizedName.contains(nq) || k.matchKey == kq
+                || qTokens.contains(where: { qt in k.tokens.contains(where: { $0.hasPrefix(qt) }) }) {
                 hits.append(all[i])
                 if hits.count >= limit { break }
             }

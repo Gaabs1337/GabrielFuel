@@ -10,6 +10,10 @@ class FoodDatabaseViewModel {
     var isSearchingOFF: Bool = false
     var offError: String?
     private var searchTask: Task<Void, Never>?
+    /// Monotonic id bumped on each search trigger. The in-flight task captures its
+    /// value and only commits results if it's still current — guards against a
+    /// superseded slow response overwriting newer results when typing cycles back.
+    private var searchId: UInt64 = 0
     private let offService = OpenFoodFactsService.shared
     private let catalog = GenericFoodCatalog.shared
     var results: [SearchResult] = []
@@ -71,15 +75,15 @@ class FoodDatabaseViewModel {
         }
     }
 
-    /// Merge the three sources, drop cross-source duplicates (prefer generic > local > off),
+    /// Merge the three sources, drop cross-source duplicates (prefer local (user's own) > generic > off),
     /// then rank. Pure & static for testability.
     static func mergeRankDedup(query: String, generic: [GenericFood],
                                local: [FoodItem], off: [OFFProduct],
                                recentIds: Set<UUID> = []) -> [SearchResult] {
         var byKey: [String: SearchResult] = [:]
         func key(_ name: String) -> String { FoodTextNormalizer.matchKey(name) }
-        for g in generic { byKey[key(g.name)] = byKey[key(g.name)] ?? .generic(g) }
         for f in local   { byKey[key(f.name)] = byKey[key(f.name)] ?? .local(f) }
+        for g in generic { byKey[key(g.name)] = byKey[key(g.name)] ?? .generic(g) }
         for p in off     { byKey[key(p.name)] = byKey[key(p.name)] ?? .off(p) }
         let deduped = Array(byKey.values)
         let favIds: Set<UUID> = Set(local.filter(\.isFavorite).map(\.id))
@@ -101,6 +105,9 @@ class FoodDatabaseViewModel {
     /// after the debounce. Skips the network call when offline.
     func triggerOFFSearch(isConnected: Bool, localItems: [FoodItem]) {
         searchTask?.cancel()
+        offError = nil   // clear eagerly so a new query can't briefly show the prior error
+        searchId &+= 1
+        let myId = searchId
         recomputeLocalFirst(localItems: localItems)   // instant, offline-safe
         guard !searchText.isEmpty, isConnected else { return }
         // Pin the query NOW: the network await reads state later, and a slow
@@ -116,9 +123,10 @@ class FoodDatabaseViewModel {
                 let off = try await offService.search(query: query)
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
-                    guard self.searchText == query else { return } // stale response
+                    guard self.searchText == query, self.searchId == myId else { return } // stale response
                     self.results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: off,
                                                        recentIds: self.recentItemIds)
+                    self.offError = nil
                     self.isSearchingOFF = false
                 }
             } catch {
@@ -133,7 +141,7 @@ class FoodDatabaseViewModel {
                     message = "OpenFoodFacts nicht erreichbar"
                 }
                 await MainActor.run {
-                    guard self.searchText == query else { return }
+                    guard self.searchText == query, self.searchId == myId else { return }
                     self.offError = message
                     self.isSearchingOFF = false
                 }
@@ -206,7 +214,7 @@ class FoodDatabaseViewModel {
     /// Mirrors createFoodItem(from: OFFProduct). Generic foods enter the store only on log.
     func createFoodItem(from food: GenericFood, context: ModelContext) -> FoodItem {
         if !food.id.isEmpty {
-            let id = food.id
+            let id: String? = food.id
             var d = FetchDescriptor<FoodItem>(predicate: #Predicate { $0.catalogId == id })
             d.fetchLimit = 1
             if let hit = (try? context.fetch(d))?.first { return hit }
@@ -231,6 +239,7 @@ class FoodDatabaseViewModel {
     func clearSearch() {
         searchText = ""
         results = []
+        offError = nil
         searchTask?.cancel()
     }
 }

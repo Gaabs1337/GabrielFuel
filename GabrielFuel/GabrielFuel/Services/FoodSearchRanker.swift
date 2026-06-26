@@ -24,7 +24,7 @@ enum FoodSearchRanker {
 
         let qTokens = FoodTextNormalizer.tokens(query)
         let nTokens = FoodTextNormalizer.tokens(c.name)
-        let qLen = Double(q.count), nLen = Double(max(n.count, 1))
+        let qLen = Double(q.count), nLen = Double(n.count)
 
         // 1. Name match tier.
         var base: Double
@@ -32,7 +32,7 @@ enum FoodSearchRanker {
             base = 1000
         } else if n.hasPrefix(q) {
             base = 600 + 100 * (qLen / nLen)
-        } else if nTokens.contains(q) {
+        } else if !qTokens.isEmpty && qTokens.allSatisfy({ nTokens.contains($0) }) {
             base = 450
         } else if n.contains(q) {
             base = 300
