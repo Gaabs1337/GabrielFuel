@@ -328,6 +328,10 @@ struct HomeView: View {
     @Query private var allWeighings: [WeightEntry]
     @Query private var allWaterEntries: [WaterEntry]
     @Query(sort: \WeeklyCheckin.date, order: .reverse) private var allCheckins: [WeeklyCheckin]
+    // Backing data for the proactive one-tap combo card: recipes exclude
+    // already-saved combos, foodItems resolve the combo's IDs at log time.
+    @Query private var recipes: [Recipe]
+    @Query private var allFoodItems: [FoodItem]
     @State private var viewModel = HomeViewModel()
     @State private var showAddFood: Bool = false
     @State private var selectedMealType: MealType = .breakfast
@@ -340,6 +344,10 @@ struct HomeView: View {
     @State private var showAdaptiveIntro = false
     @State private var adaptiveIntroContinueRequested = false
     @AppStorage("hasSeenFirstUseHint") private var hasSeenFirstUseHint = false
+    /// Shared snooze store with the Rezepte suggestions (RecipeSuggestionsList):
+    /// dismissing the proactive Home card snoozes the same combo there too, and
+    /// vice-versa. JSON `[fingerprint: Date]`.
+    @AppStorage("dismissedRecipeCombos") private var dismissedCombosJSON: String = "{}"
 
     // Audit fix I-1: use the ensured-rooted helper so first-launch mutations
     // (banner dismissal, healthKitLastSync) persist instead of writing to an orphan.
@@ -629,6 +637,113 @@ struct HomeView: View {
         .buttonStyle(.plain)
     }
 
+    // MARK: - Proactive one-tap meal combo
+
+    /// Decoded snooze map (fingerprint → dismissal date), shared with the Rezepte tab.
+    private var dismissedCombos: [String: Date] {
+        guard let data = dismissedCombosJSON.data(using: .utf8) else { return [:] }
+        return (try? JSONDecoder().decode([String: Date].self, from: data)) ?? [:]
+    }
+
+    /// The combo to surface inline today, plus the slot it belongs to. Runs ONLY
+    /// for today — never on a past/future day. Builds visible combos exactly like
+    /// RecipeSuggestionsList (detect → exclude saved recipes → exclude snoozed),
+    /// then picks the current time-of-day slot's top combo if that slot is empty.
+    private var activeSuggestion: (slot: MealType, combo: SuggestedCombo)? {
+        guard Calendar.current.isDateInToday(viewModel.selectedDate) else { return nil }
+        let detected = RecipeSuggestionService.detectCombos(from: entries)
+        let withoutExisting = RecipeSuggestionService.excludingExistingRecipes(detected, recipes: recipes)
+        let visible = RecipeSuggestionService.excludingDismissed(withoutExisting, dismissed: dismissedCombos)
+        let filledSlots = Set(dayEntries.map(\.mealType))
+        let slot = MealType.suggestedForCurrentTime()
+        guard let combo = RecipeSuggestionService.suggestion(for: slot, from: visible, filledSlots: filledSlots) else {
+            return nil
+        }
+        return (slot, combo)
+    }
+
+    /// German slot title for the card ("Dein Frühstück" …), mirroring
+    /// RecipeSuggestionsList.titleFor.
+    private func comboTitle(_ combo: SuggestedCombo) -> String {
+        if let meal = combo.typicalMeal {
+            return "Dein \(meal.rawValue)"
+        }
+        return "Wiederkehrende Kombo"
+    }
+
+    /// Resolves each combo FoodItem ID to its last-used (then default) portion and
+    /// returns the chosen serving option + quantity. nil when the ID no longer
+    /// resolves to a live FoodItem. Mirrors AddFoodSheet.quickLog.
+    private func resolvedPortion(for id: UUID) -> (item: FoodItem, source: PortionSource, option: ServingOption, qty: Double)? {
+        guard let item = allFoodItems.first(where: { $0.id == id }) else { return nil }
+        let source = PortionSource(foodItem: item)
+        let optionIndex: Int
+        let qty: Double
+        if let last = FoodLogger.mostRecentEntry(for: item, in: modelContext) {
+            (optionIndex, qty) = source.selection(forLastServings: last.servings, label: last.servingLabel)
+        } else {
+            optionIndex = item.defaultServingIndex
+            qty = source.option(at: item.defaultServingIndex).gramEquivalent == 1 ? 100 : 1
+        }
+        return (item, source, source.option(at: optionIndex), qty)
+    }
+
+    /// Total kcal shown on the card = sum of each resolved item's portion kcal.
+    private func comboTotalCalories(_ combo: SuggestedCombo) -> Double {
+        combo.foodItemIds.reduce(0) { acc, id in
+            guard let r = resolvedPortion(for: id) else { return acc }
+            return acc + r.source.totals(grams: r.option.gramEquivalent * r.qty).kcal
+        }
+    }
+
+    /// One-tap batch log: logs every resolvable food in the combo at its last-used
+    /// portion into the combo's typical meal (fallback to the surfaced slot) on the
+    /// selected (= today) date. Skips IDs that no longer resolve. One success haptic.
+    private func logCombo(_ combo: SuggestedCombo, slot: MealType) {
+        let meal = combo.typicalMeal ?? slot
+        var loggedAny = false
+        for id in combo.foodItemIds {
+            guard let r = resolvedPortion(for: id) else { continue }
+            let grams = r.option.gramEquivalent * r.qty
+            let t = r.source.totals(grams: grams)
+            let m = r.source.micros(grams: grams)
+            FoodLogger.log(
+                foodItem: r.item,
+                foodName: r.item.name,
+                servings: r.qty,
+                servingLabel: r.option.name,
+                calories: t.kcal,
+                protein: t.protein,
+                carbs: t.carbs,
+                fat: t.fat,
+                sugar: m.sugar,
+                fiber: m.fiber,
+                salt: m.salt,
+                mealType: meal,
+                date: viewModel.selectedDate,
+                context: modelContext,
+                healthKit: healthKitService,
+                settings: currentSettings
+            )
+            loggedAny = true
+        }
+        if loggedAny {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+    }
+
+    /// Snoozes the combo for 30 days by writing its fingerprint → now into the
+    /// shared AppStorage (same encode as RecipeSuggestionsList.dismiss).
+    private func snoozeCombo(_ combo: SuggestedCombo) {
+        var current = dismissedCombos
+        current[combo.fingerprint] = Date()
+        if let data = try? JSONEncoder().encode(current),
+           let s = String(data: data, encoding: .utf8) {
+            dismissedCombosJSON = s
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -756,7 +871,28 @@ struct HomeView: View {
                                 .transition(.opacity)
                         }
 
+                        let suggestion = activeSuggestion
                         ForEach(MealType.allCases, id: \.self) { mealType in
+                            // Proactive one-tap combo: when this slot matches the
+                            // detected suggestion and is empty today, render the card
+                            // above the (now header-only) slot. The slot keeps its
+                            // pill + "+" so the user can still add something else.
+                            if let s = suggestion, s.slot == mealType {
+                                ComboSuggestionCard(
+                                    title: comboTitle(s.combo),
+                                    combo: s.combo,
+                                    totalCalories: comboTotalCalories(s.combo),
+                                    useKJ: currentSettings.useKilojoules,
+                                    onLog: { logCombo(s.combo, slot: s.slot) },
+                                    onDismiss: {
+                                        withAnimation(.easeInOut(duration: 0.2)) {
+                                            snoozeCombo(s.combo)
+                                        }
+                                    }
+                                )
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                            }
+
                             MealSlotView(
                                 mealType: mealType,
                                 entries: viewModel.entries(for: mealType, from: dayEntries),

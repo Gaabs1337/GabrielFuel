@@ -133,4 +133,18 @@ enum RecipeSuggestionService {
             return dismissedAt < cutoff
         }
     }
+
+    /// The single combo to surface inline for `slot` on Home: the highest-count
+    /// visible combo whose `typicalMeal == slot`, but only when `slot` has no
+    /// entries logged yet today. Returns nil when the slot is already filled or
+    /// no visible combo belongs to that slot. Pure — drives the proactive
+    /// one-tap combo card.
+    static func suggestion(
+        for slot: MealType,
+        from combos: [SuggestedCombo],
+        filledSlots: Set<MealType>
+    ) -> SuggestedCombo? {
+        guard !filledSlots.contains(slot) else { return nil }
+        return combos.filter { $0.typicalMeal == slot }.max(by: { $0.count < $1.count })
+    }
 }

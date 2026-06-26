@@ -156,3 +156,46 @@ extension FoodSearchRankerTests {
         XCTAssertTrue(merged.contains(.off(offDistinct)))
     }
 }
+
+// MARK: - RecipeSuggestionService.suggestion(for:from:filledSlots:)
+
+final class ProactiveComboSuggestionTests: XCTestCase {
+    private func combo(_ meal: MealType?, count: Int, ids: [UUID] = [UUID(), UUID()]) -> SuggestedCombo {
+        SuggestedCombo(
+            id: UUID(),
+            foodItemIds: ids,
+            foodNames: ids.map { _ in "Food" },
+            count: count,
+            lastSeen: Date(),
+            typicalMeal: meal
+        )
+    }
+
+    func test_suggestion_returns_top_count_combo_for_slot() {
+        let low = combo(.breakfast, count: 3)
+        let high = combo(.breakfast, count: 7)
+        let other = combo(.lunch, count: 9)
+        let result = RecipeSuggestionService.suggestion(
+            for: .breakfast, from: [low, high, other], filledSlots: []
+        )
+        XCTAssertEqual(result, high)
+        XCTAssertEqual(result?.count, 7)
+    }
+
+    func test_suggestion_returns_nil_when_slot_already_filled() {
+        let c = combo(.breakfast, count: 5)
+        let result = RecipeSuggestionService.suggestion(
+            for: .breakfast, from: [c], filledSlots: [.breakfast]
+        )
+        XCTAssertNil(result)
+    }
+
+    func test_suggestion_returns_nil_when_no_combo_has_that_slot() {
+        let lunch = combo(.lunch, count: 5)
+        let dinner = combo(.dinner, count: 8)
+        let result = RecipeSuggestionService.suggestion(
+            for: .breakfast, from: [lunch, dinner], filledSlots: []
+        )
+        XCTAssertNil(result)
+    }
+}
