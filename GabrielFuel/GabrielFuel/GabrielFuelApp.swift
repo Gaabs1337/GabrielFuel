@@ -440,6 +440,15 @@ struct GabrielFuelApp: App {
         let schema = Schema(versionedSchema: SchemaV2.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
+        #if DEBUG
+        // UI-test determinism: `-uiTestReset` wipes the store before the container
+        // opens, so the DummyDataSeeder below re-seeds a fresh snapshot anchored to
+        // today. DEBUG-only; never present in Release/TestFlight binaries.
+        if ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
+            Self.wipeStore(at: config.url)
+        }
+        #endif
+
         do {
             container = try ModelContainer(
                 for: schema,

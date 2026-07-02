@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01D0E26502651F651615FAA8 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7848BA46121310DB62600962 /* Foundation.framework */; };
 		06A82B488707494083E489D0 /* TimeRangePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD1201CC93C4E20AF2F1D68 /* TimeRangePicker.swift */; };
 		08E6D9867BB84A77B8537862 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816E0DD4C7624222B0A90F41 /* SettingsView.swift */; };
 		0BF97AAA2FC46E3300E24FCE /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0BF97AA92FC46E3200E24FCE /* WidgetKit.framework */; };
@@ -122,6 +123,7 @@
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
 		C0FFEE01D17A001E5F607182 /* WeightHistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE02D17A001F71984832 /* WeightHistorySheet.swift */; };
 		C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */; };
+		C54DED0AAD86C45403690128 /* GabrielFuelUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0277D1689EF3AD5E6FFEBE04 /* GabrielFuelUITests.swift */; };
 		CB4C3CD2A3EF44FFB2340D12 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */; };
 		CF8FA5A48DBAB2852A07B319 /* FoodSearchRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 309087887B20D83CBDA68F09 /* FoodSearchRanker.swift */; };
 		D3903A621A148A2210E0CBD1 /* GenericFoodCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 747501A58D34D623BF146057 /* GenericFoodCatalog.swift */; };
@@ -148,6 +150,13 @@
 			remoteGlobalIDString = 5CDDE89A6F1746B6B8AE160F;
 			remoteInfo = GabrielFuel;
 		};
+		D7054C0E741319B436724BBD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 03F643FA35684D2BA7EAF4D2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5CDDE89A6F1746B6B8AE160F;
+			remoteInfo = GabrielFuel;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -165,6 +174,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0277D1689EF3AD5E6FFEBE04 /* GabrielFuelUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GabrielFuelUITests.swift; sourceTree = "<group>"; };
 		0BA359BE71984832B6A621B4 /* WeightChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightChartView.swift; sourceTree = "<group>"; };
 		0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GabrielFuelWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0BF97AA92FC46E3200E24FCE /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -197,6 +207,7 @@
 		8F89E7FD551F492BB1E1022E /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelper.swift; sourceTree = "<group>"; };
 		923C863E9F0D4B649F64C380 /* GabrielFuel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GabrielFuel.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AE4D36543C4448E88BA81FB /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
+		9E644FF1FBBEFBB5177EC37B /* GabrielFuelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GabrielFuelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2D003795B6B4AFB8921B2DE /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
 		A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuditRegressionTests.swift; sourceTree = "<group>"; };
 		A90E25B7D953CBA66A9CB653 /* AdaptiveAlgorithmServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AdaptiveAlgorithmServiceTests.swift; sourceTree = "<group>"; };
@@ -345,6 +356,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D8D2D47C05AE4D98AA250132 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01D0E26502651F651615FAA8 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -354,6 +373,7 @@
 				923C863E9F0D4B649F64C380 /* GabrielFuel.app */,
 				F5FE22C9A06DC126A86829CF /* GabrielFuelTests.xctest */,
 				0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */,
+				9E644FF1FBBEFBB5177EC37B /* GabrielFuelUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -595,6 +615,7 @@
 				02AF3EF662D248D4AC0F8054 /* Products */,
 				6D721545EAE5BC8B41BBABD3 /* Frameworks */,
 				A927B0FD3CA506CD8DFC5573 /* GabrielFuelTests */,
+				DF34ABA6A2C98E57ED68AAAF /* GabrielFuelUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -615,6 +636,15 @@
 				BBB046BBBBBBBBBBBBBBBBBB /* PrimaryButton.swift */,
 			);
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		DF34ABA6A2C98E57ED68AAAF /* GabrielFuelUITests */ = {
+			isa = PBXGroup;
+			children = (
+				0277D1689EF3AD5E6FFEBE04 /* GabrielFuelUITests.swift */,
+			);
+			name = GabrielFuelUITests;
+			path = ../GabrielFuelUITests;
 			sourceTree = "<group>";
 		};
 		EEE001EEEEEEEEEEEEEEEEEE /* Components */ = {
@@ -648,6 +678,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		004FE2F1664F770FEF6A76C2 /* GabrielFuelUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A806DDBD47CABB6ACA57A168 /* Build configuration list for PBXNativeTarget "GabrielFuelUITests" */;
+			buildPhases = (
+				7D25B82B5B78B0B704489E3C /* Sources */,
+				D8D2D47C05AE4D98AA250132 /* Frameworks */,
+				0126C209BA31F30E56A77AEC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				68D01CF08459AC0B48658549 /* PBXTargetDependency */,
+			);
+			name = GabrielFuelUITests;
+			productName = GabrielFuelUITests;
+			productReference = 9E644FF1FBBEFBB5177EC37B /* GabrielFuelUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0BF97ABC2FC46E3400E24FCE /* Build configuration list for PBXNativeTarget "GabrielFuelWidgetExtension" */;
@@ -740,11 +788,19 @@
 				5CDDE89A6F1746B6B8AE160F /* GabrielFuel */,
 				AEC511E6E309578E54DAE2B3 /* GabrielFuelTests */,
 				0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */,
+				004FE2F1664F770FEF6A76C2 /* GabrielFuelUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0126C209BA31F30E56A77AEC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0BF97AA62FC46E3200E24FCE /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -776,6 +832,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7D25B82B5B78B0B704489E3C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C54DED0AAD86C45403690128 /* GabrielFuelUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -918,6 +982,12 @@
 			target = 0BF97AA72FC46E3200E24FCE /* GabrielFuelWidgetExtension */;
 			targetProxy = 0BF97AB52FC46E3400E24FCE /* PBXContainerItemProxy */;
 		};
+		68D01CF08459AC0B48658549 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = GabrielFuel;
+			target = 5CDDE89A6F1746B6B8AE160F /* GabrielFuel */;
+			targetProxy = D7054C0E741319B436724BBD /* PBXContainerItemProxy */;
+		};
 		FC8E1AAD75AF410E214419A5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = GabrielFuel;
@@ -1012,6 +1082,28 @@
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GabrielFuel.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GabrielFuel";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		23E24A28EED7D2BA4CF06E6A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 9;
+				DEVELOPMENT_TEAM = AM9JY22ZK6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gabrielfuel.app.uitests;
+				PRODUCT_MODULE_NAME = GabrielFuelUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GabrielFuel;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -1213,6 +1305,27 @@
 			};
 			name = Release;
 		};
+		CB48D10A8A6B4EA370CAC1BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 9;
+				DEVELOPMENT_TEAM = AM9JY22ZK6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gabrielfuel.app.uitests;
+				PRODUCT_MODULE_NAME = GabrielFuelUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GabrielFuel;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1221,6 +1334,15 @@
 			buildConfigurations = (
 				0BF97AB92FC46E3400E24FCE /* Debug */,
 				0BF97ABA2FC46E3400E24FCE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A806DDBD47CABB6ACA57A168 /* Build configuration list for PBXNativeTarget "GabrielFuelUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				23E24A28EED7D2BA4CF06E6A /* Release */,
+				CB48D10A8A6B4EA370CAC1BC /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
