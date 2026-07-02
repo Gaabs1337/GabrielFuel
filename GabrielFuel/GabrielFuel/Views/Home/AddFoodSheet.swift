@@ -9,8 +9,11 @@ enum AddFoodTab: String, CaseIterable {
 }
 
 struct AddFoodSheet: View {
-    let mealType: MealType
     let date: Date
+    /// Seeded from the init param (FAB = time-based, meal row = that slot) but
+    /// changeable inside the sheet via the top segmented picker, so every log
+    /// path can be redirected to any slot (e.g. Snacks) before logging.
+    @State private var selectedMealType: MealType
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query private var allFoodItems: [FoodItem]
@@ -44,9 +47,18 @@ struct AddFoodSheet: View {
     @Query private var settings: [UserSettings]
 
     init(mealType: MealType, date: Date, initialTab: AddFoodTab = .search) {
-        self.mealType = mealType
         self.date = date
+        self._selectedMealType = State(initialValue: mealType)
         self._activeTab = State(initialValue: initialTab)
+    }
+
+    static func shortLabel(_ m: MealType) -> String {
+        switch m {
+        case .breakfast: return "Frühstück"
+        case .lunch:     return "Mittag"
+        case .dinner:    return "Abend"
+        case .snack:     return "Snacks"
+        }
     }
 
     /// One-tap log of an item's portion. Seeds from the food's most recent prior
@@ -79,7 +91,7 @@ struct AddFoodSheet: View {
             sugar: m.sugar,
             fiber: m.fiber,
             salt: m.salt,
-            mealType: mealType,
+            mealType: selectedMealType,
             date: date,
             context: modelContext,
             healthKit: healthKitService,
@@ -131,6 +143,15 @@ struct AddFoodSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                Picker("Mahlzeit", selection: $selectedMealType) {
+                    ForEach(MealType.allCases, id: \.self) { m in
+                        Text(Self.shortLabel(m)).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.top, 8)
+
                 Picker("Eingabemethode", selection: $activeTab) {
                     ForEach(AddFoodTab.allCases, id: \.self) { tab in
                         Text(tab.rawValue).tag(tab)
@@ -222,11 +243,11 @@ struct AddFoodSheet: View {
                     }
                     .animation(.spring(response: 0.35, dampingFraction: 0.8), value: scanSuccess)
                 case .quickAdd:
-                    QuickAddView(mealType: mealType, date: date) {
+                    QuickAddView(mealType: selectedMealType, date: date) {
                         dismiss()
                     }
                 case .recipe:
-                    RecipeListView(logContext: (mealType, date), onLogged: {
+                    RecipeListView(logContext: (selectedMealType, date), onLogged: {
                         dismiss()
                     })
                 }
@@ -250,13 +271,13 @@ struct AddFoodSheet: View {
                     let remembered = FoodLogger.mostRecentEntry(for: item, in: modelContext).map {
                         PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
                     }
-                    PortionPickerView(foodItem: item, mealType: mealType, date: date, initialSelection: remembered) {
+                    PortionPickerView(foodItem: item, mealType: selectedMealType, date: date, initialSelection: remembered) {
                         dismiss()
                     }
                 } else if let product = selectedProduct {
                     OFFPortionPickerView(
                         product: product,
-                        mealType: mealType,
+                        mealType: selectedMealType,
                         date: date,
                         viewModel: viewModel
                     ) { loggedKcal in
@@ -527,7 +548,12 @@ struct QuickAddView: View {
     @Query private var settings: [UserSettings]
     @State private var caloriesText: String = ""
     @State private var name: String = "Quick-Add"
+    @State private var proteinText = ""
+    @State private var carbsText = ""
+    @State private var fatText = ""
 
+    /// Parses an optional gram field, tolerating a comma decimal separator.
+    private func g(_ s: String) -> Double? { Double(s.replacingOccurrences(of: ",", with: ".")) }
 
     var body: some View {
         Form {
@@ -542,6 +568,32 @@ struct QuickAddView: View {
                 Text("kcal").font(.appHeadline).foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity)
             }
+            Section("Makros (optional)") {
+                HStack {
+                    Text("Protein")
+                    Spacer()
+                    TextField("0", text: $proteinText)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                    Text("g").foregroundStyle(Color.textSecondary)
+                }
+                HStack {
+                    Text("Kohlenhydrate")
+                    Spacer()
+                    TextField("0", text: $carbsText)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                    Text("g").foregroundStyle(Color.textSecondary)
+                }
+                HStack {
+                    Text("Fett")
+                    Spacer()
+                    TextField("0", text: $fatText)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                    Text("g").foregroundStyle(Color.textSecondary)
+                }
+            }
             Button("Hinzufügen") {
                 guard let kcal = Double(caloriesText), kcal > 0 else { return }
                 FoodLogger.log(
@@ -549,9 +601,9 @@ struct QuickAddView: View {
                     servings: 1,
                     servingLabel: nil,
                     calories: kcal,
-                    protein: nil,
-                    carbs: nil,
-                    fat: nil,
+                    protein: g(proteinText),
+                    carbs: g(carbsText),
+                    fat: g(fatText),
                     mealType: mealType,
                     date: date,
                     context: modelContext,
