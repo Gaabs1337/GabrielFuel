@@ -21,6 +21,11 @@ struct OnboardingFlow: View {
     @State private var birthYear: Int = Calendar.current.component(.year, from: Date()) - 30
     @State private var heightCm: Double = 175
     @State private var currentWeightKg: Double = 75
+    /// True once the user actually edits the weight field. Gates the seed
+    /// WeightEntry in complete(): the 75-kg @State default made the old
+    /// `currentWeightKg > 0` guard a tautology, so skipping onboarding
+    /// fabricated a phantom 75-kg weigh-in as the lifetime baseline.
+    @State private var weightEdited = false
     /// nil = use computed value, non-nil = user manually overrode in the kcal field.
     @State private var goalOverride: Double? = nil
 
@@ -398,6 +403,7 @@ struct OnboardingFlow: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
+                            .onChange(of: currentWeightKg) { _, _ in weightEdited = true }
                         Text("kg").foregroundStyle(Color.textSecondary)
                     }
                 }
@@ -507,8 +513,10 @@ struct OnboardingFlow: View {
         settings.dailyCalorieGoal = max(goalOverride ?? computedDailyTarget, 800)
 
         // Seed the weight chart so adaptive-mode prerequisites (≥5 weighings) start
-        // with a baseline. Only inserts when the user actually provided a value.
-        if currentWeightKg > 0 {
+        // with a baseline. Only inserts when the user actually provided a value —
+        // `weightEdited` (not `> 0`, which the 75-kg default always satisfied, so a
+        // skipped onboarding fabricated a phantom 75-kg baseline weigh-in).
+        if weightEdited && currentWeightKg > 0 {
             modelContext.insert(WeightEntry(weight: currentWeightKg, date: Date()))
         }
 

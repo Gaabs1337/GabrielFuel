@@ -234,9 +234,12 @@ private struct GewichtTile: View {
 
     private var delta30d: Double? {
         let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
-        guard let oldest = sorted.first(where: { $0.date <= cutoff }),
+        // last(where:) on the ascending array = the entry closest to (but before)
+        // the 30-day cutoff. first(where:) picked the OLDEST lifetime weigh-in,
+        // so the "· 30 T" delta silently grew into an all-time delta.
+        guard let baseline = sorted.last(where: { $0.date <= cutoff }),
               let latest = current else { return nil }
-        return latest - oldest.weight
+        return latest - baseline.weight
     }
 
     private var arrowShown: Bool {

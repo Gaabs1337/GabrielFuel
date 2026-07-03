@@ -204,5 +204,19 @@ struct CalorieGoalDetailSheet: View {
         }
         // Clear adaptive state to avoid stale data when re-activating later
         settings.tdeeLastRecalibratedAt = nil
+        // Re-apply the notification schedule: the repeating Sunday check-in is
+        // gated on adaptiveModeEnabled, but only at (re)scheduling time — without
+        // this it keeps firing until the next cold launch rebuilds the schedule.
+        let wantsLogging = settings.wantsLoggingReminder
+        let loggingHour = settings.loggingReminderHour
+        let wantsCheckin = settings.wantsCheckinReminder
+        Task {
+            await NotificationScheduler.applyCurrentSettings(
+                wantsLoggingReminder: wantsLogging,
+                loggingHour: loggingHour,
+                wantsCheckinReminder: wantsCheckin,
+                adaptiveModeEnabled: false
+            )
+        }
     }
 }

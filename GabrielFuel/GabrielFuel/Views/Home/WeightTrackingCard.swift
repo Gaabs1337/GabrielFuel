@@ -29,14 +29,18 @@ struct WeightTrackingCard: View {
         localWeight ?? latest?.weight
     }
 
-    /// Returns the diff between today's latest weight and the most recent entry
-    /// that is ≥7 days old. Nil when the user hasn't been weighing long enough
-    /// for a trend to be meaningful.
+    /// Weekly rate of change, normalised over the ACTUAL gap to the reference
+    /// entry (the most recent one ≥7 days old). Displayed as "kg/Wo" — the raw
+    /// diff overstated the rate whenever the user hadn't weighed for a while
+    /// (e.g. a 2-kg drop over a 28-day gap showed as "2.0 kg/Wo" instead of 0.5).
+    /// Nil when the user hasn't been weighing long enough for a trend.
     private var trend7dKg: Double? {
         guard let latest = latest else { return nil }
         let cutoff = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
-        guard let weekAgo = weightEntries.first(where: { $0.date <= cutoff }) else { return nil }
-        return latest.weight - weekAgo.weight
+        guard let reference = weightEntries.first(where: { $0.date <= cutoff }) else { return nil }
+        let gapDays = latest.date.timeIntervalSince(reference.date) / 86_400
+        guard gapDays > 0 else { return nil }
+        return (latest.weight - reference.weight) / gapDays * 7
     }
 
     private var todaysEntry: WeightEntry? {
@@ -292,7 +296,11 @@ struct WeightTrackingCard: View {
 
     private func adjust(by delta: Double) {
         let base = displayedWeight ?? Self.defaultStartingWeightKg
-        let next = (base + delta).roundedToPlaces(1)
+        // Clamp to the same 30–300 kg physical range every other write path
+        // enforces (AddWeightSheet.isValid, WeightChartView audit fix M-5) —
+        // unbounded minus-taps could otherwise persist 0/negative weights that
+        // poison the EWMA trend and get mirrored to HealthKit.
+        let next = min(max((base + delta).roundedToPlaces(1), 30), 300)
         localWeight = next
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         saveTask?.cancel()

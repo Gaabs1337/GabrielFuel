@@ -131,6 +131,12 @@ enum FoodLogger {
         // entry that never reached disk (crash / background kill).
         try? context.save()
 
+        // Publish the widget snapshot from the log path itself: HomeView's
+        // onChange observers only run while Home is mounted, so logging via the
+        // global "+" FAB on another tab (or the widget deep link) left the
+        // home-screen widget stale until the next Home visit.
+        WidgetSnapshotWriter.refreshToday(context: context, settings: settings)
+
         if settings?.healthKitSyncEnabled == true {
             let id = entry.id
             let sampleDate = HealthKitService.sampleDate(forDay: entry.date, loggedAt: entry.createdAt)

@@ -35,6 +35,22 @@ final class AdaptiveAlgorithmServiceTests: XCTestCase {
         let tdee = AdaptiveAlgorithmService.tdeeFromUserData(logs14d: logs, trendChange14d: 0)
         XCTAssertNil(tdee)
     }
+
+    func test_tdee_tier1_averages_per_day_not_per_entry() throws {
+        // 4 meals × 500 kcal every day for 14 days = 2000 kcal/day intake,
+        // no weight change → TDEE = 2000. The old per-entry average collapsed
+        // this to 500 kcal and Tier-1 activation derived a negative goal from it.
+        let logs = (0..<14).flatMap { day in
+            (0..<4).map { _ in
+                LogEntry(foodName: "x", calories: 500, mealType: .lunch,
+                         date: TestDates.dateFor(daysAgo: 14 - day))
+            }
+        }
+        let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
+            logs14d: logs, trendChange14d: 0
+        ))
+        XCTAssertEqual(tdee, 2000.0, accuracy: 1)
+    }
 }
 
 enum TestDates {

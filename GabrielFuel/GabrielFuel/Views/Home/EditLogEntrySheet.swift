@@ -185,33 +185,36 @@ struct EditLogEntrySheet: View {
         // swallowed the error, causing HK totals to drift higher than the app's. Instead, for
         // any edit we delete the prior samples tagged with this entry's externalUUID and write
         // the new positive totals fresh. This matches the swipe-to-delete path in HomeView.
-        if syncEnabled {
-            let macrosChanged =
-                abs((protein ?? 0) - (oldProtein ?? 0)) > 0.1 ||
-                abs((carbs   ?? 0) - (oldCarbs   ?? 0)) > 0.1 ||
-                abs((fat     ?? 0) - (oldFat     ?? 0)) > 0.1
-            let kcalChanged = abs(calories - oldCalories) > 0.5
+        let macrosChanged =
+            abs((protein ?? 0) - (oldProtein ?? 0)) > 0.1 ||
+            abs((carbs   ?? 0) - (oldCarbs   ?? 0)) > 0.1 ||
+            abs((fat     ?? 0) - (oldFat     ?? 0)) > 0.1
+        let kcalChanged = abs(calories - oldCalories) > 0.5
 
-            if kcalChanged || macrosChanged {
-                let entryId = entry.id
-                let newKcal = calories
-                let newProtein = protein
-                let newCarbs = carbs
-                let newFat = fat
-                let sampleDate = HealthKitService.sampleDate(forDay: entryDate)
-                let rootedSettings = modelContext.ensuredUserSettings(from: settings)
-                Task {
-                    // Step 1: delete the old samples for this entry across all dietary types.
-                    await healthKitService.deleteLogEntrySamples(externalId: entryId)
-                    // Step 2: write the new totals fresh (always positive). lastSync only
-                    // bumps on success so Settings can't claim a sync HK rejected.
-                    let ok = await healthKitService.mirrorDietary(
-                        calories: newKcal, protein: newProtein, carbs: newCarbs, fat: newFat,
-                        date: sampleDate, externalId: entryId
-                    )
-                    if ok {
-                        await MainActor.run { rootedSettings.healthKitLastSync = Date() }
-                    }
+        if kcalChanged || macrosChanged {
+            let entryId = entry.id
+            let newKcal = calories
+            let newProtein = protein
+            let newCarbs = carbs
+            let newFat = fat
+            let syncEnabled = self.syncEnabled
+            let sampleDate = HealthKitService.sampleDate(forDay: entryDate)
+            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
+            Task {
+                // Step 1 runs even with sync OFF: an entry mirrored while sync was
+                // ON would otherwise keep its now-wrong values in Health forever
+                // (better absent than wrong). Best-effort no-op if never mirrored.
+                await healthKitService.deleteLogEntrySamples(externalId: entryId)
+                // Step 2 (write fresh, always positive) stays gated: sync OFF means
+                // no NEW writes to Health. lastSync only bumps on success so
+                // Settings can't claim a sync HK rejected.
+                guard syncEnabled else { return }
+                let ok = await healthKitService.mirrorDietary(
+                    calories: newKcal, protein: newProtein, carbs: newCarbs, fat: newFat,
+                    date: sampleDate, externalId: entryId
+                )
+                if ok {
+                    await MainActor.run { rootedSettings.healthKitLastSync = Date() }
                 }
             }
         }
@@ -224,13 +227,14 @@ struct EditLogEntrySheet: View {
     /// to delete from HK is non-fatal — the local record is still removed.
     private func deleteEntry() {
         let entryId = entry.id
-        let syncEnabled = self.syncEnabled
         modelContext.delete(entry)
         try? modelContext.save()
-        if syncEnabled {
-            Task {
-                await healthKitService.deleteLogEntrySamples(externalId: entryId)
-            }
+        // Unconditional (see HomeView.commitDelete): an entry mirrored while sync
+        // was ON must be cleaned up even after the user toggles sync OFF — Health
+        // would otherwise keep a phantom meal forever. Best-effort no-op when the
+        // entry was never mirrored.
+        Task {
+            await healthKitService.deleteLogEntrySamples(externalId: entryId)
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }

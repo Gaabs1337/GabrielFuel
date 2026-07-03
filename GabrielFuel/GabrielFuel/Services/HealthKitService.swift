@@ -186,6 +186,26 @@ class HealthKitService: ObservableObject {
         }
     }
 
+    /// Deletes EVERY sample this app ever wrote (dietary energy/macros + bodyMass).
+    /// Backs "Alle Daten löschen": once the LogEntry/WeightEntry rows are gone their
+    /// UUIDs are unrecoverable, so per-entry deletion is impossible afterwards and
+    /// Health would keep phantom meals forever. HK only lets an app delete its own
+    /// writes, so this can't touch other sources. Best-effort, silent on failure.
+    func deleteAllAppSamples() async {
+        guard isAvailable else { return }
+        let predicate = HKQuery.predicateForObjects(from: HKSource.default())
+        let types: [HKQuantityType] = [
+            HKQuantityType(.dietaryEnergyConsumed),
+            HKQuantityType(.dietaryProtein),
+            HKQuantityType(.dietaryCarbohydrates),
+            HKQuantityType(.dietaryFatTotal),
+            HKQuantityType(.bodyMass),
+        ]
+        for type in types {
+            _ = try? await store.deleteObjects(of: type, predicate: predicate)
+        }
+    }
+
     /// Deletes bodyMass samples this app wrote that carry the given WeightEntry UUID.
     /// Called when the user deletes a weight entry in-app so synced measurements don't
     /// orphan in Apple Health. Best-effort: HK can only delete its own writes, so

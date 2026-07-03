@@ -14,7 +14,11 @@ enum AdaptiveAlgorithmService {
     /// Returns nil if logs are empty (signals: fall back to lower tier).
     static func tdeeFromUserData(logs14d: [LogEntry], trendChange14d: Double) -> Double? {
         guard !logs14d.isEmpty else { return nil }
-        let avgCal = logs14d.reduce(0.0) { $0 + $1.calories } / Double(logs14d.count)
+        // Average per logged DAY, not per LogEntry — dividing by the row count
+        // collapsed a 4-meals-a-day user's 2000 kcal/d intake to "500 kcal", and
+        // Tier-1 activation feeds this straight into dailyCalorieGoal. Days the
+        // user didn't log are excluded (they were unlogged, not zero-calorie).
+        let avgCal = logs14d.reduce(0.0) { $0 + $1.calories } / Double(uniqueLogDays(logs14d))
         return avgCal - (trendChange14d * kcalPerKg) / 14.0
     }
 }
@@ -207,7 +211,9 @@ extension AdaptiveAlgorithmService {
         let snapshot = DataSnapshot(
             trendWeight: trendToday,
             trendChange14d: trendChange14d,
-            avgCaloriesLogged14d: logs14d.isEmpty ? nil : logs14d.reduce(0.0) { $0 + $1.calories } / Double(logs14d.count),
+            // Per logged day, matching tdeeFromUserData (per-entry would show a
+            // 4-meals-a-day user "500 kcal" in the check-in card).
+            avgCaloriesLogged14d: logs14d.isEmpty ? nil : logs14d.reduce(0.0) { $0 + $1.calories } / Double(uniqueLogDays(logs14d)),
             tdeeEstimate: nil,
             weighingsCount7d: weighings7d.count,
             logDaysCount7d: logDays7d,

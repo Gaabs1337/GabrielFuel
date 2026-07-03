@@ -115,6 +115,11 @@ struct AddFoodSheet: View {
                 let product = try await viewModel.lookupBarcode(barcode)
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
+                    // A slow lookup can resolve after the user moved to another
+                    // method tab (and maybe opened a different portion picker
+                    // there) — presenting the OFF picker then would hijack that
+                    // flow and log the scanned product instead of the chosen food.
+                    guard activeTab == .barcode else { return }
                     // Clear any stale Search-tab selection so the shared portion
                     // picker routes to the OFF picker (it checks selectedFoodItem
                     // first) — mirrors the `.off` case in onSelectResult.
@@ -127,6 +132,10 @@ struct AddFoodSheet: View {
             } catch {
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
+                    // Same guard as the success path: don't park "not found" /
+                    // error sheet state while the barcode branch is unmounted —
+                    // it would resurface as a stale sheet on the next tab visit.
+                    guard activeTab == .barcode else { return }
                     switch error {
                     case OFFError.notFound, OFFError.incompleteData:
                         showScanNotFound = true
@@ -256,6 +265,14 @@ struct AddFoodSheet: View {
             }
             .navigationTitle("Lebensmittel hinzufügen")
             .navigationBarTitleDisplayMode(.inline)
+            // Leaving the Barcode tab abandons any in-flight lookup — its
+            // continuation must never fire into another tab's UI state.
+            .onChange(of: activeTab) { _, newTab in
+                if newTab != .barcode {
+                    lookupTask?.cancel()
+                    lookupTask = nil
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }

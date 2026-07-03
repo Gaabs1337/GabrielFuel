@@ -450,18 +450,19 @@ struct HomeView: View {
         }
     }
 
-    /// Removes the entry from SwiftData and (if HK sync is on) the matching HealthKit samples.
+    /// Removes the entry from SwiftData and the matching HealthKit samples.
     private func commitDelete(_ entry: LogEntry) {
         let entryId = entry.id
-        let syncEnabled = currentSettings.healthKitSyncEnabled
         modelContext.delete(entry)
         // Persist immediately: the HK sample delete below fires right away, and an
         // app kill before autosave would resurrect the entry while HK lost its samples.
         try? modelContext.save()
-        if syncEnabled {
-            Task {
-                await healthKitService.deleteLogEntrySamples(externalId: entryId)
-            }
+        // Unconditional (not gated on healthKitSyncEnabled): an entry mirrored while
+        // sync was ON must still be cleaned up after the user toggles sync OFF —
+        // otherwise Health keeps a phantom meal forever. Best-effort no-op when the
+        // entry was never mirrored, and HK only deletes this app's own writes.
+        Task {
+            await healthKitService.deleteLogEntrySamples(externalId: entryId)
         }
     }
 
@@ -1060,5 +1061,33 @@ enum WidgetSnapshotWriter {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: key)
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Recomputes today's totals straight from the store and publishes them.
+    /// Needed by log paths that can run while HomeView is unmounted — the global
+    /// "+" FAB on another tab or the widget deep link — because HomeView's
+    /// onChange observers only fire while Home is in the view hierarchy, leaving
+    /// the widget stale until the next Home visit.
+    @MainActor
+    static func refreshToday(context: ModelContext, settings: UserSettings?) {
+        guard let settings else { return }
+        // LogEntry.date and WaterEntry.date are both normalised to startOfDay,
+        // so today's rows match the day-start timestamp exactly.
+        let dayStart = Calendar.current.startOfDay(for: Date())
+        let todayLogs = (try? context.fetch(FetchDescriptor<LogEntry>(
+            predicate: #Predicate { $0.date == dayStart }
+        ))) ?? []
+        let todayWater = (try? context.fetch(FetchDescriptor<WaterEntry>(
+            predicate: #Predicate { $0.date == dayStart }
+        ))) ?? []
+        write(
+            consumed: NutritionCalculator.totalCalories(from: todayLogs),
+            goal: settings.dailyCalorieGoal,
+            protein: NutritionCalculator.totalProtein(from: todayLogs),
+            carbs: NutritionCalculator.totalCarbs(from: todayLogs),
+            fat: NutritionCalculator.totalFat(from: todayLogs),
+            waterMl: todayWater.reduce(0) { $0 + $1.amountMl },
+            waterGoalMl: settings.dailyWaterGoalMl
+        )
     }
 }

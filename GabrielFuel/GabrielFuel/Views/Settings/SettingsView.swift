@@ -243,6 +243,14 @@ struct SettingsView: View {
                             allWaterEntries.forEach { modelContext.delete($0) }
                             allRecipes.forEach { modelContext.delete($0) }
                             allWeeklyCheckins.forEach { modelContext.delete($0) }
+                            // Mirror the wipe into Apple Health BEFORE the entry UUIDs are
+                            // unrecoverable — otherwise every mirrored meal/weighing stays in
+                            // Health forever as an unmatchable phantom. Unconditional (not
+                            // gated on the sync toggle): the samples exist regardless of the
+                            // flag's current state, and HK only deletes this app's own writes.
+                            Task {
+                                await healthKitService.deleteAllAppSamples()
+                            }
                         },
                         .init(label: "Abbrechen", role: .neutral) {}
                     ]

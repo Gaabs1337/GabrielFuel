@@ -264,7 +264,10 @@ struct AdaptiveOnboardingTier2View: View {
         var tdee: Double = 0
         var tdeeSource: TDEESource = .mifflin
 
-        let weight = weighings.last?.weight ?? 75 // fallback if no weighing exists yet
+        // Newest by DATE — the @Query has no sort descriptor, so `.last` was an
+        // arbitrary (insertion-ordered) row; an HK backfill or a backdated manual
+        // weigh-in could feed a stale weight into the BMR/TDEE below.
+        let weight = weighings.max(by: { $0.date < $1.date })?.weight ?? 75 // fallback if no weighing exists yet
 
         if let healthKitTDEE = AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active) {
             tdee = healthKitTDEE
