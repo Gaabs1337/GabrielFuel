@@ -149,6 +149,7 @@ struct AddFoodSheet: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .accessibilityIdentifier("addfood.mealPicker")
                 .padding(.horizontal)
                 .padding(.top, 8)
 
@@ -158,6 +159,7 @@ struct AddFoodSheet: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .accessibilityIdentifier("addfood.methodPicker")
                 .padding()
 
                 switch activeTab {
@@ -386,7 +388,7 @@ struct SearchFoodView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SearchField(text: $viewModel.searchText, placeholder: "Lebensmittel suchen…")
+            SearchField(text: $viewModel.searchText, placeholder: "Lebensmittel suchen…", fieldIdentifier: "addfood.search")
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
 
@@ -490,7 +492,7 @@ struct FoodItemRow: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.appBody)
-                        Text("\(Int(item.caloriesPerServing).formatted()) kcal · \(Int(item.servingSize))\(item.servingUnit)")
+                        Text(item.compactRowSubtitle)
                             .font(.appCaption).foregroundStyle(Color.textSecondary)
                     }
                     Spacer()
@@ -559,12 +561,14 @@ struct QuickAddView: View {
         Form {
             Section("Name (optional)") {
                 TextField("Beschreibung", text: $name)
+                    .accessibilityIdentifier("quickadd.name")
             }
             Section("Kalorien") {
                 TextField("0", text: $caloriesText)
                     .keyboardType(.numberPad)
                     .font(.system(size: 48, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("quickadd.kcal")
                 Text("kcal").font(.appHeadline).foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity)
             }
@@ -575,6 +579,7 @@ struct QuickAddView: View {
                     TextField("0", text: $proteinText)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
+                        .accessibilityIdentifier("quickadd.protein")
                     Text("g").foregroundStyle(Color.textSecondary)
                 }
                 HStack {
@@ -583,6 +588,7 @@ struct QuickAddView: View {
                     TextField("0", text: $carbsText)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
+                        .accessibilityIdentifier("quickadd.carbs")
                     Text("g").foregroundStyle(Color.textSecondary)
                 }
                 HStack {
@@ -591,13 +597,17 @@ struct QuickAddView: View {
                     TextField("0", text: $fatText)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
+                        .accessibilityIdentifier("quickadd.fat")
                     Text("g").foregroundStyle(Color.textSecondary)
                 }
             }
             Button("Hinzufügen") {
                 guard let kcal = Double(caloriesText), kcal > 0 else { return }
+                // The name field is optional and pre-filled with "Quick-Add"; a user
+                // who clears it would otherwise log a blank-titled row on Home.
+                let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 FoodLogger.log(
-                    foodName: name,
+                    foodName: trimmed.isEmpty ? "Quick-Add" : trimmed,
                     servings: 1,
                     servingLabel: nil,
                     calories: kcal,
@@ -614,7 +624,9 @@ struct QuickAddView: View {
                 gen.impactOccurred()
                 onDone()
             }
-            .disabled(Double(caloriesText) == nil || Double(caloriesText) == 0)
+            // Mirror the action's `kcal > 0` guard exactly, so a non-positive value
+            // (e.g. a pasted "-50") disables the button instead of a dead no-op tap.
+            .disabled((Double(caloriesText) ?? 0) <= 0)
         }
     }
 }

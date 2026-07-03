@@ -116,6 +116,17 @@ class FoodItem {
     var servingSize: Double { defaultServing.gramEquivalent }
     var servingUnit: String { defaultServing.name }
     var caloriesPerServing: Double { caloriesPer100 / 100 * servingSize }
+
+    /// Subtitle for compact food rows (search / recents): "<kcal> kcal · <size><unit>".
+    /// A base-unit default serving has gramEquivalent 1, so its per-serving value is
+    /// really per-1 g/ml — a meaningless "8 kcal · 1 g". Fall back to the canonical
+    /// per-100 basis in that case so the row reads e.g. "884 kcal · 100 ml".
+    var compactRowSubtitle: String {
+        if defaultServing.name == baseUnit && defaultServing.gramEquivalent == 1 {
+            return "\(Int(caloriesPer100).formatted()) kcal · 100 \(baseUnit)"
+        }
+        return "\(Int(caloriesPerServing).formatted()) kcal · \(Int(servingSize))\(servingUnit)"
+    }
     var proteinPerServing: Double? { proteinPer100.map { $0 / 100 * servingSize } }
     var carbsPerServing: Double? { carbsPer100.map { $0 / 100 * servingSize } }
     var fatPerServing: Double? { fatPer100.map { $0 / 100 * servingSize } }

@@ -483,6 +483,9 @@ struct HomeView: View {
             protein: entry.protein,
             carbs: entry.carbs,
             fat: entry.fat,
+            sugar: entry.sugar,
+            fiber: entry.fiber,
+            salt: entry.salt,
             mealType: entry.mealType,
             date: entry.date,
             context: modelContext,
@@ -575,11 +578,22 @@ struct HomeView: View {
         return "Vom \(DateHelper.shortFormatted(source)) übernehmen"
     }
 
+    /// Meal slots that already hold at least one entry on the selected day. Unlike
+    /// `dayEntries`, this INCLUDES a pending-delete entry: that entry is still on
+    /// disk and may be restored via undo, so copy-day must treat its slot as filled
+    /// — otherwise copying yesterday's slot in and then undoing the delete leaves
+    /// two entries in the slot (double-counted totals).
+    private func filledSlotsOnSelectedDay() -> Set<MealType> {
+        Set(entries
+            .filter { DateHelper.isSameDay($0.date, viewModel.selectedDate) }
+            .map(\.mealType))
+    }
+
     /// True when the source day has entries in at least one meal slot the selected day hasn't logged yet.
     private func copyDayWouldAdd(from sourceDay: Date) -> Bool {
         let cal = Calendar.current
         let src = cal.startOfDay(for: sourceDay)
-        let filledSlots = Set(dayEntries.map(\.mealType))
+        let filledSlots = filledSlotsOnSelectedDay()
         return entries.contains { cal.startOfDay(for: $0.date) == src && !filledSlots.contains($0.mealType) }
     }
 
@@ -588,7 +602,7 @@ struct HomeView: View {
     private func copyDay(from sourceDay: Date) {
         let cal = Calendar.current
         let src = cal.startOfDay(for: sourceDay)
-        let filledSlots = Set(dayEntries.map(\.mealType))
+        let filledSlots = filledSlotsOnSelectedDay()
         let toCopy = entries.filter { cal.startOfDay(for: $0.date) == src && !filledSlots.contains($0.mealType) }
         for e in toCopy {
             FoodLogger.log(
@@ -600,6 +614,9 @@ struct HomeView: View {
                 protein: e.protein,
                 carbs: e.carbs,
                 fat: e.fat,
+                sugar: e.sugar,
+                fiber: e.fiber,
+                salt: e.salt,
                 mealType: e.mealType,
                 date: viewModel.selectedDate,
                 context: modelContext,
