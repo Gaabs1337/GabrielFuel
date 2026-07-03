@@ -6,6 +6,10 @@ import SwiftUI
 struct SearchField: View {
     @Binding var text: String
     let placeholder: String
+    /// Optional a11y id applied to the *inner* TextField so UI tests can target
+    /// the field directly (`app.textFields[fieldIdentifier]`). Left nil at every
+    /// call site except the food search, so only that field gets a stable id.
+    var fieldIdentifier: String? = nil
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -21,6 +25,7 @@ struct SearchField: View {
                 .focused($isFocused)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .accessibilityIdentifier(fieldIdentifier ?? "")
 
             if !text.isEmpty {
                 Button {

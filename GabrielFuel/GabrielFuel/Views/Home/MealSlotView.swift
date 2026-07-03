@@ -124,6 +124,11 @@ struct MealSlotView: View {
                         .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
                 )
         )
+        // Stable per-slot id so UI tests can scope assertions to a specific meal
+        // slot (e.g. verify a Snacks log lands under the snack slot, not elsewhere).
+        // `.contain` keeps child rows individually queryable under the container.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("mealSlot.\(mealType.rawValue)")
     }
 }
 

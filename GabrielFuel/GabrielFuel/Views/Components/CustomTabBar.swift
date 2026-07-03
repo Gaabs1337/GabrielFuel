@@ -67,6 +67,7 @@ struct CustomTabBar: View {
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
         .accessibilityLabel("Essen loggen")
+        .accessibilityIdentifier("fab.add")
     }
 
     private func tabButton(icon: String, label: String, tag: Int) -> some View {
