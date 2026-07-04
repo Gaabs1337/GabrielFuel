@@ -8,6 +8,8 @@ Zum Einfügen in App Store Connect:
 
 - Mahlzeit frei wählbar beim Loggen: oben im Log-Sheet Frühstück / Mittag / Abend / Snacks antippen — kein Zwang mehr zur Uhrzeit-Zuordnung
 - Quick-Add kann jetzt auch Protein, Kohlenhydrate und Fett (nicht nur Kalorien)
+- Leere Mahlzeiten zeigen "Gestern: … übernehmen" — gestriges Frühstück & Co. mit einem Tap wiederholen
+- Die Abend-Erinnerung hat jetzt einen "Jetzt loggen"-Button, der direkt das Log-Sheet öffnet
 - Widget-Button öffnet das Log-Sheet jetzt zuverlässig und landet danach auf "Heute"
 
 **Behoben**
