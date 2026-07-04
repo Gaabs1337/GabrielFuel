@@ -11,6 +11,10 @@ struct MealSlotView: View {
     let onMove: (LogEntry, MealType) -> Void
     /// Saves the slot's current entries as a reusable Mahlzeit (meal template).
     var onSaveAsMeal: (() -> Void)? = nil
+    /// One-tap repeat of yesterday's same slot ("Gestern: Haferflocken +2 · 595 kcal").
+    /// Only rendered while the slot is empty; nil hides the row entirely.
+    var yesterdayHint: String? = nil
+    var onCopyYesterday: (() -> Void)? = nil
 
     private var totalCalories: Double {
         NutritionCalculator.totalCalories(from: entries)
@@ -76,6 +80,33 @@ struct MealSlotView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 13)
+
+            if entries.isEmpty, let hint = yesterdayHint, let onCopyYesterday {
+                Rectangle()
+                    .fill(Color.themeBorder)
+                    .frame(height: 0.5)
+                    .padding(.leading, 14)
+                Button(action: onCopyYesterday) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.uturn.backward.circle.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.seaGlass)
+                        Text(hint)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
+                            .lineLimit(1)
+                        Spacer()
+                        Text("Übernehmen")
+                            .font(.appCaption.weight(.semibold))
+                            .foregroundStyle(Color.seaGlass)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("mealSlot.\(mealType.rawValue).copyYesterday")
+            }
 
             if !entries.isEmpty {
                 Rectangle()

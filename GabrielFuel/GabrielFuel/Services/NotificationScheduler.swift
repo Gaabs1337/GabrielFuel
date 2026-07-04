@@ -7,9 +7,27 @@ import UserNotifications
 enum NotificationScheduler {
     private static let dailyLoggingId = "GabrielFuel.dailyLogging"
     private static let sundayCheckinId = "GabrielFuel.sundayCheckin"
+    static let loggingCategoryId = "GabrielFuel.category.logging"
+    static let logNowActionId = "GabrielFuel.action.logNow"
 
     /// All identifiers we manage. Used for cancellation.
     private static let allIds: [String] = [dailyLoggingId, sundayCheckinId]
+
+    /// Registers the "Jetzt loggen" action on the daily reminder. Call once at
+    /// launch — idempotent, setNotificationCategories replaces the whole set.
+    static func registerCategories() {
+        let logNow = UNNotificationAction(
+            identifier: logNowActionId,
+            title: "Jetzt loggen",
+            options: [.foreground]
+        )
+        let category = UNNotificationCategory(
+            identifier: loggingCategoryId,
+            actions: [logNow],
+            intentIdentifiers: []
+        )
+        UNUserNotificationCenter.current().setNotificationCategories([category])
+    }
 
     /// Cancel + reschedule based on the user's current preferences. Safe to call repeatedly.
     /// Call this on app launch and whenever notification preferences change.
@@ -40,6 +58,8 @@ enum NotificationScheduler {
         content.title = "GabrielFuel"
         content.body = "Vergiss nicht, heute deine Mahlzeiten zu loggen 🍽️"
         content.sound = .default
+        // "Jetzt loggen" action → NotificationResponder opens the add sheet.
+        content.categoryIdentifier = loggingCategoryId
 
         var dateComponents = DateComponents()
         dateComponents.hour = hour

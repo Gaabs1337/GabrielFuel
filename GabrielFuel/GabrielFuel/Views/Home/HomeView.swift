@@ -579,6 +579,62 @@ struct HomeView: View {
         return "Vom \(DateHelper.shortFormatted(source)) übernehmen"
     }
 
+    /// Yesterday's entries for `mealType`. Powers the per-slot "Von gestern
+    /// übernehmen" chip — the whole-day banner only appears on fully planned
+    /// days, while this fills a single skipped slot (e.g. the recurring
+    /// breakfast) in one tap.
+    private func yesterdaySlotEntries(for mealType: MealType) -> [LogEntry] {
+        guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: viewModel.selectedDate) else { return [] }
+        return entries.filter { DateHelper.isSameDay($0.date, yesterday) && $0.mealType == mealType }
+    }
+
+    /// "Gestern: Haferflocken +2 · 595 kcal" — nil hides the chip (slot filled
+    /// today, nothing logged yesterday, or a combo suggestion already occupies
+    /// the slot). Only offered for today, where "Gestern" reads correctly.
+    private func yesterdaySlotHint(for mealType: MealType) -> String? {
+        guard Calendar.current.isDateInToday(viewModel.selectedDate) else { return nil }
+        guard activeSuggestion?.slot != mealType else { return nil }
+        // Includes a pending (undoable) delete — same rationale as copy-day:
+        // copying while the original can still be restored would duplicate it.
+        guard !filledSlotsOnSelectedDay().contains(mealType) else { return nil }
+        let source = yesterdaySlotEntries(for: mealType)
+        guard let first = source.first else { return nil }
+        let kcal = NutritionCalculator.formatCalories(
+            NutritionCalculator.totalCalories(from: source),
+            useKJ: currentSettings.useKilojoules
+        )
+        let more = source.count > 1 ? " +\(source.count - 1)" : ""
+        return "Gestern: \(first.foodName)\(more) · \(kcal)"
+    }
+
+    /// Copies yesterday's entries for `mealType` onto the selected day (micros
+    /// included — same contract as copyDay/handleDuplicate).
+    private func copySlotFromYesterday(_ mealType: MealType) {
+        let source = yesterdaySlotEntries(for: mealType)
+        guard !source.isEmpty else { return }
+        for e in source {
+            FoodLogger.log(
+                foodItem: e.foodItem,
+                foodName: e.foodName,
+                servings: e.servings,
+                servingLabel: e.servingLabel,
+                calories: e.calories,
+                protein: e.protein,
+                carbs: e.carbs,
+                fat: e.fat,
+                sugar: e.sugar,
+                fiber: e.fiber,
+                salt: e.salt,
+                mealType: mealType,
+                date: viewModel.selectedDate,
+                context: modelContext,
+                healthKit: healthKitService,
+                settings: currentSettings
+            )
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
     /// Meal slots that already hold at least one entry on the selected day. Unlike
     /// `dayEntries`, this INCLUDES a pending-delete entry: that entry is still on
     /// disk and may be restored via undo, so copy-day must treat its slot as filled
@@ -933,7 +989,9 @@ struct HomeView: View {
                                 },
                                 onSaveAsMeal: {
                                     saveSlotAsMeal(mealType)
-                                }
+                                },
+                                yesterdayHint: yesterdaySlotHint(for: mealType),
+                                onCopyYesterday: { copySlotFromYesterday(mealType) }
                             )
                         }
 

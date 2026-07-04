@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 // MARK: - Versioned schema & migration plan
 //
@@ -435,6 +436,8 @@ struct GabrielFuelApp: App {
     @StateObject private var networkMonitor = NetworkMonitor()
     @StateObject private var healthKitService = HealthKitService()
     @StateObject private var workoutService = WorkoutService()
+    /// Strong reference — UNUserNotificationCenter.delegate is weak.
+    private let notificationResponder = NotificationResponder()
 
     init() {
         let schema = Schema(versionedSchema: SchemaV2.self)
@@ -478,6 +481,10 @@ struct GabrielFuelApp: App {
         // reviewed without manual entry. No-op once any LogEntry exists.
         DummyDataSeeder.seedIfEmpty(context: container.mainContext)
         #endif
+
+        // Reminder tap / "Jetzt loggen" action → add sheet.
+        UNUserNotificationCenter.current().delegate = notificationResponder
+        NotificationScheduler.registerCategories()
     }
 
     /// Deletes the SwiftData store and its `-shm`/`-wal` sidecars at the URL SwiftData actually

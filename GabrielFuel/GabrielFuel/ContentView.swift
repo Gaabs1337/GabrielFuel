@@ -54,6 +54,11 @@ struct ContentView: View {
         .sheet(isPresented: $showGlobalAdd) {
             AddFoodSheet(mealType: globalAddMeal, date: Date())
         }
+        // Daily-reminder tap or its "Jetzt loggen" action → straight to logging.
+        .onReceive(NotificationCenter.default.publisher(for: .gfOpenAddSheet)) { _ in
+            selectedTab = 0
+            presentGlobalAdd()
+        }
         // Widget deep link: the home-screen "+" routes here (gabrielfuel://add).
         .onOpenURL { url in
             guard url.scheme == "gabrielfuel" else { return }

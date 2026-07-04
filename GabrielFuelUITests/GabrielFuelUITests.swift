@@ -202,6 +202,36 @@ final class GabrielFuelUITests: XCTestCase {
                       "\(marker) did NOT land under the Snacks slot — meal-picker routing bug")
     }
 
+    // MARK: - 2b. Per-slot "Von gestern übernehmen" chip
+
+    /// The seeder logs NO snack today (daysAgo%5==0) but one yesterday, so a
+    /// fresh install deterministically shows the yesterday-chip on the Snacks
+    /// slot. Tapping it must copy yesterday's snack into today's slot.
+    func test_emptySlot_copyYesterday_chip() throws {
+        let app = launchAppOnHome()
+
+        let chip = app.buttons["mealSlot.Snacks.copyYesterday"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 10), "Yesterday-chip not in hierarchy")
+        var swipes = 0
+        while !chip.isHittable && swipes < 12 {
+            app.swipeUp()
+            swipes += 1
+        }
+        shot(app, "25_Snacks_yesterday_chip")
+        XCTAssertTrue(chip.isHittable, "Yesterday-chip never became visible")
+        chip.tap()
+
+        // The chip disappears (slot filled) and the slot now holds the copied
+        // snack — its header switches to the entry counter.
+        let snackSlot = app.otherElements["mealSlot.Snacks"]
+        let counter = snackSlot.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", "Eintrag")).firstMatch
+        XCTAssertTrue(counter.waitForExistence(timeout: 10),
+                      "Snacks slot did not fill after tapping the yesterday-chip")
+        XCTAssertFalse(chip.exists, "Chip still visible after copying")
+        shot(app, "26_Snacks_filled_from_yesterday")
+    }
+
     // MARK: - 3. Quick-Add macros
 
     func test_quickAdd_macros_persist() throws {
