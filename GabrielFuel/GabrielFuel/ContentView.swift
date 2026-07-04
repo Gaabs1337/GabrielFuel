@@ -58,6 +58,9 @@ struct ContentView: View {
         .onOpenURL { url in
             guard url.scheme == "gabrielfuel" else { return }
             if url.host == "add" {
+                // Land on Home first: the sheet opens over whatever tab was last
+                // active, and after logging the user expects to see today's slots.
+                selectedTab = 0
                 presentGlobalAdd()
             }
         }
