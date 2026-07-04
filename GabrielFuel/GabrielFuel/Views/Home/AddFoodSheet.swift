@@ -644,6 +644,10 @@ struct QuickAddView: View {
             // Mirror the action's `kcal > 0` guard exactly, so a non-positive value
             // (e.g. a pasted "-50") disables the button instead of a dead no-op tap.
             .disabled((Double(caloriesText) ?? 0) <= 0)
+            // Match the app accent — inside this Form the button fell back to the
+            // system tint and rendered orange, the only off-brand button in the app.
+            .tint(Color.seaGlass)
+            .foregroundStyle((Double(caloriesText) ?? 0) <= 0 ? Color.textTertiary : Color.seaGlass)
         }
     }
 }

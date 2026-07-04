@@ -12,6 +12,11 @@ struct MealPill: View {
         Text(meal.rawValue.uppercased())
             .font(.appPill)
             .tracking(compact ? 0.4 : 0.8)
+            // Never wrap ("MITTAGESSE\nN" in the slot headers): stay on one
+            // line, shrink slightly if the header row gets crowded instead.
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(pair.fg)
             .padding(.horizontal, compact ? 8 : 10)
             .padding(.vertical, compact ? 4 : 6)

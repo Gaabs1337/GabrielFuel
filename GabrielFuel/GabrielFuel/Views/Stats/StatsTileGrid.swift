@@ -413,10 +413,14 @@ private struct TopFoodTile: View {
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
+                        // Two lines + slight shrink: real food names ("Pasta gekocht",
+                        // "Hähnchenbrust") truncated to "Pasta g…" on one line even
+                        // though the 110-pt tile has vertical room to spare.
                         Text(top.name)
                             .font(.appHeadline)
                             .foregroundStyle(Color.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
                         Text("\(top.count)× · 30 T")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)

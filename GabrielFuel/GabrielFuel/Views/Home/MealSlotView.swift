@@ -24,9 +24,18 @@ struct MealSlotView: View {
                 MealPill(meal: mealType, compact: true)
 
                 if !entries.isEmpty {
-                    Text("\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.textTertiary)
+                    // The pill and the kcal total never wrap, so this is the header
+                    // row's only flexible element. Fall back to a compact "2×" when
+                    // the long slot names (MITTAGESSEN/ABENDESSEN) leave no room —
+                    // a truncated "2 Eintr…" reads worse than the short form.
+                    ViewThatFits(in: .horizontal) {
+                        Text("\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
+                        Text("\(entries.count)×")
+                    }
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
+                    .lineLimit(1)
+                    .layoutPriority(-1)
                 }
 
                 Spacer()
@@ -37,6 +46,10 @@ struct MealSlotView: View {
                         .foregroundStyle(Color.textPrimary.opacity(0.75))
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.25), value: totalCalories)
+                        // Keep "422 kcal" on one line — with the pill fixed-size the
+                        // squeeze moved here and wrapped it into "422\nkcal".
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
 
                 if !entries.isEmpty, let onSaveAsMeal {

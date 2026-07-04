@@ -22,6 +22,27 @@ final class GenericFoodCatalogTests: XCTestCase {
         XCTAssertTrue(GenericFoodCatalog.shared.search("   ").isEmpty)
     }
 
+    // MARK: - Performance locks. The catalog is warmed off-main at app start
+    // (GabrielFuelApp), but init cost still gates the first search after a cold
+    // start on older devices, and search runs on EVERY keystroke.
+
+    /// Full init: JSON decode + normalize/matchKey/tokens for all ~4.8k foods.
+    func test_perf_catalog_cold_init() {
+        measure {
+            _ = GenericFoodCatalog(bundle: .main)
+        }
+    }
+
+    /// Per-keystroke cost: worst-case short prefix that token-matches broadly.
+    func test_perf_catalog_search_short_prefix() {
+        let catalog = GenericFoodCatalog.shared
+        measure {
+            _ = catalog.search("ka", limit: 200)
+            _ = catalog.search("banane", limit: 200)
+            _ = catalog.search("big mac", limit: 200)
+        }
+    }
+
     // MARK: - Real end-to-end search scenarios (catalog + reranker), proving the
     // user's actual queries resolve correctly against the shipped 4,781-food catalog.
 
