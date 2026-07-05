@@ -139,3 +139,18 @@ br-red-bull-sugarfree,Red Bull Sugarfree,3,0,0,0,0,0,0.1,ml,drink,Dose,250
 br-capri-sun-orange,Capri-Sun Orange,40,0,9.5,0,8,0,0.02,ml,drink,Beutel,200
 br-capri-sun-multivitamin,Capri-Sun Multivitamin,34,0,8,0,7.3,0,0.02,ml,drink,Beutel,200
 br-nesquik-kakaohaltiges-getraenkepulver-nestl,Nesquik Kakaohaltiges Getränkepulver (Nestlé),382,4.8,81.1,2.9,77.7,5.7,0.38,g,sweets,Portion,13
+br-noem-vollmilch,NÖM Vollmilch 3.5%,64,3.3,4.7,3.5,4.7,,0.1,ml,dairy,Glas,200
+br-noem-buttermilch,NÖM Buttermilch,39,3.6,4.0,1.0,4.0,,0.1,ml,dairy,Glas,200
+br-noem-fasten-joghurtdrink-erdbeere,NÖM fasten Joghurtdrink Erdbeere 0.1%,28,3.1,3.8,0.1,3.7,0.1,0.1,ml,dairy,Glas,200
+br-noem-joghurt-geruehrt-1,NÖM Joghurt gerührt 1%,47,4.9,4.7,1.0,4.7,,0.1,g,dairy,Portion,200
+br-schaerdinger-teebutter,Schärdinger Teebutter,743,0.7,0.6,82,0.6,,,g,dairy,Portion,10
+br-schaerdinger-gouda,Schärdinger Gouda 45%,338,26,0,26,0,,,g,cheese,Scheibe,20
+br-oelz-butter-toast,Ölz Butter Toast,252,8.0,45,3.8,2.9,2.7,0.9,g,bread,Scheibe,25
+br-recheis-goldmarke-spiralen,Recheis Goldmarke Spiralen (trocken),355,14,66,3.2,1.2,3.3,0.06,g,pasta,Portion,80
+br-manner-neapolitaner,Manner Original Neapolitaner Schnitten,485,5.6,65,22,46,,0.15,g,sweets,Packung,75
+br-almdudler-original,Almdudler Original,33,0,7.9,0,7.9,,0,ml,drink,Flasche,350
+br-rauch-happy-day-orange,Rauch Happy Day 100% Orange,46,0.7,8.7,0.5,8.7,0,0.01,ml,drink,Glas,200
+br-milfina-vollmilch,Milfina Vollmilch 3.5%,64,3.3,4.8,3.5,4.8,,0.05,ml,dairy,Glas,200
+br-sbudget-vollmilch,S-Budget Haltbare Vollmilch 3.5%,64,3.3,4.8,3.5,4.8,,0.13,ml,dairy,Glas,200
+br-sbudget-toastbrot,S-Budget Toastbrot,213,7.7,41,1.4,3.5,3.0,1.18,g,bread,Scheibe,25
+br-sbudget-haferflocken,S-Budget Haferflocken,372,14,60,6.9,1.0,10,0.01,g,cereal,Portion,40

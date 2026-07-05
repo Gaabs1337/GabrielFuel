@@ -101,6 +101,9 @@ final class GabrielFuelUITests: XCTestCase {
             ("Big Mac", "Big Mac", "11_Search_BigMac"),
             ("ESN", "ESN", "12_Search_ESN"),
             ("Matcha Latte", "Matcha Latte", "13_Search_MatchaLatte"),
+            // AT-brand expansion: umlaut-folded brand prefix + sweets classic.
+            ("nöm", "NÖM Vollmilch", "14_Search_NOEM"),
+            ("Manner", "Manner Original Neapolitaner", "15_Search_Manner"),
         ]
 
         for c in cases {
