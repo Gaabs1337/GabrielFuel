@@ -32,13 +32,19 @@ final class GabrielFuelUITests: XCTestCase {
         return app
     }
 
-    /// Opens the global AddFoodSheet via the centre "+" FAB.
+    /// Opens the global AddFoodSheet via the centre "+" FAB. One retry: right
+    /// after a sheet dismissal "Heute" is already hittable while the old sheet
+    /// is still animating out, and iOS silently drops a present() fired into
+    /// that window — a pure test-pacing artifact, not a user-reachable race.
     private func openAddFoodSheet(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let fab = app.buttons["fab.add"]
         XCTAssertTrue(fab.waitForExistence(timeout: 10), "FAB not found", file: file, line: line)
         fab.tap()
-        XCTAssertTrue(app.staticTexts["Lebensmittel hinzufügen"].waitForExistence(timeout: 10),
-                      "AddFoodSheet did not present", file: file, line: line)
+        if !app.staticTexts["Lebensmittel hinzufügen"].waitForExistence(timeout: 5) {
+            fab.tap()
+            XCTAssertTrue(app.staticTexts["Lebensmittel hinzufügen"].waitForExistence(timeout: 10),
+                          "AddFoodSheet did not present (even after retry)", file: file, line: line)
+        }
     }
 
     /// The first element (button or static text) whose label contains `text`.
@@ -57,31 +63,21 @@ final class GabrielFuelUITests: XCTestCase {
         field.typeText(query)
     }
 
-    /// A cell (button OR static text) whose label contains `text`.
-    private func cell(in app: XCUIApplication, labelContains text: String) -> XCUIElement {
-        return app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS[c] %@", text))
-            .firstMatch
-    }
-
-    /// Scrolls the AddFoodSheet's results list until a cell matching `text` is
-    /// hittable, then returns it. The keyboard covers the lower rows and the
-    /// "Treffer" (search-result) section sits *below* the "Zuletzt verwendet"
-    /// recents, so non-recent foods need scrolling into view before they can be
-    /// asserted on or tapped. Swiping the list also dismisses the keyboard.
-    @discardableResult
-    private func scrollToCell(in app: XCUIApplication, labelContains text: String,
-                              maxSwipes: Int = 8,
-                              file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        let target = cell(in: app, labelContains: text)
-        if target.exists && target.isHittable { return target }
-        var swipes = 0
-        while swipes < maxSwipes {
-            if target.exists && target.isHittable { return target }
-            app.swipeUp()
-            swipes += 1
+    /// Drags in small steps until `element`'s centre sits in the middle band of
+    /// the screen (25%–75% height). XCUITest taps at AX-frame coordinates and
+    /// does not auto-scroll, so edge-positioned rows (status-bar / tab-bar
+    /// bands) silently swallow synthesized taps.
+    private func centerOnScreen(_ element: XCUIElement, in app: XCUIApplication,
+                                maxSteps: Int = 8) {
+        let screen = app.frame
+        for _ in 0..<maxSteps {
+            let mid = element.frame.midY
+            if mid > screen.height * 0.25 && mid < screen.height * 0.75 { return }
+            let delta = mid - screen.height * 0.5
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let end = start.withOffset(CGVector(dx: 0, dy: -max(min(delta, 250), -250)))
+            start.press(forDuration: 0.05, thenDragTo: end)
         }
-        return target
     }
 
     // MARK: - 0. Launch
@@ -110,11 +106,21 @@ final class GabrielFuelUITests: XCTestCase {
             openAddFoodSheet(app)
             typeSearch(app, c.query)
 
-            // The "Treffer" (results) section proves the local-catalog search ran.
-            // It sits below "Zuletzt verwendet", so scroll it into view.
-            let match = scrollToCell(in: app, labelContains: c.expect)
-            XCTAssertTrue(match.exists,
+            // Active search hides recents, so the best result must be visible
+            // immediately above the keyboard — no diary-scrolling scavenger hunt.
+            // PREFIX-match on the row id: CONTAINS also matched incidental OFF
+            // products ("Bananensaft…") whose firstMatch could sit behind the
+            // keyboard depending on network results — flaky by design.
+            let match = app.buttons.matching(
+                NSPredicate(format: "identifier BEGINSWITH %@ AND identifier CONTAINS[c] %@",
+                            "search.result.", c.expect)
+            ).firstMatch
+            XCTAssertTrue(match.waitForExistence(timeout: 10),
                           "No result cell containing \"\(c.expect)\" for query \"\(c.query)\"")
+            XCTAssertTrue(match.isHittable,
+                          "Top result \"\(c.expect)\" is not immediately tappable")
+            XCTAssertFalse(app.staticTexts["Zuletzt verwendet"].exists,
+                           "Recents must not push results below the keyboard while searching")
             shot(app, c.shotName)
 
             // Close the sheet for the next iteration.
@@ -122,6 +128,61 @@ final class GabrielFuelUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 10),
                           "Did not return Home after cancelling AddFoodSheet")
         }
+    }
+
+    // MARK: - 1b. Historical entry reuse
+
+    /// Regression for TestFlight feedback: tapping yesterday's logged food must
+    /// open the edit/portion surface immediately with its stored amount, without
+    /// making the user add the food again first.
+    func test_yesterdayEntry_opensWithStoredPortion() throws {
+        let app = launchAppOnHome()
+
+        let previousDay = app.buttons["home.previousDay"]
+        XCTAssertTrue(previousDay.waitForExistence(timeout: 10), "Previous-day button missing")
+        previousDay.tap()
+        XCTAssertTrue(app.staticTexts["Gestern"].waitForExistence(timeout: 10),
+                      "Home did not navigate to yesterday")
+
+        // The deterministic seed has a 1.25× Banana entry at yesterday's breakfast.
+        let banana = app.buttons["entry.Frühstück.Banane"]
+        XCTAssertTrue(banana.waitForExistence(timeout: 10), "Yesterday's Banana entry missing")
+        centerOnScreen(banana, in: app)
+        // press(0.1) ≈ real finger tap — see test_todayEntry_opensEditSheet.
+        banana.press(forDuration: 0.1)
+
+        XCTAssertTrue(app.staticTexts["Eintrag bearbeiten"].waitForExistence(timeout: 10),
+                      "Tapping a historical entry did not open its edit sheet")
+        let quantity = app.otherElements["portion.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 10), "Stored portion control missing")
+        XCTAssertEqual(quantity.value as? String, "1.25", "Stored amount was not restored")
+        // The reuse button sits below the macro sections — Form rows are lazy,
+        // so scroll the sheet before asserting it exists.
+        let reuse = app.buttons["Heute mit dieser Menge loggen"]
+        var sheetSwipes = 0
+        while !reuse.exists && sheetSwipes < 4 {
+            app.swipeUp()
+            sheetSwipes += 1
+        }
+        XCTAssertTrue(reuse.waitForExistence(timeout: 5),
+                      "Historical entry cannot be reused directly")
+        shot(app, "16_Yesterday_stored_portion")
+    }
+
+    // MARK: - 1c. Row tap opens the edit sheet (today)
+
+    /// Regression for "entries don't react": rows scrolled into the band behind
+    /// the tab bar dropped taps entirely (fixed by moving the tab bar into a
+    /// safeAreaInset so content can't underlap it anymore).
+    func test_todayEntry_opensEditSheet() throws {
+        let app = launchAppOnHome()
+        let row = app.buttons["entry.Frühstück.Haferflocken"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "today's Haferflocken row missing")
+        centerOnScreen(row, in: app)
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Eintrag bearbeiten"].waitForExistence(timeout: 8),
+                      "row tap did not open the edit sheet")
+        shot(app, "17_Edit_sheet_from_row")
     }
 
     // MARK: - 2. Meal picker routing (the user's original bug)
@@ -183,26 +244,13 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(markerAnywhere.waitForExistence(timeout: 10),
                       "\(marker) did not appear on Home — Quick-Add did not log")
 
-        // Scroll Home down until the Snacks meal slot container is on screen (it's
-        // the 4th slot). The slot stays in the a11y hierarchy even when off-screen
-        // (accessibilityElement children:.contain), so `.exists` is true
-        // immediately — scroll until it's actually HITTABLE so its lazily-rendered
-        // rows materialize.
-        let snackSlot = app.otherElements["mealSlot.Snacks"]
-        XCTAssertTrue(snackSlot.waitForExistence(timeout: 10), "Snacks meal slot not in hierarchy")
-        var homeSwipes = 0
-        while !snackSlot.isHittable && homeSwipes < 12 {
-            app.swipeUp()
-            homeSwipes += 1
-        }
-        shot(app, "21_Snacks_has_marker")
-
-        // Assert the marker row exists INSIDE the Snacks slot — proves the
-        // meal-slot picker routed the log to Snacks (the user's original bug).
-        let markerInSnacks = snackSlot.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS[c] %@", marker)).firstMatch
+        // The slot-scoped row id ("entry.Snacks.<name>") proves the meal-slot
+        // picker routed the log to Snacks (the user's original bug) — a marker
+        // wrongly logged to another slot would carry that slot's id instead.
+        let markerInSnacks = app.buttons["entry.Snacks.\(marker)"]
         XCTAssertTrue(markerInSnacks.waitForExistence(timeout: 10),
                       "\(marker) did NOT land under the Snacks slot — meal-picker routing bug")
+        shot(app, "21_Snacks_has_marker")
     }
 
     // MARK: - 2b. Per-slot "Von gestern übernehmen" chip
@@ -224,12 +272,10 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(chip.isHittable, "Yesterday-chip never became visible")
         chip.tap()
 
-        // The chip disappears (slot filled) and the slot now holds the copied
-        // snack — its header switches to the entry counter.
-        let snackSlot = app.otherElements["mealSlot.Snacks"]
-        let counter = snackSlot.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS[c] %@", "Eintrag")).firstMatch
-        XCTAssertTrue(counter.waitForExistence(timeout: 10),
+        // The chip disappears (slot filled) and the copied snack appears under
+        // Snacks — the seeder's yesterday snack is Mandeln.
+        let copied = app.buttons["entry.Snacks.Mandeln"]
+        XCTAssertTrue(copied.waitForExistence(timeout: 10),
                       "Snacks slot did not fill after tapping the yesterday-chip")
         XCTAssertFalse(chip.exists, "Chip still visible after copying")
         shot(app, "26_Snacks_filled_from_yesterday")
@@ -305,10 +351,10 @@ final class GabrielFuelUITests: XCTestCase {
                       "Mahlzeiten tab did not load")
         shot(app, "41_Mahlzeiten")
 
-        // Profil
-        app.buttons["Profil"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Konfiguration"].waitForExistence(timeout: 15),
-                      "Profil tab did not load")
+        // Mehr / Einstellungen
+        app.buttons["Mehr"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Einstellungen"].waitForExistence(timeout: 15),
+                      "Mehr tab did not load")
         shot(app, "42_Profil")
 
         // Back Home
@@ -321,9 +367,9 @@ final class GabrielFuelUITests: XCTestCase {
 
     func test_profil_shows_datenquellen_attribution() throws {
         let app = launchAppOnHome()
-        app.buttons["Profil"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Konfiguration"].waitForExistence(timeout: 15),
-                      "Profil tab did not load")
+        app.buttons["Mehr"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Einstellungen"].waitForExistence(timeout: 15),
+                      "Mehr tab did not load")
 
         // Scroll down to find the "Datenquellen" section.
         let datenquellen = app.staticTexts["Datenquellen"]

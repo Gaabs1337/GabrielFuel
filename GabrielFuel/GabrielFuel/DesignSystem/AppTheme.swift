@@ -41,7 +41,10 @@ extension Color {
     static let themeBorder   = Color(UIColor.adaptive(light: "D1D1D6", dark: "2A2A2A"))
     static let textPrimary   = Color(UIColor.adaptive(light: "1C1C1E", dark: "F5F5F5"))
     static let textSecondary = Color(UIColor.adaptive(light: "6C6C70", dark: "888888"))
-    static let textTertiary  = Color(UIColor.adaptive(light: "AEAEB2", dark: "444444"))
+    // Tertiary copy is still visually quieter than body text, but remains readable.
+    // The previous dark value (#444) disappeared against #0A0A0A on real devices
+    // and was used for meaningful units, portions and tab labels in 80+ places.
+    static let textTertiary  = Color(UIColor.adaptive(light: "6C6C70", dark: "707075"))
 
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)

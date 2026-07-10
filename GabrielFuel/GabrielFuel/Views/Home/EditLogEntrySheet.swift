@@ -12,17 +12,44 @@ struct EditLogEntrySheet: View {
     @Query private var settings: [UserSettings]
     let entry: LogEntry
 
-    // Editable state, initialized from entry on appear
-    @State private var foodName: String = ""
-    @State private var servings: Double = 1.0
-    @State private var servingLabel: String? = nil
-    @State private var selection = PortionSelection(optionIndex: 0, quantity: 1)
-    @State private var calories: Double = 0
-    @State private var protein: Double? = nil
-    @State private var carbs: Double? = nil
-    @State private var fat: Double? = nil
-    @State private var initialized = false
+    // Seeded in init — doing this in onAppear let PortionPickerCard render once
+    // with the default 1 g before the real stored amount arrived.
+    @State private var foodName: String
+    @State private var servings: Double
+    @State private var servingLabel: String?
+    @State private var selection: PortionSelection
+    @State private var calories: Double
+    @State private var protein: Double?
+    @State private var carbs: Double?
+    @State private var fat: Double?
+    @State private var sugar: Double?
+    @State private var fiber: Double?
+    @State private var salt: Double?
     @State private var showDeleteConfirm = false
+
+    init(entry: LogEntry) {
+        self.entry = entry
+        _foodName = State(initialValue: entry.foodName)
+        _servings = State(initialValue: entry.servings)
+        _servingLabel = State(initialValue: entry.servingLabel)
+        _calories = State(initialValue: entry.calories)
+        _protein = State(initialValue: entry.protein)
+        _carbs = State(initialValue: entry.carbs)
+        _fat = State(initialValue: entry.fat)
+        _sugar = State(initialValue: entry.sugar)
+        _fiber = State(initialValue: entry.fiber)
+        _salt = State(initialValue: entry.salt)
+        if let item = entry.foodItem {
+            let remembered = PortionSource(foodItem: item)
+                .selection(forLastServings: entry.servings, label: entry.servingLabel)
+            _selection = State(initialValue: PortionSelection(
+                optionIndex: remembered.optionIndex,
+                quantity: remembered.quantity
+            ))
+        } else {
+            _selection = State(initialValue: PortionSelection(optionIndex: 0, quantity: entry.servings))
+        }
+    }
 
     private var hasFoodItem: Bool { entry.foodItem != nil }
     private var syncEnabled: Bool { settings.first?.healthKitSyncEnabled ?? false }
@@ -55,11 +82,16 @@ struct EditLogEntrySheet: View {
                             // Recompute totals from the per-100 base whenever the
                             // unit or quantity changes.
                             let opt = source.option(at: newSelection.optionIndex)
-                            let t = source.totals(grams: opt.gramEquivalent * newSelection.quantity)
+                            let grams = opt.gramEquivalent * newSelection.quantity
+                            let t = source.totals(grams: grams)
+                            let m = source.micros(grams: grams)
                             calories = t.kcal
                             protein = t.protein
                             carbs = t.carbs
                             fat = t.fat
+                            sugar = m.sugar
+                            fiber = m.fiber
+                            salt = m.salt
                             servings = newSelection.quantity
                             servingLabel = opt.name
                         }
@@ -81,6 +113,19 @@ struct EditLogEntrySheet: View {
                         macroRow(.protein, value: protein)
                         macroRow(.carbs,   value: carbs)
                         macroRow(.fat,     value: fat)
+                    }
+                }
+
+                if !Calendar.current.isDateInToday(entry.date) {
+                    Section {
+                        Button(action: logToday) {
+                            Label("Heute mit dieser Menge loggen", systemImage: "arrow.forward.circle.fill")
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.seaGlass)
+                        }
+                        .disabled(calories <= 0 || foodName.isEmpty)
+                    } footer: {
+                        Text("Du kannst die Menge oben vorher anpassen. Der alte Eintrag bleibt unverändert.")
                     }
                 }
 
@@ -127,26 +172,6 @@ struct EditLogEntrySheet: View {
             } message: {
                 Text("\"\(foodName)\" wird aus diesem Tag entfernt.")
             }
-            .onAppear {
-                guard !initialized else { return }
-                foodName = entry.foodName
-                servings = entry.servings
-                servingLabel = entry.servingLabel
-                calories = entry.calories
-                protein = entry.protein
-                carbs = entry.carbs
-                fat = entry.fat
-                // Seed the picker selection: match the stored servingLabel to a serving
-                // option (else fall back to the default), quantity from `entry.servings`.
-                if let foodItem = entry.foodItem {
-                    let source = PortionSource(foodItem: foodItem)
-                    let matchedIndex = entry.servingLabel.flatMap { label in
-                        source.servingOptions.firstIndex { $0.name == label }
-                    } ?? source.defaultServingIndex
-                    selection = PortionSelection(optionIndex: matchedIndex, quantity: entry.servings)
-                }
-                initialized = true
-            }
         }
     }
 
@@ -176,6 +201,9 @@ struct EditLogEntrySheet: View {
         entry.protein = protein
         entry.carbs = carbs
         entry.fat = fat
+        entry.sugar = sugar
+        entry.fiber = fiber
+        entry.salt = salt
         // Persist before mirroring — see FoodLogger: HK writes fire immediately,
         // autosave-only persistence left a crash window with HK/store drift.
         try? modelContext.save()
@@ -220,6 +248,32 @@ struct EditLogEntrySheet: View {
         }
 
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    /// Reuses a historical log without sending the user back through search.
+    /// The amount currently visible in the picker is what lands today; the old
+    /// entry is deliberately untouched.
+    private func logToday() {
+        FoodLogger.log(
+            foodItem: entry.foodItem,
+            foodName: foodName,
+            servings: servings,
+            servingLabel: servingLabel,
+            calories: calories,
+            protein: protein,
+            carbs: carbs,
+            fat: fat,
+            sugar: sugar,
+            fiber: fiber,
+            salt: salt,
+            mealType: entry.mealType,
+            date: Date(),
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: modelContext.ensuredUserSettings(from: settings)
+        )
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        dismiss()
     }
 
     /// Mirrors the swipe-to-delete path in HomeView: removes the SwiftData record and

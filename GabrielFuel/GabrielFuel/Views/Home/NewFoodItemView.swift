@@ -99,6 +99,7 @@ struct ServingOptionEditor: View {
 
 struct NewFoodItemView: View {
     let onCreate: (FoodItem) -> Void
+    let initialBarcode: String?
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
@@ -114,8 +115,13 @@ struct NewFoodItemView: View {
     @State private var servingOptions: [ServingOption] = []
     @State private var defaultNamedIndex: Int? = nil
 
-    init(initialName: String = "", onCreate: @escaping (FoodItem) -> Void) {
+    init(
+        initialName: String = "",
+        initialBarcode: String? = nil,
+        onCreate: @escaping (FoodItem) -> Void
+    ) {
         self.onCreate = onCreate
+        self.initialBarcode = initialBarcode
         self._name = State(initialValue: initialName)
     }
 
@@ -209,6 +215,7 @@ struct NewFoodItemView: View {
                             saltPer100: parseDecimal(saltPer100Text),
                             servingOptions: servingOptions,   // base unit auto-prepended by FoodItem.init
                             defaultServingIndex: chosenDefaultIndex,
+                            barcode: initialBarcode,
                             source: .manual
                         )
                         modelContext.insert(item)

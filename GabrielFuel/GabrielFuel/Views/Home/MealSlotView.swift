@@ -115,12 +115,22 @@ struct MealSlotView: View {
                     .padding(.leading, 14)
 
                 ForEach(entries) { entry in
-                    Button {
+                    // onTapGesture + contextMenu on a plain view, NOT a Button:
+                    // Button-primary-action + .contextMenu in a ScrollView drops
+                    // taps (the long-press recognizer claims the touch first) —
+                    // the source of the "entries don't react" reports.
+                    LogEntryRow(entry: entry, useKJ: useKJ, mealContext: mealType)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
                         onEdit(entry)
-                    } label: {
-                        LogEntryRow(entry: entry, useKJ: useKJ, mealContext: mealType)
                     }
-                    .buttonStyle(.plain)
+                    // ONE accessibility element per row. Without .combine the row
+                    // fragments into per-text AX buttons whose activation points
+                    // land outside the tappable area — VoiceOver and UI tests then
+                    // "tap" the row without ever reaching onTapGesture.
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("entry.\(mealType.rawValue).\(entry.foodName)")
                     // Long-press → menu. (.swipeActions only works inside a List;
                     // these rows live in a ScrollView, and a custom horizontal
                     // swipe would fight HomeView's day-navigation swipe.) Löschen
@@ -168,11 +178,10 @@ struct MealSlotView: View {
                         .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
                 )
         )
-        // Stable per-slot id so UI tests can scope assertions to a specific meal
-        // slot (e.g. verify a Snacks log lands under the snack slot, not elsewhere).
-        // `.contain` keeps child rows individually queryable under the container.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("mealSlot.\(mealType.rawValue)")
+        // NOTE: deliberately NO .accessibilityElement(children: .contain) here.
+        // The container looked harmless but rerouted synthesized taps away from
+        // the row buttons (row taps + long-presses dead under XCUITest). Tests
+        // scope via the per-row ids ("entry.<slot>.<food>") instead.
     }
 }
 

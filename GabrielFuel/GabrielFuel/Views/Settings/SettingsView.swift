@@ -26,11 +26,11 @@ struct SettingsView: View {
                 // Hero header section (matches Home pattern)
                 Section {
                     VStack(spacing: 4) {
-                        Text("EINSTELLUNGEN")
+                        Text("GABRIELFUEL")
                             .font(.appPill)
                             .tracking(1.5)
                             .foregroundStyle(Color.seaGlass)
-                        Text("Konfiguration")
+                        Text("Einstellungen")
                             .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
                     }

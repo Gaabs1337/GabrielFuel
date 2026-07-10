@@ -12,6 +12,7 @@ struct RankableCandidate {
     let isGenericCategory: Bool   // fruit/veg/etc.
     let uniqueScansN: Int?
     let completeness: Double?
+    var isDACH: Bool = false
 }
 
 /// Pure relevance scorer. All weights live here so tuning is one place and the
@@ -53,6 +54,7 @@ enum FoodSearchRanker {
         }
         if c.isFavorite { base += 180 }
         if c.isRecent   { base += 40 }
+        if c.isDACH     { base += 35 }
 
         // 5. Genericness vs processed.
         if c.novaGroup == 1 { base += 60 }

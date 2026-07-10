@@ -51,4 +51,17 @@ final class OFFSearchParsingTests: XCTestCase {
         XCTAssertTrue(OpenFoodFactsService.userAgentValue.contains("("))
         XCTAssertTrue(OpenFoodFactsService.userAgentValue.contains("@"))
     }
+
+    func test_parse_preserves_brand_country_and_builds_recognizable_display_name() {
+        let raw: [String: Any] = [
+            "product_name": "Protein Coffee",
+            "brands": "Milfina",
+            "countries_tags": ["en:austria"],
+            "nutriments": ["energy-kcal_100g": 64.0]
+        ]
+        let product = OpenFoodFactsService.parseProduct(raw)
+        XCTAssertEqual(product?.brand, "Milfina")
+        XCTAssertEqual(product?.countriesTags, ["en:austria"])
+        XCTAssertEqual(product?.displayName, "Milfina Protein Coffee")
+    }
 }

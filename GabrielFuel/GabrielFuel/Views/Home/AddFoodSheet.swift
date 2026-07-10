@@ -9,6 +9,18 @@ enum AddFoodTab: String, CaseIterable {
 }
 
 struct AddFoodSheet: View {
+    private enum PortionPickerRoute: Identifiable {
+        case food(FoodItem)
+        case product(OFFProduct)
+
+        var id: String {
+            switch self {
+            case .food(let item):       return "food:\(item.id.uuidString)"
+            case .product(let product): return "off:\(product.offId ?? product.barcode ?? product.displayName)"
+            }
+        }
+    }
+
     let date: Date
     /// Seeded from the init param (FAB = time-based, meal row = that slot) but
     /// changeable inside the sheet via the top segmented picker, so every log
@@ -21,10 +33,17 @@ struct AddFoodSheet: View {
     @State private var activeTab: AddFoodTab
     @State private var showNewFoodItem = false
     @State private var newFoodInitialName = ""
-    @State private var selectedProduct: OFFProduct?
-    @State private var selectedFoodItem: FoodItem?
-    @State private var showPortionPicker = false
+    @State private var newFoodBarcode: String?
+    /// A single route carries both the presentation flag and its payload. The old
+    /// three-state setup could render an empty sheet for one frame because SwiftUI
+    /// observed `showPortionPicker` before the selected item/product update.
+    @State private var portionPickerRoute: PortionPickerRoute?
+    @State private var pendingPortionRoute: PortionPickerRoute?
     @State private var showScanNotFound = false
+    /// `ConfirmSheet` dismisses itself after invoking its action. Defer the
+    /// manual-entry sheet until that dismissal completes, otherwise SwiftUI can
+    /// drop the second presentation because both sheets briefly overlap.
+    @State private var presentManualFoodAfterScanNotFound = false
     /// Non-"not found" lookup failures (rate-limit, OFF down, offline). Shown in a
     /// separate sheet so users aren't told a product "doesn't exist" when OFF is
     /// merely unreachable — that prompted needless manual duplicates.
@@ -105,6 +124,10 @@ struct AddFoodSheet: View {
     /// (offer manual entry) from transient failures (rate-limit, server down,
     /// offline) and keeps the lookup cancellable from the scanner overlay.
     private func handleBarcodeScan(_ barcode: String) {
+        if let local = viewModel.localItem(barcode: barcode, context: modelContext) {
+            portionPickerRoute = .food(local)
+            return
+        }
         guard networkMonitor.isConnected else {
             scanErrorMessage = "Du bist offline. Barcode-Suche braucht eine Internetverbindung."
             return
@@ -120,12 +143,7 @@ struct AddFoodSheet: View {
                     // there) — presenting the OFF picker then would hijack that
                     // flow and log the scanned product instead of the chosen food.
                     guard activeTab == .barcode else { return }
-                    // Clear any stale Search-tab selection so the shared portion
-                    // picker routes to the OFF picker (it checks selectedFoodItem
-                    // first) — mirrors the `.off` case in onSelectResult.
-                    selectedFoodItem = nil
-                    selectedProduct = product
-                    showPortionPicker = true
+                    portionPickerRoute = .product(product)
                 }
             } catch is CancellationError {
                 return
@@ -138,6 +156,7 @@ struct AddFoodSheet: View {
                     guard activeTab == .barcode else { return }
                     switch error {
                     case OFFError.notFound, OFFError.incompleteData:
+                        newFoodBarcode = barcode
                         showScanNotFound = true
                     case OFFError.rateLimited:
                         scanErrorMessage = "Zu viele Anfragen an OpenFoodFacts. Warte einen Moment und scanne erneut."
@@ -178,8 +197,7 @@ struct AddFoodSheet: View {
                         allFoodItems: allFoodItems,
                         isConnected: networkMonitor.isConnected,
                         onSelectFoodItem: { item in
-                            selectedFoodItem = item
-                            showPortionPicker = true
+                            portionPickerRoute = .food(item)
                         },
                         onSelectResult: { result in
                             switch result {
@@ -187,23 +205,16 @@ struct AddFoodSheet: View {
                                 // Materialize the catalog food, then present the local
                                 // portion picker exactly like an existing local item.
                                 let item = viewModel.createFoodItem(from: food, context: modelContext)
-                                selectedProduct = nil
-                                selectedFoodItem = item
-                                showPortionPicker = true
+                                portionPickerRoute = .food(item)
                             case .local(let item):
-                                selectedProduct = nil
-                                selectedFoodItem = item
-                                showPortionPicker = true
+                                portionPickerRoute = .food(item)
                             case .off(let product):
-                                // Mirror the old onSelectOFFProduct path: the sheet picks
-                                // the OFF picker only when selectedFoodItem is nil.
-                                selectedFoodItem = nil
-                                selectedProduct = product
-                                showPortionPicker = true
+                                portionPickerRoute = .product(product)
                             }
                         },
                         onCreateNew: {
                             newFoodInitialName = viewModel.searchText
+                            newFoodBarcode = nil
                             showNewFoodItem = true
                         },
                         onQuickLog: { item in quickLog(item) },
@@ -214,7 +225,7 @@ struct AddFoodSheet: View {
                     BarcodeScannerView(
                         onScan: { barcode in handleBarcodeScan(barcode) },
                         isActive: Binding(
-                            get: { activeTab == .barcode && !showPortionPicker && !showScanNotFound && !showNewFoodItem && scanErrorMessage == nil },
+                            get: { activeTab == .barcode && portionPickerRoute == nil && !showScanNotFound && !showNewFoodItem && scanErrorMessage == nil },
                             set: { _ in }
                         ),
                         onCancelLookup: {
@@ -222,14 +233,18 @@ struct AddFoodSheet: View {
                             lookupTask = nil
                         }
                     )
-                    .sheet(isPresented: $showScanNotFound) {
+                    .sheet(isPresented: $showScanNotFound, onDismiss: {
+                        guard presentManualFoodAfterScanNotFound else { return }
+                        presentManualFoodAfterScanNotFound = false
+                        showNewFoodItem = true
+                    }) {
                         ConfirmSheet(
                             title: "Produkt nicht gefunden",
                             message: "Dieser Barcode ist nicht in der Datenbank. Möchtest du das Lebensmittel manuell anlegen?",
                             actions: [
                                 .init(label: "Manuell anlegen", role: .primary) {
                                     newFoodInitialName = ""
-                                    showNewFoodItem = true
+                                    presentManualFoodAfterScanNotFound = true
                                 },
                                 .init(label: "Abbrechen", role: .neutral) {}
                             ]
@@ -278,14 +293,21 @@ struct AddFoodSheet: View {
                     Button("Abbrechen") { dismiss() }
                 }
             }
-            .sheet(isPresented: $showNewFoodItem) {
-                NewFoodItemView(initialName: newFoodInitialName) { item in
-                    selectedFoodItem = item
-                    showPortionPicker = true
+            .sheet(isPresented: $showNewFoodItem, onDismiss: {
+                // Chain the new-food form into its portion picker only after the
+                // first sheet has fully left the hierarchy.
+                if let pending = pendingPortionRoute {
+                    pendingPortionRoute = nil
+                    portionPickerRoute = pending
+                }
+            }) {
+                NewFoodItemView(initialName: newFoodInitialName, initialBarcode: newFoodBarcode) { item in
+                    pendingPortionRoute = .food(item)
                 }
             }
-            .sheet(isPresented: $showPortionPicker) {
-                if let item = selectedFoodItem {
+            .sheet(item: $portionPickerRoute) { route in
+                switch route {
+                case .food(let item):
                     // Pre-fill the picker from the food's last-used portion when one exists.
                     let remembered = FoodLogger.mostRecentEntry(for: item, in: modelContext).map {
                         PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
@@ -293,7 +315,7 @@ struct AddFoodSheet: View {
                     PortionPickerView(foodItem: item, mealType: selectedMealType, date: date, initialSelection: remembered) {
                         dismiss()
                     }
-                } else if let product = selectedProduct {
+                case .product(let product):
                     OFFPortionPickerView(
                         product: product,
                         mealType: selectedMealType,
@@ -303,8 +325,8 @@ struct AddFoodSheet: View {
                         if activeTab == .barcode {
                             // Multi-scan: stay on the scanner, confirm via toast, and
                             // arm the session for the next package.
-                            selectedProduct = nil
-                            scanSuccess = ScanSuccess(name: product.name, kcal: Int(loggedKcal.rounded()))
+                            portionPickerRoute = nil
+                            scanSuccess = ScanSuccess(name: product.displayName, kcal: Int(loggedKcal.rounded()))
                             UINotificationFeedbackGenerator().notificationOccurred(.success)
                             Task {
                                 try? await Task.sleep(for: .seconds(1.8))
@@ -417,22 +439,22 @@ struct SearchFoodView: View {
                         .listRowBackground(Color.seaGlassDim)
                 }
 
-                Section("Zuletzt verwendet") {
-                    ForEach(viewModel.recentItems(from: allFoodItems, scores: recentScores)) { item in
-                        FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) { onDeleteItem(item) } label: {
-                                    Label("Löschen", systemImage: "trash")
-                                }
-                                Button { onEditItem(item) } label: {
-                                    Label("Bearbeiten", systemImage: "pencil")
-                                }
-                                .tint(Color.seaGlass)
-                            }
-                    }
-                }
-
                 if viewModel.searchText.isEmpty {
+                    Section("Zuletzt verwendet") {
+                        ForEach(viewModel.recentItems(from: allFoodItems, scores: recentScores)) { item in
+                            FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) { onDeleteItem(item) } label: {
+                                        Label("Löschen", systemImage: "trash")
+                                    }
+                                    Button { onEditItem(item) } label: {
+                                        Label("Bearbeiten", systemImage: "pencil")
+                                    }
+                                    .tint(Color.seaGlass)
+                                }
+                        }
+                    }
+
                     Section("Favoriten") {
                         ForEach(viewModel.favorites(from: allFoodItems)) { item in
                             FoodItemRow(item: item, onQuickLog: { onQuickLog(item) }) { onSelectFoodItem(item) }
@@ -808,7 +830,7 @@ struct OFFPortionPickerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(product.name).font(.appHeadline)
+                        Text(product.displayName).font(.appHeadline)
                         Text("100 \(source.baseUnit) = \(Int(source.caloriesPer100)) kcal")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
@@ -849,7 +871,7 @@ struct OFFPortionPickerView: View {
                         let item = viewModel.createFoodItem(from: product, context: modelContext)
                         FoodLogger.log(
                             foodItem: item,
-                            foodName: product.name,
+                            foodName: product.displayName,
                             servings: selection.quantity,
                             servingLabel: opt.name,
                             calories: t.kcal,
@@ -876,21 +898,20 @@ struct OFFPortionPickerView: View {
     }
 }
 
-/// Maps a food to a uniform leading emoji so catalog and OFF rows look identical
-/// (no product photos — a photo-vs-icon split would reveal the source).
+/// Maps a broad food category to one restrained SF Symbol. Generic category
+/// symbols avoid misleading specifics (the former strawberry represented every fruit).
 enum FoodIcon {
-    static func emoji(category: String?) -> String {
+    static func symbol(category: String?) -> String {
         switch category {
-        case "fruit": return "🍓"
-        case "vegetable": return "🥦"
-        case "grain": return "🌾"
-        case "dairy": return "🥛"
-        case "meat": return "🍗"
-        case "fish": return "🐟"
-        case "egg": return "🥚"
-        case "nuts": return "🥜"
-        case "drink": return "🥤"
-        default: return "🍽️"
+        case "fruit":     return "leaf.fill"
+        case "vegetable": return "carrot.fill"
+        case "grain":     return "circle.grid.cross.fill"
+        case "dairy":     return "drop.fill"
+        case "fish":      return "fish.fill"
+        case "egg":       return "oval.portrait.fill"
+        case "nuts":      return "leaf.circle.fill"
+        case "drink":     return "cup.and.saucer.fill"
+        default:          return "fork.knife"
         }
     }
 }
@@ -902,9 +923,9 @@ struct SearchResultRow: View {
 
     private var icon: String {
         switch result {
-        case .generic(let g): return FoodIcon.emoji(category: g.category)
-        case .local:          return FoodIcon.emoji(category: nil)
-        case .off:            return "🍽️"
+        case .generic(let g): return FoodIcon.symbol(category: g.category)
+        case .local:          return FoodIcon.symbol(category: nil)
+        case .off:            return FoodIcon.symbol(category: nil)
         }
     }
     private var kcalPer100: Int {
@@ -919,12 +940,16 @@ struct SearchResultRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
-                Text(icon).font(.system(size: 20))
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.seaGlass)
                     .frame(width: 34, height: 34)
-                    .background(Color.themeBorder.opacity(0.4), in: RoundedRectangle(cornerRadius: 9))
+                    .background(Color.seaGlass.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(result.displayName).font(.appBody)
-                    Text("\(kcalPer100.formatted()) kcal / 100").font(.appCaption).foregroundStyle(Color.textSecondary)
+                    Text("\(kcalPer100.formatted()) kcal / 100 \(result.baseUnit)")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
                 }
                 Spacer()
                 if isFavorite { Image(systemName: "star.fill").foregroundStyle(Color.seaGlass).font(.appCaption) }
@@ -933,6 +958,7 @@ struct SearchResultRow: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.textPrimary)
+        .accessibilityIdentifier("search.result.\(result.displayName)")
     }
 }
 

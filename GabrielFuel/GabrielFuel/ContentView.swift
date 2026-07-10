@@ -29,23 +29,21 @@ struct ContentView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Group {
-                switch selectedTab {
-                case 0: HomeView()
-                case 1: StatsView()
-                case 2: RezepteView()
-                case 3: SettingsView()
-                default: HomeView()
-                }
+        Group {
+            switch selectedTab {
+            case 0: HomeView()
+            case 1: StatsView()
+            case 2: RezepteView()
+            case 3: SettingsView()
+            default: HomeView()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // 70pt: ScrollViews in iOS 17+ silently add a small safe-area
-            // bottom inset of their own, so the visible gap was ~15pt with
-            // the 80pt setting. Down to 70 + zero inner padding to bring
-            // the last card right up against the tab bar's top edge.
-            .padding(.bottom, 70)
-
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // safeAreaInset instead of the old ZStack + .padding(.bottom, 70):
+        // the overlay approach let list rows scroll BEHIND the bar, and the
+        // band above it dropped row taps and long-presses (the "entries don't
+        // react" TestFlight feedback) — scroll content now ends at the bar.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             CustomTabBar(selectedTab: $selectedTab) {
                 presentGlobalAdd()
             }

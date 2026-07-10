@@ -6,6 +6,11 @@ import SwiftData
 /// Used as the body of the top-level `RezepteView` tab and as the content of
 /// the "Mahlzeit" tab in AddFoodSheet.
 struct RecipeListView: View {
+    enum EmptyStateStyle {
+        case full
+        case compact
+    }
+
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
@@ -27,10 +32,16 @@ struct RecipeListView: View {
     let logContext: (mealType: MealType, date: Date)?
     /// Called after a recipe is logged, so caller can dismiss its containing sheet.
     let onLogged: (() -> Void)?
+    let emptyStateStyle: EmptyStateStyle
 
-    init(logContext: (MealType, Date)? = nil, onLogged: (() -> Void)? = nil) {
+    init(
+        logContext: (MealType, Date)? = nil,
+        onLogged: (() -> Void)? = nil,
+        emptyStateStyle: EmptyStateStyle = .full
+    ) {
         self.logContext = logContext
         self.onLogged = onLogged
+        self.emptyStateStyle = emptyStateStyle
     }
 
     @State private var loggingRecipe: Recipe? = nil
@@ -98,28 +109,58 @@ struct RecipeListView: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "book.closed")
-                .font(.system(size: 48))
-                .foregroundStyle(Color.textSecondary)
-            Text("Keine Mahlzeiten gespeichert")
-                .font(.appHeadline)
-                .foregroundStyle(Color.textPrimary)
-            Text("Speichere wiederkehrende Mahlzeiten und logge sie mit einem Tap.")
-                .font(.appBody)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+        if emptyStateStyle == .compact {
             Button(action: { showBuilder = true }) {
-                Label("Erste Mahlzeit anlegen", systemImage: "plus")
-                    .font(.appHeadline)
-                    .padding(.horizontal)
+                HStack(spacing: 12) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Color.seaGlass)
+                        .frame(width: 38, height: 38)
+                        .background(Color.seaGlass.opacity(0.14))
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Eigene Mahlzeit anlegen")
+                            .font(.appHeadline)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("Einmal speichern, danach mit einem Tap loggen")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.appCaption.weight(.bold))
+                        .foregroundStyle(Color.textTertiary)
+                }
+                .padding(14)
+                .premiumCard()
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color.seaGlass)
-            .padding(.top, 8)
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+        } else {
+            VStack(spacing: 14) {
+                Image(systemName: "book.closed")
+                    .font(.system(size: 48))
+                    .foregroundStyle(Color.textSecondary)
+                Text("Keine Mahlzeiten gespeichert")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
+                Text("Speichere wiederkehrende Mahlzeiten und logge sie mit einem Tap.")
+                    .font(.appBody)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                Button(action: { showBuilder = true }) {
+                    Label("Erste Mahlzeit anlegen", systemImage: "plus")
+                        .font(.appHeadline)
+                        .padding(.horizontal)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color.seaGlass)
+                .padding(.top, 8)
+            }
+            .frame(maxHeight: .infinity)
         }
-        .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder

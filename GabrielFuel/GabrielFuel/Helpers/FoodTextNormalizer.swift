@@ -15,6 +15,7 @@ enum FoodTextNormalizer {
         }
         return String(cleaned)
             .split(separator: " ")
+            .map { token in austrianAliases[String(token)] ?? String(token) }
             .joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
     }
@@ -22,6 +23,20 @@ enum FoodTextNormalizer {
     /// Split normalized text into tokens.
     static func tokens(_ s: String) -> [String] {
         normalize(s).split(separator: " ").map(String.init).filter { !$0.isEmpty }
+    }
+
+    /// Shared catalog/local matching. Every query token may be a prefix ("prot kaf"),
+    /// while full normalized substrings and singular/plural keys remain fast paths.
+    static func matches(query: String, candidate: String) -> Bool {
+        let nq = normalize(query)
+        let nc = normalize(candidate)
+        guard !nq.isEmpty, !nc.isEmpty else { return false }
+        if nc.contains(nq) || matchKey(candidate) == matchKey(query) { return true }
+        let queryTokens = tokens(query)
+        let candidateTokens = tokens(candidate)
+        return !queryTokens.isEmpty && queryTokens.allSatisfy { queryToken in
+            candidateTokens.contains { $0.hasPrefix(queryToken) }
+        }
     }
 
     /// A single-token match key with a trailing German plural suffix stripped
@@ -39,5 +54,28 @@ enum FoodTextNormalizer {
     /// German umlaut-plural irregulars we care about for staples.
     private static let irregularSingulars: [String: String] = [
         "aepfel": "apfel"   // Äpfel -> Apfel
+    ]
+
+    /// Common Austrian names mapped to the wording used by BLS/OpenFoodFacts.
+    /// This keeps the shipped German catalog useful across the whole DACH region.
+    private static let austrianAliases: [String: String] = [
+        "topfen": "quark",
+        "erdaepfel": "kartoffel",
+        "erdaepfeln": "kartoffel",
+        "paradeiser": "tomate",
+        "faschiertes": "hackfleisch",
+        "melanzani": "aubergine",
+        "karfiol": "blumenkohl",
+        "kohlsprossen": "rosenkohl",
+        "kukuruz": "mais",
+        "marille": "aprikose",
+        "marillen": "aprikose",
+        "ribisel": "johannisbeere",
+        "obers": "sahne",
+        "schlagobers": "schlagsahne",
+        "semmel": "broetchen",
+        "semmeln": "broetchen",
+        "staubzucker": "puderzucker",
+        "germ": "hefe"
     ]
 }

@@ -234,6 +234,10 @@ struct PortionPickerCard: View {
                 }
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Menge")
+        .accessibilityValue(formatAmount(quantity))
+        .accessibilityIdentifier("portion.quantity")
     }
 
     /// The composed value as shown on the hero when not editing: a plain number for grams,

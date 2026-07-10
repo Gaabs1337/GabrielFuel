@@ -69,9 +69,16 @@ class FoodDatabaseViewModel {
                                      uniqueScansN: nil, completeness: nil)
         case .off(let p):
             let generic = p.categoriesTags.contains { $0 == "en:fruits" || $0 == "en:vegetables" }
-            return RankableCandidate(name: p.name, source: .off, isFavorite: false, isRecent: false,
+            let dach = p.countriesTags.contains { tag in
+                let t = FoodTextNormalizer.normalize(tag)
+                return t.contains("germany") || t.contains("deutschland") ||
+                    t.contains("austria") || t.contains("oesterreich") ||
+                    t.contains("switzerland") || t.contains("schweiz")
+            }
+            return RankableCandidate(name: p.displayName, source: .off, isFavorite: false, isRecent: false,
                                      novaGroup: p.novaGroup, isGenericCategory: generic,
-                                     uniqueScansN: p.uniqueScansN, completeness: p.completeness)
+                                     uniqueScansN: p.uniqueScansN, completeness: p.completeness,
+                                     isDACH: dach)
         }
     }
 
@@ -84,7 +91,7 @@ class FoodDatabaseViewModel {
         func key(_ name: String) -> String { FoodTextNormalizer.matchKey(name) }
         for f in local   { byKey[key(f.name)] = byKey[key(f.name)] ?? .local(f) }
         for g in generic { byKey[key(g.name)] = byKey[key(g.name)] ?? .generic(g) }
-        for p in off     { byKey[key(p.name)] = byKey[key(p.name)] ?? .off(p) }
+        for p in off     { byKey[key(p.displayName)] = byKey[key(p.displayName)] ?? .off(p) }
         let deduped = Array(byKey.values)
         let favIds: Set<UUID> = Set(local.filter(\.isFavorite).map(\.id))
         return FoodSearchRanker.rank(query: query, items: deduped,
@@ -96,7 +103,7 @@ class FoodDatabaseViewModel {
     func recomputeLocalFirst(localItems: [FoodItem]) {
         guard !searchText.isEmpty else { results = []; return }
         let generic = catalog.search(searchText)
-        let local = localItems.filter { FoodTextNormalizer.normalize($0.name).contains(FoodTextNormalizer.normalize(searchText)) }
+        let local = localItems.filter { FoodTextNormalizer.matches(query: searchText, candidate: $0.name) }
         results = Self.mergeRankDedup(query: searchText, generic: generic, local: local, off: [], recentIds: recentItemIds)
     }
 
@@ -114,9 +121,11 @@ class FoodDatabaseViewModel {
         // response for an old query must never overwrite results of a newer one.
         let query = searchText
         let generic = catalog.search(query)
-        let local = localItems.filter { FoodTextNormalizer.normalize($0.name).contains(FoodTextNormalizer.normalize(query)) }
+        let local = localItems.filter { FoodTextNormalizer.matches(query: query, candidate: $0.name) }
         searchTask = Task {
-            try? await Task.sleep(nanoseconds: 350_000_000)
+            // Wait for a real pause instead of querying OFF for every intermediate
+            // keystroke. Their public API explicitly discourages search-as-you-type.
+            try? await Task.sleep(nanoseconds: 700_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run { isSearchingOFF = true; offError = nil }
             do {
@@ -151,6 +160,16 @@ class FoodDatabaseViewModel {
 
     func lookupBarcode(_ barcode: String) async throws -> OFFProduct {
         try await offService.lookup(barcode: barcode)
+    }
+
+    /// Local-first barcode resolution. Products created after a failed scan keep
+    /// their barcode, so the next scan works instantly and without a network.
+    func localItem(barcode: String, context: ModelContext) -> FoodItem? {
+        var descriptor = FetchDescriptor<FoodItem>(
+            predicate: #Predicate { $0.barcode == barcode }
+        )
+        descriptor.fetchLimit = 1
+        return (try? context.fetch(descriptor))?.first
     }
 
     /// Returns the already-imported `FoodItem` for this OFF product, if any.
@@ -190,7 +209,7 @@ class FoodDatabaseViewModel {
             defaultIndex = 1
         }
         let item = FoodItem(
-            name: product.name,
+            name: product.displayName,
             caloriesPer100: product.caloriesPer100g,
             baseUnit: parsed.baseUnit,
             proteinPer100: product.proteinPer100g,

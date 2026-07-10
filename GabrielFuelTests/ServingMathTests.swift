@@ -320,21 +320,30 @@ final class ServingMathTests: XCTestCase {
         XCTAssertEqual(sel.quantity, 2, accuracy: 0.0001)
     }
 
-    func test_selectionForLastServings_unknownOrNilLabelFallsBackToDefault() {
-        // Default unit is the named "Portion" (index 1), so the fallback opens at "1 Portion".
+    func test_selectionForLastServings_unknownOrNilLabelKeepsQuantityOnDefaultUnit() {
+        // Default unit is the named "Portion" (index 1). Legacy/renamed labels
+        // retain the logged quantity instead of silently resetting it to 1.
         let src = PortionSource(displayName: "X", caloriesPer100: 100, proteinPer100: nil,
             carbsPer100: nil, fatPer100: nil, baseUnit: "g",
             servingOptions: [ServingOption(name: "g", gramEquivalent: 1),
                              ServingOption(name: "Portion", gramEquivalent: 50)],
             defaultServingIndex: 1)
-        // An unknown label can't be mapped → default selection.
+        // An unknown label can't be mapped → default unit, remembered quantity.
         let unknown = src.selection(forLastServings: 3, label: "Becher")
         XCTAssertEqual(unknown.optionIndex, 1)
-        XCTAssertEqual(unknown.quantity, 1, accuracy: 0.0001)
-        // A nil label (legacy entry) → default selection too.
+        XCTAssertEqual(unknown.quantity, 3, accuracy: 0.0001)
+        // A nil label (legacy entry) follows the same preservation rule.
         let nilLabel = src.selection(forLastServings: 3, label: nil)
         XCTAssertEqual(nilLabel.optionIndex, 1)
-        XCTAssertEqual(nilLabel.quantity, 1, accuracy: 0.0001)
+        XCTAssertEqual(nilLabel.quantity, 3, accuracy: 0.0001)
+    }
+
+    func test_selectionForLastServings_matchesUnitCaseAndUmlautInsensitively() {
+        let src = makeSource([ServingOption(name: "g", gramEquivalent: 1),
+                              ServingOption(name: "Stück", gramEquivalent: 30)])
+        let sel = src.selection(forLastServings: 2, label: "STÜCK")
+        XCTAssertEqual(sel.optionIndex, 1)
+        XCTAssertEqual(sel.quantity, 2, accuracy: 0.0001)
     }
 
     func test_selectionForLastServings_nonPositiveServingsFallsBackToDefault() {

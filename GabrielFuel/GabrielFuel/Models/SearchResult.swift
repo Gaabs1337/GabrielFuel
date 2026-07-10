@@ -19,7 +19,15 @@ enum SearchResult: Identifiable, Equatable {
         switch self {
         case .generic(let g): return g.name
         case .local(let f):   return f.name
-        case .off(let p):     return p.name
+        case .off(let p):     return p.displayName
+        }
+    }
+
+    var baseUnit: String {
+        switch self {
+        case .generic(let g): return g.baseUnit
+        case .local(let f):   return f.baseUnit
+        case .off(let p):     return PortionSource.parseServing(p.servingSize).baseUnit
         }
     }
 

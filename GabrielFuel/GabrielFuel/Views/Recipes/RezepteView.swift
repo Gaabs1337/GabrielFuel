@@ -41,8 +41,8 @@ struct RezepteView: View {
                     }
 
                     // No logContext = tapping a recipe opens the edit view (browse mode).
-                    RecipeListView()
-                        .frame(minHeight: 400)
+                    RecipeListView(emptyStateStyle: .compact)
+                        .frame(minHeight: recipes.isEmpty ? 96 : 400)
                 }
             }
             .navigationTitle("")

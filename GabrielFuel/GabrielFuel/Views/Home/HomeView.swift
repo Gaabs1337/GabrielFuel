@@ -21,6 +21,7 @@ struct DateNavigationRow: View {
                     .background(Color.bgTertiary)
                     .clipShape(Circle())
             }
+            .accessibilityIdentifier("home.previousDay")
 
             Spacer()
 
@@ -46,6 +47,7 @@ struct DateNavigationRow: View {
                     .clipShape(Circle())
             }
             .disabled(isToday)
+            .accessibilityIdentifier("home.nextDay")
         }
     }
 }
@@ -321,6 +323,24 @@ struct NoGoalBanner: View {
 // MARK: - Home View
 
 struct HomeView: View {
+    /// Add and edit used to be two independent sheet states on the same view.
+    /// On a historical-row tap SwiftUI could consume the transaction without
+    /// presenting either sheet. One atomic route keeps payload + presentation
+    /// together and makes every food-sheet transition deterministic.
+    private enum FoodSheetRoute: Identifiable {
+        case add(mealType: MealType, date: Date)
+        case edit(entryID: UUID)
+
+        var id: String {
+            switch self {
+            case .add(let mealType, let date):
+                return "add:\(mealType.rawValue):\(date.timeIntervalSinceReferenceDate)"
+            case .edit(let entryID):
+                return "edit:\(entryID.uuidString)"
+            }
+        }
+    }
+
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var entries: [LogEntry]
@@ -333,10 +353,8 @@ struct HomeView: View {
     @Query private var recipes: [Recipe]
     @Query private var allFoodItems: [FoodItem]
     @State private var viewModel = HomeViewModel()
-    @State private var showAddFood: Bool = false
-    @State private var selectedMealType: MealType = .breakfast
+    @State private var foodSheetRoute: FoodSheetRoute?
     @State private var pendingDeleteEntry: LogEntry? = nil
-    @State private var editingEntry: LogEntry? = nil
     @State private var deleteTask: Task<Void, Never>? = nil
     @State private var showSettings = false
     /// Freshly saved slot-as-meal Recipe — presented in the builder for naming.
@@ -889,8 +907,10 @@ struct HomeView: View {
                                 // (00-10 = breakfast, 11-14 = lunch, 15-17 = snack, 18+ = dinner)
                                 // instead of always hardcoding .breakfast. This wires up
                                 // MealType.suggestedForCurrentTime which was otherwise dead.
-                                selectedMealType = MealType.suggestedForCurrentTime()
-                                showAddFood = true
+                                foodSheetRoute = .add(
+                                    mealType: MealType.suggestedForCurrentTime(),
+                                    date: viewModel.selectedDate
+                                )
                             }
                         }
                         // Macro detail card removed from Home — the hero MacroStatStrip
@@ -972,14 +992,16 @@ struct HomeView: View {
                                 entries: viewModel.entries(for: mealType, from: dayEntries),
                                 useKJ: currentSettings.useKilojoules,
                                 onAdd: {
-                                    selectedMealType = mealType
-                                    showAddFood = true
+                                    foodSheetRoute = .add(mealType: mealType, date: viewModel.selectedDate)
                                 },
                                 onDelete: { entry in
                                     handleDelete(entry)
                                 },
                                 onEdit: { entry in
-                                    editingEntry = entry
+                                    // Keep only the stable value id in @State. Holding a
+                                    // SwiftData model object in sheet state was the source
+                                    // of intermittent historical-row presentation drops.
+                                    foodSheetRoute = .edit(entryID: entry.id)
                                 },
                                 onDuplicate: { entry in
                                     handleDuplicate(entry)
@@ -1016,12 +1038,22 @@ struct HomeView: View {
             }
             .navigationTitle("")
             .toolbar(.hidden, for: .navigationBar)
-            .gesture(
+            // Day swiping must coexist with the meal-row buttons inside this
+            // ScrollView. An exclusive parent gesture intermittently swallowed
+            // taps when the finger moved a few points, which made historical
+            // entries appear unresponsive.
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 50)
                     .onEnded { value in
-                        if value.translation.width < 0 && !viewModel.isToday() {
+                        let h = value.translation.width
+                        let v = value.translation.height
+                        // Decidedly HORIZONTAL swipes only. The old check fired on
+                        // translation.width alone, so any 50-pt vertical scroll with
+                        // a few points of sideways drift silently switched the day.
+                        guard abs(h) > 60, abs(h) > abs(v) * 1.5 else { return }
+                        if h < 0 && !viewModel.isToday() {
                             viewModel.nextDay()
-                        } else if value.translation.width > 0 {
+                        } else if h > 0 {
                             viewModel.previousDay()
                         }
                     }
@@ -1036,11 +1068,20 @@ struct HomeView: View {
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: pendingDeleteEntry?.id)
-            .sheet(isPresented: $showAddFood) {
-                AddFoodSheet(mealType: selectedMealType, date: viewModel.selectedDate)
-            }
-            .sheet(item: $editingEntry) { entry in
-                EditLogEntrySheet(entry: entry)
+            .sheet(item: $foodSheetRoute) { route in
+                switch route {
+                case .add(let mealType, let date):
+                    AddFoodSheet(mealType: mealType, date: date)
+                case .edit(let entryID):
+                    if let entry = entries.first(where: { $0.id == entryID }) {
+                        EditLogEntrySheet(entry: entry)
+                    } else {
+                        ContentUnavailableView(
+                            "Eintrag nicht verfügbar",
+                            systemImage: "exclamationmark.triangle"
+                        )
+                    }
+                }
             }
             .sheet(item: $namingMealRecipe) { recipe in
                 RecipeBuilderView(recipe: recipe)

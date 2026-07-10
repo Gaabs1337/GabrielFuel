@@ -51,12 +51,19 @@ struct PortionSource: Equatable {
 
     /// Maps a remembered last-logged portion onto this food's serving options.
     /// If the label matches a known serving option, selects it with the remembered
-    /// quantity; otherwise falls back to the food's normal default selection.
+    /// quantity. Legacy/renamed labels keep their quantity on the default unit
+    /// rather than silently resetting e.g. 250 g to 100 g.
     func selection(forLastServings servings: Double, label: String?) -> (optionIndex: Int, quantity: Double) {
-        if let label, let idx = servingOptions.firstIndex(where: { $0.name == label }), servings > 0 {
-            return (idx, servings)
+        guard servings > 0 else { return (defaultServingIndex, defaultQuantity) }
+        if let label {
+            let normalizedLabel = FoodTextNormalizer.normalize(label)
+            if let idx = servingOptions.firstIndex(where: {
+                FoodTextNormalizer.normalize($0.name) == normalizedLabel
+            }) {
+                return (idx, servings)
+            }
         }
-        return (defaultServingIndex, defaultQuantity)
+        return (defaultServingIndex, servings)
     }
 }
 
@@ -76,7 +83,7 @@ extension PortionSource {
     }
 
     init(offProduct product: OFFProduct) {
-        displayName = product.name
+        displayName = product.displayName
         caloriesPer100 = product.caloriesPer100g
         proteinPer100 = product.proteinPer100g
         carbsPer100 = product.carbsPer100g

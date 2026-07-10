@@ -22,6 +22,20 @@ struct OFFProduct {
     var novaGroup: Int? = nil
     var uniqueScansN: Int? = nil
     var completeness: Double? = nil
+    /// Country tags let the client prefer DACH products without excluding the
+    /// rest of the world (many Austrian products are missing a country tag).
+    var countriesTags: [String] = []
+    var brand: String? = nil
+
+    /// Preserve the recognizable brand in search/history when OFF stores it in
+    /// a separate field ("Milfina" + "Protein Coffee").
+    var displayName: String {
+        guard let brand, !brand.isEmpty else { return name }
+        let normalizedName = FoodTextNormalizer.normalize(name)
+        let normalizedBrand = FoodTextNormalizer.normalize(brand)
+        guard !normalizedName.contains(normalizedBrand) else { return name }
+        return "\(brand) \(name)"
+    }
 }
 
 enum OFFError: Error {
@@ -48,15 +62,17 @@ actor OpenFoodFactsService {
     /// OFF requires "AppName/Version (contact)". The old "GabrielFuel iOS App"
     /// violated the format and risked an IP ban.
     static let userAgentValue = "GabrielFuel/1.0 (gfelb@hotmail.com)"
-    /// 1s keeps a single user well under OFF's 10 req/min-per-IP limit.
-    /// The ViewModel's debounce + cancel-in-flight is the real rate limiter for
-    /// interactive typing; this floor just prevents thundering-herd from bulk calls.
-    private let minRequestInterval: TimeInterval = 1.0
-    /// Next slot a request may fire at. Reserved BEFORE any await: the previous
+    /// OFF documents 10 search requests/minute and 15 product reads/minute.
+    /// Keep separate budgets so a text search never delays a barcode lookup.
+    private let minSearchInterval: TimeInterval = 6.0
+    private let minProductInterval: TimeInterval = 4.0
+    /// Next slots a request may fire at. Reserved BEFORE any await: the previous
     /// `lastRequestTime` bookkeeping updated after sleeping, so two callers
     /// suspended in the same throttle window both woke and fired simultaneously
     /// (actor reentrancy).
-    private var nextAllowedRequest: Date = .distantPast
+    private var nextAllowedSearchRequest: Date = .distantPast
+    private var nextAllowedProductRequest: Date = .distantPast
+    private var searchCache: [String: (date: Date, products: [OFFProduct])] = [:]
     /// Dedicated session with short timeouts. `URLSession.shared` defaults to 60s
     /// per request — a dead connection froze the scanner's "Suche Produkt…" overlay
     /// for a full minute before failing.
@@ -79,10 +95,20 @@ actor OpenFoodFactsService {
         }
     }
 
-    private func throttle() async throws {
+    private func throttleSearch() async throws {
         let now = Date()
-        let slot = max(now, nextAllowedRequest)
-        nextAllowedRequest = slot.addingTimeInterval(minRequestInterval)
+        let slot = max(now, nextAllowedSearchRequest)
+        nextAllowedSearchRequest = slot.addingTimeInterval(minSearchInterval)
+        let delay = slot.timeIntervalSince(now)
+        if delay > 0 {
+            try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+        }
+    }
+
+    private func throttleProduct() async throws {
+        let now = Date()
+        let slot = max(now, nextAllowedProductRequest)
+        nextAllowedProductRequest = slot.addingTimeInterval(minProductInterval)
         let delay = slot.timeIntervalSince(now)
         if delay > 0 {
             try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
@@ -92,21 +118,46 @@ actor OpenFoodFactsService {
     /// Full-text search: tries Search-a-licious first for ranking signals,
     /// falls back to the legacy cgi/search.pl endpoint if it is unavailable.
     func search(query: String) async throws -> [OFFProduct] {
+        let cacheKey = FoodTextNormalizer.normalize(query)
+        if let cached = searchCache[cacheKey], Date().timeIntervalSince(cached.date) < 21_600 {
+            return cached.products
+        }
+        let products: [OFFProduct]
         do {
-            return try await searchALicious(query: query)
+            products = try await searchALicious(query: query)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let error as OFFError {
+            if case .rateLimited = error {
+                // A second request to the legacy endpoint would consume the same
+                // public search budget and make throttling worse.
+                throw error
+            }
+            products = try await searchLegacy(query: query)
         } catch {
             // Search-a-licious has no SLA — fall back to the legacy endpoint so
             // search never hard-fails when the new host is degraded.
-            return try await searchLegacy(query: query)
+            products = try await searchLegacy(query: query)
         }
+        searchCache[cacheKey] = (Date(), products)
+        return products
     }
 
     private func searchALicious(query: String) async throws -> [OFFProduct] {
-        try await throttle()
-        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
-        let fields = "product_name,code,nutriments,serving_size,image_front_small_url,categories_tags,nova_group,unique_scans_n,completeness"
-        let urlString = "https://search.openfoodfacts.org/search?q=\(encoded)&langs=de&countries_tags=en:germany&sort_by=-popularity_key&page_size=20&fields=\(fields)"
-        guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
+        try await throttleSearch()
+        let fields = "product_name,brands,code,nutriments,serving_size,image_front_small_url,categories_tags,countries_tags,nova_group,unique_scans_n,completeness"
+        var components = URLComponents(string: "https://search.openfoodfacts.org/search")
+        components?.queryItems = [
+            URLQueryItem(name: "q", value: query),
+            URLQueryItem(name: "langs", value: "de"),
+            // Intentionally no country filter: limiting this to Germany made
+            // Austrian/Swiss products effectively undiscoverable. DACH hits are
+            // preferred later by the ranker, but untagged products stay eligible.
+            URLQueryItem(name: "sort_by", value: "-popularity_key"),
+            URLQueryItem(name: "page_size", value: "30"),
+            URLQueryItem(name: "fields", value: fields)
+        ]
+        guard let url = components?.url else { throw OFFError.invalidResponse }
         var request = URLRequest(url: url)
         request.setValue(Self.userAgentValue, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
@@ -117,12 +168,19 @@ actor OpenFoodFactsService {
         return hits.compactMap { Self.parseProduct($0) }
     }
 
-    /// Legacy full-text search filtered to DACH products via `countries_tags=de`.
+    /// Legacy world-wide full-text fallback. DACH preference is applied client-side.
     private func searchLegacy(query: String) async throws -> [OFFProduct] {
-        try await throttle()
-        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
-        let urlString = "\(baseURL)/cgi/search.pl?search_terms=\(encoded)&search_simple=1&action=process&json=1&page_size=20&countries_tags=de"
-        guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
+        try await throttleSearch()
+        var components = URLComponents(string: "\(baseURL)/cgi/search.pl")
+        components?.queryItems = [
+            URLQueryItem(name: "search_terms", value: query),
+            URLQueryItem(name: "search_simple", value: "1"),
+            URLQueryItem(name: "action", value: "process"),
+            URLQueryItem(name: "json", value: "1"),
+            URLQueryItem(name: "page_size", value: "30"),
+            URLQueryItem(name: "fields", value: "product_name,brands,code,nutriments,serving_size,image_front_small_url,categories_tags,countries_tags,nova_group,unique_scans_n,completeness")
+        ]
+        guard let url = components?.url else { throw OFFError.invalidResponse }
 
         var request = URLRequest(url: url)
         request.setValue(Self.userAgentValue, forHTTPHeaderField: "User-Agent")
@@ -141,7 +199,7 @@ actor OpenFoodFactsService {
 
     /// Barcode lookup via `/api/v2/product/{barcode}.json`. Returns a single product or throws.
     func lookup(barcode: String) async throws -> OFFProduct {
-        try await throttle()
+        try await throttleProduct()
         // Barcodes are usually numeric, but the scanner also accepts symbologies
         // (e.g. Code128) whose payload can contain characters illegal in a URL
         // path — percent-encode so URL(string:) doesn't return nil.
@@ -226,7 +284,9 @@ actor OpenFoodFactsService {
             categoriesTags: categories,
             novaGroup: nova,
             uniqueScansN: scans,
-            completeness: completeness
+            completeness: completeness,
+            countriesTags: dict["countries_tags"] as? [String] ?? [],
+            brand: (dict["brands"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         )
     }
 }

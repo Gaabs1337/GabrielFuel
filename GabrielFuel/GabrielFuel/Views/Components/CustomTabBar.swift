@@ -17,7 +17,7 @@ struct CustomTabBar: View {
     private let rightTabs: [(icon: String, label: String, tag: Int)] = [
         // Meal-template reframe: the tab logs saved meals, not cooking recipes.
         ("fork.knife.circle.fill", "Mahlzeiten", 2),
-        ("gearshape.fill",         "Profil",     3),
+        ("gearshape.fill",         "Mehr",       3),
     ]
 
     var body: some View {
