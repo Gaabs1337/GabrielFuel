@@ -51,19 +51,33 @@ struct PortionSource: Equatable {
 
     /// Maps a remembered last-logged portion onto this food's serving options.
     /// If the label matches a known serving option, selects it with the remembered
-    /// quantity. Legacy/renamed labels keep their quantity on the default unit
-    /// rather than silently resetting e.g. 250 g to 100 g.
+    /// quantity. For unmatched (legacy/renamed) labels the quantity carries over
+    /// ONLY when both the old label and the default unit are the raw g/ml base —
+    /// that keeps "250 g" at 250 g, while "3 Portion" whose option was deleted
+    /// falls back to the default amount instead of becoming a nonsense "3 g"
+    /// (or "250 Portionen" in the opposite direction).
     func selection(forLastServings servings: Double, label: String?) -> (optionIndex: Int, quantity: Double) {
         guard servings > 0 else { return (defaultServingIndex, defaultQuantity) }
-        if let label {
-            let normalizedLabel = FoodTextNormalizer.normalize(label)
-            if let idx = servingOptions.firstIndex(where: {
-                FoodTextNormalizer.normalize($0.name) == normalizedLabel
-            }) {
-                return (idx, servings)
-            }
+        guard let label else {
+            // nil = legacy entry from the pre-servingLabel era, where `servings`
+            // WAS the portion count — carry it onto the default unit.
+            return (defaultServingIndex, servings)
         }
-        return (defaultServingIndex, servings)
+        let normalizedLabel = FoodTextNormalizer.normalize(label)
+        if let idx = servingOptions.firstIndex(where: {
+            FoodTextNormalizer.normalize($0.name) == normalizedLabel
+        }) {
+            return (idx, servings)
+        }
+        // Unmatched NAMED label (deleted/renamed option): carry the quantity over
+        // only when both the old label and the default unit are the raw g/ml base
+        // — that keeps "250 g" at 250 g, while "3 Portion" whose option vanished
+        // falls back to the default amount instead of becoming a nonsense "3 g".
+        if normalizedLabel == FoodTextNormalizer.normalize(baseUnit),
+           option(at: defaultServingIndex).isBaseUnit {
+            return (defaultServingIndex, servings)
+        }
+        return (defaultServingIndex, defaultQuantity)
     }
 }
 

@@ -139,6 +139,13 @@ actor OpenFoodFactsService {
             // search never hard-fails when the new host is degraded.
             products = try await searchLegacy(query: query)
         }
+        // Bounded cache: evict the oldest entry past 50 distinct queries — a
+        // long browsing session otherwise grows the dictionary without limit
+        // (~30 products per entry).
+        if searchCache.count >= 50,
+           let oldest = searchCache.min(by: { $0.value.date < $1.value.date }) {
+            searchCache.removeValue(forKey: oldest.key)
+        }
         searchCache[cacheKey] = (Date(), products)
         return products
     }

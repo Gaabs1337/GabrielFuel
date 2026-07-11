@@ -320,22 +320,33 @@ final class ServingMathTests: XCTestCase {
         XCTAssertEqual(sel.quantity, 2, accuracy: 0.0001)
     }
 
-    func test_selectionForLastServings_unknownOrNilLabelKeepsQuantityOnDefaultUnit() {
-        // Default unit is the named "Portion" (index 1). Legacy/renamed labels
-        // retain the logged quantity instead of silently resetting it to 1.
+    func test_selectionForLastServings_unknownOrNilLabelFallbacks() {
         let src = PortionSource(displayName: "X", caloriesPer100: 100, proteinPer100: nil,
             carbsPer100: nil, fatPer100: nil, baseUnit: "g",
             servingOptions: [ServingOption(name: "g", gramEquivalent: 1),
                              ServingOption(name: "Portion", gramEquivalent: 50)],
             defaultServingIndex: 1)
-        // An unknown label can't be mapped → default unit, remembered quantity.
+        // A deleted/renamed NAMED label must NOT carry its count onto a foreign
+        // unit ("3 Becher" à 200 g ≠ "3 Portionen" à 50 g) → default amount.
         let unknown = src.selection(forLastServings: 3, label: "Becher")
         XCTAssertEqual(unknown.optionIndex, 1)
-        XCTAssertEqual(unknown.quantity, 3, accuracy: 0.0001)
-        // A nil label (legacy entry) follows the same preservation rule.
+        XCTAssertEqual(unknown.quantity, 1, accuracy: 0.0001)
+        // nil = legacy pre-servingLabel entry whose `servings` WAS the portion
+        // count → quantity carries onto the default unit.
         let nilLabel = src.selection(forLastServings: 3, label: nil)
         XCTAssertEqual(nilLabel.optionIndex, 1)
         XCTAssertEqual(nilLabel.quantity, 3, accuracy: 0.0001)
+    }
+
+    func test_selectionForLastServings_baseUnitLabelKeepsGramsOnBaseDefault() {
+        // Old label "g" + base-unit default → "250 g" stays 250 g (not reset to 100).
+        let src = PortionSource(displayName: "X", caloriesPer100: 100, proteinPer100: nil,
+            carbsPer100: nil, fatPer100: nil, baseUnit: "g",
+            servingOptions: [ServingOption(name: "g", gramEquivalent: 1)],
+            defaultServingIndex: 0)
+        let sel = src.selection(forLastServings: 250, label: "g")
+        XCTAssertEqual(sel.optionIndex, 0)
+        XCTAssertEqual(sel.quantity, 250, accuracy: 0.0001)
     }
 
     func test_selectionForLastServings_matchesUnitCaseAndUmlautInsensitively() {
