@@ -1,4 +1,4 @@
-# TestFlight "Was ist neu" — Build 10
+# TestFlight "Was ist neu" — Build 11
 
 Zum Einfügen in App Store Connect:
 
@@ -32,4 +32,4 @@ Bitte testen: Eintrag antippen & bearbeiten, gestrigen Eintrag "heute loggen", S
 
 ---
 
-Interne Referenz: Commits `32576c5`…HEAD (Build 9 → 10) inkl. Codex-Runde `f9ca739`; 220+ Unit- + 9 UI-Tests grün.
+Interne Referenz: Commits `32576c5`…HEAD (Build 9 → 11) inkl. Codex-Runde `f9ca739`; 220+ Unit- + 9 UI-Tests grün.
