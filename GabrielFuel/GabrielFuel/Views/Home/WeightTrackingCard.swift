@@ -22,6 +22,7 @@ struct WeightTrackingCard: View {
     @State private var localWeight: Double? = nil
     @State private var saveTask: Task<Void, Never>? = nil
     @State private var showAddWeightSheet = false
+    @State private var persistenceError: String?
 
     private var latest: WeightEntry? { weightEntries.first }
 
@@ -146,6 +147,14 @@ struct WeightTrackingCard: View {
         .premiumCard()
         .sheet(isPresented: $showAddWeightSheet) {
             AddWeightSheet()
+        }
+        .alert("Gewicht konnte nicht gespeichert werden", isPresented: Binding(
+            get: { persistenceError != nil },
+            set: { if !$0 { persistenceError = nil } }
+        )) {
+            Button("OK", role: .cancel) { persistenceError = nil }
+        } message: {
+            Text(persistenceError ?? "Bitte versuche es erneut.")
         }
         .onDisappear {
             // Ensure any pending debounced save still lands when the view goes away
@@ -328,7 +337,14 @@ struct WeightTrackingCard: View {
             entryId = new.id
             entryDate = new.date
         }
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            localWeight = nil
+            persistenceError = error.localizedDescription
+            return
+        }
         if settings.healthKitSyncEnabled {
             Task {
                 let ok = await healthKitService.mirrorWeight(value, date: entryDate, externalId: entryId)

@@ -12,6 +12,7 @@ struct AddWaterSheet: View {
     let date: Date
 
     @State private var customMl: Int = 250
+    @State private var persistenceError: String?
 
     private var todaysEntries: [WaterEntry] {
         WaterEntryStore.entries(on: date, in: allWater)
@@ -21,12 +22,18 @@ struct AddWaterSheet: View {
         WaterEntryStore.total(on: date, in: allWater)
     }
 
+    private var dayLabel: String {
+        Calendar.current.isDateInToday(date)
+            ? "Heute"
+            : date.formatted(.dateTime.day().month(.wide).year())
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     HStack {
-                        Text("Heute gesamt").font(.appHeadline)
+                        Text("\(dayLabel) gesamt").font(.appHeadline)
                         Spacer()
                         Text("\(todayTotal) ml")
                             .font(.appHeadline)
@@ -58,7 +65,7 @@ struct AddWaterSheet: View {
                 }
 
                 if todaysEntries.isEmpty {
-                    Section("Heute") {
+                    Section(dayLabel) {
                         Text("Noch kein Wasser erfasst.")
                             .font(.appBody)
                             .foregroundStyle(Color.textSecondary)
@@ -74,7 +81,7 @@ struct AddWaterSheet: View {
                                 }
                         }
                     } header: {
-                        Text("Heute")
+                        Text(dayLabel)
                     } footer: {
                         Text("Nach links wischen zum Löschen.")
                             .font(.appCaption)
@@ -88,6 +95,14 @@ struct AddWaterSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fertig") { dismiss() }
                 }
+            }
+            .alert("Wasser konnte nicht gespeichert werden", isPresented: Binding(
+                get: { persistenceError != nil },
+                set: { if !$0 { persistenceError = nil } }
+            )) {
+                Button("OK", role: .cancel) { persistenceError = nil }
+            } message: {
+                Text(persistenceError ?? "Bitte versuche es erneut.")
             }
         }
     }
@@ -126,6 +141,13 @@ struct AddWaterSheet: View {
     private func add(amount: Int) {
         let entry = WaterEntry(amountMl: amount, date: date)
         modelContext.insert(entry)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return
+        }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         // Intentionally no dismiss — keep the sheet open so the running total
         // updates live and the user can add multiple servings or undo a mistake.
@@ -133,6 +155,13 @@ struct AddWaterSheet: View {
 
     private func delete(_ entry: WaterEntry) {
         modelContext.delete(entry)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return
+        }
         UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
     }
 }

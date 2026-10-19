@@ -47,3 +47,26 @@ enum Macro: String, CaseIterable {
         }
     }
 }
+
+/// A transient, deterministic hand-off from the daily summary into food logging.
+/// It contains only today's still-open targets; no recommendation is persisted and
+/// no food is logged until the user confirms the regular add-food composer.
+struct MacroGapContext: Equatable {
+    let proteinRemaining: Double
+    let carbsRemaining: Double
+    let fatRemaining: Double
+    let calorieRemaining: Double
+    let initialMacro: Macro
+
+    func remaining(for macro: Macro) -> Double {
+        switch macro {
+        case .protein: return max(0, proteinRemaining)
+        case .carbs: return max(0, carbsRemaining)
+        case .fat: return max(0, fatRemaining)
+        }
+    }
+
+    var availableMacros: [Macro] {
+        Macro.allCases.filter { remaining(for: $0) >= 1 }
+    }
+}

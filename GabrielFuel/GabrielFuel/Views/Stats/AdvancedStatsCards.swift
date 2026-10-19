@@ -265,27 +265,23 @@ struct GoalProgressCard: View {
     /// Returns nil when we lack the data to plot progress (no target set,
     /// fewer than 2 weight entries, etc.). The card then falls back to an
     /// empty-state message rather than rendering a 0% bar.
-    private var progress: (current: Double, target: Double, start: Double, pct: Double)? {
+    private var progress: (current: Double, target: Double, start: Double, pct: Double, reached: Bool)? {
         guard let start = startWeight,
               let current = currentWeight,
               let target = settings.targetWeightKg else { return nil }
+        let intendedRate = settings.weeklyRateKg ?? (target < start ? -1 : target > start ? 1 : 0)
+        let reached = AdaptiveAlgorithmService.hasReachedTarget(
+            current: current,
+            target: target,
+            goalRateKgPerWeek: intendedRate
+        )
         let totalDistance = abs(start - target)
         guard totalDistance > 0 else {
-            return (current, target, start, 100)
+            return (current, target, start, 100, true)
         }
-        let coveredDistance = abs(start - current)
-        let mode = settings.goalMode ?? .maintain
-        let directionMatches: Bool
-        switch mode {
-        case .cut:      directionMatches = current <= start
-        case .bulk:     directionMatches = current >= start
-        case .maintain: directionMatches = true
-        }
-        // If the user is moving away from the target (e.g. cut but gained),
-        // pct goes negative. Clamp the bar to 0 visually but show the actual
-        // value in the label so the user sees the regression.
-        let raw = directionMatches ? coveredDistance / totalDistance * 100 : -coveredDistance / totalDistance * 100
-        return (current, target, start, min(110, raw))
+        let signedCovered = target < start ? start - current : current - start
+        let raw = signedCovered / totalDistance * 100
+        return (current, target, start, reached ? 100 : min(100, raw), reached)
     }
 
     var body: some View {
@@ -327,9 +323,12 @@ struct GoalProgressCard: View {
                 .frame(height: 8)
 
                 HStack {
-                    Text(String(format: "%.0f%% erreicht", p.pct))
+                    Label(
+                        p.reached ? "Ziel erreicht" : String(format: "%.0f%% geschafft", p.pct),
+                        systemImage: p.reached ? "checkmark.circle.fill" : "figure.walk"
+                    )
                         .font(.appCaption)
-                        .foregroundStyle(p.pct < 0 ? Color.warningRed : Color.textSecondary)
+                        .foregroundStyle(p.reached ? Color.seaGlass : p.pct < 0 ? Color.warningRed : Color.textSecondary)
                     Spacer()
                     Text(String(format: "Start %.1f kg", p.start))
                         .font(.appCaption)

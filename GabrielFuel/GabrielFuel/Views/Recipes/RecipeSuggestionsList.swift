@@ -3,7 +3,7 @@ import SwiftData
 
 /// Shows up to 3 detected food combinations as one-tap recipe suggestions.
 /// Rendered above the user's saved recipes in `RezepteView`. Each card has a
-/// "Speichern" action (opens the builder pre-filled) and a "Skip" action that
+/// "Speichern" action (opens the builder pre-filled) and an unobtrusive dismiss action that
 /// snoozes the combo for 30 days via `dismissedCombosJSON` AppStorage.
 struct RecipeSuggestionsList: View {
     let entries: [LogEntry]
@@ -31,24 +31,21 @@ struct RecipeSuggestionsList: View {
     var body: some View {
         if !visibleCombos.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("VORSCHLÄGE")
-                        .font(.appPill).tracking(1.5)
-                        .foregroundStyle(Color.seaGlass)
-                    Spacer()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Vorschläge")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textPrimary)
+                    Text("Häufig gemeinsam geloggt")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
                 }
-                Text("Aus deinem Log")
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.textPrimary)
 
                 ForEach(visibleCombos) { combo in
                     comboCard(combo)
                 }
             }
-            .padding(16)
-            .premiumCard()
             .padding(.horizontal, 16)
-            .padding(.bottom, 8)
+            .padding(.bottom, 12)
         }
     }
 
@@ -73,32 +70,38 @@ struct RecipeSuggestionsList: View {
                 Button {
                     saveAsRecipe(combo)
                 } label: {
-                    Label("Speichern", systemImage: "plus.circle.fill")
+                    Label("Als Mahlzeit speichern", systemImage: "plus.circle.fill")
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.seaGlass)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PremiumPressStyle())
 
                 Spacer()
 
                 Button {
                     dismiss(combo)
                 } label: {
-                    Text("Skip")
+                    Text("Ausblenden")
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.textTertiary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PremiumPressStyle())
             }
         }
-        .padding(12)
+        .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.bgTertiary)
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                .fill(Color.bgSecondary.opacity(0.72))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.seaGlass.opacity(0.15), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
                 )
+                .overlay(alignment: .leading) {
+                    Capsule(style: .continuous)
+                        .fill((combo.typicalMeal?.pair.bg ?? Color.seaGlass).opacity(0.72))
+                        .frame(width: 3)
+                        .padding(.vertical, 12)
+                }
         )
     }
 
@@ -114,8 +117,18 @@ struct RecipeSuggestionsList: View {
     /// Any IDs that can't be resolved (item deleted between detection and tap)
     /// are silently dropped.
     private func saveAsRecipe(_ combo: SuggestedCombo) {
-        let byId = Dictionary(uniqueKeysWithValues: allFoodItems.map { ($0.id, $0) })
-        let foods = combo.foodItemIds.compactMap { byId[$0] }
+        // The relationship objects already present on matching log entries are
+        // the strongest fallback while an @Query refresh is still settling.
+        let candidates = allFoodItems + entries.compactMap(\.foodItem)
+        let byId = Dictionary(candidates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        // Resolve by the stable relationship id first. A name fallback keeps
+        // suggestions actionable when a migrated/reseeded log still carries the
+        // food snapshot but SwiftData has refreshed the related FoodItem id.
+        let foods = zip(combo.foodItemIds, combo.foodNames).compactMap { id, name in
+            byId[id] ?? candidates.first {
+                $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
+            }
+        }
         guard !foods.isEmpty else { return }
         onCreateFromCombo(foods)
     }

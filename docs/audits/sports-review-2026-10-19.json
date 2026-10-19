@@ -1,0 +1,333 @@
+{
+  "reviewDate": "2026-10-19",
+  "scope": "19 zuvor quarantänisierte Sporternährungsprodukte; nur exakt bezeichnete Varianten gelten als nutzbare Nachfolger, generische Altidentitäten nicht pauschal verifiziert.",
+  "nutrientOrder": [
+    "kcal",
+    "protein",
+    "carbs",
+    "fat",
+    "sugar",
+    "fiber",
+    "salt"
+  ],
+  "products": [
+    {
+      "id": "br-esn-isoclear-whey-isolate-clear-whey",
+      "oldName": "ESN Isoclear Whey Isolate (Clear Whey)",
+      "decision": "variant_only",
+      "newName": "ESN Isoclear Whey Protein Isolate Blackberry, weniger süß",
+      "sourceURL": "https://www.esn.com/products/esn-isoclear-whey-isolate?variant=55758408253829",
+      "unit": "g",
+      "nutritionPer100": [
+        345,
+        83,
+        2.3,
+        null,
+        null,
+        null,
+        0.1
+      ],
+      "note": "Herstellerseite für Blackberry/Weniger süß. Fett und Zucker sind jeweils <0,5 g, also kein exakter Nullwert; in der App als unbekannt oder Schranke kennzeichnen. Andere Isoclear-Geschmäcker haben abweichende Werte."
+    },
+    {
+      "id": "br-esn-designer-protein-pudding-pulver",
+      "oldName": "ESN Designer Protein Pudding (Pulver)",
+      "decision": "variant_only",
+      "newName": "ESN Designer Protein Pudding Vanilla Cream (Pulver)",
+      "sourceURL": "https://www.shop-apotheke.com/fitness/upm9F2G33/esn-designer-protein-pudding.htm",
+      "unit": "g",
+      "nutritionPer100": [
+        338,
+        53,
+        25,
+        1.1,
+        3.9,
+        6.8,
+        0.84
+      ],
+      "note": "Händleretikett nennt Vanilla Cream eindeutig; generischer Altwert 343 kcal/80 g Protein falsch. Auf Händlerseite derzeit nicht lieferbar; vor Wiederaufnahme aktuelle Charge prüfen."
+    },
+    {
+      "id": "br-esn-designer-bar-crunchy-proteinriegel",
+      "oldName": "ESN Designer Bar Crunchy (Proteinriegel)",
+      "decision": "variant_only",
+      "newName": "ESN Designer Protein Bar Speculoos, 45 g",
+      "sourceURL": "https://be.esn.com/de/products/designer-bar?variant=55758406091141",
+      "unit": "g",
+      "nutritionPer100": [
+        393,
+        33,
+        32,
+        19,
+        3.2,
+        6.1,
+        0.58
+      ],
+      "note": "Aktueller Herstellerartikel Speculoos; Altname Crunchy ist keine eindeutige Geschmacksvariante. Standardportion auf 45 g korrigieren."
+    },
+    {
+      "id": "br-more-nutrition-total-protein-vanilla-ice-cream",
+      "oldName": "More Nutrition Total Protein Vanilla Ice Cream",
+      "decision": "variant_only",
+      "newName": "More Protein Milkshake Style Vanilla Ice Cream, 600 g",
+      "sourceURL": "https://magicbody.store/products/more-nutrition-total-protein-chunky-bundle",
+      "unit": "g",
+      "nutritionPer100": [
+        379,
+        79,
+        5.4,
+        3.7,
+        3.6,
+        null,
+        0.49
+      ],
+      "note": "Händler benennt die konkrete 600-g-Variante; Hersteller führt sie inzwischen als More Protein Milkshake Style. Dies ist keine Bestätigung der alten Werte 369/74,3/6,7/4,5. Keine Ballaststoffangabe."
+    },
+    {
+      "id": "br-more-nutrition-total-protein-neutral",
+      "oldName": "More Nutrition Total Protein (neutral)",
+      "decision": "variant_only",
+      "newName": "More Protein Milkshake Style Neutral, 600 g",
+      "sourceURL": "https://fightwood.com/collections/supplements/products/more-nutrition-total-protein-600g",
+      "unit": "g",
+      "nutritionPer100": [
+        381,
+        81,
+        3.8,
+        3.8,
+        3.6,
+        0,
+        0.48
+      ],
+      "note": "Händler nennt die konkrete neutrale Variante und Tabelle pro 100 g Pulver; Produkt wurde umbenannt. Händlerangabe für zubereitete Portion ist ungewöhnlich und für diesen Datensatz nicht verwendet."
+    },
+    {
+      "id": "br-more-nutrition-protein-pudding-pulver",
+      "oldName": "More Nutrition Protein Pudding (Pulver)",
+      "decision": "unresolved",
+      "newName": null,
+      "sourceURL": "https://morenutrition.de/products/protein-pudding?variant=51094749348004",
+      "unit": "g",
+      "nutritionPer100": null,
+      "note": "Hersteller führt Neutral und Chocolate Base Flavour. Online-Tabelle zeigt pro 100 g zubereitet sowie pro 30-g-Portion Pulver, aber keinen vollständigen exakten 100-g-Pulver-Datensatz; Altname ohne Geschmack ist zudem mehrdeutig. Werte nicht aus gerundeter Portion hochrechnen."
+    },
+    {
+      "id": "br-more-nutrition-protein-bar-proteinriegel",
+      "oldName": "More Nutrition Protein Bar (Proteinriegel)",
+      "decision": "variant_only",
+      "newName": "More Soft Protein Bar Peanut Caramel, 50 g",
+      "sourceURL": "https://morenutrition.de/products/more-protein-bar?variant=51104395198628",
+      "unit": "g",
+      "nutritionPer100": [
+        377,
+        31,
+        28,
+        18,
+        3.4,
+        9.1,
+        1.1
+      ],
+      "note": "Herstellerseite identifiziert Peanut Caramel und 50-g-Riegel. Der generische Altname deckt mehrere Riegel und Geschmäcker ab."
+    },
+    {
+      "id": "br-body-attack-extreme-whey-deluxe",
+      "oldName": "Body Attack Extreme Whey Deluxe",
+      "decision": "variant_only",
+      "newName": "Body Attack Extreme Whey Deluxe Vanilla, Pulver",
+      "sourceURL": "https://www.body-attack.de/ch/body-attack-extreme-whey-deluxe-vanilla-900-g",
+      "unit": "g",
+      "nutritionPer100": [
+        401,
+        84,
+        6.4,
+        4.4,
+        4.1,
+        null,
+        0.79
+      ],
+      "note": "Altwerte entsprechen exakt Vanilla; Chocolate hat 396 kcal/79 g Protein und ist ein anderes Produktprofil. Name muss die Sorte nennen."
+    },
+    {
+      "id": "br-body-attack-power-protein-90-mehrkomponenten",
+      "oldName": "Body Attack Power Protein 90 (Mehrkomponenten)",
+      "decision": "variant_only",
+      "newName": "Body Attack Power Protein 90 Vanilla, Pulver",
+      "sourceURL": "https://www.body-attack.de/at/body-attack-power-protein-90-vanilla-2000-g",
+      "unit": "g",
+      "nutritionPer100": [
+        383,
+        85.1,
+        4.1,
+        2.7,
+        2,
+        null,
+        0.86
+      ],
+      "note": "Hersteller hat genaue Vanilla-Tabelle; andere Sorten deutlich verschieden. Alte generische Werte nicht belegt."
+    },
+    {
+      "id": "br-body-attack-high-protein-shake-trinkfertig",
+      "oldName": "Body Attack High Protein Shake (trinkfertig)",
+      "decision": "variant_only",
+      "newName": "Body Attack High Protein Shake Vanilla, 500 ml",
+      "sourceURL": "https://www.body-attack.de/media/eb/a5/96/1729867911/13143_5.pdf",
+      "unit": "ml",
+      "nutritionPer100": [
+        61,
+        10,
+        4.8,
+        0.2,
+        4.8,
+        null,
+        0.08
+      ],
+      "note": "Direktes Herstelleretikett pro 100 ml. Chocolate hat z. B. 64 kcal, daher Variante im Namen nötig. Alte 58-kcal-Angabe nicht bestätigt."
+    },
+    {
+      "id": "br-weider-gold-whey-protein",
+      "oldName": "Weider Gold Whey Protein",
+      "decision": "unresolved",
+      "newName": null,
+      "sourceURL": "https://www.weider.de/products/gold-whey",
+      "unit": "g",
+      "nutritionPer100": null,
+      "note": "Herstellerseite hat mehrere Sorten und zeigt maschinenlesbar leere Nährwerttabelle; Händlerseiten teils ältere/ausgelistete Rezepturen. Aktuelle exakte Sorte plus Etikett erforderlich."
+    },
+    {
+      "id": "br-weider-protein-shake-trinkfertig-250-ml",
+      "oldName": "Weider Protein Shake (trinkfertig, 250 ml)",
+      "decision": "unresolved",
+      "newName": null,
+      "sourceURL": "https://www.weider.de/products/protein-shake",
+      "unit": "ml",
+      "nutritionPer100": null,
+      "note": "Weider verkauft Milk Protein Shake in 250-ml-Dose und Protein Shake in 330-ml-Flasche; Altname vermischt beides und nennt keinen Geschmack. Redcare-Produktseite für 250 ml ist widersprüchlich (100-ml-Werte und 330-ml-Portion). Keine exakten Werte übertragen."
+    },
+    {
+      "id": "br-foodspring-whey-protein-schokolade",
+      "oldName": "foodspring Whey Protein Schokolade",
+      "decision": "verified_historical",
+      "newName": "foodspring Whey Protein Chocolate, 750 g",
+      "sourceURL": "https://statics.docmorris.de/static/produkte/8N5ZR8HV/docmorris/beipackzettel-foodspring-whey-protein-chocolate-750-g-80041468-0.pdf",
+      "unit": "g",
+      "nutritionPer100": [
+        380,
+        71,
+        11,
+        4.5,
+        4.5,
+        null,
+        0.7
+      ],
+      "note": "Hersteller-Produktdatenblatt/PDF mit exakter Schokoladenvariante und 100-g-Tabelle; Dokument von 2024. Belegt diese Rezeptur, aber keine aktuelle Charge. Altkatalogwerte weichen ab."
+    },
+    {
+      "id": "br-foodspring-protein-bar-extra-chocolate",
+      "oldName": "foodspring Protein Bar Extra Chocolate",
+      "decision": "variant_only",
+      "newName": "foodspring Protein Bar Extra Chocolate Crunchy Peanut, 45 g",
+      "sourceURL": "https://www.rewe.de/shop/p/foodspring-protein-bar-extra-chocolate-crunchy-peanut-45g/8977960",
+      "unit": "g",
+      "nutritionPer100": [
+        368,
+        28,
+        32,
+        17,
+        3,
+        10,
+        0.14
+      ],
+      "note": "Exakte Händleretikette für Crunchy Peanut. Hersteller-Mixbox zeigt fünf Sorten mit unterschiedlichen Werten; generischer Altname muss präzisiert werden."
+    },
+    {
+      "id": "br-foodspring-protein-cream-haselnuss-schoko-nuss",
+      "oldName": "foodspring Protein Cream Haselnuss (Schoko-Nuss)",
+      "decision": "verified_historical",
+      "newName": "foodspring Protein Cream Haselnuss, 200 g",
+      "sourceURL": "https://www.shop-apotheke.com/ernaehrung/A8001925/foodspring-protein-cream-haselnuss.htm",
+      "unit": "g",
+      "nutritionPer100": [
+        517,
+        21,
+        33,
+        37,
+        7.4,
+        null,
+        0.2
+      ],
+      "note": "Exaktes Händleretikett mit EAN 4260363484251, aber Händler markiert Artikel außer Handel. Für historische Einträge belegbar; nicht als aktuell verfügbar ausgeben."
+    },
+    {
+      "id": "br-layenberger-3k-protein-shake-vanille-sahne",
+      "oldName": "Layenberger 3K Protein Shake Vanille-Sahne",
+      "decision": "verified_exact",
+      "newName": "Layenberger 3K Protein Shake Vanille Sahne",
+      "sourceURL": "https://www.layenberger.com/products/layenberger-3k-protein-shake-vanille-sahne",
+      "unit": "g",
+      "nutritionPer100": [
+        366,
+        79,
+        4.1,
+        2.9,
+        2,
+        1.5,
+        1.7
+      ],
+      "note": "Aktuelle Herstellerseite mit exakter Sorte und 100-g-Pulvertabelle; Altwerte zu korrigieren."
+    },
+    {
+      "id": "br-layenberger-3k-protein-shake-schoko-kaffee",
+      "oldName": "Layenberger 3K Protein Shake Schoko-Kaffee",
+      "decision": "verified_exact",
+      "newName": "Layenberger 3K Protein Shake Schoko Kaffee",
+      "sourceURL": "https://www.layenberger.com/products/layenberger-3k-protein-shake-schoko-kaffee",
+      "unit": "g",
+      "nutritionPer100": [
+        359,
+        75,
+        4.5,
+        3.2,
+        1.9,
+        4,
+        1.8
+      ],
+      "note": "Aktuelle Herstellerseite mit exakter Sorte und 100-g-Pulvertabelle; Altwerte stimmen."
+    },
+    {
+      "id": "br-layenberger-3k-protein-shake-dunkle-schokolade",
+      "oldName": "Layenberger 3K Protein Shake Dunkle Schokolade",
+      "decision": "verified_exact",
+      "newName": "Layenberger 3K Protein Shake Dunkle-Schokolade",
+      "sourceURL": "https://www.layenberger.com/products/layenberger-3k-protein-shake-dunkle-schokolade",
+      "unit": "g",
+      "nutritionPer100": [
+        361,
+        74,
+        4.3,
+        3.9,
+        2.5,
+        4.4,
+        1.7
+      ],
+      "note": "Aktuelle Herstellerseite mit exakter Sorte und 100-g-Pulvertabelle; Altwerte stimmen."
+    },
+    {
+      "id": "br-multipower-100-pure-whey-protein",
+      "oldName": "Multipower 100% Pure Whey Protein",
+      "decision": "variant_only",
+      "newName": "Multipower 100% Pure Whey Protein Schoko, 420 g",
+      "sourceURL": "https://multipower.de/collections/protein-powder-whey/products/whey-schoko-proteinpulver-420g-dose-whey-protein",
+      "unit": "g",
+      "nutritionPer100": [
+        372,
+        70,
+        13,
+        3.5,
+        4.1,
+        null,
+        0.88
+      ],
+      "note": "Aktuelle Herstellerseite benennt Schoko und enthält 100-g-Tabelle. Hersteller bietet vier Geschmäcker; generischer Altname nicht eindeutig."
+    }
+  ]
+}

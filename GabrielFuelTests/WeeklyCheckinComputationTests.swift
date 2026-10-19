@@ -3,12 +3,27 @@ import XCTest
 
 final class WeeklyCheckinComputationTests: XCTestCase {
     /// End-to-end: user is on track → suggestion = currentTarget (no change).
-    /// Currently produces 2100 / .trendLag — the EWMA-smoothed trend over 14 days lags
-    /// behind the synthetic linear change, so the algorithm sees -0.93 kg instead of
-    /// -1.0 kg and applies a small correction. Skipping until we either generate
-    /// EWMA-aware fixture data or relax the on-track band.
-    func test_on_track_user_gets_zero_adjustment() throws {
-        try XCTSkipIf(true, "EWMA smoothing makes synthetic linear weight data look like trendLag — needs better fixture generator.")
+    func test_on_track_user_gets_zero_adjustment() {
+        // A 45-day linear fixture gives EWMA time to settle. Its observed
+        // fortnight rate lands within the controller's ±0.10 kg/week deadband.
+        let weighings = makeStableWeighings(
+            startWeight: 85,
+            dailyChange: -0.5 / 7,
+            count: 45
+        )
+        let logs = makeStableLogs(perDay: 2_200, days: 14)
+
+        let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: weighings,
+            logs: logs,
+            currentTarget: 2_200,
+            goalRateKgPerWeek: -0.5,
+            mode: .cut
+        )
+
+        XCTAssertEqual(suggestion.reasonCode, .trendOnTrack)
+        XCTAssertEqual(suggestion.suggestedTarget, 2_200)
+        XCTAssertEqual(suggestion.kcalDiff, 0)
     }
 
     /// Confidence gate trips on too-few weighings.

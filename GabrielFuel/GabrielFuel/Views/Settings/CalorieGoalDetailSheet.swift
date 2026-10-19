@@ -40,16 +40,17 @@ struct CalorieGoalDetailSheet: View {
             Form {
                 // Hero header
                 Section {
-                    VStack(spacing: 4) {
-                        Text("KALORIENZIEL")
-                            .font(.appPill).tracking(1.5)
-                            .foregroundStyle(Color.seaGlass)
-                        Text("Detail")
-                            .font(.appTitle)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Kalorienziel")
+                            .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
+                        Text("Statisch festlegen oder adaptiv anpassen")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
@@ -85,6 +86,7 @@ struct CalorieGoalDetailSheet: View {
                     staticSection
                 }
             }
+            .tint(Color.seaGlass)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

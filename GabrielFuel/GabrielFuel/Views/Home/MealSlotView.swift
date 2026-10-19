@@ -20,6 +20,14 @@ struct MealSlotView: View {
         NutritionCalculator.totalCalories(from: entries)
     }
 
+    private var mealMacros: [(Macro, Int)] {
+        [
+            (.protein, Int(NutritionCalculator.totalProtein(from: entries).rounded())),
+            (.carbs, Int(NutritionCalculator.totalCarbs(from: entries).rounded())),
+            (.fat, Int(NutritionCalculator.totalFat(from: entries).rounded()))
+        ]
+    }
+
     var body: some View {
         let pair = mealType.pair
         VStack(alignment: .leading, spacing: 0) {
@@ -60,26 +68,51 @@ struct MealSlotView: View {
                     Button(action: onSaveAsMeal) {
                         Image(systemName: "bookmark")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Color.seaGlass)
+                            .foregroundStyle(Color.textSecondary)
                             .frame(width: 30, height: 30)
-                            .background(Color.seaGlass.opacity(0.13))
+                            .background(Color.bgPrimary.opacity(0.72))
                             .clipShape(Circle())
                     }
+                    .buttonStyle(PremiumPressStyle())
                     .accessibilityLabel("\(mealType.rawValue) als Mahlzeit speichern")
                 }
 
                 Button(action: onAdd) {
                     Image(systemName: "plus")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(Color.seaGlass)
-                        .frame(width: 30, height: 30)
-                        .background(Color.seaGlass.opacity(0.13))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Color.seaGlass)
                         .clipShape(Circle())
                 }
+                .buttonStyle(PremiumPressStyle())
                 .accessibilityLabel("\(mealType.rawValue) hinzufügen")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 13)
+
+            if !entries.isEmpty {
+                HStack(spacing: AppSpacing.sm) {
+                    ForEach(mealMacros, id: \.0) { macro, grams in
+                        HStack(spacing: AppSpacing.xxs) {
+                            Circle()
+                                .fill(macro.pair.bg)
+                                .frame(width: 6, height: 6)
+                            Text("\(macro.shortLabel) \(grams) g")
+                                .font(.appNumericSm)
+                                .foregroundStyle(Color.textSecondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 11)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    "Protein \(mealMacros[0].1) Gramm, Kohlenhydrate \(mealMacros[1].1) Gramm, Fett \(mealMacros[2].1) Gramm"
+                )
+            }
 
             if entries.isEmpty, let hint = yesterdayHint, let onCopyYesterday {
                 Rectangle()
@@ -166,17 +199,18 @@ struct MealSlotView: View {
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [pair.bg.opacity(0.12), pair.bg.opacity(0.05)],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                )
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                .fill(Color.bgSecondary.opacity(0.72))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
                 )
+                .overlay(alignment: .leading) {
+                    Capsule(style: .continuous)
+                        .fill(pair.bg.opacity(0.72))
+                        .frame(width: 3)
+                        .padding(.vertical, 14)
+                }
         )
         // NOTE: deliberately NO .accessibilityElement(children: .contain) here.
         // The container looked harmless but rerouted synthesized taps away from

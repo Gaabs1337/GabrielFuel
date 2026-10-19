@@ -1,0 +1,380 @@
+{
+  "checkedAt": "2026-10-19",
+  "scope": "Legacy products list 50-65, 74-83, 88",
+  "verifiedCount": 12,
+  "unverifiedCount": 15,
+  "products": [
+    {
+      "listNumber": 50,
+      "id": "br-ehrmann-high-protein-griesspudding-natur",
+      "oldName": "Ehrmann High Protein Grießpudding Natur",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://www.ehrmann.de/high-protein-griesspudding-natur/",
+      "sourceName": "Ehrmann Hersteller",
+      "verifiedName": "Ehrmann High Protein Grießpudding Natur 200 g",
+      "nutritionPer100": {
+        "calories": 83,
+        "protein": 10,
+        "carbs": 8,
+        "fat": 1.2,
+        "sugar": 4.5,
+        "fiber": null,
+        "salt": 0.1
+      },
+      "unit": "g",
+      "note": "Herstellerwerte stimmen mit Altbestand überein."
+    },
+    {
+      "listNumber": 51,
+      "id": "br-ehrmann-high-protein-quark-natur",
+      "oldName": "Ehrmann High Protein Quark Natur",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Aktuelle Herstellerseite zum exakten High Protein Quark Natur 300 g nicht auffindbar; CodeCheck-Daten allein kein ausreichend aktueller Primärbeleg."
+    },
+    {
+      "listNumber": 52,
+      "id": "br-danone-skyr-natur",
+      "oldName": "Danone Skyr Natur",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Kein aktueller Danone-Skyr-Natur-Produktbeleg für DACH; ähnlich benannte Sorten anderer Hersteller gefunden."
+    },
+    {
+      "listNumber": 53,
+      "id": "br-danone-actimel-original",
+      "oldName": "Danone Actimel Original",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://shop.billa.at/produkte/danone-actimel-natur-00714965",
+      "sourceName": "BILLA AT",
+      "verifiedName": "Danone Actimel Natur 6 x 100 g",
+      "nutritionPer100": {
+        "calories": 73,
+        "protein": 3,
+        "carbs": 10.8,
+        "fat": 1.6,
+        "sugar": 10.8,
+        "fiber": null,
+        "salt": 0.1
+      },
+      "unit": "g",
+      "note": "AT-Produkt heißt Natur; alte Bezeichnung Original ersetzen."
+    },
+    {
+      "listNumber": 54,
+      "id": "br-danone-yopro-high-protein-drink-vanille-cookie",
+      "oldName": "Danone YoPRO High Protein Drink Vanille-Cookie",
+      "oldUnit": "ml",
+      "status": "verified",
+      "sourceURL": "https://www.rewe.de/shop/p/yopro-high-protein-drink-vanille-cookie-270g/9441667",
+      "sourceName": "REWE DE",
+      "verifiedName": "YoPRO High Protein Drink Vanille-Cookie 270 g",
+      "nutritionPer100": {
+        "calories": 60,
+        "protein": 8.35,
+        "carbs": 5.5,
+        "fat": 0.5,
+        "sugar": 5.2,
+        "fiber": null,
+        "salt": 0.17
+      },
+      "unit": "g",
+      "note": "Quelle pro 100 g, Altbestand ml; Basiseinheit auf g setzen."
+    },
+    {
+      "listNumber": 55,
+      "id": "br-danone-yopro-high-protein-skyr-erdbeere",
+      "oldName": "Danone YoPRO High Protein Skyr Erdbeere",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://produkte.globus.de/milchprodukte-eier/milch-molkereiprodukte/fruchtjoghurts/4009700050236/yopro-skyr-erdbeere",
+      "sourceName": "Globus DE",
+      "verifiedName": "Danone YoPRO Skyr Erdbeere 160 g, GTIN 4009700050236",
+      "nutritionPer100": {
+        "calories": 54,
+        "protein": 9.4,
+        "carbs": 3.9,
+        "fat": 0.1,
+        "sugar": 3.6,
+        "fiber": null,
+        "salt": 0.09
+      },
+      "unit": "g",
+      "note": "Exakter GTIN-Treffer; Werte stimmen."
+    },
+    {
+      "listNumber": 56,
+      "id": "br-mueller-muellermilch-schoko",
+      "oldName": "Müller Müllermilch Schoko",
+      "oldUnit": "ml",
+      "status": "verified",
+      "sourceURL": "https://www.rewe.de/shop/p/mueller-muellermilch-schoko-400ml/9028276",
+      "sourceName": "REWE DE",
+      "verifiedName": "Müller Müllermilch Schoko 400 ml",
+      "nutritionPer100": {
+        "calories": 71,
+        "protein": 3.4,
+        "carbs": 10.7,
+        "fat": 1.6,
+        "sugar": 10.2,
+        "fiber": null,
+        "salt": 0.15
+      },
+      "unit": "g",
+      "note": "REWE deklariert pro 100 g, Altbestand ml; Basiseinheit auf g setzen."
+    },
+    {
+      "listNumber": 57,
+      "id": "br-mueller-muellermilch-high-protein-schoko",
+      "oldName": "Müller Müllermilch High Protein Schoko",
+      "oldUnit": "ml",
+      "status": "verified",
+      "sourceURL": "https://www.rewe.de/shop/p/mueller-muellermilch-high-protein-schoko-400ml/9026724",
+      "sourceName": "REWE DE",
+      "verifiedName": "Müller Müllermilch High Protein Schoko 400 ml",
+      "nutritionPer100": {
+        "calories": 69,
+        "protein": 7,
+        "carbs": 5.8,
+        "fat": 1.8,
+        "sugar": 5.6,
+        "fiber": null,
+        "salt": 0.22
+      },
+      "unit": "ml",
+      "note": "Exakte Produktseite; Werte stimmen."
+    },
+    {
+      "listNumber": 58,
+      "id": "br-mueller-froop-erdbeere",
+      "oldName": "Müller Froop Erdbeere",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://www.rewe.de/shop/p/mueller-froop-erdbeere-150g/2297914",
+      "sourceName": "REWE DE",
+      "verifiedName": "Müller Froop Erdbeere 150 g",
+      "nutritionPer100": {
+        "calories": 91,
+        "protein": 3.4,
+        "carbs": 15.2,
+        "fat": 1.5,
+        "sugar": 13.7,
+        "fiber": null,
+        "salt": 0.17
+      },
+      "unit": "g",
+      "note": "Zucker im Altbestand 13,8, Quelle 13,7."
+    },
+    {
+      "listNumber": 59,
+      "id": "br-mueller-high-protein-pudding-schoko",
+      "oldName": "Müller High Protein Pudding Schoko",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Kein aktueller Hersteller-/Händlerbeleg mit vollständiger Nährwerttabelle für exakt Müller High Protein Pudding Schoko 200 g; Sekundärquellen uneinheitlich."
+    },
+    {
+      "listNumber": 60,
+      "id": "br-mueller-joghurt-mit-der-ecke-schoko-balls",
+      "oldName": "Müller Joghurt mit der Ecke Schoko Balls",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://shop.billa.at/produkte/mueller-joghurt-mit-der-ecke-vanille-mit-schokoballs-00404645",
+      "sourceName": "BILLA AT",
+      "verifiedName": "Müller Joghurt mit der Ecke Vanille mit Schoko-Balls 150 g",
+      "nutritionPer100": {
+        "calories": 131,
+        "protein": 3.9,
+        "carbs": 16.9,
+        "fat": 5,
+        "sugar": 14.9,
+        "fiber": null,
+        "salt": 0.16
+      },
+      "unit": "g",
+      "note": "Aktueller vollständiger Produktname; Altbestand 147 kcal und übrige Makros weichen ab."
+    },
+    {
+      "listNumber": 61,
+      "id": "br-landliebe-milchreis-traditionell",
+      "oldName": "Landliebe Milchreis Traditionell",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Aktuelle Primärseite zu Landliebe Milchreis Traditionell fehlt; Sekundärquellen widersprechen sich massiv (109 vs 142/147 kcal)."
+    },
+    {
+      "listNumber": 62,
+      "id": "br-zott-sahnejoghurt-erdbeere",
+      "oldName": "Zott Sahnejoghurt Erdbeere",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://www.rewe.de/shop/p/zott-sahnejoghurt-erdbeere-140g/7303287",
+      "sourceName": "REWE DE",
+      "verifiedName": "Zott Sahnejoghurt Erdbeere 140 g",
+      "nutritionPer100": {
+        "calories": 136,
+        "protein": 2.4,
+        "carbs": 12.5,
+        "fat": 8.1,
+        "sugar": 12,
+        "fiber": null,
+        "salt": 0.09
+      },
+      "unit": "g",
+      "note": "Aktuelle Packung 140 g statt 150 g im Altbestand; Portion anpassen."
+    },
+    {
+      "listNumber": 63,
+      "id": "br-danone-oikos-griechischer-joghurt-natur",
+      "oldName": "Danone Oikos Griechischer Joghurt Natur",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Danone Oikos Natur im DACH-Handel nicht als exaktes Produkt mit Nährwerttabelle gefunden; BE/ES Varianten nicht austauschbar."
+    },
+    {
+      "listNumber": 64,
+      "id": "br-provamel-bio-sojadrink-natural-ohne-zucker",
+      "oldName": "Provamel Bio Sojadrink Natural ohne Zucker",
+      "oldUnit": "ml",
+      "status": "verified",
+      "sourceURL": "https://www.shop-apotheke.com/ernaehrung/upmPVSDOZ/provamel-sojadrink-ohne-zucker.htm",
+      "sourceName": "Shop Apotheke DE",
+      "verifiedName": "Provamel Bio Sojadrink Ohne Zucker 1 l",
+      "nutritionPer100": {
+        "calories": 35,
+        "protein": 3.7,
+        "carbs": 0,
+        "fat": 2.1,
+        "sugar": 0,
+        "fiber": 0.6,
+        "salt": 0.04
+      },
+      "unit": "ml",
+      "note": "Altdaten weichen ab; Bio/Natural entspricht produktseitiger Beschreibung. Auch Herstellerdaten bei ecoinform ID 249275."
+    },
+    {
+      "listNumber": 65,
+      "id": "br-provamel-bio-haferdrink-ohne-zucker",
+      "oldName": "Provamel Bio Haferdrink ohne Zucker",
+      "oldUnit": "ml",
+      "status": "verified",
+      "sourceURL": "https://www.shop-apotheke.com/ernaehrung/upmL9CTGK/provamel-haferdrink-ohne-zucker.htm",
+      "sourceName": "Shop Apotheke DE",
+      "verifiedName": "Provamel Bio Haferdrink Ohne Zucker 1 l, EAN 5411188129554",
+      "nutritionPer100": {
+        "calories": 34,
+        "protein": 0.2,
+        "carbs": 5.2,
+        "fat": 1.4,
+        "sugar": 0,
+        "fiber": 0,
+        "salt": 0.08
+      },
+      "unit": "ml",
+      "note": "Zucker und Ballaststoffe im Altbestand falsch; Quelle bestätigt exakt 0. Ecoinform Herstellerdaten zur 100-ml-Tabelle gleich, jedoch inkonsistente 200-ml-Zeile."
+    },
+    {
+      "listNumber": 74,
+      "id": "br-clever-toastkaese-35-f-i-t",
+      "oldName": "Clever Toastkäse 35% F.i.T.",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "BILLA listet inzwischen Clever Schmelzkäsescheiben/Toastscheiben, aber keine exakte 35%-F.i.T.-Variante mit Nährwerten."
+    },
+    {
+      "listNumber": 75,
+      "id": "br-clever-hoernchen",
+      "oldName": "Clever Hörnchen",
+      "oldUnit": "g",
+      "status": "verified",
+      "sourceURL": "https://shop.billa.at/produkte/clever-hoernchen-00767149",
+      "sourceName": "BILLA AT",
+      "verifiedName": "Clever Hörnchen 1 kg, Rezeptur/Variante vom 03.06.2026",
+      "nutritionPer100": {
+        "calories": 349,
+        "protein": 14,
+        "carbs": 67,
+        "fat": 1.9,
+        "sugar": 2.4,
+        "fiber": null,
+        "salt": 0.08
+      },
+      "unit": "g",
+      "note": "BILLA nennt mehrere Umlaufvarianten; nur mit Datumszusatz als verifizierte Variante führen, keine pauschale Zuordnung alter Käufe."
+    },
+    {
+      "listNumber": 76,
+      "id": "br-clever-apfelsaft-naturtrueb",
+      "oldName": "Clever Apfelsaft naturtrüb",
+      "oldUnit": "ml",
+      "status": "unverified",
+      "reason": "BILLA listet Clever Apfelsaft und BILLA Apfelsaft Naturtrüb, jedoch nicht Clever Apfelsaft Naturtrüb."
+    },
+    {
+      "listNumber": 77,
+      "id": "br-gut-guenstig-frische-vollmilch-3-5",
+      "oldName": "Gut & Günstig Frische Vollmilch 3,5%",
+      "oldUnit": "ml",
+      "status": "unverified",
+      "reason": "EDEKA bestätigt Produktname/Existenz, aber keine exakte aktuelle Primär-Nährwerttabelle; Drittquellen weichen bei Protein ab."
+    },
+    {
+      "listNumber": 78,
+      "id": "br-gut-guenstig-naturjoghurt-mild-3-5",
+      "oldName": "Gut & Günstig Naturjoghurt mild 3,5%",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "EDEKA bestätigt Naturjoghurt 3,5%, aber keine exakte aktuelle Primär-Nährwerttabelle; Drittquellen widersprechen sich."
+    },
+    {
+      "listNumber": 79,
+      "id": "br-k-classic-frische-vollmilch-3-5",
+      "oldName": "K-Classic Frische Vollmilch 3,5%",
+      "oldUnit": "ml",
+      "status": "unverified",
+      "reason": "Kaufland-Produktidentität ist plausibel, aber keine aktuelle Primär-Nährwerttabelle für K-Classic Frische Vollmilch 3,5% gefunden."
+    },
+    {
+      "listNumber": 80,
+      "id": "br-milbona-joghurt-mild-3-5-lidl",
+      "oldName": "Milbona Joghurt mild 3,5% (Lidl)",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Keine aktuelle Lidl-Primärseite mit vollständiger Nährwerttabelle; Drittdaten nennen abweichende Werte."
+    },
+    {
+      "listNumber": 81,
+      "id": "br-milbona-skyr-pur-lidl",
+      "oldName": "Milbona Skyr Pur (Lidl)",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Keine aktuelle Lidl-Primärseite mit vollständiger Nährwerttabelle für Milbona Skyr Pur gefunden."
+    },
+    {
+      "listNumber": 82,
+      "id": "br-milbona-suessrahmbutter-lidl",
+      "oldName": "Milbona Süßrahmbutter (Lidl)",
+      "oldUnit": "g",
+      "status": "unverified",
+      "reason": "Keine aktuelle Lidl-Primärseite mit vollständiger Nährwerttabelle für Milbona Süßrahmbutter gefunden."
+    },
+    {
+      "listNumber": 83,
+      "id": "br-gut-bio-frische-bio-vollmilch-3-5-aldi",
+      "oldName": "Gut Bio Frische Bio-Vollmilch 3,5% (Aldi)",
+      "oldUnit": "ml",
+      "status": "unverified",
+      "reason": "ALDI Süd führt Bio-H-Vollmilch 3,5% und frische Bio-Vollmilch 3,8%; exakte frische 3,5%-Variante ist nicht bestätigt."
+    },
+    {
+      "listNumber": 88,
+      "id": "br-milfina-vollmilch",
+      "oldName": "Milfina Vollmilch 3.5%",
+      "oldUnit": "ml",
+      "status": "unverified",
+      "reason": "HOFER bestätigt Milfina Vollmilch, aber frische und haltbare Rezepturen existieren; Altbestand benennt Variante nicht und keine Primär-Nährwerttabelle gefunden."
+    }
+  ]
+}

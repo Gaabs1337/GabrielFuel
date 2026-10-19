@@ -19,11 +19,6 @@ struct FoodThumbnail: View {
             Text(Self.smartInitial(for: foodName))
                 .font(.system(size: size * 0.45, weight: .heavy, design: .rounded))
                 .foregroundStyle(fgColor)
-            // fork.knife watermark — intentionally clipped at bottom-right by the rounded rect for an "embossed corner" feel.
-            Image(systemName: "fork.knife")
-                .font(.system(size: size * 0.28, weight: .semibold))
-                .foregroundStyle(fgColor.opacity(0.18))
-                .offset(x: size * 0.28, y: size * 0.28)
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))

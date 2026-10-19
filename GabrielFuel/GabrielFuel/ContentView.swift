@@ -2,6 +2,11 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
+    /// Test-only escape hatch for repeatedly exercising a real first launch in
+    /// the same Simulator process/container. Production always uses the persisted
+    /// settings + entry state below.
+    var forceOnboardingForUITests = false
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var healthKitService: HealthKitService
@@ -25,10 +30,42 @@ struct ContentView: View {
     /// below, NOT here: mutating the model during body evaluation re-triggered view
     /// updates and could race the singleton insert.
     private var shouldShowOnboarding: Bool {
-        entries.isEmpty && !currentSettings.hasSeenOnboarding
+        forceOnboardingForUITests || (entries.isEmpty && !currentSettings.hasSeenOnboarding)
     }
 
     var body: some View {
+        Group {
+            if shouldShowOnboarding {
+                // A genuine first launch gets its own root instead of a cover
+                // presented during the first render pass. Besides eliminating a
+                // cold-launch presentation race, this keeps the tab bar and its
+                // accessibility elements completely out of the onboarding flow.
+                OnboardingFlow(settings: currentSettings)
+            } else {
+                mainApp
+            }
+        }
+        .task {
+            dedupeSettingsIfNeeded()
+            // Upgrade path: existing data means the user already knows the app.
+            if !entries.isEmpty && !currentSettings.hasSeenOnboarding {
+                currentSettings.hasSeenOnboarding = true
+            }
+            drainWaterOutbox()
+            await importHealthKitWeights()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Re-import on every foreground pass so weights logged on the watch /
+            // in Health while the app was backgrounded show up without a relaunch,
+            // and widget water taps reconcile into SwiftData.
+            if phase == .active {
+                drainWaterOutbox()
+                Task { await importHealthKitWeights() }
+            }
+        }
+    }
+
+    private var mainApp: some View {
         Group {
             switch selectedTab {
             case 0: HomeView()
@@ -67,32 +104,11 @@ struct ContentView: View {
                 presentGlobalAdd()
             }
         }
-        .fullScreenCover(isPresented: .constant(shouldShowOnboarding)) {
-            OnboardingFlow(settings: currentSettings)
-        }
-        .task {
-            dedupeSettingsIfNeeded()
-            // Upgrade path: existing data means the user already knows the app.
-            if !entries.isEmpty && !currentSettings.hasSeenOnboarding {
-                currentSettings.hasSeenOnboarding = true
-            }
-            drainWaterOutbox()
-            await importHealthKitWeights()
-        }
-        .onChange(of: scenePhase) { _, phase in
-            // Re-import on every foreground pass so weights logged on the watch /
-            // in Health while the app was backgrounded show up without a relaunch,
-            // and widget water taps reconcile into SwiftData.
-            if phase == .active {
-                drainWaterOutbox()
-                Task { await importHealthKitWeights() }
-            }
-        }
     }
 
     /// One pending widget water tap. KEEP IN SYNC with the struct of the same
     /// name in WaterIntent.swift (widget target) — shared JSON contract.
-    private struct PendingWaterLog: Codable {
+    private struct PendingWaterLog: Codable, Equatable {
         let timestamp: Double
         let ml: Int
     }
@@ -105,14 +121,32 @@ struct ContentView: View {
               let data = defaults.data(forKey: "fuelWaterOutbox"),
               let pending = try? JSONDecoder().decode([PendingWaterLog].self, from: data),
               !pending.isEmpty else { return }
-        for log in pending {
-            modelContext.insert(WaterEntry(
+        let inserted = pending.map { log in
+            WaterEntry(
                 amountMl: log.ml,
                 date: Date(timeIntervalSince1970: log.timestamp)
-            ))
+            )
         }
-        defaults.removeObject(forKey: "fuelWaterOutbox")
-        try? modelContext.save()
+        inserted.forEach { modelContext.insert($0) }
+        do {
+            try modelContext.save()
+        } catch {
+            // Keep the outbox for the next foreground pass. Remove only the
+            // objects inserted here so a retry cannot duplicate them in memory.
+            inserted.forEach { modelContext.delete($0) }
+            return
+        }
+        // A widget tap may have arrived while the save was in progress. Clear
+        // only the prefix that reached SwiftData and preserve newer taps.
+        guard let latestData = defaults.data(forKey: "fuelWaterOutbox"),
+              var latest = try? JSONDecoder().decode([PendingWaterLog].self, from: latestData),
+              latest.starts(with: pending) else { return }
+        latest.removeFirst(pending.count)
+        if latest.isEmpty {
+            defaults.removeObject(forKey: "fuelWaterOutbox")
+        } else if let remaining = try? JSONEncoder().encode(latest) {
+            defaults.set(remaining, forKey: "fuelWaterOutbox")
+        }
     }
 
     private func presentGlobalAdd() {

@@ -1,0 +1,437 @@
+{
+  "checkedAt": "2026-10-19",
+  "scope": "30 quarantined gastronomy products",
+  "counts": {
+    "total": 30,
+    "verifiedPer100": 1,
+    "unverified": 29,
+    "subwayGermanVariantCandidates": 4,
+    "starbucksPortionOnly": 3
+  },
+  "method": "Only current official Austrian brand pages/PDFs for AT verification. Country mismatch, recipe ambiguity, missing 100-g/ml denominator and placeholder 0 values are not interpreted as verified.",
+  "reviews": [
+    {
+      "id": "ff-mcdonalds-mcflurry-original-ohne-wahlzutat",
+      "catalogName": "McDonald's McFlurry Original (ohne Wahlzutat)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.mcdonalds.at/unsere-produkte"
+      ],
+      "reason": "Aktuell nur McFlurry mit benannten Wahlzutaten (Oreo, Snickers, Biscoff, Schokodrops) gelistet; kein separat belegter McFlurry Original ohne Wahlzutat. McSundae ohne Topping ist nicht dieselbe Produktidentität."
+    },
+    {
+      "id": "ff-mcdonalds-milchshake-vanillegeschmack-0-4l",
+      "catalogName": "McDonald's Milchshake Vanillegeschmack 0,4l",
+      "decision": "verified_per_100ml",
+      "sourceURLs": [
+        "https://www.mcdonalds.at/produkt/shake-vanille"
+      ],
+      "reason": "Offizielle AT-Seite nennt Werte pro 100 ml. Altbezeichnung 0,4 l sowie bisheriger 276-ml-Default nicht direkt aus Seite belegt; Default auf 100 ml setzen oder Größe separat belegen. Produktseite nennt Klein und Groß; per-100-ml-Werte gelten für Shake Vanille.",
+      "sourceProduct": "Shake Vanille (Österreich, aktuelle Rezeptur)",
+      "nutritionPer100": {
+        "kcal": 78,
+        "protein": 2,
+        "carbs": 14,
+        "fat": 1.5,
+        "sugar": 13,
+        "fiber": 0,
+        "salt": 0.07
+      },
+      "baseUnit": "ml",
+      "servingSize": null
+    },
+    {
+      "id": "ff-mcdonalds-roesti-sticks",
+      "catalogName": "McDonald's Rösti Sticks",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.mcdonalds.at/unsere-produkte",
+        "https://www.mcdonalds.at/produkt/hashbrown"
+      ],
+      "reason": "Rösti Sticks aktuell nicht in AT-Produktpalette; Hashbrown ist anderes Produkt. Keine aktuelle exakte 100-g-Tabelle für Rösti Sticks gefunden."
+    },
+    {
+      "id": "ff-burger-king-whopper",
+      "catalogName": "Burger King Whopper",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-big-king",
+      "catalogName": "Burger King Big King",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-cheeseburger",
+      "catalogName": "Burger King Cheeseburger",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-hamburger",
+      "catalogName": "Burger King Hamburger",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-long-chicken",
+      "catalogName": "Burger King Long Chicken",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-9er-king-nuggets",
+      "catalogName": "Burger King 9er King Nuggets",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-plant-based-whopper",
+      "catalogName": "Burger King Plant-based Whopper",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-bacon-king",
+      "catalogName": "Burger King Bacon King",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-crispy-chicken",
+      "catalogName": "Burger King Crispy Chicken",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-burger-king-king-pommes-mittel",
+      "catalogName": "Burger King King Pommes mittel",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.burgerking.at/de/menu/picker-32257f4a-6ecc-4fe0-b91e-72c8dfa4c704"
+      ],
+      "reason": "Burger King AT zeigt Produkt/Allergen- und Nährwertbereich, im abrufbaren offiziellen Webinhalt jedoch keine numerische 100-g-Tabelle für die exakte Variante. Menü, Größe und Customizing teils zusätzlich mehrdeutig; Drittlandwerte nicht übernommen."
+    },
+    {
+      "id": "ff-kfc-original-recipe-haehnchen-brust",
+      "catalogName": "KFC Original Recipe Hähnchen (Brust)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-hot-wings-1-stueck",
+      "catalogName": "KFC Hot Wings (1 Stück)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-hot-wings-6er",
+      "catalogName": "KFC Hot Wings 6er",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-classic-zinger-burger",
+      "catalogName": "KFC Classic Zinger Burger",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-crispy-burger-filet-burger",
+      "catalogName": "KFC Crispy Burger (Filet Burger)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-crispy-strip-1-stueck",
+      "catalogName": "KFC Crispy Strip (1 Stück)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-original-bites-popcorn-chicken-1-stueck",
+      "catalogName": "KFC Original Bites / Popcorn Chicken (1 Stück)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-pommes-frites-klein",
+      "catalogName": "KFC Pommes frites klein",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-kfc-twister-crispy-twister",
+      "catalogName": "KFC Twister / Crispy Twister",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.kfc.co.at/produkte",
+        "https://www.kfc.co.at/produkte/hot-zinger-burger",
+        "https://www.kfc.co.at/produkte/crispy-strips"
+      ],
+      "reason": "KFC AT Produktseiten liefern Allergene; eine Seite mit Nährwert-Template zeigt 0 g und leere kcal-Felder, daher keine belastbaren numerischen 100-g-Werte. Mehrere Altnamen weichen von aktuellem AT-Menü ab; keine Umdeutung auf andere Produkte."
+    },
+    {
+      "id": "ff-subway-chicken-teriyaki-15-cm",
+      "catalogName": "Subway Chicken Teriyaki (15 cm)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.subway.com/de-at/menunutrition/nutrition",
+        "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf"
+      ],
+      "reason": "Österreichische Nährwertseite verlinkt aktuell ein PDF, dessen Titel und Tabellenkopf ausdrücklich Germany (September 2026) nennen. PDF definiert Standard-Build mit vorgeschlagenem Brot, Belag, Gemüse und Sauce; daher exakte DE-Standardvariante verfügbar, aber alte unspezifizierte AT-Variante nicht belegt. Änderungen der Zusammenstellung ändern Werte.",
+      "dachVariantCandidate": {
+        "name": "Chicken Teriyaki, DE-Standard-Build September 2026",
+        "sourceURL": "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf",
+        "nutritionPer100": {
+          "kcal": 119,
+          "protein": 9.5,
+          "carbs": 17,
+          "fat": 1.5,
+          "sugar": 4.4,
+          "fiber": 1.3,
+          "salt": 0.6
+        },
+        "baseUnit": "g",
+        "servingSize": {
+          "grams": 227,
+          "name": "15-cm-Standard-Sub"
+        },
+        "regionalScope": "Deutschland laut PDF; AT nur über Link auf AT-Nährwertseite, regionale Gleichheit nicht belegt"
+      }
+    },
+    {
+      "id": "ff-subway-italian-b-m-t-15-cm",
+      "catalogName": "Subway Italian B.M.T. (15 cm)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.subway.com/de-at/menunutrition/nutrition",
+        "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf"
+      ],
+      "reason": "Österreichische Nährwertseite verlinkt aktuell ein PDF, dessen Titel und Tabellenkopf ausdrücklich Germany (September 2026) nennen. PDF definiert Standard-Build mit vorgeschlagenem Brot, Belag, Gemüse und Sauce; daher exakte DE-Standardvariante verfügbar, aber alte unspezifizierte AT-Variante nicht belegt. Änderungen der Zusammenstellung ändern Werte.",
+      "dachVariantCandidate": {
+        "name": "Italian B.M.T., DE-Standard-Build September 2026",
+        "sourceURL": "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf",
+        "nutritionPer100": {
+          "kcal": 170,
+          "protein": 9.6,
+          "carbs": 17,
+          "fat": 7.2,
+          "sugar": 3.5,
+          "fiber": 1.5,
+          "salt": 1.1
+        },
+        "baseUnit": "g",
+        "servingSize": {
+          "grams": 217,
+          "name": "15-cm-Standard-Sub"
+        },
+        "regionalScope": "Deutschland laut PDF; AT nur über Link auf AT-Nährwertseite, regionale Gleichheit nicht belegt"
+      }
+    },
+    {
+      "id": "ff-subway-veggie-delite-15-cm",
+      "catalogName": "Subway Veggie Delite (15 cm)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.subway.com/de-at/menunutrition/nutrition",
+        "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf"
+      ],
+      "reason": "Österreichische Nährwertseite verlinkt aktuell ein PDF, dessen Titel und Tabellenkopf ausdrücklich Germany (September 2026) nennen. PDF definiert Standard-Build mit vorgeschlagenem Brot, Belag, Gemüse und Sauce; daher exakte DE-Standardvariante verfügbar, aber alte unspezifizierte AT-Variante nicht belegt. Änderungen der Zusammenstellung ändern Werte.",
+      "dachVariantCandidate": {
+        "name": "Veggie Delite, DE-Standard-Build September 2026",
+        "sourceURL": "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf",
+        "nutritionPer100": {
+          "kcal": 140,
+          "protein": 6.6,
+          "carbs": 21,
+          "fat": 3.3,
+          "sugar": 4.5,
+          "fiber": 1.8,
+          "salt": 0.6
+        },
+        "baseUnit": "g",
+        "servingSize": {
+          "grams": 165,
+          "name": "15-cm-Standard-Sub"
+        },
+        "regionalScope": "Deutschland laut PDF; AT nur über Link auf AT-Nährwertseite, regionale Gleichheit nicht belegt"
+      }
+    },
+    {
+      "id": "ff-subway-chicken-fajita-15-cm",
+      "catalogName": "Subway Chicken Fajita (15 cm)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.subway.com/de-at/menunutrition/nutrition",
+        "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf"
+      ],
+      "reason": "Österreichische Nährwertseite verlinkt aktuell ein PDF, dessen Titel und Tabellenkopf ausdrücklich Germany (September 2026) nennen. PDF definiert Standard-Build mit vorgeschlagenem Brot, Belag, Gemüse und Sauce; daher exakte DE-Standardvariante verfügbar, aber alte unspezifizierte AT-Variante nicht belegt. Änderungen der Zusammenstellung ändern Werte.",
+      "dachVariantCandidate": {
+        "name": "Chicken Fajita, DE-Standard-Build September 2026",
+        "sourceURL": "https://media.subway.com/dam/urn:aaid:aem:57f4f0e4-0b11-4610-9f1c-f59a0d43711e/original/as/Allergen%20%26%20Nutrions_Germany%20Nutritional%20Information%20Full%20Menu%20C4%202026%20%20English%20.pdf",
+        "nutritionPer100": {
+          "kcal": 120,
+          "protein": 9.9,
+          "carbs": 17,
+          "fat": 1.2,
+          "sugar": 3.8,
+          "fiber": 1.4,
+          "salt": 0.9
+        },
+        "baseUnit": "g",
+        "servingSize": {
+          "grams": 209,
+          "name": "15-cm-Standard-Sub"
+        },
+        "regionalScope": "Deutschland laut PDF; AT nur über Link auf AT-Nährwertseite, regionale Gleichheit nicht belegt"
+      }
+    },
+    {
+      "id": "ff-starbucks-caff-latte-grande-mit-vollmilch",
+      "catalogName": "Starbucks Caffè Latte Grande mit Vollmilch",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.starbucks.at/sites/starbucks-at-pwa/files/2026-04/AT%20Beverage%20Nutrition%20Summer%20inkl.%20Protein.pdf"
+      ],
+      "reason": "Offizielles AT-PDF (Mai–September 2026) zeigt vollständige Nährwerte pro Grande-Portion, aber keine verifizierbare Portionsmasse oder Nettofüllmenge im PDF. Daher keine seriöse Umrechnung auf 100 ml; alte angenommene 473 ml nicht belegt. Außerdem ist die gefundene Getränketabelle saisonal (Mai–September 2026) und am Prüfdatum 19. Oktober 2026 nicht mehr zwingend die aktuelle Rezeptur.",
+      "officialPortionNutrition": {
+        "sourceURL": "https://www.starbucks.at/sites/starbucks-at-pwa/files/2026-04/AT%20Beverage%20Nutrition%20Summer%20inkl.%20Protein.pdf",
+        "servingName": "Grande",
+        "nutritionPerServing": {
+          "kcal": 200,
+          "protein": 10.3,
+          "carbs": 15,
+          "fat": 10.7,
+          "sugar": 14.2,
+          "fiber": 0.3,
+          "salt": 0.3
+        },
+        "servingMassOrVolume": null
+      }
+    },
+    {
+      "id": "ff-starbucks-cappuccino-grande-mit-vollmilch",
+      "catalogName": "Starbucks Cappuccino Grande mit Vollmilch",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.starbucks.at/sites/starbucks-at-pwa/files/2026-04/AT%20Beverage%20Nutrition%20Summer%20inkl.%20Protein.pdf"
+      ],
+      "reason": "Offizielles AT-PDF (Mai–September 2026) zeigt vollständige Nährwerte pro Grande-Portion, aber keine verifizierbare Portionsmasse oder Nettofüllmenge im PDF. Daher keine seriöse Umrechnung auf 100 ml; alte angenommene 473 ml nicht belegt. Außerdem ist die gefundene Getränketabelle saisonal (Mai–September 2026) und am Prüfdatum 19. Oktober 2026 nicht mehr zwingend die aktuelle Rezeptur.",
+      "officialPortionNutrition": {
+        "sourceURL": "https://www.starbucks.at/sites/starbucks-at-pwa/files/2026-04/AT%20Beverage%20Nutrition%20Summer%20inkl.%20Protein.pdf",
+        "servingName": "Grande",
+        "nutritionPerServing": {
+          "kcal": 171,
+          "protein": 8.8,
+          "carbs": 12.9,
+          "fat": 9.1,
+          "sugar": 12.1,
+          "fiber": 0.3,
+          "salt": 0.26
+        },
+        "servingMassOrVolume": null
+      }
+    },
+    {
+      "id": "ff-starbucks-caramel-frappuccino-grande-mit-vollmil",
+      "catalogName": "Starbucks Caramel Frappuccino Grande (mit Vollmilch)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.starbucks.at/sites/starbucks-at-pwa/files/2026-04/AT%20Beverage%20Nutrition%20Summer%20inkl.%20Protein.pdf"
+      ],
+      "reason": "Offizielles AT-PDF (Mai–September 2026) zeigt vollständige Nährwerte pro Grande-Portion, aber keine verifizierbare Portionsmasse oder Nettofüllmenge im PDF. Daher keine seriöse Umrechnung auf 100 ml; alte angenommene 473 ml nicht belegt. Außerdem ist die gefundene Getränketabelle saisonal (Mai–September 2026) und am Prüfdatum 19. Oktober 2026 nicht mehr zwingend die aktuelle Rezeptur.",
+      "officialPortionNutrition": {
+        "sourceURL": "https://www.starbucks.at/sites/starbucks-at-pwa/files/2026-04/AT%20Beverage%20Nutrition%20Summer%20inkl.%20Protein.pdf",
+        "servingName": "Grande",
+        "nutritionPerServing": {
+          "kcal": 367,
+          "protein": 4.8,
+          "carbs": 46.8,
+          "fat": 17.6,
+          "sugar": 45.2,
+          "fiber": 0.2,
+          "salt": 0.85
+        },
+        "servingMassOrVolume": null
+      }
+    },
+    {
+      "id": "ff-vapiano-pasta-pomodoro-portion",
+      "catalogName": "Vapiano Pasta Pomodoro (Portion)",
+      "decision": "not_verified",
+      "sourceURLs": [
+        "https://www.vapiano.at/uploads/Allergene_Primavera_2026_V2.pdf"
+      ],
+      "reason": "AT-Quelle nennt Pomodoro als Pasta-Sauce separat und verschiedene frei wählbare Pastasorten, aber keine vollständigen Nährwerte oder feste Portionsmasse des Gesamtgerichts."
+    }
+  ]
+}

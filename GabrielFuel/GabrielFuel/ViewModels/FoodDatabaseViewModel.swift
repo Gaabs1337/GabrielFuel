@@ -1,11 +1,30 @@
 import Foundation
 import SwiftData
 
+struct MealLogSnapshot {
+    let sourceDate: Date
+    let entries: [LogEntry]
+}
+
+struct MealFoodSuggestion: Identifiable {
+    let id: String
+    let entry: LogEntry
+    let distinctDays: Int
+    let score: Double
+}
+
 /// Drives both the food database screen and the search tab inside AddFoodSheet.
 /// Manages local filtering, OpenFoodFacts remote search (with 300ms debounce),
 /// and converting OFF results into persisted `FoodItem` records.
 @Observable
 class FoodDatabaseViewModel {
+    private struct LocalSearchKey {
+        let name: String
+        let normalizedName: String
+        let matchKey: String
+        let tokens: [String]
+    }
+
     var searchText: String = ""
     var isSearchingOFF: Bool = false
     var offError: String?
@@ -16,6 +35,10 @@ class FoodDatabaseViewModel {
     private var searchId: UInt64 = 0
     private let offService = OpenFoodFactsService.shared
     private let catalog = GenericFoodCatalog.shared
+    /// Normalized local names are cached by stable FoodItem id. The catalog was
+    /// already indexed, but local foods were previously normalized several times
+    /// for every keystroke — increasingly noticeable as supermarket imports grow.
+    private var localSearchIndex: [UUID: LocalSearchKey] = [:]
     var results: [SearchResult] = []
     /// FoodItem ids the user has logged recently (score > 0). Drives the `isRecent`
     /// boost in the merged-search reranker. Set from the view alongside `recentItems`.
@@ -39,10 +62,146 @@ class FoodDatabaseViewModel {
         return scores
     }
 
-    /// Returns the most-recently-used items, ranked by a frequency+recency `score`
-    /// (desc), falling back to `updatedAt` for ties / unscored items. Shown above search results.
+    /// The history shown before a search starts. This is intentionally derived from
+    /// real LogEntry snapshots instead of FoodItem.updatedAt: importing or editing a
+    /// food must never make it look as if it had been eaten. Each local food appears
+    /// once with its newest logged amount. Snapshot-only entries (Quick-Add or a
+    /// deleted FoodItem) remain repeatable and are deduplicated by their logged shape.
+    static func recentLoggedEntries(
+        _ entries: [LogEntry],
+        mealType: MealType? = nil,
+        limit: Int = 10
+    ) -> [LogEntry] {
+        guard limit > 0 else { return [] }
+        // Filter BEFORE deduplication. Otherwise a food last eaten at lunch would
+        // incorrectly disappear from the breakfast history despite an older,
+        // valid breakfast log existing.
+        let scoped = mealType.map { meal in entries.filter { $0.mealType == meal } } ?? entries
+        let sorted = scoped.sorted {
+            if $0.createdAt != $1.createdAt { return $0.createdAt > $1.createdAt }
+            return $0.id.uuidString > $1.id.uuidString
+        }
+        var seen = Set<String>()
+        var result: [LogEntry] = []
+
+        for entry in sorted {
+            let key: String
+            if let itemId = entry.foodItem?.id {
+                key = "food:\(itemId.uuidString)"
+            } else {
+                let name = FoodTextNormalizer.matchKey(entry.foodName)
+                let calories = Int((entry.calories * 10).rounded())
+                let servings = Int((entry.servings * 1_000).rounded())
+                key = "snapshot:\(name):\(calories):\(servings):\(entry.servingLabel ?? "")"
+            }
+            guard seen.insert(key).inserted else { continue }
+            result.append(entry)
+            if result.count == limit { break }
+        }
+        return result
+    }
+
+    /// Most recent occurrence of the selected meal before the target day. This is
+    /// deliberately "last available" rather than strictly yesterday, so an empty
+    /// Sunday still allows Monday to repeat Saturday's breakfast.
+    static func mostRecentMeal(
+        before targetDate: Date,
+        mealType: MealType,
+        from entries: [LogEntry],
+        calendar: Calendar = .current
+    ) -> MealLogSnapshot? {
+        let targetDay = calendar.startOfDay(for: targetDate)
+        let eligible = entries.filter {
+            $0.mealType == mealType && calendar.startOfDay(for: $0.date) < targetDay
+        }
+        guard let sourceDay = eligible.map({ calendar.startOfDay(for: $0.date) }).max() else { return nil }
+        let sourceEntries = eligible
+            .filter { calendar.isDate($0.date, inSameDayAs: sourceDay) }
+            .sorted {
+                if $0.createdAt != $1.createdAt { return $0.createdAt < $1.createdAt }
+                return $0.id.uuidString < $1.id.uuidString
+            }
+        return MealLogSnapshot(sourceDate: sourceDay, entries: sourceEntries)
+    }
+
+    /// Transparent, on-device suggestions from the user's own meal history. Each
+    /// food contributes at most once per day; older occurrences decay with a
+    /// 14-day half-life and affinity rewards foods strongly associated with this slot.
+    static func foodSuggestions(
+        for mealType: MealType,
+        on targetDate: Date,
+        from entries: [LogEntry],
+        windowDays: Int = 42,
+        minimumDays: Int = 2,
+        limit: Int = 6,
+        calendar: Calendar = .current
+    ) -> [MealFoodSuggestion] {
+        guard windowDays > 0, minimumDays > 0, limit > 0 else { return [] }
+        let targetDay = calendar.startOfDay(for: targetDate)
+        let cutoff = calendar.date(byAdding: .day, value: -windowDays, to: targetDay) ?? targetDay
+
+        func key(for entry: LogEntry) -> String? {
+            if let id = entry.foodItem?.id { return "food:\(id.uuidString)" }
+            let name = FoodTextNormalizer.matchKey(entry.foodName)
+            guard !name.isEmpty, name != FoodTextNormalizer.matchKey("Quick-Add") else { return nil }
+            return "snapshot:\(name)"
+        }
+
+        let training = entries.filter {
+            let day = calendar.startOfDay(for: $0.date)
+            return day >= cutoff && day < targetDay
+        }
+        let currentKeys = Set(entries.compactMap { entry -> String? in
+            guard entry.mealType == mealType,
+                  calendar.isDate(entry.date, inSameDayAs: targetDay) else { return nil }
+            return key(for: entry)
+        })
+        let allDaysByKey = Dictionary(grouping: training.compactMap { entry -> (String, Date)? in
+            guard let key = key(for: entry) else { return nil }
+            return (key, calendar.startOfDay(for: entry.date))
+        }, by: \.0)
+
+        let mealEntries = training.filter { $0.mealType == mealType }
+        let byKey = Dictionary(grouping: mealEntries.compactMap { entry -> (String, LogEntry)? in
+            key(for: entry).map { ($0, entry) }
+        }, by: \.0)
+
+        return byKey.compactMap { key, keyedEntries -> MealFoodSuggestion? in
+            guard !currentKeys.contains(key) else { return nil }
+            let rows = keyedEntries.map(\.1)
+            let byDay = Dictionary(grouping: rows) { calendar.startOfDay(for: $0.date) }
+            guard byDay.count >= minimumDays else { return nil }
+            let exemplars = byDay.values.compactMap { dayRows in
+                dayRows.max { lhs, rhs in lhs.createdAt < rhs.createdAt }
+            }
+            guard let newest = exemplars.max(by: { $0.date < $1.date }) else { return nil }
+            let decayedFrequency = exemplars.reduce(0.0) { partial, entry in
+                let ageDays = max(0, targetDay.timeIntervalSince(calendar.startOfDay(for: entry.date)) / 86_400)
+                return partial + pow(0.5, ageDays / 14)
+            }
+            let allDays = Set((allDaysByKey[key] ?? []).map(\.1)).count
+            let affinity = allDays > 0 ? Double(byDay.count) / Double(allDays) : 1
+            return MealFoodSuggestion(
+                id: key,
+                entry: newest,
+                distinctDays: byDay.count,
+                score: decayedFrequency * (0.75 + 0.25 * affinity)
+            )
+        }
+        .sorted {
+            if $0.score != $1.score { return $0.score > $1.score }
+            if $0.entry.date != $1.entry.date { return $0.entry.date > $1.entry.date }
+            return FoodTextNormalizer.matchKey($0.entry.foodName) < FoodTextNormalizer.matchKey($1.entry.foodName)
+        }
+        .prefix(limit)
+        .map { $0 }
+    }
+
+    /// Returns only items backed by a real recent log. The old implementation also
+    /// returned unlogged foods via its updatedAt fallback, which made imports and
+    /// edits leak into "recently used".
     func recentItems(from allItems: [FoodItem], scores: [UUID: Double] = [:], limit: Int = 10) -> [FoodItem] {
-        allItems.sorted { a, b in
+        allItems.filter { scores[$0.id] != nil }.sorted { a, b in
             let sa = scores[a.id] ?? 0, sb = scores[b.id] ?? 0
             if sa != sb { return sa > sb }
             return a.updatedAt > b.updatedAt
@@ -60,7 +219,8 @@ class FoodDatabaseViewModel {
         switch result {
         case .generic(let g):
             return RankableCandidate(name: g.name, source: .generic, isFavorite: false, isRecent: false,
-                                     novaGroup: g.novaGroup, isGenericCategory: g.category != nil,
+                                     novaGroup: g.novaGroup,
+                                     isGenericCategory: g.isGenericStaple && g.category != nil,
                                      uniqueScansN: nil, completeness: nil)
         case .local(let f):
             return RankableCandidate(name: f.name, source: .local, isFavorite: f.isFavorite,
@@ -82,29 +242,85 @@ class FoodDatabaseViewModel {
         }
     }
 
-    /// Merge the three sources, drop cross-source duplicates (prefer local (user's own) > generic > off),
-    /// then rank. Pure & static for testability.
+    /// Merge the three sources by stable product identity, then rank. A display
+    /// name is not an identity: different products can share it while carrying
+    /// different nutrition values.
     static func mergeRankDedup(query: String, generic: [GenericFood],
                                local: [FoodItem], off: [OFFProduct],
                                recentIds: Set<UUID> = []) -> [SearchResult] {
-        var byKey: [String: SearchResult] = [:]
-        func key(_ name: String) -> String { FoodTextNormalizer.matchKey(name) }
-        for f in local   { byKey[key(f.name)] = byKey[key(f.name)] ?? .local(f) }
-        for g in generic { byKey[key(g.name)] = byKey[key(g.name)] ?? .generic(g) }
-        for p in off     { byKey[key(p.displayName)] = byKey[key(p.displayName)] ?? .off(p) }
-        let deduped = Array(byKey.values)
+        var deduped: [SearchResult] = local.map { .local($0) }
+        var catalogIds = Set(local.compactMap(\.catalogId))
+        var barcodes = Set(local.compactMap(\.barcode))
+        var offIds = Set(local.compactMap(\.openFoodFactsId))
+        for food in generic {
+            if let barcode = food.barcode, barcodes.contains(barcode) { continue }
+            guard catalogIds.insert(food.id).inserted else { continue }
+            deduped.append(.generic(food))
+            if let barcode = food.barcode { barcodes.insert(barcode) }
+        }
+        for product in off {
+            if let barcode = product.barcode, barcodes.contains(barcode) { continue }
+            if let id = product.offId, offIds.contains(id) { continue }
+            // An unbarcoded OFF whole food with the same name and nutrition as a
+            // curated staple adds no useful choice. Keep packaged variants and
+            // foods whose calories or declared macros differ.
+            if product.barcode == nil && generic.contains(where: { food in
+                guard FoodTextNormalizer.matchKey(food.name) == FoodTextNormalizer.matchKey(product.displayName),
+                      abs(food.kcal - product.caloriesPer100g) <= max(2, food.kcal * 0.02) else { return false }
+                let pairs: [(Double?, Double?)] = [
+                    (food.protein, product.proteinPer100g),
+                    (food.carbs, product.carbsPer100g),
+                    (food.fat, product.fatPer100g)
+                ]
+                return pairs.allSatisfy { expected, actual in
+                    guard let expected, let actual else { return true }
+                    return abs(expected - actual) <= 1
+                }
+            }) { continue }
+            deduped.append(.off(product))
+            if let barcode = product.barcode { barcodes.insert(barcode) }
+            if let id = product.offId { offIds.insert(id) }
+        }
         let favIds: Set<UUID> = Set(local.filter(\.isFavorite).map(\.id))
         return FoodSearchRanker.rank(query: query, items: deduped,
                                      name: { $0.displayName },
                                      candidate: { candidate(for: $0, favoriteIds: favIds, recentIds: recentIds) })
     }
 
+    private func matchingLocalItems(query: String, from items: [FoodItem]) -> [FoodItem] {
+        let liveIds = Set(items.map(\.id))
+        if localSearchIndex.count != liveIds.count || !localSearchIndex.keys.allSatisfy(liveIds.contains) {
+            localSearchIndex = localSearchIndex.filter { liveIds.contains($0.key) }
+        }
+        for item in items where localSearchIndex[item.id]?.name != item.name {
+            localSearchIndex[item.id] = LocalSearchKey(
+                name: item.name,
+                normalizedName: FoodTextNormalizer.normalize(item.name),
+                matchKey: FoodTextNormalizer.matchKey(item.name),
+                tokens: FoodTextNormalizer.tokens(item.name)
+            )
+        }
+
+        let normalizedQuery = FoodTextNormalizer.normalize(query)
+        guard !normalizedQuery.isEmpty else { return [] }
+        let queryKey = FoodTextNormalizer.matchKey(query)
+        let queryTokens = FoodTextNormalizer.tokens(query)
+        return items.filter { item in
+            guard let key = localSearchIndex[item.id] else { return false }
+            if key.normalizedName.contains(normalizedQuery) || key.matchKey == queryKey { return true }
+            return !queryTokens.isEmpty && queryTokens.allSatisfy { queryToken in
+                key.tokens.contains { $0.hasPrefix(queryToken) }
+            }
+        }
+    }
+
     /// Synchronous local-first results (catalog + local SwiftData). Call on every keystroke.
     func recomputeLocalFirst(localItems: [FoodItem]) {
-        guard !searchText.isEmpty else { results = []; return }
-        let generic = catalog.search(searchText)
-        let local = localItems.filter { FoodTextNormalizer.matches(query: searchText, candidate: $0.name) }
-        results = Self.mergeRankDedup(query: searchText, generic: generic, local: local, off: [], recentIds: recentItemIds)
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { results = []; return }
+        let generic = catalog.search(query)
+        let local = matchingLocalItems(query: query, from: localItems)
+        results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: [], recentIds: recentItemIds)
     }
 
     /// Debounced (350ms) local-first + remote merge. Cancels the previous in-flight task
@@ -112,16 +328,16 @@ class FoodDatabaseViewModel {
     /// after the debounce. Skips the network call when offline.
     func triggerOFFSearch(isConnected: Bool, localItems: [FoodItem]) {
         searchTask?.cancel()
+        isSearchingOFF = false
         offError = nil   // clear eagerly so a new query can't briefly show the prior error
         searchId &+= 1
         let myId = searchId
         recomputeLocalFirst(localItems: localItems)   // instant, offline-safe
-        guard !searchText.isEmpty, isConnected else { return }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty, isConnected else { return }
         // Pin the query NOW: the network await reads state later, and a slow
         // response for an old query must never overwrite results of a newer one.
-        let query = searchText
         let generic = catalog.search(query)
-        let local = localItems.filter { FoodTextNormalizer.matches(query: query, candidate: $0.name) }
         searchTask = Task {
             // Wait for a real pause instead of querying OFF for every intermediate
             // keystroke. Their public API explicitly discourages search-as-you-type.
@@ -132,7 +348,14 @@ class FoodDatabaseViewModel {
                 let off = try await offService.search(query: query)
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
-                    guard self.searchText == query, self.searchId == myId else { return } // stale response
+                    guard self.searchText.trimmingCharacters(in: .whitespacesAndNewlines) == query,
+                          self.searchId == myId else { return } // stale response
+                    // Resolve the current local matches on the main actor instead
+                    // of capturing SwiftData model objects in a Sendable task.
+                    let local = self.results.compactMap { result -> FoodItem? in
+                        if case .local(let item) = result { return item }
+                        return nil
+                    }
                     self.results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: off,
                                                        recentIds: self.recentItemIds)
                     self.offError = nil
@@ -150,7 +373,8 @@ class FoodDatabaseViewModel {
                     message = "OpenFoodFacts nicht erreichbar"
                 }
                 await MainActor.run {
-                    guard self.searchText == query, self.searchId == myId else { return }
+                    guard self.searchText.trimmingCharacters(in: .whitespacesAndNewlines) == query,
+                          self.searchId == myId else { return }
                     self.offError = message
                     self.isSearchingOFF = false
                 }
@@ -194,10 +418,38 @@ class FoodDatabaseViewModel {
     /// Stores the OFF per-100 base directly (lossless) + a parsed named serving option.
     func createFoodItem(from product: OFFProduct, context: ModelContext) -> FoodItem {
         if let existing = existingItem(matching: product, in: context) {
-            // Backfill secondary nutrients added after the item was first imported.
-            existing.sugarPer100 = existing.sugarPer100 ?? product.sugarPer100g
-            existing.fiberPer100 = existing.fiberPer100 ?? product.fiberPer100g
-            existing.saltPer100 = existing.saltPer100 ?? product.saltPer100g
+            // A fresh OFF lookup is also a data refresh. Previously we returned the
+            // local row after backfilling only sugar/fibre/salt, so corrected OFF
+            // calories and macros (for example a re-scanned supermarket whey) could
+            // never repair an already-imported product. Preserve manually-created
+            // barcode foods: their values are explicitly user-owned.
+            if existing.source == .openFoodFacts {
+                existing.caloriesPer100 = product.caloriesPer100g
+                if let value = product.proteinPer100g { existing.proteinPer100 = value }
+                if let value = product.carbsPer100g { existing.carbsPer100 = value }
+                if let value = product.fatPer100g { existing.fatPer100 = value }
+                if let value = product.sugarPer100g { existing.sugarPer100 = value }
+                if let value = product.fiberPer100g { existing.fiberPer100 = value }
+                if let value = product.saltPer100g { existing.saltPer100 = value }
+                existing.barcode = existing.barcode ?? product.barcode
+                existing.openFoodFactsId = existing.openFoodFactsId ?? product.offId
+                existing.imageURL = product.imageURL ?? existing.imageURL
+
+                // Add a newly supplied package serving without deleting custom
+                // serving units the user may already rely on.
+                let parsed = PortionSource.parseServing(product.servingSize)
+                if let grams = parsed.grams, grams > 0 {
+                    let label = parsed.unitLabel ?? "Portion"
+                    let alreadyPresent = existing.servingOptions.contains {
+                        $0.name == label && abs($0.gramEquivalent - grams) < 0.01
+                    }
+                    if !alreadyPresent {
+                        existing.servingOptions.append(
+                            ServingOption(name: label, gramEquivalent: grams)
+                        )
+                    }
+                }
+            }
             existing.updatedAt = Date()
             return existing
         }
@@ -232,6 +484,10 @@ class FoodDatabaseViewModel {
     /// Materializes a catalog food into a persisted FoodItem (or returns the existing one).
     /// Mirrors createFoodItem(from: OFFProduct). Generic foods enter the store only on log.
     func createFoodItem(from food: GenericFood, context: ModelContext) -> FoodItem {
+        if let barcode = food.barcode,
+           let existing = localItem(barcode: barcode, context: context) {
+            return existing
+        }
         if !food.id.isEmpty {
             let id: String? = food.id
             var d = FetchDescriptor<FoodItem>(predicate: #Predicate { $0.catalogId == id })
@@ -249,7 +505,7 @@ class FoodDatabaseViewModel {
             proteinPer100: food.protein, carbsPer100: food.carbs, fatPer100: food.fat,
             sugarPer100: food.sugar, fiberPer100: food.fiber, saltPer100: food.salt,
             servingOptions: options, defaultServingIndex: defaultIndex,
-            catalogId: food.id, source: .generic
+            barcode: food.barcode, catalogId: food.id, source: .generic
         )
         context.insert(item)
         return item

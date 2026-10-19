@@ -1,6 +1,8 @@
 import SwiftUI
 import SwiftData
 import UserNotifications
+import OSLog
+import UIKit
 
 // MARK: - Versioned schema & migration plan
 //
@@ -36,9 +38,8 @@ import UserNotifications
 //      (`SchemaV3`). Update the THREE test sites that also pin a schema version:
 //      `AuditRegressionTests.swift` lines ~220, ~296, ~395 — otherwise the recovery
 //      and migration tests stop covering the shipping schema.
-// The wipe+retry fallback in `GabrielFuelApp.init` is the last-resort safety net for truly
-// corrupt stores; treat any throw from a registered migration stage as a real bug and fix
-// the stage, since the fallback silently deletes the user's data.
+// A failed migration never triggers an automatic wipe. `PersistentStoreController` preserves
+// and snapshots the store, then requires an explicit double-confirmed reset from recovery UI.
 
 /// Frozen snapshot of the v1.0 launch model shapes. IMMUTABLE — see file header.
 enum SchemaV1: VersionedSchema {
@@ -430,69 +431,170 @@ enum AppMigrationPlan: SchemaMigrationPlan {
     }
 }
 
-@main
-struct GabrielFuelApp: App {
-    let container: ModelContainer
-    @StateObject private var networkMonitor = NetworkMonitor()
-    @StateObject private var healthKitService = HealthKitService()
-    @StateObject private var workoutService = WorkoutService()
-    /// Strong reference — UNUserNotificationCenter.delegate is weak.
-    private let notificationResponder = NotificationResponder()
+// MARK: - Non-destructive persistent-store recovery
 
-    init() {
-        let schema = Schema(versionedSchema: SchemaV2.self)
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+/// Owns the active SwiftData container and keeps a failed persistent store intact.
+/// A tiny in-memory container lets the app present recovery UI without ever opening
+/// ContentView against a corrupt/mismatched database. Destructive reset is only
+/// available after an explicit, double-confirmed user action.
+@MainActor
+final class PersistentStoreController: ObservableObject {
+    struct Failure {
+        let message: String
+        let backupURLs: [URL]
+    }
+
+    private static let logger = Logger(subsystem: "com.gabrielfuel.app", category: "PersistentStore")
+
+    let schema: Schema
+    let configuration: ModelConfiguration
+
+    @Published private(set) var container: ModelContainer
+    @Published private(set) var failure: Failure?
+    @Published private(set) var generation = UUID()
+
+    var isReady: Bool { failure == nil }
+
+    init(
+        resetForUITests: Bool,
+        configuration injectedConfiguration: ModelConfiguration? = nil
+    ) {
+        let resolvedSchema = Schema(versionedSchema: SchemaV2.self)
+        schema = resolvedSchema
 
         #if DEBUG
-        // UI-test determinism: `-uiTestReset` wipes the store before the container
-        // opens, so the DummyDataSeeder below re-seeds a fresh snapshot anchored to
-        // today. DEBUG-only; never present in Release/TestFlight binaries.
-        if ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
-            Self.wipeStore(at: config.url)
+        // UI flows need a fresh deterministic store on every process launch.
+        // An in-memory store avoids unlinking a shared App-Group SQLite file
+        // while the previous Simulator process is still finishing shutdown.
+        let usesUITestMemoryStore = resetForUITests && injectedConfiguration == nil
+        #else
+        let usesUITestMemoryStore = false
+        #endif
+
+        configuration = injectedConfiguration
+            ?? ModelConfiguration(schema: resolvedSchema, isStoredInMemoryOnly: usesUITestMemoryStore)
+
+        #if DEBUG
+        if resetForUITests && !usesUITestMemoryStore {
+            Self.wipeStore(at: configuration.url)
         }
         #endif
 
         do {
-            container = try ModelContainer(
-                for: schema,
-                migrationPlan: AppMigrationPlan.self,
-                configurations: [config]
-            )
+            container = try Self.makePersistentContainer(schema: schema, configuration: configuration)
         } catch {
-            // Pre-v1 dev databases may still exist on simulators / TestFlight builds without
-            // a registered migration. Wipe + retry stays as last-resort fallback. Now that
-            // SchemaV2 and an explicit migration plan are in place, this branch should only
-            // fire for truly corrupt stores (migrations handle ordinary shape changes).
-            print("ModelContainer init failed (\(error)) — wiping store and retrying.")
-            Self.wipeStore(at: config.url)
-            do {
-                container = try ModelContainer(
-                    for: schema,
-                    migrationPlan: AppMigrationPlan.self,
-                    configurations: [config]
-                )
-            } catch {
-                fatalError("Failed to initialize ModelContainer even after store wipe: \(error)")
-            }
+            let backups = Self.backupStore(at: configuration.url)
+            Self.logger.error("Persistent store failed to open; original kept intact: \(error.localizedDescription, privacy: .public)")
+            container = Self.makeRecoveryContainer(schema: schema)
+            failure = Failure(message: error.localizedDescription, backupURLs: backups)
         }
-
-        #if DEBUG
-        // Populate the store with a realistic snapshot on first launch so the UI can be
-        // reviewed without manual entry. No-op once any LogEntry exists.
-        DummyDataSeeder.seedIfEmpty(context: container.mainContext)
-        #endif
-
-        // Reminder tap / "Jetzt loggen" action → add sheet.
-        UNUserNotificationCenter.current().delegate = notificationResponder
-        NotificationScheduler.registerCategories()
     }
 
-    /// Deletes the SwiftData store and its `-shm`/`-wal` sidecars at the URL SwiftData actually
-    /// opened. Must use `ModelConfiguration.url` rather than a hand-computed Application Support
-    /// path: the app-group entitlement makes the default store resolve into the App Group
-    /// container, so wiping the sandbox path would leave the live (corrupt) store untouched and
-    /// turn the wipe+retry fallback into an unrecoverable launch crash.
-    static func wipeStore(at storeURL: URL) {
+    func retry() {
+        do {
+            let reopened = try Self.makePersistentContainer(schema: schema, configuration: configuration)
+            container = reopened
+            failure = nil
+            generation = UUID()
+            Self.logger.info("Persistent store reopened successfully")
+        } catch {
+            let existingBackups = failure?.backupURLs ?? []
+            let backups = existingBackups.isEmpty ? Self.backupStore(at: configuration.url) : existingBackups
+            failure = Failure(message: error.localizedDescription, backupURLs: backups)
+            Self.logger.error("Persistent store retry failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Called only from the recovery screen after its destructive confirmation.
+    /// A best-effort raw-store snapshot is taken again immediately before deletion.
+    func resetStoreAfterConfirmation() {
+        let finalBackup = Self.backupStore(at: configuration.url)
+        let preservedBackups = finalBackup.isEmpty ? (failure?.backupURLs ?? []) : finalBackup
+        Self.wipeStore(at: configuration.url)
+
+        do {
+            let fresh = try Self.makePersistentContainer(schema: schema, configuration: configuration)
+            container = fresh
+            failure = nil
+            generation = UUID()
+            Self.logger.notice("User reset the persistent store after recovery confirmation; backup count: \(preservedBackups.count)")
+        } catch {
+            failure = Failure(message: error.localizedDescription, backupURLs: preservedBackups)
+            Self.logger.fault("Fresh persistent store failed after confirmed reset: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    private static func makePersistentContainer(
+        schema: Schema,
+        configuration: ModelConfiguration
+    ) throws -> ModelContainer {
+        try ModelContainer(
+            for: schema,
+            migrationPlan: AppMigrationPlan.self,
+            configurations: [configuration]
+        )
+    }
+
+    private static func makeRecoveryContainer(schema: Schema) -> ModelContainer {
+        let memoryConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        do {
+            return try ModelContainer(
+                for: schema,
+                migrationPlan: AppMigrationPlan.self,
+                configurations: [memoryConfiguration]
+            )
+        } catch {
+            // An in-memory container has no disk or migration dependency. If this
+            // fails, the compiled model itself is invalid and no recovery UI can run.
+            fatalError("Invalid compiled SwiftData schema: \(error)")
+        }
+    }
+
+    /// Copies the SQLite store plus WAL/SHM sidecars into Documents. The files
+    /// remain untouched at their source and can be shared from the recovery UI.
+    private static func backupStore(at storeURL: URL) -> [URL] {
+        let fm = FileManager.default
+        let sourceDirectory = storeURL.deletingLastPathComponent()
+        let storeName = storeURL.lastPathComponent
+        let sourceURLs = [storeName, storeName + "-wal", storeName + "-shm"]
+            .map { sourceDirectory.appendingPathComponent($0) }
+            .filter { fm.fileExists(atPath: $0.path) }
+        guard !sourceURLs.isEmpty,
+              let documents = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            return []
+        }
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let nonce = UUID().uuidString.prefix(8)
+        let directory = documents
+            .appendingPathComponent(
+                "GabrielFuel-Recovery-\(formatter.string(from: Date()))-\(nonce)",
+                isDirectory: true
+            )
+
+        do {
+            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        } catch {
+            logger.error("Could not create recovery directory: \(error.localizedDescription, privacy: .public)")
+            return []
+        }
+
+        var copied: [URL] = []
+        for source in sourceURLs {
+            let destination = directory.appendingPathComponent(source.lastPathComponent)
+            do {
+                try fm.copyItem(at: source, to: destination)
+                copied.append(destination)
+            } catch {
+                logger.error("Could not copy recovery file \(source.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return copied
+    }
+
+    nonisolated static func wipeStore(at storeURL: URL) {
         let fm = FileManager.default
         let directory = storeURL.deletingLastPathComponent()
         let storeName = storeURL.lastPathComponent
@@ -500,20 +602,234 @@ struct GabrielFuelApp: App {
             try? fm.removeItem(at: directory.appendingPathComponent(name))
         }
     }
+}
+
+private struct PersistentStoreRecoveryView: View {
+    @ObservedObject var controller: PersistentStoreController
+    @State private var showResetConfirmation = false
+    @State private var showFinalResetConfirmation = false
+    @State private var showShareSheet = false
+
+    private var failure: PersistentStoreController.Failure? { controller.failure }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color.bgPrimary, Color.bgSecondary],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    LetterTile(systemImage: "externaldrive.badge.exclamationmark", tint: .warningRed, size: 72)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("DATEN SIND GESCHÜTZT")
+                            .font(.appPill)
+                            .tracking(1.5)
+                            .foregroundStyle(Color.seaGlass)
+                        Text("Datenbank konnte nicht geöffnet werden")
+                            .font(.appHero)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("GabrielFuel hat nichts gelöscht. Versuche es erneut oder teile zuerst die automatisch erstellte Sicherung.")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let failure {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(
+                                failure.backupURLs.isEmpty
+                                    ? "Keine Store-Datei zum Sichern gefunden"
+                                    : "Sicherheitskopie mit \(failure.backupURLs.count) Datei(en) erstellt",
+                                systemImage: failure.backupURLs.isEmpty ? "info.circle" : "checkmark.shield.fill"
+                            )
+                            .font(.appCaption.weight(.semibold))
+                            .foregroundStyle(failure.backupURLs.isEmpty ? Color.textSecondary : Color.seaGlass)
+
+                            Text(failure.message)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textTertiary)
+                                .lineLimit(4)
+                        }
+                        .padding(14)
+                        .premiumCard()
+                    }
+
+                    VStack(spacing: 10) {
+                        Button("Erneut versuchen") { controller.retry() }
+                            .primaryCTAStyle()
+
+                        if failure?.backupURLs.isEmpty == false {
+                            Button {
+                                showShareSheet = true
+                            } label: {
+                                Label("Sicherheitskopie teilen", systemImage: "square.and.arrow.up")
+                                    .font(.appHeadline)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 13)
+                                    .foregroundStyle(Color.textPrimary)
+                                    .background(Color.bgSecondary)
+                                    .clipShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                            }
+                            .buttonStyle(PremiumPressStyle())
+                        }
+
+                        Button(role: .destructive) {
+                            showResetConfirmation = true
+                        } label: {
+                            Text("Mit leerer Datenbank starten")
+                                .font(.appCaption.weight(.semibold))
+                                .foregroundStyle(Color.warningRed)
+                                .padding(.vertical, 10)
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 54)
+                .padding(.bottom, 32)
+            }
+        }
+        .sheet(isPresented: $showShareSheet) {
+            ActivityShareSheet(items: failure?.backupURLs ?? [])
+        }
+        .confirmationDialog(
+            "Lokale Daten zurücksetzen?",
+            isPresented: $showResetConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Weiter", role: .destructive) { showFinalResetConfirmation = true }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Nutze diese Option nur, wenn ‚Erneut versuchen‘ nicht funktioniert. Die bestehende Datenbank bleibt in der Sicherung erhalten.")
+        }
+        .confirmationDialog(
+            "Wirklich leer neu starten?",
+            isPresented: $showFinalResetConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Datenbank sichern und zurücksetzen", role: .destructive) {
+                controller.resetStoreAfterConfirmation()
+            }
+            Button("Abbrechen", role: .cancel) {}
+        }
+    }
+}
+
+private struct ActivityShareSheet: UIViewControllerRepresentable {
+    let items: [URL]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+@main
+struct GabrielFuelApp: App {
+    @StateObject private var storeController: PersistentStoreController
+    @StateObject private var networkMonitor = NetworkMonitor()
+    @StateObject private var healthKitService = HealthKitService()
+    @StateObject private var workoutService = WorkoutService()
+    /// Strong reference — UNUserNotificationCenter.delegate is weak.
+    private let notificationResponder = NotificationResponder()
+
+    private var forceOnboardingForUITests: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-uiTestFreshInstall")
+        #else
+        false
+        #endif
+    }
+
+    init() {
+        let arguments = ProcessInfo.processInfo.arguments
+        let shouldResetForUITests: Bool
+
+        #if DEBUG
+        shouldResetForUITests = arguments.contains("-uiTestReset")
+            || arguments.contains("-uiTestFreshInstall")
+            || arguments.contains("-uiTestTargetReached")
+        if shouldResetForUITests {
+            // SwiftData reset alone is not a deterministic UI-test reset: small
+            // presentation preferences live in UserDefaults. A dismissed recipe
+            // combo otherwise remains hidden in later test runs even though its
+            // underlying meals were freshly seeded.
+            for key in [
+                "dismissedRecipeCombos",
+                "hasSeenFirstUseHint",
+                "statsRange_kalorien",
+                "statsRange_gewicht",
+                "statsRange_makros",
+                "statsRange_lebensmittel",
+                "statsRange_adherence",
+                "statsRange_adaptive",
+            ] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+        #else
+        shouldResetForUITests = false
+        #endif
+
+        let controller = PersistentStoreController(resetForUITests: shouldResetForUITests)
+        _storeController = StateObject(wrappedValue: controller)
+
+        #if DEBUG
+        // Populate the store with a realistic snapshot on first launch so the UI can be
+        // reviewed without manual entry. `-uiTestFreshInstall` intentionally skips it
+        // so onboarding and empty-state tests exercise the real Release experience.
+        if controller.isReady && !arguments.contains("-uiTestFreshInstall") {
+            DummyDataSeeder.seedIfEmpty(context: controller.container.mainContext)
+            if arguments.contains("-uiTestTargetReached") {
+                // Deterministic, Debug-only visual/regression state for the
+                // achieved-goal transition. Never ships into Release behavior.
+                let context = controller.container.mainContext
+                if let settings = (try? context.fetch(FetchDescriptor<UserSettings>()))?.first,
+                   let latest = (try? context.fetch(FetchDescriptor<WeightEntry>()))?
+                    .max(by: { $0.date < $1.date }) {
+                    settings.adaptiveModeEnabled = true
+                    settings.goalMode = .cut
+                    settings.weeklyRateKg = -0.5
+                    settings.targetWeightKg = latest.weight
+                    try? context.save()
+                }
+            }
+        }
+        #endif
+
+        // Reminder tap / "Jetzt loggen" action → add sheet.
+        UNUserNotificationCenter.current().delegate = notificationResponder
+        NotificationScheduler.registerCategories()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environmentObject(networkMonitor)
-                .environmentObject(healthKitService)
-                .environmentObject(workoutService)
-                .task {
+            Group {
+                if storeController.isReady {
+                    ContentView(
+                        forceOnboardingForUITests: forceOnboardingForUITests
+                    )
+                        .id(storeController.generation)
+                } else {
+                    PersistentStoreRecoveryView(controller: storeController)
+                }
+            }
+            .environmentObject(networkMonitor)
+            .environmentObject(healthKitService)
+            .environmentObject(workoutService)
+            .task(id: storeController.generation) {
+                    guard storeController.isReady else { return }
                     // Warm the generic-food catalog off the main thread so the 1.3 MB
                     // JSON decode + normalized-key build is done before AddFoodSheet first
                     // opens (the lazy `shared` access would otherwise jank the main thread).
                     Task.detached(priority: .utility) { _ = GenericFoodCatalog.shared }
                     // Re-sync local notifications on app launch from current UserSettings.
-                    let context = container.mainContext
+                    let context = storeController.container.mainContext
                     let descriptor = FetchDescriptor<UserSettings>()
                     if let settings = (try? context.fetch(descriptor))?.first {
                         await NotificationScheduler.applyCurrentSettings(
@@ -523,8 +839,8 @@ struct GabrielFuelApp: App {
                             adaptiveModeEnabled: settings.adaptiveModeEnabled
                         )
                     }
-                }
+            }
         }
-        .modelContainer(container)
+        .modelContainer(storeController.container)
     }
 }

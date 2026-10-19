@@ -42,6 +42,39 @@ enum TrendWeightCalculator {
         return points
     }
 
+    /// Interpolates the EWMA trend at an exact lookback date relative to the
+    /// newest trend point. Using `last(where: date <= cutoff)` treated a point
+    /// from e.g. 18 days ago as if it were exactly 14 days old and exaggerated
+    /// both the forecast rate and TDEE backout.
+    static func trendValue(daysAgo: Int, in points: [TrendPoint]) -> Double? {
+        guard daysAgo >= 0, let latest = points.last else { return nil }
+        guard let targetDate = Calendar.current.date(byAdding: .day, value: -daysAgo, to: latest.date),
+              let first = points.first,
+              targetDate >= first.date else { return nil }
+
+        if targetDate >= latest.date { return latest.trend }
+        if let exact = points.first(where: { $0.date == targetDate }) {
+            return exact.trend
+        }
+
+        guard let before = points.last(where: { $0.date < targetDate }),
+              let after = points.first(where: { $0.date > targetDate }) else {
+            return nil
+        }
+
+        let fullSpan = after.date.timeIntervalSince(before.date)
+        guard fullSpan > 0 else { return before.trend }
+        let elapsed = targetDate.timeIntervalSince(before.date)
+        let fraction = min(1, max(0, elapsed / fullSpan))
+        return before.trend + (after.trend - before.trend) * fraction
+    }
+
+    static func trendChange(overDays days: Int, in points: [TrendPoint]) -> Double? {
+        guard let latest = points.last,
+              let past = trendValue(daysAgo: days, in: points) else { return nil }
+        return latest.trend - past
+    }
+
     private static func daysBetween(_ a: Date, _ b: Date) -> Int {
         let cal = Calendar.current
         let comps = cal.dateComponents([.day], from: a, to: b)

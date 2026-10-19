@@ -25,17 +25,17 @@ struct SettingsView: View {
             Form {
                 // Hero header section (matches Home pattern)
                 Section {
-                    VStack(spacing: 4) {
-                        Text("GABRIELFUEL")
-                            .font(.appPill)
-                            .tracking(1.5)
-                            .foregroundStyle(Color.seaGlass)
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Einstellungen")
                             .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
+                        Text("Ziele, Dienste und deine Daten")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
@@ -67,15 +67,15 @@ struct SettingsView: View {
                 }
 
                 Section("Makro-Ziele (optional)") {
-                    OptionalGoalRow(label: "Protein", unit: "g", value: Binding(
+                    OptionalGoalRow(macro: .protein, label: "Protein", unit: "g", value: Binding(
                         get: { currentSettings.proteinGoal },
                         set: { currentSettings.proteinGoal = $0 }
                     ))
-                    OptionalGoalRow(label: "Kohlenhydrate", unit: "g", value: Binding(
+                    OptionalGoalRow(macro: .carbs, label: "Kohlenhydrate", unit: "g", value: Binding(
                         get: { currentSettings.carbsGoal },
                         set: { currentSettings.carbsGoal = $0 }
                     ))
-                    OptionalGoalRow(label: "Fett", unit: "g", value: Binding(
+                    OptionalGoalRow(macro: .fat, label: "Fett", unit: "g", value: Binding(
                         get: { currentSettings.fatGoal },
                         set: { currentSettings.fatGoal = $0 }
                     ))
@@ -191,6 +191,24 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Datenschutz") {
+                    HStack(alignment: .top, spacing: 12) {
+                        LetterTile(systemImage: "hand.raised.fill", tint: .seaGlass)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Deine Daten bleiben bei dir")
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("Gewicht, Ernährung und Gesundheitsdaten werden lokal auf diesem Gerät verarbeitet. Es gibt kein Werbe-Tracking und kein GabrielFuel-Konto.")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Text("Nur wenn du die Online-Produktsuche oder den Barcode-Scan nutzt, wird der Suchbegriff bzw. Barcode an OpenFoodFacts gesendet.")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
+                }
+
                 Section("Datenquellen") {
                     Text("Nährwertdaten: Bundeslebensmittelschlüssel (BLS) 4.0 © Max-Rubner-Institut (CC BY 4.0) · OpenFoodFacts (ODbL)")
                         .font(.appCaption)
@@ -210,6 +228,8 @@ struct SettingsView: View {
                     }
                 }
             }
+            .contentMargins(.top, 0, for: .scrollContent)
+            .tint(Color.seaGlass)
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
             .onAppear { healthKitService.refreshAuthorizationStatus() }
@@ -262,13 +282,17 @@ struct SettingsView: View {
 }
 
 struct OptionalGoalRow: View {
+    let macro: Macro
     let label: String
     let unit: String
     @Binding var value: Double?
     @State private var text: String = ""
 
     var body: some View {
-        HStack {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(macro.pair.bg)
+                .frame(width: 6, height: 6)
             Text(label)
                 .font(.appHeadline)
                 .foregroundStyle(Color.textPrimary)

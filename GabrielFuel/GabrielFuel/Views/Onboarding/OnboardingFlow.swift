@@ -91,6 +91,7 @@ struct OnboardingFlow: View {
                             .primaryCTAStyle()
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("onboarding.next")
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)

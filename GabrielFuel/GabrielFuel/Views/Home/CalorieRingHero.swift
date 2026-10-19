@@ -49,20 +49,19 @@ struct CalorieRingHero: View {
     }
 
     var body: some View {
+        let ringWidth = max(9, size * 0.095)
         ZStack {
-            // Backdrop disk — gives the ring visual substance even at 0% progress,
-            // and visually aligns with the MacroStatStrip card surface below.
             Circle()
-                .fill(Color.bgSecondary)
+                .fill(Color.bgPrimary.opacity(0.82))
 
             Circle()
-                .stroke(Color.themeBorder, lineWidth: 14)
+                .stroke(Color.themeBorder.opacity(0.58), lineWidth: ringWidth)
 
             Circle()
                 .trim(from: 0, to: displayedFraction)
                 .stroke(
                     ringGradient,
-                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
+                    style: StrokeStyle(lineWidth: ringWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
 
@@ -70,27 +69,22 @@ struct CalorieRingHero: View {
             if displayedFraction > 0.02 {
                 Circle()
                     .fill(.white.opacity(0.9))
-                    .frame(width: 6, height: 6)
-                    .offset(y: -(size / 2 - 7))
+                    .frame(width: 5, height: 5)
+                    .offset(y: -(size / 2 - ringWidth / 2))
                     .rotationEffect(.degrees(Double(displayedFraction) * 360))
-                    .shadow(color: .white.opacity(0.6), radius: 3)
+                    .shadow(color: .white.opacity(0.45), radius: 2)
             }
 
             Circle()
                 .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
 
-            VStack(spacing: 2) {
-                Text("\(calories)")
-                    .font(.appNumericLg)
+            VStack(spacing: 1) {
+                Text(goal > 0 ? "\(Int((progress * 100).rounded()))%" : "—")
+                    .font(.system(size: size * 0.23, weight: .heavy, design: .rounded).monospacedDigit())
                     .foregroundStyle(Color.textPrimary)
                     .contentTransition(.numericText())
-                Text("kcal")
-                    .font(.appPill).tracking(0.6)
-                    .foregroundStyle(Color.textTertiary)
-                // Audit fix M-6: don't render "von 0" when no goal is set —
-                // the NoGoalBanner above already explains the state.
                 if goal > 0 {
-                    Text("von \(goal)")
+                    Text(isOverGoal ? "über Ziel" : "verbraucht")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -98,13 +92,146 @@ struct CalorieRingHero: View {
         }
         .frame(width: size, height: size)
         .shadow(
-            color: ringColor.opacity(0.20 + 0.30 * glowStrength),
-            radius: 12 + 8 * glowStrength, x: 0, y: 4
+            color: ringColor.opacity(0.12 + 0.18 * glowStrength),
+            radius: 8 + 5 * glowStrength, x: 0, y: 3
         )
         .animation(.spring(response: 0.65, dampingFraction: 0.82), value: displayedFraction)
         .animation(.easeInOut(duration: 0.3), value: isOverGoal)
         .onAppear { appeared = true }
         .onDisappear { appeared = false }
+    }
+}
+
+/// Direction "Sculpted Progress": keeps GabrielFuel's recognisable ring but
+/// turns the former ring + separate macro slab into one composed premium object.
+/// The result is calmer, denser, and puts the actionable remaining budget first.
+struct SculptedDailySummary: View {
+    let calories: Int
+    let goal: Int
+    let proteinG: Int
+    let carbsG: Int
+    let fatG: Int
+    let proteinGoal: Double?
+    let carbsGoal: Double?
+    let fatGoal: Double?
+    var onCloseMacroGap: ((Macro) -> Void)? = nil
+
+    private var remaining: Int { max(0, goal - calories) }
+    private var isOver: Bool { goal > 0 && calories > goal }
+
+    /// One action keeps the hero calm. We lead with the least-complete configured
+    /// macro instead of rendering three competing CTAs beside the three bars.
+    private var primaryGap: (macro: Macro, grams: Double)? {
+        let candidates: [(Macro, Double, Double?)] = [
+            (.protein, Double(proteinG), proteinGoal),
+            (.carbs, Double(carbsG), carbsGoal),
+            (.fat, Double(fatG), fatGoal)
+        ]
+        return candidates.compactMap { macro, value, goal -> (Macro, Double, Double)? in
+            guard let goal, goal > 0 else { return nil }
+            let gap = max(0, goal - value)
+            guard gap >= 1 else { return nil }
+            return (macro, gap, value / goal)
+        }
+        .min { lhs, rhs in
+            if lhs.2 != rhs.2 { return lhs.2 < rhs.2 }
+            return Macro.allCases.firstIndex(of: lhs.0)! < Macro.allCases.firstIndex(of: rhs.0)!
+        }
+        .map { ($0.0, $0.1) }
+    }
+
+    var body: some View {
+        VStack(spacing: 13) {
+            HStack(spacing: AppSpacing.md) {
+                CalorieRingHero(calories: calories, goal: goal, size: 96)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(isOver ? "Über dem Ziel" : "Noch verfügbar")
+                            .font(.appCaption.weight(.semibold))
+                            .foregroundStyle(isOver ? Color.warningRed : Color.seaGlass)
+                        Text(goal > 0 ? "\(isOver ? calories - goal : remaining) kcal" : "Kein Ziel")
+                            .font(.appNumericLg)
+                            .foregroundStyle(Color.textPrimary)
+                            .contentTransition(.numericText())
+                        if goal > 0 {
+                            Text("\(calories.formatted()) von \(goal.formatted()) kcal")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                    }
+
+                    VStack(spacing: 6) {
+                        compactMacro(.protein, value: proteinG, goal: proteinGoal)
+                        compactMacro(.carbs, value: carbsG, goal: carbsGoal)
+                        compactMacro(.fat, value: fatG, goal: fatGoal)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            if let primaryGap, let onCloseMacroGap {
+                Button {
+                    onCloseMacroGap(primaryGap.macro)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("\(Int(primaryGap.grams.rounded())) g \(primaryGap.macro.shortLabel) offen")
+                            .font(.appCaption.weight(.semibold))
+                        Spacer(minLength: 8)
+                        Text("Vorschläge")
+                            .font(.appCaption.weight(.bold))
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .foregroundStyle(Color.seaGlass)
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
+                    .background(Color.seaGlass.opacity(0.09))
+                    .clipShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PremiumPressStyle())
+                .accessibilityHint("Zeigt passende Lebensmittel und Portionen")
+                .accessibilityIdentifier("home.macroGap")
+            }
+        }
+        .padding(AppSpacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+                .fill(Color.bgSecondary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+                        .strokeBorder(Color.themeBorder.opacity(0.28), lineWidth: 0.5)
+                )
+        )
+        .shadow(color: Color.textPrimary.opacity(0.035), radius: 18, y: 8)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func compactMacro(_ macro: Macro, value: Int, goal: Double?) -> some View {
+        VStack(spacing: 3) {
+            HStack {
+                Text(macro.shortLabel)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+                Spacer()
+                Text(goal.map { "\(value) / \(Int($0)) g" } ?? "\(value) g")
+                    .font(.appNumericSm)
+                    .foregroundStyle(macro.pair.fg)
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(macro.pair.bg.opacity(0.13))
+                    Capsule()
+                        .fill(macro.pair.bg)
+                        .frame(
+                            width: goal.map { max(2, geometry.size.width * min(Double(value) / max($0, 1), 1)) }
+                                ?? max(2, geometry.size.width * min(Double(value) / 150, 1))
+                        )
+                }
+            }
+            .frame(height: 3)
+        }
     }
 }
 

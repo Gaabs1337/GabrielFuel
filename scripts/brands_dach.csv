@@ -21,77 +21,77 @@ br-weider-protein-shake-trinkfertig-250-ml,"Weider Protein Shake (trinkfertig, 2
 br-foodspring-whey-protein-schokolade,foodspring Whey Protein Schokolade,381,72,12,4.6,8.3,,0.61,g,,Scoop,30
 br-foodspring-protein-bar-extra-chocolate,foodspring Protein Bar Extra Chocolate,345,31,30,14,3,8.5,,g,sweets,Riegel,45
 br-foodspring-protein-cream-haselnuss-schoko-nuss,foodspring Protein Cream Haselnuss (Schoko-Nuss),519,20,22,39,7.1,,0.22,g,sweets,EL,20
-br-myprotein-impact-whey-protein-neutral,Myprotein Impact Whey Protein (neutral),412,78.4,6,6,,,,g,,Scoop,25
-br-myprotein-impact-whey-protein-vanilla,Myprotein Impact Whey Protein Vanilla,380,73,9,6,,,,g,,Scoop,25
-br-layenberger-3k-protein-shake-vanille-sahne,Layenberger 3K Protein Shake Vanille-Sahne,359,75,4.5,3.2,1.9,4,1.8,g,,Portion,30
-br-layenberger-3k-protein-shake-schoko-kaffee,Layenberger 3K Protein Shake Schoko-Kaffee,359,75,4.5,3.2,1.9,4,1.8,g,,Portion,30
-br-layenberger-3k-protein-shake-dunkle-schokolade,Layenberger 3K Protein Shake Dunkle Schokolade,361,74,4.3,3.9,2.5,4.4,1.7,g,,Portion,30
+br-myprotein-impact-whey-protein-neutral,Myprotein Impact Whey Protein (neutral),412,82,4,7.5,4,0,0.5,g,,Scoop,25
+br-myprotein-impact-whey-protein-vanilla,Myprotein Impact Whey Protein Vanilla,411,80,6.2,7.3,6.2,0.3,0.25,g,,Scoop,25
+br-layenberger-3k-protein-shake-vanille-sahne,Layenberger 3K Protein Shake Vanille Sahne,366,79,4.1,2.9,2,1.5,1.7,g,,Portion,30
+br-layenberger-3k-protein-shake-schoko-kaffee,Layenberger 3K Protein Shake Schoko Kaffee,359,75,4.5,3.2,1.9,4,1.8,g,,Portion,30
+br-layenberger-3k-protein-shake-dunkle-schokolade,Layenberger 3K Protein Shake Dunkle-Schokolade,361,74,4.3,3.9,2.5,4.4,1.7,g,,Portion,30
 br-multipower-100-pure-whey-protein,Multipower 100% Pure Whey Protein,386,80,4.8,4.4,3.1,,,g,,Scoop,30
 br-ehrmann-high-protein-pudding-schoko,Ehrmann High Protein Pudding Schoko,76,10,5.5,1.5,4,,0.12,g,dairy,Becher,200
 br-ehrmann-high-protein-pudding-vanille,Ehrmann High Protein Pudding Vanille,76,10,5.5,1.5,4,,0.12,g,dairy,Becher,200
-br-ehrmann-high-protein-griesspudding-natur,Ehrmann High Protein Grießpudding Natur,83,10,8,1.2,4.5,,0.1,g,dairy,Becher,200
+br-ehrmann-high-protein-griesspudding-natur,Ehrmann High Protein Grießpudding Natur 200 g,83,10,8,1.2,4.5,,0.1,g,dairy,Becher,200
 br-ehrmann-high-protein-joghurt-erdbeere,Ehrmann High Protein Joghurt Erdbeere,57,10,6,0.3,3.2,,0.1,g,dairy,Becher,200
 br-ehrmann-high-protein-joghurt-heidelbeere,Ehrmann High Protein Joghurt Heidelbeere,60,10,6,0.3,4,,0.1,g,dairy,Becher,200
 br-ehrmann-high-protein-drink-vanille,Ehrmann High Protein Drink Vanille,54,8,5.3,0.1,5.3,,0.13,ml,drink,Flasche,250
 br-ehrmann-high-protein-quark-natur,Ehrmann High Protein Quark Natur,53,9.3,3.6,0.1,3.6,,0.1,g,dairy,Becher,300
 br-danone-skyr-natur,Danone Skyr Natur,61,10,4,0.2,4,,0.14,g,dairy,Portion,150
-br-danone-actimel-original,Danone Actimel Original,73,3,10.8,1.6,10.8,,0.1,g,dairy,Fläschchen,100
-br-danone-activia-natur,Danone Activia Natur,74,4.9,5.7,3.5,5.4,,0.13,g,dairy,Becher,115
-br-danone-yopro-high-protein-drink-vanille-cookie,Danone YoPRO High Protein Drink Vanille-Cookie,60,8.4,5.5,0.5,5.2,,0.17,ml,drink,Flasche,270
-br-danone-yopro-high-protein-skyr-erdbeere,Danone YoPRO High Protein Skyr Erdbeere,54,9.4,3.9,0.1,3.6,,0.09,g,dairy,Becher,160
-br-mueller-muellermilch-schoko,Müller Müllermilch Schoko,71,3.4,10.7,1.6,10.2,,0.15,ml,drink,Flasche,400
-br-mueller-muellermilch-high-protein-schoko,Müller Müllermilch High Protein Schoko,69,7,5.8,1.8,5.6,,0.22,ml,drink,Flasche,400
-br-mueller-froop-erdbeere,Müller Froop Erdbeere,91,3.4,15.2,1.5,13.8,,0.17,g,dairy,Becher,150
+br-danone-actimel-original,Danone Actimel Natur 6 x 100 g,73,3,10.8,1.6,10.8,,0.1,g,dairy,Fläschchen,100
+br-danone-activia-natur,Danone Activia Natur,72,4.7,5.5,3.5,5.5,,0.18,g,dairy,Becher,115
+br-danone-yopro-high-protein-drink-vanille-cookie,YoPRO High Protein Drink Vanille-Cookie 270 g,60,8.35,5.5,0.5,5.2,,0.17,g,drink,Flasche,270
+br-danone-yopro-high-protein-skyr-erdbeere,"Danone YoPRO Skyr Erdbeere 160 g, GTIN 4009700050236",54,9.4,3.9,0.1,3.6,,0.09,g,dairy,Becher,160
+br-mueller-muellermilch-schoko,Müller Müllermilch Schoko 400 ml,71,3.4,10.7,1.6,10.2,,0.15,g,drink,100 g,100
+br-mueller-muellermilch-high-protein-schoko,Müller Müllermilch High Protein Schoko 400 ml,69,7,5.8,1.8,5.6,,0.22,ml,drink,Flasche,400
+br-mueller-froop-erdbeere,Müller Froop Erdbeere 150 g,91,3.4,15.2,1.5,13.7,,0.17,g,dairy,Becher,150
 br-mueller-high-protein-pudding-schoko,Müller High Protein Pudding Schoko,86,10,6.4,2,3.9,,0.47,g,dairy,Becher,200
-br-mueller-joghurt-mit-der-ecke-schoko-balls,Müller Joghurt mit der Ecke Schoko Balls,147,4.3,20.2,5,18,,0.2,g,dairy,Becher,150
-br-arla-skyr-natur,Arla Skyr Natur,61,10,4,0.2,4,,0.14,g,dairy,Portion,150
+br-mueller-joghurt-mit-der-ecke-schoko-balls,Müller Joghurt mit der Ecke Vanille mit Schoko-Balls 150 g,131,3.9,16.9,5,14.9,,0.16,g,dairy,Becher,150
+br-arla-skyr-natur,Arla Skyr Natur,60,10,4,0.2,4,,0.14,g,dairy,Portion,150
 br-exquisa-frischkaese-der-sahnige-natur,Exquisa Frischkäse Der Sahnige Natur,238,5.5,3,22.5,3,,0.7,g,dairy,Portion,30
 br-landliebe-milchreis-traditionell,Landliebe Milchreis Traditionell,109,3.5,18,2.5,8.7,,0.14,g,dairy,Becher,200
-br-zott-sahnejoghurt-erdbeere,Zott Sahnejoghurt Erdbeere,134,2.5,11.8,8.1,11.3,,0.1,g,dairy,Becher,150
-br-zott-monte-schoko,Zott Monte Schoko,182,2.6,15.5,12.2,13.6,,0.1,g,dairy,Becher,100
+br-zott-sahnejoghurt-erdbeere,Zott Sahnejoghurt Erdbeere 140 g,136,2.4,12.5,8.1,12,,0.09,g,dairy,Becher,140
+br-zott-monte-schoko,Zott Monte Schoko,181,2.6,15.7,11.8,13.7,,0.07,g,dairy,Becher,100
 br-danone-oikos-griechischer-joghurt-natur,Danone Oikos Griechischer Joghurt Natur,120,3.4,4.1,10,4.1,,0.1,g,dairy,Becher,150
-br-alpro-sojadrink-original-mit-calcium,Alpro Sojadrink Original mit Calcium,57,5,2.5,2.8,2.5,0.9,0.1,ml,drink,Glas,250
-br-alpro-haferdrink-original,Alpro Haferdrink Original,46,0.8,6.6,1.5,3.3,1.4,0.08,ml,drink,Glas,250
-br-alpro-mandeldrink-original-geroestete-mandel-gesue,"Alpro Mandeldrink Original (geröstete Mandel, gesüßt)",22,0.4,2.4,1.1,2.4,0.4,0.14,ml,drink,Glas,250
-br-alpro-mandeldrink-ohne-zucker-geroestet-ungesuesst,"Alpro Mandeldrink ohne Zucker (geröstet, ungesüßt)",13,0.4,0,1.1,0,0.3,0.13,ml,drink,Glas,250
-br-alpro-kokosnussdrink-original,Alpro Kokosnussdrink Original,20,0.1,2.7,0.9,1.9,,0.13,ml,drink,Glas,250
-br-alpro-barista-sojadrink,Alpro Barista Sojadrink,42,3.3,2.7,1.9,2.7,0.5,0.13,ml,drink,Glas,250
-br-alpro-proteindrink-soja-schokolade-50g,Alpro Proteindrink Soja Schokolade (50g),69,5,5.3,2.8,5,1.3,0.2,ml,drink,Glas,250
-br-alpro-soja-joghurtalternative-natur-ohne-zucker,Alpro Soja-Joghurtalternative Natur ohne Zucker,43,4,0,2.3,0,1,0.09,g,dairy,Becher,150
-br-alpro-skyr-style-high-protein-natur,Alpro Skyr Style High Protein Natur,65,5.6,2.2,3.3,2.2,1.3,0.33,g,dairy,Becher,150
-br-oatly-haferdrink-barista-edition,Oatly Haferdrink Barista Edition,59,1.1,6.6,3,3.4,0.8,0.1,ml,drink,Glas,250
-br-provamel-bio-sojadrink-natural-ohne-zucker,Provamel Bio Sojadrink Natural ohne Zucker,35,3.3,0.5,2.1,0.5,0.6,0.06,ml,drink,Glas,250
-br-provamel-bio-haferdrink-ohne-zucker,Provamel Bio Haferdrink ohne Zucker,34,0.2,5.2,1.4,0.6,0.8,0.08,ml,drink,Glas,250
-br-berief-bio-soja-drink-naturell-ohne-zuckerzusatz,Berief Bio Soja Drink Naturell ohne Zuckerzusatz,39,3.5,0.6,2.2,0.5,0.8,0.09,ml,drink,Glas,250
-br-ruegenwalder-muehle-vegane-muehlen-schnitzel,Rügenwalder Mühle Vegane Mühlen Schnitzel,211,14,13,10,1,,1.6,g,,Schnitzel,90
-br-ruegenwalder-muehle-veganer-schinken-spicker-morta,Rügenwalder Mühle Veganer Schinken Spicker Mortadella,177,7.7,5,14,1.4,,2.5,g,,Scheibe,25
-br-barilla-spaghetti-n-5,Barilla Spaghetti n.5,350,13,65.7,2.5,3.5,3,0.013,g,grain,Portion,75
-br-barilla-penne-rigate-n-73,Barilla Penne Rigate n.73,359,12.5,71.2,2,3.5,3,0.013,g,grain,Portion,75
-br-barilla-fusilli-n-98,Barilla Fusilli n.98,359,12.8,70.9,2,3.5,3,0.013,g,grain,Portion,75
-br-barilla-spaghetti-n-5-integrale-vollkorn,Barilla Spaghetti n.5 Integrale (Vollkorn),347,13,64,2.5,3.5,8,0.01,g,grain,Portion,75
-br-barilla-pesto-alla-genovese,Barilla Pesto alla Genovese,492,4.7,11,47,5,3,3.2,g,fat,Portion,45
-br-barilla-sugo-napoletana,Barilla Sugo Napoletana,67,1.4,6.2,3.7,5.2,1.8,0.96,g,,Portion,100
+br-alpro-sojadrink-original-mit-calcium,Alpro Sojadrink Original mit Calcium,39,3,2.5,1.8,2.5,0.5,0.09,ml,drink,Glas,250
+br-alpro-haferdrink-original,Alpro Haferdrink Original,46,0.3,7.2,1.5,3.3,1.5,0.09,ml,drink,Glas,250
+br-alpro-mandeldrink-original-geroestete-mandel-gesue,"Alpro Mandeldrink Original (geröstete Mandel, gesüßt)",24,0.5,2.7,1.1,2.4,0.3,0.15,ml,drink,Glas,250
+br-alpro-mandeldrink-ohne-zucker-geroestet-ungesuesst,"Alpro Mandeldrink ohne Zucker (geröstet, ungesüßt)",13,0.4,0,1.1,0,0.3,0.14,ml,drink,Glas,250
+br-alpro-kokosnussdrink-original,Alpro Kokosnussdrink Original,20,0.1,2.7,1,1.9,0.1,0.12,ml,drink,Glas,250
+br-alpro-barista-sojadrink,Alpro Barista Sojadrink,42,3.3,2.7,1.9,2.5,0.6,0.1,ml,drink,Glas,250
+br-alpro-proteindrink-soja-schokolade-50g,Alpro Proteindrink Soja Schokolade (50g),69,5,5.3,2.9,5,1.3,0.16,ml,drink,Glas,250
+br-alpro-soja-joghurtalternative-natur-ohne-zucker,Alpro Soja-Joghurtalternative Natur ohne Zucker,42,4,0,2.3,0,0.9,0.24,g,dairy,Becher,150
+br-alpro-skyr-style-high-protein-natur,Alpro Skyr Joghurtalternative ohne Zucker,60,5.8,0,3.3,0,1.3,0.33,g,dairy,Becher,150
+br-oatly-haferdrink-barista-edition,Oatly Haferdrink Barista Edition,61,1.1,7.1,3,3.4,0.8,0.1,ml,drink,Glas,250
+br-provamel-bio-sojadrink-natural-ohne-zucker,Provamel Bio Sojadrink Ohne Zucker 1 l,35,3.7,0,2.1,0,0.6,0.04,ml,drink,Glas,250
+br-provamel-bio-haferdrink-ohne-zucker,"Provamel Bio Haferdrink Ohne Zucker 1 l, EAN 5411188129554",34,0.2,5.2,1.4,0,0,0.08,ml,drink,Glas,250
+br-berief-bio-soja-drink-naturell-ohne-zuckerzusatz,Berief Bio Soja Drink Naturell ohne Zuckerzusatz,30,3,0.9,1.6,0,,0.08,ml,drink,Glas,250
+br-ruegenwalder-muehle-vegane-muehlen-schnitzel,Rügenwalder Mühle Vegane Mühlen Schnitzel,211,14,13,10,1.2,6.4,1.6,g,,Schnitzel,90
+br-ruegenwalder-muehle-veganer-schinken-spicker-morta,Rügenwalder Mühle Veganer Schinken Spicker Mortadella,117,2.2,2.9,9,1.5,8,2.1,g,,Portion (100 g),100
+br-barilla-spaghetti-n-5,Barilla Spaghetti n.5,359,13.5,70.2,2,3.5,3,0.013,g,grain,Portion,75
+br-barilla-penne-rigate-n-73,Barilla Penne Rigate n.73,359,13,70.7,2,3.5,3,0.013,g,grain,Portion,75
+br-barilla-fusilli-n-98,Barilla Fusilli n.98,359,13,70.7,2,3.5,3,0.013,g,grain,Portion,75
+br-barilla-spaghetti-n-5-integrale-vollkorn,Barilla Spaghetti n.5 Integrale (Vollkorn),350,13,65.7,2.5,3.5,8,0.013,g,grain,Portion,75
+br-barilla-pesto-alla-genovese,Barilla Pesto alla Genovese,482,4.7,9.8,46,5.5,5,3.25,g,fat,Portion,45
+br-barilla-sugo-napoletana,Barilla Sugo Napoletana,69,1.4,6.3,4,5.4,1.4,0.97,g,,Portion,100
 br-buitoni-pesto-alla-genovese-basilico,Buitoni Pesto alla Genovese (Basilico),709,3.3,23.2,66.9,3.1,1.5,2.5,g,fat,Portion,45
-br-knorr-fix-fuer-spaghetti-bolognese,Knorr Fix für Spaghetti Bolognese,327,8.7,60,4.3,28,7.9,13.5,g,,Beutel,38
-br-maggi-fix-fuer-spaghetti-bolognese,Maggi Fix für Spaghetti Bolognese,151,6.9,19.6,5,2.2,,0.67,g,,Beutel,36
+br-knorr-fix-fuer-spaghetti-bolognese,Knorr Basis für Spaghetti Bolognese (Rezeptur 22.09.2026),306,9.9,57,2.7,32,10,10.4,g,,Beutel,65
+br-maggi-fix-fuer-spaghetti-bolognese,Maggi Fix Tomaten-Bolognese (Rezeptur 29.01.2026),293,10.3,52.8,1.7,37.9,12.7,12.9,g,,Beutel,36
 br-mondamin-sossenbinder-hell,Mondamin Soßenbinder hell,369,0.6,90,0.5,26,0.5,0.01,g,,EL,15
-br-koelln-echte-kernige-haferflocken,Kölln Echte Kernige Haferflocken,372,13.5,58.7,7,1,10,0.02,g,grain,Portion,50
-br-koelln-hafer-porridge-feine-basis,Kölln Hafer-Porridge Feine Basis,391,16,51,11,1.9,14,0.02,g,grain,Portion,60
-br-koelln-schoko-hafer-muesli-30-weniger-zucker,Kölln Schoko Hafer-Müsli (30% weniger Zucker),398,11.1,57.7,11.3,13.1,10.5,0.22,g,grain,Portion,50
-br-kelloggs-corn-flakes,Kellogg's Corn Flakes,378,7,84,0.9,8,3,1.12,g,grain,Portion,30
+br-koelln-echte-kernige-haferflocken,Kölln Echte Kernige Haferflocken,361,14,56,6.7,1.2,11,0,g,grain,Portion,50
+br-koelln-hafer-porridge-feine-basis,Kölln Hafer-Porridge Feine Basis,394,16,52,11,1.9,14,0,g,grain,Portion,60
+br-koelln-schoko-hafer-muesli-30-weniger-zucker,Kölln Schoko Hafer-Müsli (30% weniger Zucker),400,11,59,11,12,9,0.17,g,grain,Portion,50
+br-kelloggs-corn-flakes,Kellogg's Corn Flakes,378,7,84,0.9,8,3,1.1,g,grain,Portion,30
 br-kelloggs-crunchy-nut,Kellogg's Crunchy Nut,398,6,82,4.5,35,2.5,0.75,g,grain,Portion,30
-br-kelloggs-special-k-classic,Kellogg's Special K Classic,393,8.3,84,1.3,12,6.2,0.62,g,grain,Portion,30
-br-dr-oetker-vitalis-knuspermuesli-schoko,Dr. Oetker Vitalis Knuspermüsli Schoko,466,9.6,59,19,19,9.3,0.07,g,grain,Portion,50
-br-seitenbacher-muehlen-muesli-1,Seitenbacher Mühlen Müsli 1,387,15,52,11,13,10,0.01,g,grain,Portion,50
+br-kelloggs-special-k-classic,Kellogg's Special K Classic,392,8,84,1.3,15,6,0.84,g,grain,Portion,30
+br-dr-oetker-vitalis-knuspermuesli-schoko,"Dr. Oetker Vitalis Knuspermüsli Schoko (500 g, Rezeptur 2026)",442,9.6,65,14,20,8.2,0.54,g,grain,Portion,50
+br-seitenbacher-muehlen-muesli-1,Seitenbacher Mühlen Müsli 1,387,15,52,11,13,10,0,g,grain,Portion,50
 br-brueggen-fruehstuecks-muesli,Brüggen Frühstücks-Müsli,369,11.2,59.4,7.5,10.5,9,0.1,g,grain,Portion,50
 br-clever-haltbare-vollmilch-3-5-fett,"Clever Haltbare Vollmilch 3,5% Fett",64,3.4,4.7,3.5,4.7,,0.1,ml,drink,Glas,250
 br-clever-leichtmilch-0-9-fett,"Clever Leichtmilch 0,9% Fett",42,3.6,4.9,0.9,4.9,,0.1,ml,drink,Glas,250
-br-clever-magertopfen,Clever Magertopfen,68,13,4.1,0.5,4.1,,0.1,g,dairy,Portion,200
+br-clever-magertopfen,Clever Magertopfen,68,13,4.1,,4.1,,0.1,g,dairy,Becher,250
 br-clever-joghurt-natur-3-6,"Clever Joghurt Natur 3,6%",65,4.1,4.1,3.6,4.1,,0.1,g,dairy,Becher,250
 br-clever-naturjoghurt-0-1-fett,"Clever Naturjoghurt 0,1% Fett",40,5,4.7,0.5,4.7,,0.1,g,dairy,Becher,250
 br-clever-cottage-cheese,Clever Cottage Cheese,80,12,3,2.2,3,,0.75,g,dairy,Portion,100
 br-clever-frischkaese-natur,Clever Frischkäse Natur,277,8.1,4.8,25,4.8,,0.63,g,dairy,Portion,30
-br-clever-frischkaese-kraeuter,Clever Frischkäse Kräuter,243,5.5,3,23,3,0.3,1.3,g,dairy,Portion,30
+br-clever-frischkaese-kraeuter,Clever Frischkäse Kräuter,263,7.6,4.2,24,3.9,,0.75,g,dairy,Portion,30
 br-clever-oesterreichische-teebutter,Clever Österreichische Teebutter,743,0.7,0.6,82,0.6,,0.01,g,fat,Portion,10
 br-clever-gouda-in-scheiben-45-f-i-t,Clever Gouda in Scheiben 45% F.i.T.,348,24,0,28,0,,1.3,g,dairy,Scheibe,25
 br-clever-toastkaese-35-f-i-t,Clever Toastkäse 35% F.i.T.,229,16,5.9,15,5.9,,3.3,g,dairy,Scheibe,25
@@ -103,54 +103,968 @@ br-clever-putenschinken,Clever Putenschinken,99,19,3.1,1.2,0.5,,2.2,g,,Scheibe,2
 br-clever-beinschinken,Clever Beinschinken,138,18,0.7,7,0.5,,2,g,,Scheibe,30
 br-clever-toastbrot,Clever Toastbrot,221,8.3,43,1,2.4,,1.2,g,grain,Scheibe,25
 br-clever-cornflakes,Clever Cornflakes,376,7.3,83,0.6,3,,0.4,g,grain,Portion,30
-br-clever-spaghetti,Clever Spaghetti,354,13,70,1.7,2.8,3.5,0.01,g,grain,Portion,75
-br-clever-hoernchen,Clever Hörnchen,364,13,70,2.8,3,3.3,0.05,g,grain,Portion,75
+br-clever-spaghetti,Clever Spaghetti,358,12,73,1.5,1.6,,0.02,g,grain,Portion,75
+br-clever-hoernchen,"Clever Hörnchen 1 kg, Rezeptur/Variante vom 03.06.2026",349,14,67,1.9,2.4,,0.08,g,grain,Portion,75
 br-clever-apfelsaft-naturtrueb,Clever Apfelsaft naturtrüb,50,0.1,12,0.1,11,,0.01,ml,drink,Glas,250
 br-billa-skyr-natur,BILLA Skyr Natur,62,11,4,0.5,4,,0.08,g,dairy,Portion,150
 br-ja-natuerlich-bio-vollmilch-3-5,"Ja! Natürlich Bio-Vollmilch 3,5%",68,3.3,4.8,4,4.8,,0.13,ml,drink,Glas,250
 br-ja-natuerlich-bio-naturjoghurt-3-6,"Ja! Natürlich Bio-Naturjoghurt 3,6%",69,4.1,5.1,3.6,5.1,,0.1,g,dairy,Becher,250
-br-ja-natuerlich-bio-speisetopfen-mager,Ja! Natürlich Bio-Speisetopfen mager,70,12,4.1,0.5,4.1,,0.13,g,dairy,Portion,200
+br-ja-natuerlich-bio-speisetopfen-mager,Ja! Natürlich Bio-Speisetopfen mager,70,12,4.1,,4.1,,0.13,g,dairy,Becher,250
 br-ja-natuerlich-bio-speisetopfen-20,Ja! Natürlich Bio-Speisetopfen 20%,100,11,3.6,4.4,3.6,,0.13,g,dairy,Portion,200
-br-ja-natuerlich-skyr-natur,Ja! Natürlich Skyr Natur,58,9.5,4,0.5,4,,0.1,g,dairy,Portion,150
-br-ja-natuerlich-bio-haferflocken,Ja! Natürlich Bio-Haferflocken,372,14,59,7,0.7,10,0.5,g,grain,Portion,50
+br-ja-natuerlich-skyr-natur,Ja! Natürlich Skyr Natur,58,9.5,4,,4,,0.1,g,dairy,Portion,150
+br-ja-natuerlich-bio-haferflocken,Ja! Natürlich Bio-Haferflocken,372,14,59,7,0.7,10,0.02,g,grain,Portion,50
 br-gut-guenstig-frische-vollmilch-3-5,"Gut & Günstig Frische Vollmilch 3,5%",64,3.3,4.8,3.5,4.8,0,0.13,ml,drink,Glas,250
 br-gut-guenstig-naturjoghurt-mild-3-5,"Gut & Günstig Naturjoghurt mild 3,5%",71,4.3,5.2,3.5,5.2,0,0.15,g,dairy,Becher,150
-br-gut-guenstig-skyr-natur,Gut & Günstig Skyr Natur,64,11,3.9,0.2,3.9,0,0.1,g,dairy,Becher,150
-br-ja-magerquark,Ja! Magerquark,67,12.2,3.9,0.3,3.9,0,0.1,g,dairy,Portion,250
+br-gut-guenstig-skyr-natur,Gut & Günstig Skyr Natur,62,10.6,4,0.2,4,,0.07,g,dairy,Becher,150
+br-ja-magerquark,Ja! Magerquark,67,12.3,4.1,0.2,4.1,0,0.1,g,dairy,Portion,250
 br-k-classic-frische-vollmilch-3-5,"K-Classic Frische Vollmilch 3,5%",64,3.3,4.8,3.5,4.8,0,0.13,ml,drink,Glas,250
 br-milbona-joghurt-mild-3-5-lidl,"Milbona Joghurt mild 3,5% (Lidl)",66,4.1,4.5,3.5,4.5,0,0.13,g,dairy,Becher,150
 br-milbona-skyr-pur-lidl,Milbona Skyr Pur (Lidl),65,11.8,4.1,0.2,4.1,0,0.1,g,dairy,Becher,150
 br-milbona-suessrahmbutter-lidl,Milbona Süßrahmbutter (Lidl),744,0.6,0.8,82,0.8,0,0.02,g,fat,Portion,10
 br-gut-bio-frische-bio-vollmilch-3-5-aldi,"Gut Bio Frische Bio-Vollmilch 3,5% (Aldi)",65,3.4,4.9,3.6,4.9,0,0.13,ml,drink,Glas,250
-br-nutella,Nutella,547,6.6,56.9,31.8,55.9,,0.1,g,sweets,Portion,15
-br-milka-alpenmilch-schokolade,Milka Alpenmilch Schokolade,539,6.5,57,31,55,,0.28,g,sweets,Portion,25
-br-milka-haselnuss-schokolade,Milka Haselnuss Schokolade,543,7.1,54,32,53,,0.34,g,sweets,Portion,25
-br-milka-oreo-schokolade,Milka & Oreo Schokolade,564,4.8,56,35,49,,0.33,g,sweets,Portion,25
-br-milka-lufl-e-alpenmilch,Milka Luflée Alpenmilch,535,6.5,58,30,57,,0.43,g,sweets,Portion,25
+br-nutella,Nutella,539,6.3,57.5,30.9,56.3,,0.107,g,sweets,Portion,15
+br-milka-alpenmilch-schokolade,Milka Alpenmilch Schokolade,539,6.5,57,31,55,2.3,0.28,g,sweets,Portion,25
+br-milka-haselnuss-schokolade,Milka Haselnuss Schokolade,552,7.2,52,34,51,2.9,0.25,g,sweets,Portion,25
+br-milka-oreo-schokolade,Milka & Oreo Schokolade,564,4.8,56,35,49,1.6,0.33,g,sweets,Portion,25
+br-milka-lufl-e-alpenmilch,Milka Luflée Alpenmilch,542,6.5,56,32,54,2.3,0.27,g,sweets,Portion,25
 br-ritter-sport-edel-vollmilch,Ritter Sport Edel-Vollmilch,571,7.3,48,38,47,,0.21,g,sweets,Portion,25
-br-ritter-sport-knusperflakes,Ritter Sport Knusperflakes,520,6.5,60,27,50,,0.43,g,sweets,Portion,25
-br-bahlsen-leibniz-butterkeks,Bahlsen Leibniz Butterkeks,438,8.4,72,12,21,,1.5,g,sweets,Keks,8
-br-bahlsen-leibniz-choco-vollmilch,Bahlsen Leibniz Choco Vollmilch,505,7.5,61,25,41,3.3,0.64,g,sweets,Keks,16
-br-bahlsen-pick-up-choco,Bahlsen PiCK UP! Choco,511,6.9,61,26,35,,0.49,g,sweets,Riegel,28
-br-koelln-bluetenzarte-koellnflocken-haferflocken,Kölln Blütenzarte Köllnflocken (Haferflocken),361,14,56,6.7,1.2,11,0.02,g,grain,Portion,50
-br-koelln-knusper-schoko-keks-muesli,Kölln Knusper Schoko & Keks Müsli,444,8.5,64,16,,,0.25,g,grain,Portion,50
-br-red-bull-energy-drink,Red Bull Energy Drink,45,0,11,0,11,0,0.1,ml,drink,Dose,250
-br-red-bull-sugarfree,Red Bull Sugarfree,3,0,0,0,0,0,0.1,ml,drink,Dose,250
-br-capri-sun-orange,Capri-Sun Orange,40,0,9.5,0,8,0,0.02,ml,drink,Beutel,200
-br-capri-sun-multivitamin,Capri-Sun Multivitamin,34,0,8,0,7.3,0,0.02,ml,drink,Beutel,200
-br-nesquik-kakaohaltiges-getraenkepulver-nestl,Nesquik Kakaohaltiges Getränkepulver (Nestlé),382,4.8,81.1,2.9,77.7,5.7,0.38,g,sweets,Portion,13
+br-ritter-sport-knusperflakes,Ritter Sport Knusperflakes,507,7.1,61,25,51,,0.45,g,sweets,Portion,25
+br-bahlsen-leibniz-butterkeks,Bahlsen Leibniz Butterkeks,435,8.4,72,12,21,2.8,1.53,g,sweets,Keks,8
+br-bahlsen-leibniz-choco-vollmilch,Bahlsen Leibniz Choco Vollmilch,505,7.5,61,25,41,3.2,0.64,g,sweets,Keks,16
+br-bahlsen-pick-up-choco,Bahlsen PiCK UP! Choco,511,6.9,61,26,35,2.8,0.49,g,sweets,Riegel,28
+br-koelln-bluetenzarte-koellnflocken-haferflocken,Kölln Blütenzarte Köllnflocken (Haferflocken),361,14,56,6.7,1.2,11,0,g,grain,Portion,50
+br-koelln-knusper-schoko-keks-muesli,Kölln Knusper Schoko & Keks Müsli,444,10,65,15,21,5.6,0.22,g,grain,Portion,50
+br-red-bull-energy-drink,Red Bull Energy Drink,46,0,11,0,11,,0.1,ml,drink,Dose,250
+br-red-bull-sugarfree,Red Bull Sugarfree,3,0,0,0,0,,0.1,ml,drink,Dose,250
+br-capri-sun-orange,"Capri-Sun Orange (0,2 l, Rezeptur 2026)",33,,7.9,,7.9,,,ml,drink,Beutel,200
+br-capri-sun-multivitamin,"Capri-Sun Multivitamin (0,33 l, Rezeptur 2026)",30,,7.1,,7.1,,,ml,drink,Beutel,330
+br-nesquik-kakaohaltiges-getraenkepulver-nestl,Nesquik Original Kakaopulver (350 g),383,5.1,78.2,3.6,75.4,7.7,0.37,g,sweets,Portion,13.5
 br-noem-vollmilch,NÖM Vollmilch 3.5%,64,3.3,4.7,3.5,4.7,,0.1,ml,dairy,Glas,200
 br-noem-buttermilch,NÖM Buttermilch,39,3.6,4.0,1.0,4.0,,0.1,ml,dairy,Glas,200
 br-noem-fasten-joghurtdrink-erdbeere,NÖM fasten Joghurtdrink Erdbeere 0.1%,28,3.1,3.8,0.1,3.7,0.1,0.1,ml,dairy,Glas,200
 br-noem-joghurt-geruehrt-1,NÖM Joghurt gerührt 1%,47,4.9,4.7,1.0,4.7,,0.1,g,dairy,Portion,200
-br-schaerdinger-teebutter,Schärdinger Teebutter,743,0.7,0.6,82,0.6,,,g,dairy,Portion,10
-br-schaerdinger-gouda,Schärdinger Gouda 45%,338,26,0,26,0,,,g,cheese,Scheibe,20
+br-schaerdinger-teebutter,Schärdinger Teebutter,743,0.7,0.6,82,0.6,,0.03,g,dairy,Portion,10
+br-schaerdinger-gouda,Schärdinger Gouda 45%,338,26,0,26,0,,1.3,g,cheese,Scheibe,20
 br-oelz-butter-toast,Ölz Butter Toast,252,8.0,45,3.8,2.9,2.7,0.9,g,bread,Scheibe,25
 br-recheis-goldmarke-spiralen,Recheis Goldmarke Spiralen (trocken),355,14,66,3.2,1.2,3.3,0.06,g,pasta,Portion,80
 br-manner-neapolitaner,Manner Original Neapolitaner Schnitten,485,5.6,65,22,46,,0.15,g,sweets,Packung,75
-br-almdudler-original,Almdudler Original,33,0,7.9,0,7.9,,0,ml,drink,Flasche,350
-br-rauch-happy-day-orange,Rauch Happy Day 100% Orange,46,0.7,8.7,0.5,8.7,0,0.01,ml,drink,Glas,200
+br-almdudler-original,Almdudler Original,33,0,7.9,0,7.9,,,ml,drink,Flasche,350
+br-rauch-happy-day-orange,Rauch Happy Day 100% Orange,44,0.7,8.7,,8.7,0,,ml,drink,Glas,200
 br-milfina-vollmilch,Milfina Vollmilch 3.5%,64,3.3,4.8,3.5,4.8,,0.05,ml,dairy,Glas,200
-br-sbudget-vollmilch,S-Budget Haltbare Vollmilch 3.5%,64,3.3,4.8,3.5,4.8,,0.13,ml,dairy,Glas,200
-br-sbudget-toastbrot,S-Budget Toastbrot,213,7.7,41,1.4,3.5,3.0,1.18,g,bread,Scheibe,25
-br-sbudget-haferflocken,S-Budget Haferflocken,372,14,60,6.9,1.0,10,0.01,g,cereal,Portion,40
+br-sbudget-vollmilch,S-Budget Haltbare Vollmilch 3.5%,64,3.3,4.8,3.5,4.8,0,0.13,ml,dairy,Glas,200
+br-sbudget-toastbrot,S-Budget Toastbrot,213,7.7,41,1.4,3.5,3.0,1.2,g,bread,Scheibe,25
+br-sbudget-haferflocken,S-Budget Haferflocken Kleinblatt,378,14,60,6.9,1.0,10,0.01,g,cereal,Portion,40
+br-spar-2020003517068,SPAR High Protein Knuspermüsli Schoko-Kürbiskern 500G,440.00,24.00,52.00,14.00,16.00,4.80,0.34,g,grain,Portion,50
+br-spar-2020004265838,SPAR High Protein Porridge Kokos-Beeren 400G,390.00,24.00,50.00,9.00,4.40,6.70,0.06,g,grain,Portion,50
+br-spar-2020005755390,SPAR High Protein Proteinriegel Milchschokolade 3x45g,418.00,32.00,27.00,19.00,6.30,11.00,0.45,g,sweets,Riegel,45
+br-spar-2020005612648,SPAR High Protein Smoothie High Protein,67.00,3.50,9.20,1.60,8.30,,0.07,ml,drink,Flasche,250
+br-spar-2020005828803,S-BUDGET Backhendl-Filet-Streifen,192.00,17.00,11.00,8.70,,0.80,1.30,g,meat,,
+br-spar-2020005743991,S-BUDGET Cevapcici,251.00,17.00,1.10,19.00,0.80,,1.10,g,meat,,
+br-spar-2020005756694,SPAR High Protein Proteinriegel Vanille 3x45g,395.00,31.00,33.00,15.00,8.60,9.60,0.46,g,sweets,Riegel,45
+br-spar-2020003746703,S-BUDGET Steinofen-Kornspitz 4 Stück,284.00,10.00,48.00,3.90,1.30,8.30,1.20,g,grain,,
+br-spar-2020003517037,SPAR High Protein Knusper-Müsli Rote Beeren,406.00,22.00,60.00,7.60,18.00,4.80,0.32,g,grain,Portion,50
+br-spar-2020005657809,S-BUDGET veganes Faschiertes,197.00,12.00,6.10,12.00,1.90,7.50,1.70,g,legume,,
+br-spar-2020003752735,SPAR High Protein Hafer-Riegel Erdnuss-Kakao,407.00,20.40,46.00,14.00,11.00,6.60,0.57,g,sweets,Riegel,40
+br-spar-2020004246486,SPAR High Protein Erdnuss-Riegel Schoko-Kokos-Crispies,489.00,26.00,33.00,27.00,17.00,4.90,0.46,g,sweets,,
+br-spar-2020003752667,SPAR High Protein Hafer-Riegel Erdnuss,418.00,21.00,47.00,15.00,11.00,4.60,0.57,g,sweets,Riegel,40
+br-spar-2020001303878,S-BUDGET MSC Thunfisch in Sonnenblumenöl,186.00,25.00,0,9.50,0,0,1.00,g,meat,,
+br-spar-2020005368859,S-BUDGET Thunfisch-Aufstrich mit MSC-Thunfisch,198.00,7.80,7.20,15.00,3.90,0.50,1.50,g,meat,,
+br-spar-2020003281761,S-BUDGET Thunfisch in Olivenöl,187.00,26.00,0,9.40,0,0,1.20,g,meat,,
+br-spar-2020003649462,S-BUDGET MSC Thunfisch in Öl 3 x 80g,330.00,20.00,0,28.00,0,0,0.67,g,meat,,
+br-spar-2020005415447,S-BUDGET Tramezzini Aufstrich mit MSC Thunfisch,337.00,10.00,4.20,31.00,3.70,0.60,1.60,g,meat,,
+br-spar-2020003517051,SPAR High Protein Knusper-Müsli Erdnuss,436.00,24.00,51.00,14.00,14.00,5.20,0.32,g,grain,Portion,50
+br-spar-2020004891228,SPAR Veggie veganer Bio-Tofu mediterran,123.00,13.00,1.10,7.10,1.10,1.20,1.80,g,legume,,
+br-spar-6481940,S-BUDGET Langkornreis Parboiled,359.00,7.40,81.00,0.30,0.30,0.50,0.02,g,grain,Portion,75
+br-spar-2020005684218,S-BUDGET Riso Ribe,349.00,7.40,78.00,0.60,,1.40,0.01,g,grain,,
+br-spar-2020004495150,S-BUDGET Milchreis Schoko,120.00,3.20,20.00,2.90,12.00,,0.28,g,dairy,,
+br-spar-7082313,S-BUDGET Marillen-Roulade,284.00,4.20,60.00,2.60,34.00,1.80,0.65,g,sweets,,
+br-spar-2251073,S-BUDGET Müsliriegel Schoko 8 x 25G,423.00,6.80,68.00,13.00,32.00,3.50,0.59,g,sweets,Riegel,25
+br-spar-2251004,S-BUDGET Müsliriegel Erdbeer-Jogurt 8 x 25G,424.00,7.80,67.00,13.00,30.00,3.80,0.51,g,sweets,Riegel,25
+br-spar-6768379,S-BUDGET Knuspermüsli Schoko,433.00,9.90,57.00,15.00,15.00,14.00,0.54,g,grain,Portion,50
+br-spar-6705893,S-BUDGET Gefüllte Paprika 2 Stück,82.00,3.00,8.90,3.50,3.20,1.50,0.90,g,grain,,
+br-spar-6705855,S-BUDGET gefüllte Paprika 4 Stück,82.00,3.00,8.90,3.50,3.20,1.50,0.90,g,grain,,
+br-spar-2020005844735,S-BUDGET Cottage Cheese Natur leicht,70.00,12.00,4.30,0.50,4.30,,0.70,g,dairy,,
+br-spar-1386448,S-BUDGET Cottage Cheese Classic,76.00,11.00,3.00,2.20,3.00,0,1.00,g,dairy,,
+br-spar-2020002248253,S-BUDGET Cottage Cheese Schnittlauch,76.00,11.00,3.00,2.20,3.00,0,0.57,g,dairy,,
+br-spar-7257025,S-BUDGET Topfencreme Stracciatella,112.00,5.90,14.00,3.50,13.00,,0.09,g,dairy,,
+br-spar-2020002959401,S-BUDGET Topfenkornbrot,264.00,11.00,42.00,4.60,1.30,5.40,2.20,g,grain,,
+br-spar-2020005585188,S-BUDGET Tagliatelle Pasta all`uovo,365.00,14.00,69.00,3.00,2.60,3.00,0.70,g,grain,,
+br-spar-2020005787964,S-BUDGET Pesto Rosso,378.00,3.00,7.60,37.00,5.50,1.50,1.20,g,sauce,,
+br-spar-2020005787933,S-BUDGET Pesto alla Genovese,415.00,4.50,5.40,41.00,4.00,3.00,2.50,g,sauce,,
+br-spar-2020006166720,S-BUDGET Chicken Burger 4 Stück,259.00,11.00,33.00,8.70,4.00,2.10,1.30,g,meat,,
+br-spar-6842666,S-BUDGET Chicken Nuggets 750g,213.00,14.00,18.00,9.30,0.70,0.80,1.60,g,meat,,
+br-spar-2020003987281,S-BUDGET BBQ Chicken Wings,211.00,22.00,1.40,13.00,0.90,0,1.90,g,meat,,
+br-spar-2686653,S-BUDGET Mozzarella,249.00,18.00,1.50,19.00,1.50,0,0.50,g,dairy,,
+br-spar-2020003329494,S-BUDGET Mozzarella gerieben,312.00,25.00,3.60,22.00,1.00,0,0.80,g,dairy,,
+br-spar-2020005709683,S-BUDGET Mozzarella light,165.00,21.00,1.50,8.50,1.50,0,0.50,g,dairy,,
+br-spar-2020006204453,S-BUDGET Mozzarella Stange,260.00,20.00,1.10,20.00,1.10,0,0.50,g,dairy,,
+br-spar-2020001221639,S-BUDGET Mini-Mozzarella,249.00,18.00,1.50,19.00,1.50,0,0.40,g,dairy,,
+br-spar-2020005453777,SPAR Veggie veganer Bio-Tempeh natur,192.00,22.00,3.00,8.70,0.80,6.40,0.04,g,legume,,
+br-spar-2020006227926,S-BUDGET Mini Mozzarella light,167.00,21.00,1.50,8.50,1.50,0,0.40,g,dairy,,
+br-spar-2020003813962,S-BUDGET Back Mozzarella Sticks mit Tomaten-Paprika-Dip 14 Stück à ca. 18g,304.00,11.00,26.00,17.00,6.00,1.50,1.50,g,dairy,,
+br-spar-2020004822789,S-BUDGET Pizzaschifferl Tomaten-Mozzarella,213.00,11.00,31.00,4.60,6.10,1.70,1.50,g,dairy,,
+br-dm-1678299,"Sportness Protein Granola Bio, 300 g",486,28,19,29,4.6,20,0.03,g,grain,Portion,50
+br-dm-1712848,"Sportness Whey Protein mit Stracciatella-Geschmack, 450 g",369,80,5,3.3,3,,0.9,g,supplement,Portion,30
+br-dm-1713498,"Sportness Whey Protein Pulver Blackberry, 400 g",352,85,0,0,0,,0,g,supplement,Portion,30
+br-dm-1624685,"Sportness Protein Cookie Chocolate-Chip, 75 g",344,25,47,10,4,3,0.7,g,sweets,Keks,75
+br-dm-1678302,"Sportness Protein Cookie Celebration, 60 g",375,25,39,16,1.5,6.7,0.7,g,sweets,Keks,60
+br-dm-1534354,"Sportness Proteinpulver Whey Vanille Geschmack, 450 g",373,80,6.1,3.1,4.6,,0.7,g,supplement,Portion,30
+br-dm-3087841,"Sportness Proteinriegel Orange Dark Chocolate Crisp, 60 g",366,50,24,11,1.6,1.9,0.67,g,sweets,Riegel,60
+br-dm-1496745,"Sportness Proteinriegel Crispy White Chocolate, 45 g",363,50,27,10,2.6,,0.96,g,sweets,Riegel,45
+br-dm-1216180,"Sportness Proteinriegel Crispy Stracciatella, 45 g",370,50,23,12,0.9,2.1,0.76,g,sweets,Riegel,45
+br-dm-1697548,"Sportness Proteinriegel Natural Protein Salty Chocolate Nut, 40 g",470,30,35,23,15,3.3,1.4,g,sweets,Riegel,40
+br-dm-3113286,"Sportness Protein Cookie Crunchy, 50 g",373,26,36,16,1.6,12,0.2,g,sweets,Keks,50
+br-dm-1713606,"Sportness Proteinriegel Birthday-Cake, 40 g",356,31,40,14,3.9,4.2,0.24,g,sweets,Riegel,40
+br-dm-3066244,"Sportness Protein Shake Vegan, 28 g",352,76,4.2,2.3,0,3.6,1.2,g,supplement,Portion,28
+br-dm-1691312,"Sportness Proteinriegel Kokos-Crisp, 60 g",368,50,27,11,2.9,0.7,0.68,g,sweets,Riegel,60
+br-dm-1676378,"Sportness Proteinriegel Cinnamon Cream, 40 g",353,37,27,13,3,9.9,1.3,g,sweets,Riegel,40
+br-dm-3087847,"Sportness Proteinriegel Peanutbutter & Chocolate-Chip, 40 g",362,25,38,17,1.4,8.3,0.81,g,sweets,Riegel,40
+br-dm-1691311,"Sportness Proteinriegel Milk-Caramel-Crisp, 40 g",352,34,29,13,3.7,11,1.2,g,sweets,Riegel,40
+br-dm-2976980,"Sportness Proteinriegel Double Chocolate Strawberry, 40 g",355,24,42,15,1.5,7.6,1.2,g,sweets,Riegel,40
+br-dm-1712634,"Sportness Proteinriegel Pistachio-Caramel, 40 g",386,34,28,18,4,8.4,0.67,g,sweets,Riegel,40
+br-dm-1193643,"Sportness Eiweiß 90 Shake mit Vanille-Geschmack, 350 g",374,86,4,1.5,4,,0.47,g,supplement,Portion,30
+br-dm-1916816,"Sportness Proteingetränk Clear Whey Drink Wildberry, 500 ml",17,4,0,0,0,,0,ml,drink,Flasche,500
+br-dm-1488062,"Sportness Proteinpulver Vegan Vanille-Geschmack, 300 g",365,80,2.9,3.5,0.1,1,3.2,g,supplement,Portion,30
+br-dm-1144841,"Sportness Proteinpulver 90 Shake Neutraler Geschmack, 300 g",375,87,4,0.9,0.4,0.2,1.3,g,supplement,Portion,30
+br-spar-1112245,SPAR Veggie veganer Bio-Tofu Chili,113.00,12.00,1.50,6.30,,1.00,1.00,g,legume,,
+br-spar-2020005855786,S-BUDGET Haferdrink,37.00,0.60,6.40,0.90,3.80,0.50,0.08,ml,drink,Glas,200
+br-spar-2020004461049,S-BUDGET Joghurt Dressing,200.00,2.10,11.00,16.00,7.30,0.40,1.60,g,sauce,,
+br-spar-6733766,S-BUDGET Tortiglioni,356.00,12.00,72.00,1.50,3.50,3.00,0,g,grain,Portion,75
+br-spar-2020005519879,"S-BUDGET Leichtmilch 0,9% Fett länger frisch",42.00,3.40,4.90,0.90,4.90,0,0.13,ml,drink,Glas,200
+br-spar-2020001736942,S-BUDGET Kichererbsen,132.00,7.90,14.00,2.90,,8.60,0.05,g,legume,,
+br-spar-2020005366886,S-BUDGET Kichererbsen dampfgegart 3 x 150g,123.00,7.10,15.00,2.40,0.80,6.30,0.63,g,legume,,
+br-spar-2758800,S-BUDGET Linsen,111.00,8.50,15.00,0.60,0.30,5.90,0.64,g,legume,,
+br-spar-2020005643550,S-BUDGET Mini-Hühner-Schnitzel,200.00,17.00,14.00,8.70,0.90,0.80,1.30,g,meat,,
+br-spar-2020001737000,S-BUDGET Grüne Linsen,111.00,7.90,14.00,0.70,,8.10,0.05,g,legume,,
+br-spar-2020001737062,S-BUDGET Rote Linsen,125.00,9.50,14.00,1.10,,9.60,0.03,g,legume,,
+br-spar-2020004644039,S-BUDGET Hendl Filet,102.00,22.00,0,1.60,0,0,0.15,g,meat,Portion,150
+br-spar-2020003549281,S-BUDGET Jauseneier,154.00,13.00,0.70,11.00,0.50,0,0.38,g,grain,,
+br-spar-2020006006507,S-BUDGET Hendl Cevapcici frisch,172.00,16.00,2.20,11.00,0,,2.60,g,meat,,
+br-spar-2020002543969,S-BUDGET Vollkornbrot,266.00,9.40,39.00,6.00,0.70,10.00,2.00,g,grain,,
+br-spar-2020005893825,S-BUDGET Toast-Käsescheiben,338.00,26.00,0,26.00,0,0,1.30,g,dairy,,
+br-spar-1603521,S-BUDGET Roggen-Vollkornbrot mit Sonnenblumenkernen,219.00,6.40,34.00,3.80,2.90,11.00,1.20,g,grain,,
+br-spar-2020004795755,S-BUDGET Käsekrainer,326.00,20.00,0.70,27.00,,,2.20,g,meat,,
+br-spar-2020005305007,S-BUDGET Käsescheiben XXL-American-Toast,250.00,17.00,5.00,18.00,5.00,0,3.00,g,dairy,,
+br-spar-2020005010796,S-BUDGET Cheese Burger 4 Stück,306.00,12.00,25.00,17.00,3.10,2.70,1.60,g,meat,,
+br-spar-2020005305038,S-BUDGET Käsescheiben XXL-Burger,250.00,17.00,5.00,18.00,5.00,0,3.00,g,meat,,
+br-billa-00621279,Clever Schokolade Pudding mit Sahne,88,2,14,2.8,11,,0.1,g,dairy,Becher,200
+br-billa-00435085,Ja! Natürlich Joghurtbutter,629,0.7,1.3,69,1.3,,0.03,g,fat,Portion,10
+br-billa-00645709,Ja! Natürlich Basismüsli,352,12,58,5.5,0.9,11,0.02,g,grain,Portion,50
+br-billa-00861874,Ja! Natürlich Ahornsirup Grad C,337,1.1,83,0,83,,0.04,ml,sweets,EL,15
+br-billa-00779911,Ja! Natürlich Schaf Heumilch Joghurt,90,4.6,4.4,6,3.5,,0.1,g,dairy,Portion,150
+br-billa-00864066,Clever Haferkekse,495,5.7,67,22,38,,0.58,g,sweets,,
+br-billa-00249591,Clever Haferflocken Zart,401,13,68,6.9,1.3,,0,g,grain,Portion,50
+br-billa-00402249,Ja! Natürlich Speisetopfen mager,70,12,4.1,,4.1,,0.13,g,dairy,Becher,250
+br-billa-00853235,Clever Naturjoghurt 3.6%,65,4.1,4.1,3.6,4.1,,0.1,g,dairy,Portion,150
+br-billa-00884591,Clever Vollkorn Toast,270,11,42,3.9,2.1,,0.94,g,grain,Scheibe,25
+br-billa-00342167,Clever Hendlfilet,101,23,0,1,0,,0.2,g,meat,Portion,150
+br-billa-00273266,nöm PRO Vanille Protein Topfencreme,48,8.4,3.4,,3,,0.1,g,dairy,Becher,235
+br-billa-00418797,Rio Mare Thunfisch natur,97,23,0,0.5,0,,1.3,g,fish,Dose (abgetropft),112
+br-billa-00861637,Ja! Natürlich Haferflocken Grob,372,14,59,7,0.7,10,0.02,g,grain,Portion,50
+br-billa-00567069,Clever Hirtenkäse,230,9,1.2,21,1.2,,3,g,dairy,Portion,50
+br-billa-00282168,Clever Mozzarella,247,18,1,19,1,0,0.5,g,dairy,Beutel,125
+br-billa-00309662,Clever Langkornreis,354,6.7,80,,,1,,g,grain,Portion (trocken),62.5
+br-billa-00736902,Clever Weiße Bohnen,62,4.3,7.8,,0,5.1,0.6,g,legume,Portion (abgetropft),130
+br-billa-00745402,Clever Thunfisch in eigenem Saft,94,21,1,0.7,,,0.9,g,fish,Dose (abgetropft),168
+br-billa-00744973,Clever Kichererbsen 400g,112,6.4,13,2.3,0,6.7,0.29,g,legume,Portion (abgetropft),120
+br-billa-00719717,Clever Hummus,280,6.8,7.7,24,,,0.93,g,legume,Portion,50
+br-billa-00750435,BILLA getrocknete Kichererbsen,349,18,48,6.2,3,14,,g,legume,Portion (trocken),50
+br-billa-00772691,Clever Hummus pikant,287,5.8,8.3,25,,,0.99,g,legume,Portion,50
+br-billa-00583126,nöm PRO Proteinmilch,53,8,4.7,,4.7,,0.1,ml,drink,Glas,250
+br-billa-00720621,nöm PRO Stracciatella Protein Topfencreme,59,8.4,3.5,1.2,3,,0.1,g,dairy,Becher,235
+br-billa-00343432,nöm PRO Cottage Cheese Natur,67,11.8,2.8,0.9,2.8,,0.85,g,dairy,Becher,215
+br-billa-00354167,nöm PRO Himbeere Protein Topfencreme,51,8.4,3.6,,3.2,,0.1,g,dairy,Becher,235
+br-billa-00312736,Clever Eier aus Bodenhaltung M,157,13,0.9,11,,,0.38,g,egg,Stück,58
+br-billa-00655230,Clever Joghurt Vanille,85,4,12,2.6,11,,0.1,g,dairy,Becher,180
+br-billa-00961300,Clever Tiroler Bergkäse,396,27,0,32,0,0,1.5,g,dairy,Portion,30
+br-billa-00750750,Clever Weißer Wecken,265,9.9,50,2,,,1.2,g,grain,Scheibe,50
+br-billa-00648579,Clever Käferbohnen,83,4.8,12,0.6,3.2,,0.9,g,legume,Portion (abgetropft),125
+br-billa-00577146,Clever Milchsnack Honig,422,8.1,43.4,23.8,29.2,,0.58,g,sweets,Stück,28
+br-billa-00668900,Clever Crème Fraîche Natur,309,2.1,3.1,32,3.1,,0.63,g,dairy,Portion,30
+br-billa-00726790,Clever Heringsfilet in Sahnesauce,279,6.9,6.5,25,5.7,,1.9,g,fish,Portion,100
+br-billa-00870384,Clever Käsespätzle mit Bergkäse,164,5.9,19,7.1,1.3,,1,g,grain,Packung,330
+br-billa-00465349,Clever Lasagne Bolognese,142,5.6,13,7.4,2.4,,0.99,g,meat,Portion,250
+br-billa-00405996,Clever Sauerkraut,21,1.5,0.8,,0.8,,1.4,g,vegetable,Portion,150
+br-billa-00891494,BILLA Bio Kichererbsen im Glas,120,6.5,14,2.7,,7,0.35,g,legume,Portion,150
+br-lidl-10055675,Lidl Donut mit weißer Schokolade,458,5,48,27,23,1.3,0.85,g,sweets,Portion,100
+br-lidl-10047606,Lidl Bio-Topfenkornweckerl,290,12,42,7.1,2.1,4.8,1.4,g,grain,Stück,88
+br-lidl-99952789,Lidl Butter-Topfengolatsche,312,8.5,38,14,10,1.7,0.86,g,sweets,Stück,112
+br-lidl-10007017,Lidl Apfeltasche,294,3.8,32,16,12,3.6,0.3,g,sweets,Stück,105
+br-lidl-10054643,Lidl Nuss-Nougat-Croissant,438,6.2,47,24,17,2.3,0.95,g,sweets,Portion,100
+br-lidl-10040982,Lidl Zimtschnecke,407,6.7,50,19,20,2.8,0.85,g,sweets,Stück,102
+br-lidl-10047608,Lidl Laugenecke mit Saaten,392,9.9,40,21,2.8,3.5,1.08,g,grain,Stück,89
+br-lidl-99910158,Lidl Wachauer,261,8.4,49,2.4,0.9,4.9,1.4,g,grain,Stück,100
+br-lidl-99900106,Lidl Käse-Laugenstangerl,269,10,46,4.3,3.2,3.1,1.4,g,grain,Stück,100
+br-lidl-10029636,Lidl Halbes Rustikales Baguette,284,8.2,59,1,,3.3,1,g,grain,Stück,127
+br-lidl-99900032,Lidl Baguette,278,8.7,57,1,3.3,2.5,1,g,grain,Stück,250
+br-lidl-10047612,Lidl Bauernbaguette,245,8.7,49,0.9,0.9,2.2,1,g,grain,Stück,300
+br-lidl-99908450,Lidl Ciabatta,248,7.6,51,0.8,3.3,2.7,0.98,g,grain,Stück,300
+br-lidl-99900100,Lidl Saftiges Krustenbrot,233,7.6,46,1.1,2.2,5.2,1.3,g,grain,Scheibe,50
+br-lidl-10040977,Lidl Weißer Wecken,237,9.6,46,1.2,1.6,1.8,1.4,g,grain,Scheibe,50
+br-lidl-10040978,Lidl Waldviertler Bauernlaib,229,6.6,45,1.1,1.9,5.1,1.4,g,grain,Scheibe,50
+br-billa-00746656,Ja! Natürlich Skyr Vanille,75,7.6,10,,9.3,,0.08,g,dairy,Portion,150
+br-billa-00746657,Ja! Natürlich Skyr Himbeere-Granatapfel,76,7.7,10,,9.3,,0.08,g,dairy,Portion,150
+br-billa-00759817,nöm PRO Protein Skyr,58,11,3,0.2,3,,0.1,g,dairy,Portion,150
+br-billa-00872823,nöm PRO Vanille Protein Skyr,55,10,3.3,,2.7,,0.1,g,dairy,Portion,150
+br-billa-00872824,nöm PRO Skyr Erdbeere,53,10,3.8,,3.1,,0.1,g,dairy,Portion,150
+br-billa-00888851,nöm PRO Erdbeere Proteindrink Skyr,53,8,4.2,,3.6,,0.1,g,dairy,Portion,250
+br-billa-00888852,nöm PRO Mango Maracuja Proteindrink Skyr,54,8,4.4,,4,,0.1,g,dairy,Portion,250
+br-billa-00443463,Dr. Oetker High Protein Pudding Grieß,81,7.5,9.1,1.5,4.4,,0.18,g,dairy,Portion,200
+br-billa-00472316,Dr. Oetker High Protein Pudding Grieß Schoko,81,7.5,8.7,1.6,4.3,,0.19,g,dairy,Portion,200
+br-billa-00734424,Alpro Skyr Vanille,77,5.1,6.8,2.9,6.5,1.1,0.24,g,dairy,Portion,150
+br-billa-00746506,Clever Haltbar-Vollmilch 3.5%,64.0,3.4,4.7,3.5,4.7,,0.1,g,,,
+br-billa-00504029,Clever Vollmilch länger frisch 3.5%,64.0,3.3,4.7,3.5,4.7,,0.1,g,,,
+br-billa-00962052,Clever Schlagobers 36% länger frisch,345.0,2.3,3.0,36.0,3.0,,0.1,ml,,,
+br-billa-00420428,Clever Sauerrahm 15%,162.0,3.0,3.2,15.0,3.2,,0.1,g,,,
+br-billa-00288154,Clever Brötchen zum Fertigbacken,249.0,8.7,50.0,1.0,3.1,,1.0,g,,,
+br-billa-00583076,Clever Hendlschnitzel,101.0,23.0,0.0,1.0,0.0,0.0,0.2,g,,,
+br-billa-00410026,Clever Cherrytomaten,17.0,0.95,2.6,0.21,0.104,,0.015,g,,,
+br-billa-00313942,Clever Mozzarella gerieben,312.0,25.0,3.6,22.0,1.0,,0.8,g,,,
+br-billa-00480884,Clever Knopfsemmel,249.0,8.3,46.0,2.8,1.9,,1.4,g,,,
+br-billa-0089280,Clever Apfel rot,56.0,,11.0,0.6,10.0,2.0,0.0,g,,,
+br-billa-00415856,Clever Zucchini,19.0,1.6,2.05,0.4,0.328,,0.003,g,,,
+br-billa-00735247,Clever Rapsöl,828.0,0.0,0.0,92.0,0.0,,0.0,ml,,,
+br-billa-00437908,Clever Blätterteig,352.0,6.5,41.0,16.0,3.1,,0.55,g,,,
+br-billa-00648894,Clever Soft Orange Cake,382.0,3.3,67.0,11.0,52.0,,0.15,g,,,
+br-billa-00457741,Clever Pizzakäse gerieben,335.0,25.0,2.6,25.0,0.0,,1.8,g,,,
+br-billa-00704742,Clever Gemüsemais,69.0,2.5,11.0,1.2,7.0,3.1,0.5,g,,,
+br-billa-0089316,Clever Birnen,52.0,0.5,12.4,0.3,1.81,,0.005,g,,,
+br-billa-00965492,Clever Krustenbrot,226.0,7.6,44.0,1.0,1.8,,1.5,g,,,
+br-billa-00762756,Clever Eistee Pfirsich,22.0,0.0,5.2,0.0,5.1,,0.06,ml,,,
+br-billa-00544638,Clever Extrawurst,238.0,11.0,1.4,21.0,0.7,,1.8,g,,,
+br-billa-00621278,Clever Vanille Pudding mit Sahne,92.0,2.6,14.0,3.0,11.0,,0.12,g,,,
+br-billa-00367439,Clever Milchbrötchen,345.0,8.4,54.0,10.0,13.0,,1.1,g,,,
+br-billa-00422074,Clever Knoblauchbaguette,305.0,7.8,38.0,13.0,2.2,,1.5,g,,,
+br-billa-00449768,Clever Mozzarella Minis,240.0,18.0,1.5,18.0,1.5,0.0,0.4,g,,,
+br-billa-00402113,Clever Tomaten,17.0,0.95,2.6,0.21,0.104,,0.015,g,,,
+br-billa-00352693,Clever Laugenbrezel,232.0,7.0,47.0,1.3,1.6,,1.3,g,,,
+br-billa-00714185,Clever Fischstäbchen,190.0,13.0,14.0,8.9,0.8,,0.83,g,,,
+br-billa-00501109,Clever Tafelessig,15.0,0.0,0.0,0.0,0.0,,0.0,ml,,,
+br-billa-00881580,Clever Pizza-Kombi Pizzateig & Tomatensauce,186.0,6.2,33.0,2.0,3.0,,0.95,g,,,
+br-billa-00316578,Clever Grana Padano,398.0,33.0,0.0,29.0,0.0,,1.5,g,,,
+br-billa-00810158,Clever Eiscafé Latte Macchiato,79.0,2.8,7.7,4.1,7.7,,0.15,ml,,,
+br-billa-00432311,Clever Joghurt griechische Art,126.0,4.0,4.9,10.0,4.9,,0.13,g,,,
+br-billa-00475370,Clever Leberstreichwurst,284.0,14.0,0.7,25.0,0.7,,1.9,g,,,
+br-billa-00425504,Clever Weizentoast,221.0,8.3,43.0,1.0,2.4,,1.2,g,,,
+br-billa-00473701,Clever Cabanossi,517.0,27.0,1.1,45.0,0.8,,3.5,g,,,
+br-billa-00426153,Clever Schoko-Butterkekse Vollmilch,509.0,7.3,63.0,25.0,42.0,,0.48,g,,,
+br-billa-00739059,Clever Hühner Nuggets,268.0,13.0,21.0,14.0,1.4,,1.3,g,,,
+br-billa-00738414,Clever Weizenmehl Universal,344.0,12.0,70.0,0.9,2.3,,,g,,,
+br-billa-00278746,Clever Cashews geröstet & gesalzen,608.0,19.0,19.0,49.0,8.7,,0.86,g,,,
+br-billa-00486890,Clever Gouda 45%,338.0,26.0,0.0,26.0,0.0,,1.3,g,,,
+br-billa-00427222,Clever Kräuterbaguette,305.0,7.8,38.0,13.0,2.2,,1.5,g,,,
+br-billa-00282175,Clever Mozzarella Light,161.0,20.0,1.0,8.5,1.0,0.0,0.5,g,,,
+br-billa-00543635,Clever Cottage Cheese mit Schnittlauch,76.0,11.0,3.0,2.2,3.0,,0.57,g,,,
+br-billa-00746223,Clever Topfen 20%,100.0,11.0,3.6,4.4,3.6,,0.1,g,,,
+br-billa-00500413,Clever Erdnuss Flips,480.0,14.0,47.0,25.0,1.9,,1.8,g,,,
+br-billa-00743094,Clever Familienjoghurt Frucht,87.0,3.5,12.0,2.7,11.0,,0.12,g,,,
+br-billa-00594850,Clever Weizenmehl Glatt,342.0,13.0,67.0,1.7,,3.2,0.0,g,,,
+br-billa-00457748,Clever Edamer Scheiben,338.0,26.0,0.0,26.0,0.0,0.0,1.3,g,,,
+br-billa-00919934,Clever Schmelzkäsescheiben,229.0,16.0,5.9,15.0,5.9,,3.3,g,,,
+br-billa-00297121,Clever Basmatireis,348.0,8.0,77.0,0.8,,,0.04,g,,,
+br-billa-00917653,Clever Pistazien geröstet & gesalzen,601.0,21.8,11.4,49.7,8.7,,1.75,g,,,
+br-billa-00668903,Clever Crème Fraîche Kräuter,309.0,2.1,3.1,32.0,3.1,,0.63,g,,,
+br-billa-00810102,Clever Eiscafé Cappuccino,59.0,3.0,8.6,1.3,8.5,,0.18,ml,,,
+br-billa-00958365,Clever Backhendlstreifen,230.0,22.0,12.0,10.0,,,1.0,g,,,
+br-billa-00962810,Clever Jumbo Erdnüsse geröstet & gesalzen,619.0,24.0,11.0,51.0,5.2,,1.0,g,,,
+br-billa-00504077,Clever Brokkoli,29.0,3.1,1.1,0.8,0.9,,0.03,g,,,
+br-billa-00278747,Clever Cashews geröstet & ungesalzen,606.0,21.0,24.0,47.0,9.2,,0.03,g,,,
+br-billa-00565867,Clever Salzstangerl,385.0,12.0,74.0,3.7,2.4,,3.9,g,,,
+br-billa-00561624,Clever Eierspätzle,164.0,6.1,27.0,3.1,,,1.0,g,,,
+br-billa-00667910,Clever Chicken Wings,152.0,15.0,2.6,9.1,1.1,,1.3,g,,,
+br-billa-00721826,Clever Mini Schweinsschnitzel,237.0,15.0,14.0,13.0,,,1.0,g,,,
+br-billa-00724180,Clever Cheddar Käse gerieben,388.0,25.0,2.5,31.0,,,1.8,g,,,
+br-billa-00356300,Clever Gemüsemais 3er Pack,71.0,2.5,11.0,1.2,7.0,3.1,0.4,g,,,
+br-billa-00422912,Clever Debreziner,327.0,13.0,1.2,30.0,,,2.0,g,,,
+br-billa-00558252,Clever Chips Paprika,532.0,5.6,51.0,33.0,2.2,,1.6,g,,,
+br-billa-00426612,Clever Kondensmilch,130.0,6.5,9.2,7.5,9.2,,0.24,g,,,
+br-billa-00502950,Clever Chocolate Chip Cookies,497.0,6.3,57.0,26.0,32.0,5.0,0.75,g,,,
+br-billa-00615168,Clever Semmelwürfel,343.0,13.0,68.0,1.3,2.1,,1.5,g,,,
+br-billa-00882281,Clever Cremespinat,59.0,3.4,3.4,3.2,1.5,1.7,0.86,g,,,
+br-billa-00610488,Clever Semmelbrösel,356.0,12.0,72.0,1.3,4.4,,1.5,g,,,
+br-billa-00415152,Clever Mayonnaise 80%,750.0,1.1,1.9,82.0,1.8,,1.4,g,,,
+br-billa-00859053,Clever Pommes Frites,131.0,2.3,22.0,3.4,,,0.03,g,,,
+br-billa-00414868,Clever Mayonnaise 25 %,284.0,0.6,12.0,26.0,5.6,0.0,1.6,g,,,
+br-billa-00399881,Clever Back- & Kochschokolade,522.0,4.9,60.0,28.0,57.0,,,g,,,
+br-billa-00756090,Clever Kräuterlimonade,32.0,0.0,7.7,0.0,7.7,,,ml,,,
+br-billa-00756072,Clever Orangenlimonade,26.0,0.0,6.3,0.0,6.3,,0.0,ml,,,
+br-billa-00675779,Clever Buttermilch,37.0,3.2,3.9,1.0,3.9,,0.1,g,,,
+br-billa-00507295,Clever Riesengarnelen geschält,66.0,15.0,0.0,0.7,0.0,,1.0,g,,,
+br-billa-00718352,Clever Soft Cake Kirsche,391.0,3.5,67.0,12.0,51.0,,0.14,g,,,
+br-billa-00397814,Clever Marmorkuchen,429.0,5.3,54.0,22.0,29.0,,0.65,g,,,
+br-billa-00260971,Clever Emmentaler,395.0,29.0,0.0,31.0,0.0,,1.0,g,,,
+br-billa-00488970,Clever Junge Erbsen,59.0,5.0,5.5,0.9,3.0,,,g,,,
+br-billa-00745629,Clever Beinschinken geräuchert,138.0,18.0,0.7,7.0,,,2.0,g,,,
+br-billa-00634069,Clever Rahmcamembert,393.0,15.0,0.0,37.0,0.0,,1.6,g,,,
+br-billa-00428902,Clever Eierbiskotten,391.0,7.8,80.0,3.8,53.0,,0.12,g,,,
+br-billa-00273019,Clever Chips gesalzen,537.0,5.5,50.0,34.0,,,1.6,g,,,
+br-billa-00756088,Clever Zitronenlimonade,30.0,0.0,7.2,0.0,7.2,,0.04,ml,,,
+br-billa-00766912,Clever Mürbteigkekse mit Milchschokolade,125.0,2.0,16.0,6.0,6.8,0.8,0.25,g,,,
+br-billa-00450351,Clever Emmentaler Scheiben,395.0,29.0,0.0,31.0,0.0,,1.0,g,,,
+br-billa-00342145,Clever Maishendl Poularde Grillfertig,192.0,21.0,0.0,12.0,0.0,,0.2,g,,,
+br-billa-00707424,Clever Mikrowellen Popcorn Salz 3er,424.0,9.0,50.0,19.0,0.7,,2.4,g,,,
+br-billa-00746099,Clever Sonnenblumenbrot,282.0,9.8,41.0,7.7,1.4,,1.3,g,,,
+br-billa-00755937,Clever Hendl -Innenfilets,102.0,22.0,0.0,1.6,0.0,,0.15,g,,,
+br-billa-00359375,Clever Waffelröllchen Vollmilch,528.0,5.5,61.0,29.0,37.0,,0.48,g,,,
+br-billa-00274465,Clever Tomatenmark,105.0,5.5,18.0,0.7,18.0,,1.1,g,,,
+br-billa-00309406,Clever Butterkekse,441.0,8.6,73.0,12.0,23.0,3.0,0.75,g,,,
+br-billa-00437794,Clever Paprika Edelsüß,340.0,14.0,60.0,4.7,6.8,,0.07,g,,,
+br-billa-00756722,Clever Wasser Marille-Holler prickelnd,14.0,0.0,3.4,0.0,3.4,,0.0,ml,,,
+br-billa-00716945,Clever Vanillejoghurt mit Schokolinsen,117.0,3.5,17.0,3.9,16.0,,0.12,g,,,
+br-billa-00312931,Clever Schlemmerfilet Bordelaise,135.0,12.0,6.2,6.7,0.9,,0.88,g,,,
+br-billa-00756070,Clever Cola Classic,31.0,0.0,7.7,0.0,7.7,,0.0,ml,,,
+br-billa-00756723,Clever Wasser Birne-Melisse prickelnd,12.0,0.0,3.0,0.0,2.9,,0.0,ml,,,
+br-billa-00968446,Clever Nusskernmischung,649.0,18.0,15.0,56.0,6.2,,0.03,g,,,
+br-billa-00425497,Clever Marmor Gugelhupf,427.0,5.4,51.0,22.0,23.0,,0.86,g,,,
+br-billa-00426014,Clever Sonnenblumenöl,828.0,0.0,0.0,92.0,0.0,,0.0,g,,,
+br-billa-00415124,Clever Doppelkekse,476.0,6.3,68.0,19.0,31.0,,0.33,g,,,
+br-billa-00501108,Clever Apfelessig,15.0,0.0,0.0,0.0,0.0,,0.0,ml,,,
+br-billa-00857020,Clever Apfelnektar,43.0,0.0,10.0,0.0,9.8,,,ml,,,
+br-billa-00769715,Clever Alpenvollmilch Schokolade,536.0,6.3,57.0,31.0,56.0,1.4,0.3,g,,,
+br-billa-00829484,Clever Roggenvollkornbrot,201.0,5.2,39.0,1.0,2.2,,1.2,g,,,
+br-billa-00283859,Clever Linzerstangerl,529.0,5.8,60.0,29.0,24.0,,0.1,g,,,
+br-billa-00875888,Clever Schmelzkäse Eckerl,253.0,11.0,5.0,21.0,5.0,,2.3,g,,,
+br-billa-00531477,Clever Liptauer Art Aufstrich,244.0,8.8,4.2,21.0,3.5,1.3,1.7,g,,,
+br-billa-00336750,Clever Mascarpone,413.0,4.0,2.5,43.0,2.5,,0.1,g,,,
+br-billa-00726776,Clever Röstzwiebel,590.0,6.0,40.0,44.0,9.0,,1.2,g,,,
+br-billa-00743773,Clever Gouda gerieben,345.0,23.0,2.6,27.0,,,1.3,g,,,
+br-billa-00347096,Clever Backcamembert,302.0,13.0,21.0,18.0,7.0,,1.1,g,,,
+br-billa-00686343,Clever Selchfleischknödel,188.0,8.0,26.0,5.8,7.0,,1.8,g,,,
+br-billa-00734778,Clever Kefir,45.0,3.5,4.4,1.5,4.4,,0.13,ml,,,
+br-billa-00625018,Clever Joghurt Erdbeer,84.0,3.8,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00295912,Clever Butterkäse im Stück,312.0,24.0,0.0,24.0,0.0,,1.3,g,,,
+br-billa-00714906,Clever Mikrowellen Popcorn Butter 3er,443.0,8.2,46.0,25.0,0.7,,2.4,g,,,
+br-billa-00430282,Clever Kakaomilch,65.0,3.6,9.0,1.5,8.9,,0.1,g,,,
+br-billa-00384389,Clever Estragon Senf,121.0,5.8,5.4,6.5,5.4,6.0,2.6,g,,,
+br-billa-00312930,Clever Schlemmerfilet Broccoli,92.0,10.0,2.5,4.5,0.8,,0.85,g,,,
+br-billa-00596624,Clever Parboild Langkornrreis,351.0,7.4,76.0,1.7,,,0.02,g,,,
+br-billa-00377296,Clever Partynüsse im Teigmantel,504.0,13.0,38.0,32.0,6.5,,2.8,g,,,
+br-billa-00243133,Clever Grießnockerl,178.0,5.6,18.0,9.0,,,0.93,g,,,
+br-billa-00743970,Clever Eiswaffeln,517.0,4.3,68.0,25.0,44.0,,0.28,g,,,
+br-billa-00730111,Clever Hendlkeulenviertel 4 Stk,194.0,17.0,0.0,14.0,0.0,,0.2,g,,,
+br-billa-00730178,Clever Wurstknödel,224.0,7.5,26.0,10.0,7.8,,2.0,g,,,
+br-billa-00496593,Clever Gebäckmischung,479.0,6.4,61.0,23.0,23.0,,0.45,g,,,
+br-billa-00655232,Clever Joghurt Kaffee,86.0,4.0,12.0,2.6,11.0,,0.1,g,,,
+br-billa-00715882,Clever Mozzarella Mini Light,161.0,20.0,1.0,8.5,1.0,,0.4,g,,,
+br-billa-00625019,Clever Fruchtjoghurt Heidelbeer,85.0,3.8,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00574116,Clever Sardinen in Sonnenblumenöl,334.0,16.0,0.0,30.0,0.0,,1.2,g,,,
+br-billa-00667911,Clever Apfelstrudel,253.0,2.8,28.0,14.0,9.2,,0.48,g,,,
+br-billa-00732592,Clever Frischeiwaffel,475.0,8.0,49.0,27.0,33.0,,0.89,g,,,
+br-billa-00716818,Clever Pesto Rosso,377.0,1.7,4.5,39.0,3.1,,3.0,g,,,
+br-billa-00542029,Clever Tortelloni Ricotta und Spinat,285.0,11.0,52.0,3.7,2.7,,1.3,g,,,
+br-billa-00481565,Clever Schoko Bonbons,590.0,6.9,50.0,40.0,50.0,,0.15,g,,,
+br-billa-00740617,Clever Schokolade&Stracciatella Muffins,394.0,6.6,50.0,19.0,25.0,,1.2,g,,,
+br-billa-00516386,Clever Heringssalat Klassisch,245.0,7.9,7.9,20.0,6.9,,2.1,g,,,
+br-billa-00749004,Clever Toastscheiben XXL,250.0,17.0,5.0,18.0,5.0,,3.0,g,,,
+br-billa-00775038,Clever Pistazien ungesalzen & geröstet,625.0,26.0,10.0,52.0,8.9,,0.01,g,,,
+br-billa-00746319,Clever Knusperfilet,168.0,12.0,16.0,6.0,,,0.75,g,,,
+br-billa-00644014,Clever Schokobananen,399.0,2.0,73.0,11.0,51.0,0.9,0.15,g,,,
+br-billa-00309599,Clever Weizengrieß,338.0,10.0,70.0,1.0,2.1,,,g,,,
+br-billa-00487616,Clever Lachsfilet mit Haut,210.0,21.0,0.0,14.0,0.0,,0.09,g,,,
+br-billa-00341333,Clever Rind Suppenfleisch,202.0,18.6,0.5,14.0,0.0,,0.15,g,,,
+br-billa-00674035,Clever Bergwurst,400.0,21.0,2.5,34.0,2.2,,3.1,g,,,
+br-billa-00771951,Clever Jagdwurst Aufstrich,274.0,12.0,2.5,24.0,0.0,,1.3,g,,,
+br-billa-00528814,Clever Ei-Zwiebel Aufstrich,302.0,6.1,3.9,29.0,1.7,,1.1,g,,,
+br-billa-00544532,Clever Müsliriegel Schokolade,394.0,6.7,55.0,13.0,25.0,,0.22,g,,,
+br-billa-00755241,Clever Wurstsalat Schweizer Art mit Käse,227.0,10.0,3.8,19.0,2.2,,2.1,g,,,
+br-billa-00502527,Clever Vollmilch,64.0,3.3,4.8,3.5,4.8,,0.13,g,,,
+br-billa-00747944,Clever Striezel,308.0,7.3,57.0,5.1,13.0,,1.1,g,,,
+br-billa-00506156,Clever Schmelzkäse Eckerl Mix,291.0,9.9,7.0,25.0,6.8,,3.1,g,,,
+br-billa-00736199,Clever Zarte Mischung,59.0,2.9,8.1,1.0,3.2,,0.02,g,,,
+br-billa-00243149,Clever Leberknödel,196.0,13.0,19.0,7.6,2.3,,1.6,g,,,
+br-billa-00482550,BILLA Freilandeier M,154.0,13.0,0.7,11.0,,,0.35,g,,,
+br-billa-00443218,BILLA Bio Räucherlachs,172.0,21.0,0.0,9.8,0.0,,2.9,g,,,
+br-billa-00422295,BILLA Bio Haltbarmilch 3.5%,64.0,3.3,4.7,3.5,4.7,,0.1,g,,,
+br-billa-00451542,"BILLA Tierwohl Heumilch länger frisch 3,6%",65.0,3.3,4.8,3.6,4.8,,0.1,ml,,,
+br-billa-00432321,BILLA Bio Parmigiano Reggiano,402.0,32.0,0.0,30.0,0.0,0.0,1.6,g,,,
+br-billa-00320031,BILLA Mandeln Gerieben,603.0,21.0,5.8,52.0,4.4,,,g,,,
+br-billa-00443042,BILLA Bio Spaghetti,358.0,12.0,73.0,1.5,3.0,,,g,,,
+br-billa-00457757,BILLA Haselnüsse Gerieben,707.0,18.0,3.9,67.0,3.4,,0.0,g,,,
+br-billa-00693846,BILLA Gouda Scheiben,359.0,23.0,0.0,29.0,0.0,0.0,2.1,g,,,
+br-billa-00714610,BILLA Wellenpommes,138.0,2.4,22.0,3.9,,,0.07,g,,,
+br-billa-00763365,BILLA Kirschlimonade,24.0,0.0,5.9,0.0,5.8,,,ml,,,
+br-billa-00498440,BILLA Freilandeier L,154.0,13.0,0.7,11.0,,,0.38,g,,,
+br-billa-00425765,BILLA Bio Parmigiano Reggiano gerieben,398.0,32.0,0.0,30.0,0.0,,1.6,g,,,
+br-billa-00738476,BILLA Wildlachs-Filets,100.0,20.0,0.0,2.3,0.0,,0.13,g,,,
+br-billa-00578866,BILLA Soft Tortilla Wraps Weizen,294.0,9.1,52.0,5.0,1.5,,0.61,g,,,
+br-billa-00446986,BILLA Bio Mais,89.0,2.9,12.0,2.4,4.9,3.8,0.43,g,,,
+br-billa-00342879,BILLA Glückskäfer,541.0,8.7,49.0,34.0,48.0,2.2,0.25,g,,,
+br-billa-00409717,BILLA Tierwohl Joghurt,64.0,3.7,4.5,3.2,4.5,,0.14,g,,,
+br-billa-00675603,BILLA Heumilch Teebutter,744.0,0.7,0.7,82.0,0.7,,,g,,,
+br-billa-00242489,BILLA Marille Krapfen 6er,296.0,5.3,46.0,9.8,19.0,,0.53,g,,,
+br-billa-00443132,BILLA Bio Cashewkerne geröstet & gesalzen,619.0,20.0,18.0,51.0,5.4,,0.88,g,,,
+br-billa-00707250,BILLA Sandwich Extra Weich,262.0,8.3,47.0,3.8,5.5,,1.2,g,,,
+br-billa-00593249,BILLA Bio Zarter Brokkoli,29.0,3.1,1.1,0.8,0.9,,0.03,g,,,
+br-billa-00443212,BILLA Bio Dinkel Eierwaffeln,469.0,7.3,51.0,26.0,32.0,,0.93,g,,,
+br-billa-00753424,BILLA Genusswelt Burrata Pugliese,255.0,10.0,2.0,23.0,1.8,,0.41,g,,,
+br-billa-00704957,BILLA Mohnnudeln Vegan,225.0,4.7,40.0,4.8,11.0,,0.64,g,,,
+br-billa-00483128,BILLA Bio Walnusskerne,685.0,17.0,11.0,63.0,7.0,,,g,,,
+br-billa-00447051,BILLA Bio Grüne Oliven ohne Stein,150.0,1.4,1.0,15.0,,2.9,2.9,g,,,
+br-billa-00468962,BILLA Bio Weizenweckerl,249.0,8.7,49.0,1.3,3.8,3.2,1.0,g,,,
+br-billa-00442966,BILLA Bio Dinkel Backerbsen,545.0,9.0,51.0,33.0,2.0,4.0,2.0,g,,,
+br-billa-00402776,BILLA Curly Fries,174.0,2.7,24.0,6.6,0.6,,0.47,g,,,
+br-billa-00578868,BILLA Soft Tortilla Wraps Vollkorn,282.0,9.2,46.0,5.4,1.5,,0.51,g,,,
+br-billa-00261072,BILLA Cashew Kerne ungesalzen,594.0,18.0,30.0,44.0,5.9,3.3,0.05,g,,,
+br-billa-00697017,BILLA Lasagne Bolognese,137.0,6.3,14.0,6.0,2.8,,0.88,g,,,
+br-billa-00245925,BILLA Salami Milano,370.0,25.0,0.0,30.0,0.0,,4.1,g,,,
+br-billa-00318506,BILLA Hühnerschnitzel,193.0,18.0,9.2,9.2,,,1.0,g,,,
+br-billa-00448483,BILLA Bio Tomatenmark,93.0,4.0,16.0,0.6,15.0,2.2,0.8,g,,,
+br-billa-00747107,BILLA Buttertoast,276.0,6.9,50.0,3.7,1.3,,1.1,g,,,
+br-billa-00779261,BILLA Backrohr Pommes,138.0,2.4,22.0,3.9,,,0.07,g,,,
+br-billa-00733149,BILLA Bio Salame Al Finocchino,334.0,24.0,0.9,26.0,,,3.8,g,,,
+br-billa-00461247,BILLA Bio Vegane Bolognese,80.0,3.4,7.7,3.6,5.5,1.6,1.1,g,,,
+br-billa-00498344,BILLA Chili Cheese Nuggets,289.0,11.0,23.0,17.0,1.3,,1.4,g,,,
+br-billa-00443109,BILLA Bio Penne,358.0,12.0,73.0,1.5,3.0,,,g,,,
+br-billa-00693125,BILLA Schinken Baguette,269.0,11.0,28.0,13.0,2.5,,1.3,g,,,
+br-billa-00493717,BILLA Steakhouse Fries,128.0,2.4,21.0,3.2,,,0.06,g,,,
+br-billa-00443100,BILLA Bio Fusilli,358.0,12.0,73.0,1.5,3.0,,,g,,,
+br-billa-00794232,BILLA Knoblauchstangerl,319.0,9.0,42.0,12.0,0.5,,4.2,g,,,
+br-billa-00261065,BILLA Nusskern Mix ungesalzen,652.0,21.0,8.4,58.0,4.3,6.3,0.03,g,,,
+br-billa-00317276,BILLA Walnüsse Gerieben,703.0,15.0,14.0,65.0,2.6,,,g,,,
+br-billa-00435162,BILLA Family Sonnenblumenöl,828.0,0.0,0.0,92.0,0.0,,0.0,g,,,
+br-billa-00779349,BILLA Kakaomilch,69.0,3.6,9.0,1.9,8.9,,0.12,ml,,,
+br-billa-00700926,BILLA Heidelbeeren,59.0,1.3,8.7,0.6,8.6,,,g,,,
+br-billa-00568875,BILLA Bio Apfelsaft mit stillem Wasser,29.0,0.0,7.1,0.0,6.4,,0.0,ml,,,
+br-billa-00336703,BILLA Mandelkerne,614.0,27.0,4.9,52.0,4.6,,0.02,g,,,
+br-billa-00446973,BILLA Bio Rote Linsen,341.0,26.0,50.0,1.5,1.1,13.0,,g,,,
+br-billa-00446849,BILLA Bio Rapsöl,823.0,0.0,0.0,91.0,0.0,,0.03,g,,,
+br-billa-00456362,BILLA Bio Haferriegel Nuss-Mandel,155.0,3.2,21.0,6.0,9.2,2.0,0.18,g,,,
+br-billa-00498351,BILLA Mozzarella Sticks,308.0,13.0,28.0,16.0,11.0,,1.3,g,,,
+br-billa-00473943,BILLA Croissant,344.0,9.1,38.0,16.0,3.5,,1.9,g,,,
+br-billa-00244476,BILLA Back-Camembert mit Dip,302.0,13.0,22.0,18.0,7.0,,1.1,g,,,
+br-billa-00435441,BILLA Bio Tortilla Chips Natur,480.0,6.7,63.0,22.0,0.8,,0.8,g,,,
+br-billa-00470581,BILLA Mini Frühlingsrollen mit Gemüse,199.0,2.9,25.0,9.5,3.0,,0.89,g,,,
+br-billa-00436165,BILLA Bio Vollkorn Couscous,343.0,12.0,65.0,2.1,3.5,,,g,,,
+br-billa-00750475,BILLA Linzeraugen,370.0,5.3,57.0,13.0,22.0,,0.38,g,,,
+br-billa-00715174,BILLA Bio Mehrkornweckerl,249.0,8.8,47.0,1.9,2.4,4.2,1.0,g,,,
+br-billa-00696597,BILLA Schnittlauch,31.0,2.8,1.6,0.6,1.6,,0.03,g,,,
+br-billa-00373821,BILLA Traubensaft,61.0,,15.0,0.0,15.0,,,ml,,,
+br-billa-00965775,BILLA Grissini Torinesi,117.0,11.0,7.3,4.9,2.9,,1.2,g,,,
+br-billa-00517710,BILLA Bio Sugo Kräuter,66.0,1.5,5.5,3.9,5.3,1.4,1.2,g,,,
+br-billa-00443114,BILLA Bio Student:innen-Futter,482.0,11.0,44.0,28.0,37.0,,0.02,g,,,
+br-billa-00730157,BILLA Semmelknödel,204.0,7.3,33.0,4.4,1.4,,1.4,g,,,
+br-billa-00498221,BILLA Bio Kokosraspeln,670.0,6.9,7.4,65.0,7.4,,0.0,g,,,
+br-billa-00697013,BILLA Gemüse Lasagne,133.0,4.5,14.0,6.3,2.7,,0.75,g,,,
+br-billa-00372381,BILLA Sojasauce,41.0,5.3,5.0,0.0,1.4,,17.8,ml,,,
+br-billa-00278717,BILLA Käsegebäck Stangerl,562.0,11.0,44.0,37.0,2.2,,2.0,g,,,
+br-billa-00741484,BILLA Dampfgegarte Kichererbsen,123.0,7.1,15.0,2.4,0.8,6.3,0.63,g,,,
+br-billa-00507376,BILLA Kokosette,656.0,7.0,8.1,62.0,8.1,,0.06,g,,,
+br-billa-00717335,BILLA Bio Aufstrich Tomate Basilikum,217.0,8.2,9.5,15.0,4.7,5.4,1.5,g,,,
+br-billa-00697010,BILLA Spinat Cannelloni,177.0,5.9,14.0,11.0,2.0,,0.78,g,,,
+br-billa-00716271,BILLA Linsenchips Salz,451.0,12.0,60.0,17.0,0.8,,2.2,g,,,
+br-billa-00435242,BILLA Family Rapsöl,828.0,0.0,0.0,92.0,0.0,,0.0,g,,,
+br-billa-00779215,BILLA Kroketten,198.0,2.7,27.0,7.9,2.4,,1.6,g,,,
+br-billa-00470585,BILLA Frühlingsrollen Huhn Gemüse,151.0,6.3,18.0,5.8,2.5,,1.5,g,,,
+br-billa-00435940,BILLA Bio Edelschimmelkäse,389.0,23.0,0.0,33.0,0.0,,2.5,g,,,
+br-billa-00962348,BILLA Frittaten,206.0,8.4,22.0,8.9,1.1,,1.1,g,,,
+br-billa-00953957,BILLA Mozzarella,234.0,17.0,1.0,18.0,1.0,0.0,0.45,g,,,
+br-billa-00933300,BILLA Brandteigkrapferl,342.0,5.7,21.0,26.0,11.0,,0.15,g,,,
+br-billa-00918195,BILLA Makkaroni Al Forno,186.0,5.9,17.0,10.0,1.9,,0.6,g,,,
+br-billa-00742147,BILLA Flammkuchenteig,264.0,7.8,47.0,3.7,2.7,,2.0,g,,,
+br-billa-00688893,BILLA Cappuccino,65.0,3.3,10.0,1.3,9.9,,0.16,ml,,,
+br-billa-00703482,BILLA Lasagne,355.0,12.0,71.0,1.8,2.2,,,g,,,
+br-billa-00743059,BILLA Mini Mozzarella,238.0,16.0,0.8,19.0,,,0.49,g,,,
+br-billa-00692118,BILLA Schweinsschnitzel,239.0,15.0,14.0,13.0,,,1.0,g,,,
+br-billa-00336636,BILLA Pinienkerne,599.0,24.0,7.3,51.0,,,,g,,,
+br-billa-00726813,BILLA Bio Kokos Natur,123.0,0.9,4.8,11.0,,,0.06,g,,,
+br-billa-00437536,BILLA Bio Garnelen Natur,66.0,15.0,0.0,0.7,0.0,,1.3,g,,,
+br-billa-00693126,BILLA Thunfisch Baguette,214.0,9.0,29.0,6.3,3.7,,1.1,g,,,
+br-billa-00771676,BILLA Dampfgegarte Linsen,90.0,7.1,12.0,0.6,,4.3,0.64,g,,,
+br-billa-00443654,BILLA Bio Beeren Crunchy-Müsli,423.0,10.0,63.0,13.0,17.0,9.3,0.07,g,,,
+br-billa-00693128,BILLA Käse Baguette,288.0,11.0,28.0,14.0,2.5,,1.0,g,,,
+br-billa-00318508,BILLA Hühner Cordon Bleu,186.0,18.0,9.3,8.3,0.6,,1.5,g,,,
+br-billa-00890437,BILLA Mohn Gemahlen,540.0,24.0,4.2,43.0,,,0.03,g,,,
+br-billa-00359995,BILLA 100% Griechisches Olivenöl,824.0,0.0,0.0,92.0,0.0,0.0,0.0,g,,,
+br-billa-00708562,BILLA Pazifischer Polardorsch paniert,171.0,13.0,14.0,6.8,2.3,,0.93,g,,,
+br-billa-00742685,BILLA Pizzateig XXL,261.0,8.6,47.0,2.6,1.9,,0.99,g,,,
+br-billa-00506702,BILLA Bio Rosinen,305.0,2.5,69.0,0.6,68.0,,0.05,g,,,
+br-billa-00456373,BILLA Bio Cranberry-Kokos Haferriegel,147.0,2.3,22.0,5.1,11.0,2.2,0.19,g,,,
+br-billa-00716273,BILLA Linsenchips Rosmarin,450.0,12.0,60.0,17.0,1.9,,2.6,g,,,
+br-billa-00498034,BILLA Gartenmischung,31.0,1.6,3.5,0.6,3.3,,0.06,g,,,
+br-billa-00779372,BILLA Vanillemilch,61.0,3.3,8.7,1.4,8.5,,0.12,ml,,,
+br-billa-00692113,BILLA Schweins Cordon Bleu,201.0,20.0,8.1,9.6,0.7,,1.0,g,,,
+br-billa-00718685,BILLA Lachs Mariniert Kräuter-Pfeffer-Knoblauch,211.0,15.0,1.5,16.0,,,0.7,g,,,
+br-billa-00674914,BILLA Knusperstangerl,229.0,9.6,43.0,1.5,2.4,,1.1,g,,,
+br-billa-00346158,BILLA Genusswelt Leberpastete Cranberry,386.0,13.0,8.8,33.0,7.8,,1.9,g,,,
+br-billa-00944485,BILLA Himbeeren,55.0,1.5,9.7,0.8,5.5,,,g,,,
+br-billa-00743828,BILLA Cheese Balls,478.0,6.0,54.0,26.0,,,1.9,g,,,
+br-billa-00928652,BILLA Getrocknete Tomaten,157.0,2.9,11.0,9.6,8.6,,3.8,g,,,
+br-billa-00496401,BILLA Sahnepudding Schokolade,152.0,3.2,14.0,8.9,11.0,,0.1,g,,,
+br-billa-00695694,BILLA Erbsen,88.0,4.7,13.0,0.6,3.8,5.9,1.0,g,,,
+br-billa-00495103,BILLA Bio Mandeln Gemahlen,624.0,22.0,5.4,54.0,3.7,14.0,,g,,,
+br-billa-00496399,BILLA Sahnepudding Vanille,151.0,2.7,15.0,8.8,12.0,,0.15,g,,,
+br-billa-00492004,BILLA Bio Haselnusskerne Ganz,665.0,15.0,17.0,58.0,4.3,,,g,,,
+br-billa-00717244,BILLA Bio Pistazien Geröstet & Gesalzen,615.0,21.0,12.0,52.0,3.1,,1.3,g,,,
+br-billa-00447020,BILLA Bio Sesamöl,828.0,0.0,0.0,92.0,0.0,,0.0,ml,,,
+br-billa-00386786,BILLA Knoblauch,154.0,5.0,21.0,4.5,1.2,,0.02,g,,,
+br-billa-00742233,BILLA Pita Brot,243.0,8.4,49.0,1.0,1.9,,1.0,g,,,
+br-billa-00474547,BILLA Rosinen,363.0,3.8,83.0,0.6,69.0,,0.09,g,,,
+br-billa-00729602,BILLA Bio Roggenvollkornbrot,202.0,6.0,38.0,1.1,1.1,8.2,0.78,g,,,
+br-billa-00729611,BILLA Bio Roggenvollkornbrot mit Sonnenblumenkernen,219.0,6.6,36.0,3.6,1.2,8.1,0.8,g,,,
+br-billa-00346208,BILLA Bio Mortadella,293.0,16.0,1.1,25.0,1.0,,2.0,g,,,
+br-billa-00823509,BILLA Emmentaler Herzen,295.0,13.0,27.0,15.0,9.2,,1.1,g,,,
+br-billa-00700492,BILLA Zimt Latte,79.0,3.1,9.8,3.0,9.3,,0.22,ml,,,
+br-billa-00432459,BILLA Genusswelt Trüffel Burrata,235.0,10.0,1.5,21.0,1.5,,0.6,g,,,
+br-billa-00764189,BILLA Tonic Water,38.0,0.0,9.2,0.0,9.2,,,ml,,,
+br-billa-00750756,BILLA Holzofen Pizza Margherita,219.0,9.9,29.0,6.6,2.4,,1.3,g,,,
+br-billa-00430568,BILLA Bio Toastschinken geschnitten,118.0,21.0,1.7,3.0,1.6,,2.0,g,,,
+br-billa-00802481,BILLA Schoko Obers Gugelhupf,469.0,5.3,46.0,29.0,29.0,1.5,0.61,g,,,
+br-billa-00325237,BILLA Pistazien geröstet & gesalzen,600.0,20.0,12.0,51.0,9.9,,1.3,g,,,
+br-billa-00736683,BILLA Dinkelmehl,349.0,15.0,67.0,1.3,0.9,,,g,,,
+br-billa-00268851,BILLA Grießnockerl,238.0,6.3,25.0,12.0,0.6,,1.1,g,,,
+br-billa-00443642,BILLA Bio Dinkel Crunchy-Müsli,397.0,10.0,68.0,7.8,21.0,7.4,0.1,g,,,
+br-billa-00720044,BILLA Gyoza mit Gemüse,146.0,5.1,26.0,1.9,1.9,,1.2,g,,,
+br-billa-00255609,BILLA Erdbeerknödel,226.0,7.3,37.0,5.2,16.0,,0.38,g,,,
+br-billa-00404151,BILLA Marzipan Rohmasse,467.0,13.0,38.0,28.0,38.0,,,g,,,
+br-billa-00749364,BILLA Dino Nuggets,268.0,14.0,23.0,13.0,1.6,,0.7,g,,,
+br-billa-00356524,BILLA Mango getrocknet,299.0,2.6,66.0,1.2,61.0,,0.22,g,,,
+br-billa-00762648,BILLA Fischstäbchen,190.0,13.0,14.0,8.9,0.8,,0.83,g,,,
+br-billa-00704667,BILLA Vollkornbrot Geschnitten,213.0,5.7,31.0,5.3,2.1,,0.84,g,,,
+br-billa-00424096,BILLA Genusswelt Bergkäse,396.0,27.0,0.0,32.0,0.0,0.0,2.0,g,,,
+br-billa-00699398,BILLA Steirisches Kürbiskernöl,828.0,0.0,0.0,92.0,0.0,,0.0,ml,,,
+br-billa-00443656,BILLA Bio Hafer Crunchy-Müsli,175.0,4.4,24.0,5.8,8.6,3.6,0.02,g,,,
+br-billa-00918428,BILLA Sonnenblumenöl,828.0,0.0,0.0,92.0,0.0,,0.0,ml,,,
+br-billa-00452886,BILLA Sugo Kräuter,64.0,1.9,8.8,2.3,6.7,,1.2,g,,,
+br-billa-00454493,BILLA Sugo Bolognese,93.0,4.7,6.5,5.4,5.4,,1.9,g,,,
+br-billa-00414841,BILLA Mandeln gehobelt,634.0,21.0,10.0,54.0,4.7,,0.0,g,,,
+br-billa-00746882,BILLA Protein Topfencreme Vanille Schoko,59.0,8.4,3.5,1.2,3.0,,0.1,g,,,
+br-billa-00707938,BILLA Bio Crema mit Aceto Balsamico di Modena,280.0,1.1,69.0,0.0,61.0,,0.13,ml,,,
+br-billa-00443848,BILLA Bio Röstgemüse Mediterran,42.0,1.4,3.5,2.1,2.9,,0.98,g,,,
+br-billa-00420322,BILLA Kaiserschmarrn ohne Rosinen,248.0,7.1,30.0,11.0,9.0,,0.53,g,,,
+br-billa-00315404,BILLA Haselnusskerne,696.0,15.0,17.0,61.0,4.3,,0.0,g,,,
+br-billa-00651606,Ja! Natürlich Vollmilch länger frisch 3.5%,64.0,3.4,4.6,3.5,4.6,,0.13,g,,,
+br-billa-0089479,Ja! Natürlich Maroni gegart,185.0,5.1,36.0,0.9,7.6,,,g,,,
+br-billa-00827690,Ja! Natürlich Butter,744.0,0.7,0.7,82.0,0.7,,0.03,g,,,
+br-billa-00480904,Ja! Natürlich Kaisersemmel,287.0,10.0,54.0,2.6,0.0,,1.6,g,,,
+br-billa-00865820,Ja! Natürlich Natives Olivenöl Extra,823.0,0.0,0.0,91.0,0.0,0.0,0.0,g,,,
+br-billa-00439728,Ja! Natürlich Kornspitz,229.0,9.6,43.0,1.5,2.4,,1.1,g,,,
+br-billa-00424344,Ja! Natürlich Hendlfilet,101.0,23.0,0.0,1.0,0.0,,0.25,g,,,
+br-billa-00504851,Ja! Natürlich Roggenbrot Pur,221.0,4.7,46.0,0.8,0.7,,1.6,g,,,
+br-billa-00275654,Ja! Natürlich Sauerrahm 15%,162.0,3.0,3.2,15.0,3.2,,0.1,g,,,
+br-billa-00802950,Ja! Natürlich Laktosefreie Vollmilch 3.5%,64.0,3.3,4.8,3.5,4.8,,0.13,g,,,
+br-billa-00891643,Ja! Natürlich Hafer Drink,41.0,0.7,7.7,0.8,4.5,0.6,0.09,g,,,
+br-billa-00412357,Ja! Natürlich Frankfurter,253.0,13.0,0.8,22.0,0.8,,2.5,g,,,
+br-billa-00775315,Ja! Natürlich Bio Heumilch,67.0,3.3,4.8,3.8,4.8,,0.13,ml,,,
+br-billa-00946692,Ja! Natürlich Mozzarella,234.0,17.0,1.0,18.0,1.0,,0.3,g,,,
+br-billa-00509498,Ja! Natürlich Leichter Bio-Genuss Schinken,114.0,20.0,1.2,3.0,1.2,,2.0,g,,,
+br-billa-00438578,Ja! Natürlich Gouda Scheiben,357.0,24.0,0.0,29.0,0.0,,1.3,g,,,
+br-billa-00503905,Ja! Natürlich Joghurt Natur 3.6%,69.0,4.1,5.1,3.6,5.1,,0.1,g,,,
+br-billa-00727508,Ja! Natürlich Kärntnerbrot - Mehl aus Österreich,216.0,5.8,43.0,1.0,0.8,,1.3,g,,,
+br-billa-00420728,Ja! Natürlich Wiesen Hendl,193.0,19.0,0.0,13.0,0.0,,0.18,g,,,
+br-billa-00846484,Ja! Natürlich Dinkelvollkornweckerl,236.0,8.7,38.0,3.9,1.8,,1.3,g,,,
+br-billa-00672806,Ja! Natürlich Frühstücksspeck,337.0,15.0,1.2,30.0,1.2,,1.9,g,,,
+br-billa-00930950,Ja! Natürlich Bio Schlagobers 36%,345.0,2.3,3.0,36.0,3.0,,0.08,g,,,
+br-billa-00527148,Ja! Natürlich Frischkäse Natur,245.0,5.0,2.3,24.0,2.3,,0.8,g,,,
+br-billa-00400260,Ja! Natürlich Mischbrot,205.0,5.8,41.0,0.9,0.6,,1.5,g,,,
+br-billa-00443590,Ja! Natürlich Joghurt Griechische Art,121.0,3.2,4.5,10.0,4.5,,0.08,g,,,
+br-billa-00651614,Ja! Natürlich Leichtmilch länger frisch 0.9%,42.0,3.5,4.9,0.9,4.9,,0.13,g,,,
+br-billa-00938654,Ja! Natürlich Rustikales Bio-Weißbrot,226.0,9.2,45.0,0.7,,,1.3,g,,,
+br-billa-00434765,Ja! Natürlich Emmentaler Scheiben,395.0,29.0,0.0,31.0,0.0,,0.7,g,,,
+br-billa-00295917,Ja! Natürlich Mozzarella Minis,234.0,17.0,1.0,18.0,1.0,,0.3,g,,,
+br-billa-00267803,Ja! Natürlich Crème Fraîche 32%,310.0,2.5,2.4,32.0,2.4,,0.08,g,,,
+br-billa-00261892,Ja! Natürlich Eierspätzle,223.0,7.9,36.0,4.9,,,1.2,g,,,
+br-billa-0088020,Ja! Natürlich Erdnüsse,612.0,24.0,14.0,50.0,4.2,,0.02,g,,,
+br-billa-00402259,Ja! Natürlich Erdbeere Fruchtjoghurt,84.0,3.3,11.0,2.8,11.0,,0.07,g,,,
+br-billa-00302492,Ja! Natürlich Roggen Pur Weckerl,221.0,4.7,46.0,0.8,0.7,,1.6,g,,,
+br-billa-00434764,Ja! Natürlich Bergkäse Scheiben,418.0,28.0,0.0,34.0,0.0,,1.6,g,,,
+br-billa-00402261,Ja! Natürlich Marille Fruchtjoghurt,86.0,3.2,12.0,2.7,12.0,,0.07,g,,,
+br-billa-00404725,Ja! Natürlich Joghurt Natur mild 1%,51.0,4.9,5.5,1.0,5.5,,0.05,g,,,
+br-billa-00631807,Ja! Natürlich Vanille Fruchtjoghurt,87.0,3.3,12.0,2.9,11.0,,0.07,g,,,
+br-billa-00618591,Ja! Natürlich Heidelbeere Fruchtjoghurt,87.0,3.2,12.0,2.8,12.0,,0.07,g,,,
+br-billa-00412892,Ja! Natürlich Buttermilch 1%,37.0,3.3,3.6,1.0,3.6,,0.09,g,,,
+br-billa-00741531,Ja! Natürlich Sojadrink Pur,47.0,4.6,1.0,2.7,0.9,,0.03,g,,,
+br-billa-00694960,Ja! Natürlich Roggenvollkornbrot hefefrei,245.0,5.3,52.0,0.9,,,2.0,g,,,
+br-billa-00402260,Ja! Natürlich Himbeere Fruchtjoghurt,85.0,3.4,11.0,2.9,11.0,,0.07,g,,,
+br-billa-0033217,Ja! Natürlich Salzstangerl,284.0,9.6,53.0,3.0,0.6,,6.3,g,,,
+br-billa-00767924,Ja! Natürlich Rostbratwürstel,309.0,13.0,0.8,28.0,0.6,,2.3,g,,,
+br-billa-00643067,Ja! Natürlich Weizenmehl Glatt,341.0,11.0,70.0,1.5,,,,g,,,
+br-billa-00572211,Ja! Natürlich Junge Erbsen,59.0,5.0,5.5,0.9,3.0,,,g,,,
+br-billa-00700602,Ja! Natürlich Bio Handsemmel,259.0,8.5,50.0,2.2,1.0,,1.2,g,,,
+br-billa-00472076,Ja! Natürlich Bio Cabanossi,451.0,24.0,1.0,39.0,1.0,,3.8,g,,,
+br-billa-00890961,Ja! Natürlich Hausbrot,223.0,5.5,45.0,0.9,0.8,,1.4,g,,,
+br-billa-00426160,Ja! Natürlich Rotkraut,71.0,1.0,7.8,3.6,6.2,,1.2,g,,,
+br-billa-00402250,Ja! Natürlich Speisetopfen 20%,100.0,11.0,3.6,4.4,3.6,,0.13,g,,,
+br-billa-00201203,Ja! Natürlich Sonnenblumenmuschel,331.0,12.0,52.0,7.6,2.2,,1.5,g,,,
+br-billa-00643074,Ja! Natürlich Weizenmehl Universal,338.0,9.5,71.0,1.2,0.0,,,g,,,
+br-billa-00644489,Ja! Natürlich Aceto Balsamico,202.0,0.0,46.0,0.0,40.0,,0.2,ml,,,
+br-billa-00424533,Ja! Natürlich 85% Edelbitter Schokolade,637.0,7.8,24.0,54.0,14.0,,,g,,,
+br-billa-00295263,Ja! Natürlich Sonnen-Ura aus Schlägler Ur-Roggen,205.0,4.5,42.0,0.8,3.6,,1.7,g,,,
+br-billa-0095781,Ja! Natürlich Hendl Oberkeulen,171.0,18.0,0.0,11.0,0.0,,0.2,g,,,
+br-billa-00426161,Ja! Natürlich Cremespinat,54.0,3.3,2.9,2.9,1.3,,0.65,g,,,
+br-billa-00343033,Ja! Natürlich Semmelbrösel,308.0,11.0,62.0,1.0,,,1.5,g,,,
+br-billa-00501734,Ja! Natürlich Letscho,58.0,1.2,7.1,2.6,5.8,,1.3,g,,,
+br-billa-00446243,Ja! Natürlich Kürbiskerne Natur,582.0,37.0,2.0,46.0,1.4,,0.03,g,,,
+br-billa-00516499,Ja! Natürlich Mozzarella gerieben,318.0,22.0,3.6,24.0,1.0,,0.8,g,,,
+br-billa-00628465,Ja! Natürlich Bio-Camembert aus Heumilch,354.0,21.0,0.0,30.0,0.0,,1.6,g,,,
+br-billa-00741522,Ja! Natürlich Grahamweckerl,263.0,9.0,47.0,3.1,0.0,,1.6,g,,,
+br-billa-00504935,Ja! Natürlich Bergsteigerbrot,227.0,8.1,35.0,4.9,2.8,,1.3,g,,,
+br-billa-00507288,Ja! Natürlich Tortelloni Ricotta-Spinat,201.0,9.1,29.0,5.2,0.6,,1.2,g,,,
+br-billa-00521152,Ja! Natürlich Leberstreichwurst,344.0,14.0,0.9,32.0,0.9,,2.5,g,,,
+br-billa-00412757,Ja! Natürlich Apfelmus Golden Delicious,58.0,,12.0,0.6,10.0,,,g,,,
+br-billa-00243471,Ja! Natürlich Hendlfaschiertes,135.0,18.0,0.0,7.0,0.0,,0.2,g,,,
+br-billa-00498698,Ja! Natürlich Debreziner,357.0,16.0,0.7,32.0,,,2.1,g,,,
+br-billa-00434459,Ja! Natürlich Toastkäse Scheiben,338.0,26.0,0.0,26.0,0.0,,1.3,g,,,
+br-billa-00292324,Ja! Natürlich Emmentaler,395.0,29.0,0.0,31.0,0.0,,0.7,g,,,
+br-billa-00686825,Ja! Natürlich Dinkelmehl,347.0,12.0,70.0,1.6,1.4,,0.02,g,,,
+br-billa-00669827,Ja! Natürlich Rauchschinken,110.0,19.0,1.2,3.0,1.2,,2.0,g,,,
+br-billa-00726593,Vegavita Hafer Barista,54.0,0.7,5.7,3.0,3.5,,0.12,ml,,,
+br-billa-00506425,Vegavita Extra Classic,94.0,3.6,7.3,4.9,2.3,3.3,2.6,g,,,
+br-billa-00725194,Vegavita Kebab,199.0,26.0,4.3,7.6,2.2,5.0,2.6,g,,,
+br-billa-00748611,Vegavita Faschiertes,275.0,20.0,5.7,18.0,,5.3,1.5,g,,,
+br-billa-00733502,Vegavita Filet-Stückchen,151.0,26.0,1.4,3.5,0.8,6.2,2.0,g,,,
+br-billa-00506427,Vegavita Extra Pikant,96.0,3.7,7.6,4.9,2.7,3.5,2.6,g,,,
+br-billa-00703972,Vegavita saure Gummiherzen,330.0,0.1,82.3,0.0,57.0,,0.55,g,,,
+br-billa-00726591,Vegavita Soja Barista,30.0,3.0,0.7,1.6,,,0.03,ml,,,
+br-billa-00731592,Vegavita No Muuh,55.0,1.8,4.7,3.0,1.0,,0.13,ml,,,
+br-billa-00718188,Vegavita Rostbratwürstel,219.0,13.0,7.9,14.0,1.1,4.5,2.0,g,,,
+br-billa-00724877,Vegavita Peppersweet gefüllt mit Frischcreme,226.0,1.0,14.0,18.0,10.0,,0.66,g,,,
+br-billa-00757265,Vegavita Snackstangerl Classic,346.0,13.0,13.0,25.0,7.0,,3.2,g,,,
+br-billa-00721207,Vegavita Cheezi Griller,200.0,9.5,8.5,13.0,1.7,,1.9,g,,,
+br-billa-00729792,Vegavita Schnitzel,264.0,9.5,13.0,18.0,1.6,5.9,1.5,g,,,
+br-billa-00726198,Vegavita Filet Huhn-Art,226.0,15.0,7.8,14.0,0.1,4.3,1.4,g,,,
+br-billa-00742471,Vegavita Eifrei Aufstrich,297.0,1.1,8.3,29.0,4.2,,1.3,g,,,
+br-billa-00355754,Vegavita Nougatknödel mit Brösel-Zucker-Mischung,295.0,4.9,50.0,7.9,15.0,2.3,1.1,g,,,
+br-billa-00737469,Vegavita Extra Gurkerl,87.0,3.2,6.4,4.7,1.7,3.2,2.6,g,,,
+br-billa-00578794,Vegavita Scheiben Classic,283.0,,23.0,21.0,0.0,,1.4,g,,,
+br-billa-00578806,Vegavita Scheiben Rustikal,282.0,,23.0,21.0,0.0,,1.4,g,,,
+br-billa-00729929,Vegavita Bio Tempeh Kichererbsen mediterrane Kräuter,142.0,10.0,16.0,2.6,1.3,,1.2,g,,,
+br-billa-00745556,Vegavita Nuggets,264.0,9.5,13.0,18.0,1.6,5.9,1.5,g,,,
+br-billa-00749631,Vegavita Aioli Mayo,477.0,,6.2,50.0,2.9,,1.4,g,,,
+br-billa-00757266,Vegavita Snackstangerl Chili,346.0,13.0,13.0,25.0,7.0,8.5,3.2,g,,,
+br-billa-00453365,Vegavita Bio Seidentofu im Glas,53.0,5.4,1.3,2.9,,,0.0,g,,,
+br-billa-00349194,Vegavita Lasagne,110.0,3.3,13.0,4.8,2.3,0.9,1.0,g,,,
+br-billa-00735131,Vegavita Bio-Cuisine Soja,171.0,3.4,3.3,16.0,3.1,,0.13,ml,,,
+br-billa-00729927,Vegavita Bio Tempeh schwarze Bohne Tamari,149.0,11.0,16.0,1.6,2.8,14.0,1.2,g,,,
+br-billa-00735130,Vegavita Bio Cuisine Hafer,91.0,0.6,5.3,7.4,0.8,,0.1,ml,,,
+br-billa-00737266,Vegavita Eiersatzpulver,317.0,26.0,23.0,6.3,2.3,32.0,0.07,g,,,
+br-billa-00731049,Vegavita Saure Kirschen,335.0,0.0,84.0,0.0,57.0,,0.2,g,,,
+br-billa-00729463,Vegavita Prosciutto,229.0,29.0,13.0,5.9,3.5,3.8,3.5,g,,,
+br-billa-00571416,Vegavita Bio Tofu Chili,113.0,12.0,1.5,6.3,,1.0,1.0,g,,,
+br-billa-00745557,Vegavita Crispy Burger,264.0,9.5,13.0,18.0,1.6,5.9,1.5,g,,,
+br-billa-00747818,Vegavita Bananensplit,257.0,1.4,32.0,13.0,26.0,1.9,0.11,g,,,
+br-billa-00441099,nöm l.free Halbfettmilch 1.8%,48.0,3.5,4.9,1.6,4.9,,0.1,ml,,,
+br-billa-00437505,nöm Vollmilch länger frisch 3.5%,64.0,3.3,4.7,3.5,4.7,,0.1,ml,,,
+br-billa-00432809,nöm Guten Morgen Milch 1.8%,49.0,3.5,4.8,1.8,4.8,,0.1,ml,,,
+br-billa-00440631,nöm Schlagobers 36%,346.0,2.2,3.3,36.0,3.3,,0.1,ml,,,
+br-billa-00640964,nöm Österreichische Teebutter,743.0,0.7,0.6,82.0,0.6,,0.01,g,,,
+br-billa-00403241,nöm Naturjoghurt 3.6%,65.0,4.1,4.1,3.6,4.1,,0.1,g,,,
+br-billa-00436709,nöm Cremix Stracciatella,126.0,2.8,16.0,5.6,15.0,,0.1,g,,,
+br-billa-00441100,nöm l.free Joghurt Natur,55.0,5.1,4.6,1.8,4.6,,0.1,g,,,
+br-billa-00436707,nöm Cremix Banane Schoko,131.0,2.9,17.0,5.6,16.0,,0.1,g,,,
+br-billa-00431900,nöm fasten Milch 0.9% Fett,44.0,4.0,4.9,0.9,4.9,0.0,0.1,ml,,,
+br-billa-00343592,nöm Kakaomilch,65.0,3.6,9.1,1.5,8.9,,0.1,ml,,,
+br-billa-00516081,nöm Cremix Pistazie,115.0,2.9,16.0,4.3,15.0,,0.1,g,,,
+br-billa-00740581,nöm PRO Schoko-Banane Protein Topfencreme,63.0,8.4,4.4,1.2,3.9,,0.1,g,,,
+br-billa-00436438,nöm fru fru Erdbeere,81.0,3.4,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00403249,nöm Sauerrahm 15%,161.0,3.0,3.4,15.0,3.4,,0.1,g,,,
+br-billa-00575490,nöm Cremix Erdbeere Schoko,121.0,2.9,16.0,5.0,15.0,,0.1,g,,,
+br-billa-00441243,nöm fru fru Mango,81.0,3.4,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00465248,nöm für mich Kefir Drink Kefir Natur,44.0,3.5,4.0,1.5,4.0,,0.1,g,,,
+br-billa-00289481,Nöm Cremix Dolce Vita Tiramisu,115.0,3.2,16.0,4.2,15.0,,0.11,g,,,
+br-billa-00436621,nöm fru fru Heidelbeere,82.0,3.4,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00619500,nöm fru fru Erdbeere Wie Damals,92.0,2.9,11.0,4.0,11.0,,0.1,g,,,
+br-billa-00403239,nöm Naturjoghurt 1%,39.0,3.6,4.0,1.0,4.0,,0.1,g,,,
+br-billa-00501544,nöm mix Kirsche Fruchtjoghurt,83.0,3.9,11.0,2.6,11.0,,0.1,g,,,
+br-billa-0028926,nöm Speisetopfen 20%,98.0,11.0,3.7,4.4,3.7,,0.1,g,,,
+br-billa-00441318,nöm Kaffeeobers 10%,120.0,3.2,4.4,10.0,4.4,,0.1,ml,,,
+br-billa-00436622,nöm fru fru Kirsche,81.0,3.4,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00425362,nöm Wiener Eiskaffee,54.0,1.7,7.8,1.8,7.4,,0.1,ml,,,
+br-billa-00343599,nöm Kakaomilch Laktosefrei,65.0,3.6,9.0,1.6,8.9,,0.1,ml,,,
+br-billa-0023422,nöm mix Erdbeere Fruchtjoghurt,83.0,3.9,11.0,2.6,11.0,,0.1,g,,,
+br-billa-00414097,nöm Speisetopfen mager,70.0,13.0,4.1,0.2,4.1,,0.1,g,,,
+br-billa-00438041,Manner Glückspilze,492.0,2.3,58.0,27.0,52.0,,,g,,,
+br-billa-00615250,Manner Powidl Knöpfe Vegan,377.0,4.6,61.0,12.0,41.0,,0.25,g,,,
+br-billa-00878303,Alpro Mandeldrink Ungesüßt,15.0,0.5,0.0,1.1,0.0,0.3,0.15,ml,,,
+br-billa-00505089,Manner Marmelade Knöpfe Vegan,379.0,4.0,62.0,12.0,43.0,,0.27,g,,,
+br-billa-00388559,Alpro Skyr Natur Ungesüßt,60.0,5.8,0.0,3.4,0.0,1.3,0.33,g,,,
+br-billa-00721688,Manner Cranberry Knöpfe,380.0,4.4,65.0,11.0,45.0,,0.35,g,,,
+br-billa-00464333,"Manner Nikolo Gruß, Nougatwürfel",560.0,5.9,56.0,34.0,54.0,,0.13,g,,,
+br-billa-00774767,Manner Lebkuchen Brezerl Zartbitter,401.0,5.8,63.0,13.0,35.0,,0.01,g,,,
+br-billa-00382878,Ehrmann High Protein Schoko Pudding,76.0,10.0,5.5,1.5,4.0,,0.12,g,,,
+br-billa-0062101,Manner Biskotten,389.0,8.2,78.0,4.3,49.0,,0.16,g,,,
+br-billa-00582925,Ehrmann High Protein Chocolate Mousse,74.0,10.0,4.5,1.5,4.0,1.0,0.1,g,,,
+br-billa-00416113,Manner Schnitten,485.0,5.6,65.0,22.0,46.0,,0.15,g,,,
+br-billa-00607059,Alpro Soja Drink Ungesüßt,33.0,3.3,0.0,1.9,0.0,0.6,0.09,ml,,,
+br-billa-00608016,Alpro Soja Dessert Dunkle Schokolade,97.0,3.1,15.1,2.3,11.8,1.5,0.13,g,,,
+br-billa-00870287,Alpro Soja Natural Drink Original,39.0,3.0,2.5,1.8,2.5,0.5,0.09,ml,,,
+br-billa-00491088,Alpro Not Mlk Voll Haferdrink,59.0,0.7,5.7,3.5,0.0,1.0,0.12,ml,,,
+br-billa-00608017,Alpro Soja Vanille Drink,57.0,3.0,6.8,1.8,6.8,0.5,0.14,ml,,,
+br-billa-00870291,Alpro Sojadessert Vanille,88.0,3.2,14.4,1.8,11.0,0.5,0.14,g,,,
+br-billa-00734107,Alpro Soja Pudding Schoko,95.0,10.2,6.7,2.8,4.9,1.7,0.34,g,,,
+br-billa-00870294,Alpro Soja Cuisine,142.0,2.0,1.2,14.0,1.2,0.6,0.14,g,,,
+br-billa-00582922,Ehrmann High Protein Karamell Pudding,76.0,10.0,5.5,1.5,4.0,,0.2,g,,,
+br-billa-0012335,Manner Punschglasur,324.0,0.0,81.0,0.0,78.0,,0.01,g,,,
+br-billa-00898203,Alpro Barista Soja Drink,42.0,3.3,2.6,1.9,2.5,0.6,0.09,ml,,,
+br-billa-00394877,Alpro Barista Hafer Drink,59.0,0.8,6.7,3.1,3.3,1.0,0.13,ml,,,
+br-billa-00932010,Ehrmann Grand Dessert Schoko,119.0,2.8,16.0,4.9,13.0,,0.1,g,,,
+br-billa-00424771,Manner Schoko Keksi,449.0,6.7,63.0,18.0,31.0,,0.58,g,,,
+br-billa-00883678,Manner Lebkuchen Brezerl Vollmilch,398.0,6.2,65.0,12.0,37.0,,0.06,g,,,
+br-billa-00491086,Alpro Not Mlk Fettarm Haferdrink,44.0,0.7,5.6,1.8,0.0,1.0,0.11,ml,,,
+br-billa-00582923,Ehrmann High Protein Vanille Mousse,76.0,10.0,5.0,1.8,4.0,,0.1,g,,,
+br-billa-00342265,Manner Neapolitaner,485.0,5.6,65.0,22.0,46.0,,0.15,g,,,
+br-billa-0018614,Manner Mignon Schnitten,521.0,4.8,60.0,28.0,44.0,,0.04,g,,,
+br-billa-00825487,Manner Kuvertüre Zartbitter,570.0,4.1,49.0,38.0,47.0,,,g,,,
+br-billa-00734118,Alpro Soja Pudding Vanille,190.0,20.0,15.4,5.0,9.8,2.0,0.84,g,,,
+br-billa-00496923,Alpro Barista Kokosnuss Drink,33.0,1.5,3.3,1.5,3.3,0.2,0.09,ml,,,
+br-billa-00652760,Alpro Soja Cuisine Light,61.0,2.0,2.3,4.7,0.7,0.6,0.15,g,,,
+br-billa-00496947,Alpro Barista Mandel Drink,25.0,0.5,2.5,1.2,2.5,,0.08,ml,,,
+br-billa-00435173,Manner Glückswürfel mit feiner Haselnusscreme,560.0,6.1,56.0,34.0,53.0,,0.13,g,,,
+br-billa-00253132,YFood Trinkmahlzeit Classic Choco,100.0,6.5,8.2,4.3,4.3,1.5,0.15,ml,,,
+br-billa-00424772,Manner Belvedere Mischung,456.0,6.5,63.0,19.0,31.0,,0.29,g,,,
+br-billa-00709178,Manner Neapolitaner Vollkorn,480.0,5.0,48.0,26.0,26.0,17.0,0.08,g,,,
+br-hofer-zzu-10679,Zurück zum Ursprung Bio-Roggenloab 750 g,241.0,5.8,49.0,0.8,1.7,6.1,1.1,g,,,
+br-hofer-zzu-12400,Zurück zum Ursprung Bio-Almbaron,346.0,28.0,0.0,26.0,0.0,,1.3,g,,,
+br-hofer-zzu-9597,Zurück zum Ursprung Bio-Brie mit Pfeffer,377.0,20.0,,33.0,,,1.6,g,,,
+br-hofer-zzu-5529,Zurück zum Ursprung Bio-Buttermilch Erdbeer,64.0,2.7,11.0,0.8,11.0,,0.1,ml,,,
+br-hofer-zzu-5530,Zurück zum Ursprung Bio-Buttermilch Heidelbeer,67.0,2.6,12.0,0.8,11.0,,0.1,ml,,,
+br-hofer-zzu-9687,Zurück zum Ursprung Bio-Buttermilch Mango-Maracuja,63.0,2.6,11.0,0.8,11.0,,0.14,ml,,,
+br-hofer-zzu-7808,Zurück zum Ursprung Bio-Buttermilch Natur,40.0,3.5,4.1,1.0,4.1,,0.13,ml,,,
+br-hofer-zzu-5650,Zurück zum Ursprung Bio-Camembert,336.0,21.0,0.0,28.0,0.0,,1.6,g,,,
+br-hofer-zzu-5677,Zurück zum Ursprung Bio-Frischkäse Kräuter,314.0,6.5,3.7,30.0,3.2,,0.95,g,,,
+br-hofer-zzu-5676,Zurück zum Ursprung Bio-Frischkäse Natur 45%,188.0,9.9,3.4,15.0,3.4,,0.67,g,,,
+br-hofer-zzu-5675,Zurück zum Ursprung Bio-Frischkäse Natur 70%,314.0,6.7,2.9,31.0,2.9,,0.78,g,,,
+br-hofer-zzu-11802,Zurück zum Ursprung Bio-Joghurt Bircher-Müsli,98.0,3.8,13.0,3.3,11.0,,0.1,g,,,
+br-hofer-zzu-11803,Zurück zum Ursprung Bio-Joghurt Himbeere-Vanille,85.0,3.5,11.0,2.8,11.0,,0.1,g,,,
+br-hofer-zzu-9673,Zurück zum Ursprung Bio-Gouda geräuchert,398.0,28.0,0.0,28.0,0.0,,1.8,g,,,
+br-hofer-zzu-7752,Zurück zum Ursprung Bio-Heumilch Bergkönig in Scheiben,396.0,27.0,0.0,32.0,0.0,,1.5,g,,,
+br-hofer-zzu-8936,Zurück zum Ursprung Bio-Heumilch Erzherzog Johann,442.0,25.0,0.0,38.0,0.0,,1.8,g,,,
+br-hofer-zzu-10352,Zurück zum Ursprung Bio-Heumilch Vanillejoghurt mit Himbeere,115.0,3.0,12.0,6.0,11.0,,0.13,g,,,
+br-hofer-zzu-10351,Zurück zum Ursprung Bio-Heumilch Vanillejoghurt mit Mango-Pfirsich,114.0,2.9,12.0,6.0,11.0,,0.12,g,,,
+br-hofer-zzu-8937,Zurück zum Ursprung Bio-Heumilch Murtaler,372.0,27.0,0.0,29.0,0.0,,1.8,g,,,
+br-hofer-zzu-5618,Zurück zum Ursprung Bio-Heumilch Sauerrahm,160.0,2.9,3.3,15.0,3.3,,0.13,g,,,
+br-hofer-zzu-11881,Zurück zum Ursprung Bio-Heumilch Sennkäse Kräuter 200g,408.0,25.0,,34.0,,,1.9,g,,,
+br-hofer-zzu-11882,Zurück zum Ursprung Bio-Heumilch Sennkäse Natur 200g,408.0,25.0,,34.0,,,1.9,g,,,
+br-hofer-zzu-11880,Zurück zum Ursprung Bio-Heumilch Sennkäse Pfeffer 200g,408.0,25.0,,34.0,,,1.9,g,,,
+br-hofer-zzu-5673,Zurück zum Ursprung Bio-Hüttenkäse Kräuter,100.0,13.0,2.9,4.3,2.8,,1.0,g,,,
+br-hofer-zzu-5674,Zurück zum Ursprung Bio-Hüttenkäse Natur 10%,83.0,13.0,3.1,2.2,3.1,,0.7,g,,,
+br-hofer-zzu-5672,Zurück zum Ursprung Bio-Hüttenkäse Natur 20%,103.0,13.0,2.6,4.5,2.6,,0.7,g,,,
+br-hofer-zzu-8421,Zurück zum Ursprung Bio-Joghurt Erdbeer,83.0,3.3,11.0,2.6,11.0,,0.1,g,,,
+br-hofer-zzu-10299,Zurück zum Ursprung BIO-Joghurt Griechischer Art 10 %,117.0,3.2,3.6,10.0,3.6,,0.13,g,,,
+br-hofer-zzu-8636,Zurück zum Ursprung Bio-Joghurt Heidelbeer,86.0,3.3,11.0,2.8,11.0,,0.1,g,,,
+br-hofer-zzu-8419,Zurück zum Ursprung Bio-Joghurt Himbeer,86.0,3.5,11.0,2.8,11.0,,0.1,g,,,
+br-hofer-zzu-8637,Zurück zum Ursprung Bio-Joghurt Mango-Pfirsich,88.0,3.4,11.0,2.7,11.0,,0.11,g,,,
+br-hofer-zzu-8704,Zurück zum Ursprung Bio-Joghurt Marille,89.0,3.3,13.0,2.7,12.0,,0.1,g,,,
+br-hofer-zzu-8422,Zurück zum Ursprung Bio-Joghurt Vanille,88.0,3.7,11.0,3.1,11.0,,0.11,g,,,
+br-hofer-zzu-10883,Zurück zum Ursprung Bio-Käserarität Natur,442.0,25.0,0.0,38.0,0.0,,1.8,g,,,
+br-hofer-zzu-10884,Zurück zum Ursprung Bio-Käserarität Wein,442.0,25.0,0.0,38.0,0.0,,1.8,g,,,
+br-hofer-zzu-10885,Zurück zum Ursprung Bio-Käserarität Wildkräuter,442.0,25.0,0.0,38.0,0.0,,1.8,g,,,
+br-hofer-zzu-8059,Zurück zum Ursprung Bio-Magertopfen,72.0,14.0,4.1,,4.1,,0.1,g,,,
+br-hofer-zzu-5637,Zurück zum Ursprung Bio-Mariazeller,372.0,27.0,0.0,29.0,0.0,,1.8,g,,,
+br-hofer-zzu-7534,Zurück zum Ursprung Bergbauern Bio-Mozzarella,234.0,17.0,1.0,18.0,1.0,,0.3,g,,,
+br-hofer-zzu-5599,"Zurück zum Ursprung Bio-Naturjoghurt 0,9 %",45.0,5.1,4.2,0.9,4.2,,0.13,g,,,
+br-hofer-zzu-10071,"Zurück zum Ursprung Bio-Naturjoghurt 3,6 %",65.0,4.2,3.9,3.6,3.9,,0.13,g,,,
+br-hofer-zzu-10576,Zurück zum Ursprung Bio-Schlagobers länger frisch,345.0,2.3,3.0,36.0,3.0,,0.08,g,,,
+br-hofer-zzu-9600,Zurück zum Ursprung Bio-Schlosskäse,341.0,20.0,0.5,29.0,0.5,,2.8,g,,,
+br-hofer-zzu-8060,Zurück zum Ursprung Bio-Speisetopfen,102.0,12.0,3.7,4.4,3.7,,0.1,g,,,
+br-hofer-zzu-5651,Zurück zum Ursprung Bio-St. Hubertus,336.0,21.0,0.0,28.0,0.0,,1.8,g,,,
+br-hofer-zzu-10498,Zurück zum Ursprung Bio-Trink-Kefir,60.0,3.4,3.9,3.5,3.9,,0.13,g,,,
+br-hofer-zzu-9599,Zurück zum Ursprung Bio-Weichkäse Rot-Weiss,377.0,20.0,0.5,33.0,0.5,,1.8,g,,,
+br-hofer-zzu-9598,Zurück zum Ursprung Bio-Weinkäse Stift Schlierbach,337.0,19.0,0.5,29.0,0.5,,1.6,g,,,
+br-hofer-zzu-10329,Zurück zum Ursprung Fri & Fru Bio-Sauermilch Erdbeer-Ribisel,87.0,3.4,12.0,2.8,11.0,,0.11,g,,,
+br-hofer-zzu-8645,Zurück zum Ursprung Fri & Fru Bio-Sauermilch Heidelbeere,88.0,3.3,12.0,2.8,11.0,,0.1,g,,,
+br-hofer-zzu-8646,Zurück zum Ursprung Fri & Fru Bio-Sauermilch Himbeere,84.0,3.4,11.0,2.8,10.0,,0.1,g,,,
+br-hofer-zzu-10328,Zurück zum Ursprung Fri & Fru Bio-Sauermilch Mango,91.0,3.3,13.0,2.8,12.0,,0.1,g,,,
+br-hofer-zzu-8647,Zurück zum Ursprung Fri & Fru Bio-Sauermilch Weichsel,87.0,3.4,12.0,2.8,11.0,,0.1,g,,,
+br-hofer-zzu-9775,Zurück zum Ursprung BIO-Apfelessig Naturtrüb,22.0,,1.2,0.0,1.2,,0.01,ml,,,
+br-hofer-zzu-11009,Zurück zum Ursprung BIO-Apfelessig Klar,22.0,,1.2,0.0,1.2,,0.01,ml,,,
+br-hofer-zzu-9762,Zurück zum Ursprung BIO-Apfelmus ungezuckert,58.0,,11.0,0.6,10.0,,,g,,,
+br-hofer-zzu-7722,Zurück zum Ursprung Bio-Aufstrich Ei-Zwiebel,227.0,5.9,7.7,19.0,5.2,,1.3,g,,,
+br-hofer-zzu-7724,Zurück zum Ursprung Bio-Aufstrich Gemüse,257.0,2.3,7.0,24.0,3.0,,0.98,g,,,
+br-hofer-zzu-7723,Zurück zum Ursprung Bio-Aufstrich Kürbiskern,257.0,7.1,7.3,22.0,4.7,,1.2,g,,,
+br-hofer-zzu-12231,Zurück zum Ursprung Bio-Aufstrich Linse-Curry,260.0,6.5,16.0,18.0,3.5,3.8,0.89,g,,,
+br-hofer-zzu-7726,Zurück zum Ursprung Bio-Aufstrich Liptauer Art,229.0,6.3,7.4,19.0,5.3,,1.1,g,,,
+br-hofer-zzu-8830,Zurück zum Ursprung Bio-Aufstrich Rote Bohne-Walnuss,254.0,6.8,11.0,19.0,2.4,,1.0,g,,,
+br-hofer-zzu-9713,Zurück zum Ursprung Bio-Aufstrich Rote Rübe Kren,195.0,6.7,5.7,16.0,3.3,,1.1,g,,,
+br-hofer-zzu-9785,Zurück zum Ursprung Bio-Aufstrich Tomate-Basilikum,222.0,8.7,6.5,17.0,3.6,,1.1,g,,,
+br-hofer-zzu-10099,Zurück zum Ursprung Bio-Bauchspeck,365.0,25.0,1.1,29.0,0.8,,0.4,g,,,
+br-hofer-zzu-9322,Zurück zum Ursprung Bio-Beerenmüsli,353.0,12.0,61.0,4.7,6.7,11.0,0.03,g,,,
+br-hofer-zzu-11657,Zurück zum Ursprung Bio-Bergbauern Veltliner Weinkäse,361.0,25.0,0.0,29.0,0.0,,2.3,g,,,
+br-hofer-zzu-8447,Zurück zum Ursprung BIO-Berglinsen,351.0,24.0,52.0,1.4,1.1,,0.02,g,,,
+br-hofer-zzu-10377,Zurück zum Ursprung Bio-Berner Würstel,300.0,15.0,1.6,26.0,,,2.3,g,,,
+br-hofer-zzu-9323,Zurück zum Ursprung Bio-Birchermüsli,352.0,11.0,62.0,4.8,12.0,9.9,0.02,g,,,
+br-hofer-zzu-10613,Zurück zum Ursprung BIO-Blattspinat Minis,26.0,3.1,0.5,0.8,,,0.04,g,,,
+br-hofer-zzu-10684,Zurück zum Ursprung Bio-Brat & Backöl,828.0,0.0,0.0,92.0,0.0,,0.0,ml,,,
+br-hofer-zzu-10798,Zurück zum Ursprung BIO-Cremespinat,61.0,3.5,3.5,3.3,1.4,,0.67,g,,,
+br-hofer-zzu-9703,Zurück zum Ursprung Bio-Debreziner,294.0,15.0,,26.0,,,2.3,g,,,
+br-hofer-zzu-11608,Zurück zum Ursprung BIO-Dinkel Fleckerl,348.0,13.0,69.0,1.3,1.0,,0.0,g,,,
+br-hofer-zzu-11606,Zurück zum Ursprung BIO-Dinkel Fusilli,348.0,13.0,69.0,1.3,1.0,,0.0,g,,,
+br-hofer-zzu-11607,Zurück zum Ursprung BIO-Dinkel Hörnchen,348.0,13.0,69.0,1.3,1.0,,0.0,g,,,
+br-hofer-zzu-10119,Zurück zum Ursprung Bio-Dinkelbrot mit Buchweizen,280.0,10.0,46.8,5.3,,,1.7,g,,,
+br-hofer-zzu-7954,Zurück zum Ursprung Bio-Dinkelmehl glatt,355.0,14.0,70.0,1.3,1.0,,0.03,g,,,
+br-hofer-zzu-9784,Zurück zum Ursprung BIO-Dinkelreis,351.0,14.0,64.0,2.6,1.0,,0.01,g,,,
+br-hofer-zzu-12480,Zurück zum Ursprung BIO-Dinkelweckerl,268.0,11.0,47.0,3.1,1.3,,1.2,g,,,
+br-hofer-zzu-12255,Zurück zum Ursprung BIO-Fadennudeln mit Ei,357.0,14.0,66.0,3.1,1.1,,0.06,g,,,
+br-hofer-zzu-12378,Zurück zum Ursprung Bio-Faschiertes gemischt,256.0,18.0,0.0,20.0,0.0,,0.18,g,,,
+br-hofer-zzu-9840,Zurück zum Ursprung BIO-Fleckerl mit Ei,357.0,14.0,66.0,3.1,1.1,,0.06,g,,,
+br-hofer-zzu-10178,Zurück zum Ursprung BIO-Fruchtsnack Apfel-Banane-Erdbeere,63.0,0.6,13.0,,11.0,,,g,,,
+br-hofer-zzu-10179,Zurück zum Ursprung BIO-Fruchtsnack Apfel-Banane-Himbeere,66.0,0.7,13.0,,12.0,,,g,,,
+br-hofer-zzu-10177,Zurück zum Ursprung BIO-Fruchtsnack Apfel-Pfirsich-Banane-Marille,64.0,0.7,13.0,,12.0,,,g,,,
+br-hofer-zzu-11954,Zurück zum Ursprung BIO-Frühstücksschinken,98.0,19.0,1.0,2.0,0.8,,2.3,g,,,
+br-hofer-zzu-9670,Zurück zum Ursprung Bio-Frühstücksspeck,354.0,21.0,,30.0,,,2.8,g,,,
+br-hofer-zzu-9425,Zurück zum Ursprung BIO-Fusilli,346.0,12.0,69.0,1.3,1.1,,0.01,g,,,
+br-hofer-zzu-8775,Zurück zum Ursprung BIO-Gelbe Linsen,312.0,25.0,41.0,1.5,1.1,,0.02,g,,,
+br-hofer-zzu-11829,Zurück zum Ursprung BIO-Kraftkekse Haselnuss,465.0,9.5,56.0,22.0,19.0,,0.01,g,,,
+br-hofer-zzu-8190,Zurück zum Ursprung BIO-Glückskekse Schoko,456.0,8.8,58.0,21.0,22.0,,0.01,g,,,
+br-hofer-zzu-9777,Zurück zum Ursprung BIO-Goldhirse,363.0,11.0,69.0,3.9,2.2,,,g,,,
+br-hofer-zzu-10149,Zurück zum Ursprung Bio-Grill- und Bratkäse Mediterraner Art,338.0,20.0,1.5,28.0,1.4,,2.2,g,,,
+br-hofer-zzu-9975,Zurück zum Ursprung Bio-Grilltofu BBQ,195.0,13.0,0.9,15.0,,,1.9,g,,,
+br-hofer-zzu-12345,Zurück zum Ursprung Bio-Grilltofu Mediterran,239.0,15.0,2.8,19.0,1.7,,1.5,g,,,
+br-hofer-zzu-9342,Zurück zum Ursprung BIO-Grünkern,342.0,12.0,63.0,2.7,0.7,,,g,,,
+br-hofer-zzu-9979,Zurück zum Ursprung Bio-Gulaschfleisch vom Bergrind,130.0,22.0,0.0,4.5,0.0,,0.14,g,,,
+br-hofer-zzu-10031,Zurück zum Ursprung Bio-Hafer Drink Natur,42.0,0.8,7.7,0.8,4.5,,0.09,ml,,,
+br-hofer-zzu-10553,Zurück zum Ursprung BIO-Hanfsamen,595.0,24.0,0.6,53.0,0.0,,0.0,g,,,
+br-hofer-zzu-11046,"Zurück zum Ursprung Bio-Heumilch Steirischer Bergkäse, 3 Monate gereift",386.0,27.0,0.0,31.0,0.0,,1.6,g,,,
+br-hofer-zzu-9841,Zurück zum Ursprung BIO-Hörnchen mit Ei,357.0,14.0,66.0,3.1,1.1,,0.06,g,,,
+br-hofer-zzu-9772,Zurück zum Ursprung Bio-Honigstreichwurst,356.0,16.0,1.0,32.0,1.0,,1.9,g,,,
+br-hofer-zzu-9239,Zurück zum Ursprung BIO-Hühner Käsekrainer,198.0,18.0,1.0,14.0,0.7,,1.9,g,,,
+br-hofer-zzu-8827,Zurück zum Ursprung Bio-Hummus Natur,233.0,6.6,11.0,17.0,0.08,,1.3,g,,,
+br-hofer-zzu-12165,Zurück zum Ursprung Bio-Hummus Pikant,236.0,6.2,12.0,17.0,2.2,,1.2,g,,,
+br-hofer-zzu-8829,Zurück zum Ursprung Bio-Hummus Rote Rübe,233.0,5.9,12.0,17.0,3.5,,1.4,g,,,
+br-hofer-zzu-5595,Zurück zum Ursprung Bio-Joghurtbutter,628.0,1.2,1.2,69.0,1.2,,0.04,g,,,
+br-hofer-zzu-10577,Zurück zum Ursprung BIO-Junge Erbsen,59.0,5.0,5.5,0.9,3.0,,,g,,,
+br-hofer-zzu-9325,Zurück zum Ursprung BIO-Käferbohne Bonela,80.0,4.2,12.0,0.6,4.1,,,g,,,
+br-hofer-zzu-9328,Zurück zum Ursprung BIO-Käferbohne Melange,80.0,4.2,12.0,0.6,4.1,,,g,,,
+br-hofer-zzu-11823,Zurück zum Ursprung Bio-Käferbohnen in der Dose,87.0,5.3,13.0,,3.5,5.8,0.97,g,,,
+br-hofer-zzu-10143,Zurück zum Ursprung BIO-Karotten Selleriesalat,49.0,1.2,7.9,,7.7,,1.3,g,,,
+br-hofer-zzu-7548,Zurück zum Ursprung Bio-Karottensaft,31.0,0.8,6.0,,5.5,,0.1,ml,,,
+br-hofer-zzu-11831,Zurück zum Ursprung Bio-Karreespeck,304.0,31.0,0.8,20.0,0.8,,3.3,g,,,
+br-hofer-zzu-10146,Zurück zum Ursprung BIO-Kichererbsen,337.0,19.0,44.0,5.9,2.5,,0.08,g,,,
+br-hofer-zzu-11824,Zurück zum Ursprung BIO-Kichererbsen in der Dose,132.0,5.7,18.0,2.9,,5.5,0.45,g,,,
+br-hofer-zzu-10229,Zurück zum Ursprung BIO-Kürbiskern-Pistazien Milcheis,212.0,4.1,25.0,11.0,20.0,,0.13,g,,,
+br-hofer-zzu-7918,Zurück zum Ursprung BIO-Kürbiskernöl,828.0,0.0,0.0,92.0,0.0,,0.0,g,,,
+br-hofer-zzu-11975,Zurück zum Ursprung Bio-Landhendl Filetschnitzel,102.0,24.0,0.0,0.7,0.0,,0.08,g,,,
+br-hofer-zzu-8824,Zurück zum Ursprung Bio-Landhendl Filetstreifen,101.0,23.0,0.0,1.0,0.0,,0.2,g,,,
+br-hofer-zzu-11976,Zurück zum Ursprung Bio-Landhendl Innenfilet,102.0,24.0,0.0,0.7,0.0,,0.08,g,,,
+br-hofer-zzu-11672,Zurück zum Ursprung Bio-Landhendl Oberkeule,173.0,18.0,0.0,11.0,0.0,,0.13,g,,,
+br-hofer-zzu-10531,Zurück zum Ursprung BIO-Leinsamen,498.0,22.0,7.7,37.0,1.2,,0.1,g,,,
+br-hofer-zzu-12454,Zurück zum Ursprung BIO-Löffelkefir,66.0,4.4,3.9,3.6,3.9,,0.13,g,,,
+br-hofer-zzu-12342,Zurück zum Ursprung Bio-Mehrkornweckerl,285.0,10.0,47.0,5.2,1.3,,1.3,g,,,
+br-hofer-zzu-10529,Zurück zum Ursprung BIO-Blaumohn,533.0,24.0,4.2,42.0,0.1,,0.03,g,,,
+br-hofer-zzu-9798,Zurück zum Ursprung Bio-Mozzarella Mini,263.0,19.0,,21.0,,,0.3,g,,,
+br-hofer-zzu-12391,Zurück zum Ursprung BIO-Nur-Kornbrot,268.0,9.3,26.2,12.2,2.5,6.9,1.0,g,,,
+br-hofer-zzu-9423,Zurück zum Ursprung Bio-Penne,346.0,12.0,69.0,1.3,1.1,,0.01,g,,,
+br-hofer-zzu-8753,Zurück zum Ursprung Bio-Porridge Basis,378.0,12.0,63.0,7.3,5.7,9.2,0.03,g,,,
+br-hofer-zzu-8754,Zurück zum Ursprung Bio-Porridge Früchte,370.0,10.0,66.0,5.9,15.0,9.4,0.03,g,,,
+br-hofer-zzu-9404,Zurück zum Ursprung Bio-Rib Eye Steak vom Bergrind,130.0,22.0,0.0,4.5,0.0,,0.14,g,,,
+br-hofer-zzu-9878,Zurück zum Ursprung Bio-Rib-Eye Steak vom Weiderind,130.0,22.0,0.0,4.5,0.0,,0.14,g,,,
+br-hofer-zzu-9710,Zurück zum Ursprung Bio-Roggenmehl glatt,337.0,8.6,69.0,1.3,2.3,,,g,,,
+br-hofer-zzu-8450,Zurück zum Ursprung BIO-Rollgerste,346.0,10.0,71.0,1.4,3.4,,0.01,g,,,
+br-hofer-zzu-10213,Zurück zum Ursprung Bio-Rostbratwürstel,329.0,17.0,,29.0,,,1.9,g,,,
+br-hofer-zzu-8759,Zurück zum Ursprung BIO-Rote Rübensalat,44.0,1.4,8.3,,7.8,,2.2,g,,,
+br-hofer-zzu-7549,Zurück zum Ursprung BIO-Rote Rübensaft,42.0,1.0,8.5,,8.0,,0.1,ml,,,
+br-hofer-zzu-12387,Zurück zum Ursprung BIO-Rotkraut im Beutel,57.0,1.5,11.0,,11.0,2.5,1.6,g,,,
+br-hofer-zzu-11297,Zurück zum Ursprung Bio-Rotwein Balsam Essig,120.0,1.4,24.0,,23.0,,0.04,ml,,,
+br-hofer-zzu-9877,Zurück zum Ursprung Bio-Rumpsteak vom Weiderind,130.0,22.0,0.0,4.5,0.0,,0.14,g,,,
+br-hofer-zzu-10060,Zurück zum Ursprung BIO-Sauerkraut,21.0,1.5,0.8,,0.8,2.1,1.4,g,,,
+br-hofer-zzu-12389,Zurück zum Ursprung Bio-Schaf-Topfen,180.0,10.0,3.5,14.0,3.5,,0.07,g,,,
+br-hofer-zzu-9747,Zurück zum Ursprung Bio-Schafcamembert,329.0,21.0,,27.0,,,1.7,g,,,
+br-hofer-zzu-9749,Zurück zum Ursprung Bio-Schaffrischkäse Natur,179.0,12.0,3.5,13.0,3.5,,0.8,g,,,
+br-hofer-zzu-11070,Zurück zum Ursprung Bio-Schafschnittkäse Natur,394.0,26.0,,32.0,,,1.5,g,,,
+br-hofer-zzu-11071,Zurück zum Ursprung Bio-Schafschnittkäse Pfeffer,394.0,26.0,,32.0,,,1.5,g,,,
+br-hofer-zzu-8252,Zurück zum Ursprung BIO-Schokolade Milcheis,210.0,2.7,25.0,11.0,23.0,,0.07,g,,,
+br-hofer-zzu-11786,Zurück zum Ursprung BIO-Selchkarree,138.0,21.0,2.1,5.0,1.1,,2.8,g,,,
+br-hofer-zzu-10686,Zurück zum Ursprung Bio-Sonnenblumenöl,828.0,0.0,0.0,92.0,0.0,,0.0,ml,,,
+br-hofer-zzu-10027,Zurück zum Ursprung Bio-Speckwürfel,323.0,30.0,,23.0,,,3.7,g,,,
+br-hofer-zzu-8849,Zurück zum Ursprung Bio-Streichzart,775.0,0.6,0.5,86.0,0.5,,0.02,g,,,
+br-hofer-zzu-9726,Zurück zum Ursprung BIO-Tellerlinsen,351.0,24.0,52.0,1.4,1.1,,0.02,g,,,
+br-hofer-zzu-9147,Zurück zum Ursprung BIO-Tofu geräuchert,122.0,13.0,0.7,6.7,0.0,1.3,1.2,g,,,
+br-hofer-zzu-8251,Zurück zum Ursprung BIO-Vanille Milcheis,193.0,1.8,26.0,9.0,19.0,,0.13,g,,,
+br-hofer-zzu-7953,Zurück zum Ursprung Bio-Vollkorn Dinkelmehl,338.0,12.0,62.0,2.7,1.0,,0.03,g,,,
+br-hofer-zzu-7911,Zurück zum Ursprung Bio-Vollkorn Roggenmehl,318.0,9.0,60.0,1.7,0.9,,0.01,g,,,
+br-hofer-zzu-7910,Zurück zum Ursprung Bio-Vollkorn Weizenmehl,328.0,11.0,60.0,2.1,1.0,,0.01,g,,,
+br-hofer-zzu-9111,Zurück zum Ursprung BIO-Wachtelbohnen,284.0,21.0,35.0,1.6,1.9,,,g,,,
+br-hofer-zzu-11481,Zurück zum Ursprung Bio-Weichkäse in Salzlake,272.0,16.0,,23.0,,,2.7,g,,,
+br-hofer-zzu-10579,Zurück zum Ursprung Bio-Weiderind Steakstreifen,123.0,21.0,0.0,4.5,0.0,,0.12,g,,,
+br-hofer-zzu-9588,Zurück zum Ursprung Bio-Weisswürste,300.0,12.0,,28.0,,,2.3,g,,,
+br-hofer-zzu-7909,Zurück zum Ursprung Bio-Weizenmehl glatt,336.0,12.0,68.0,0.9,1.7,,0.01,g,,,
+br-hofer-zzu-10614,Zurück zum Ursprung BIO-Zarte Mischung,66.0,3.2,9.9,0.8,3.2,,0.02,g,,,
+br-hofer-zzu-9751,Zurück zum Ursprung Bio-Ziegencamembert,324.0,22.0,,26.0,,,1.7,g,,,
+br-hofer-zzu-9752,Zurück zum Ursprung Bio-Ziegencamembert Pfeffer,324.0,22.0,,26.0,,,1.7,g,,,
+br-hofer-zzu-9753,Zurück zum Ursprung Bio-Ziegenfrischkäse Natur,177.0,11.0,4.0,13.0,3.5,,0.8,g,,,
+br-hofer-zzu-11072,Zurück zum Ursprung Bio-Ziegenschnittkäse Natur,362.0,27.0,,28.0,,,1.5,g,,,
+br-hofer-zzu-11073,Zurück zum Ursprung Bio-Ziegenschnittkäse Pfeffer,362.0,27.0,,28.0,,,1.5,g,,,
+br-hofer-zzu-10342,Zurück zum Ursprung BIO-Zuckermais,93.0,3.3,16.0,1.2,3.2,,0.7,g,,,
+br-hofer-zzu-10623,Zurück zum Ursprung Bio-Fruchtaufstrich Zwetschke Dirndl,150.0,0.8,35.0,,34.0,1.9,,g,,,
+br-hofer-zzu-10600,Zurück zum Ursprung BIO-Zwetschkenröster,95.0,0.6,21.0,,21.0,,,g,,,
+br-hofer-zzu-12094,Zurück zum Ursprung Frische Kitzbüheler Bergbauern Bio-Heumilch,65.0,3.4,4.8,3.6,4.8,,0.13,ml,,,
+br-hofer-zzu-12110,Zurück zum Ursprung Frische Mühlviertler BIO-Heumilch,65.0,3.4,4.8,3.6,4.8,,0.13,ml,,,
+br-hofer-zzu-7127,Zurück zum Ursprung Frische Murauer Bio-Heumilch,66.0,3.4,4.8,3.7,4.8,,0.12,ml,,,
+br-hofer-zzu-12040,Zurück zum Ursprung Frische Murtaler BIO-Ursprungs-Heumilch LaWi der Zukunft,68.0,3.3,4.8,4.0,4.8,,0.13,ml,,,
+br-hofer-zzu-7314,Zurück zum Ursprung Bio-Dinkelflocken,338.0,11.0,63.0,2.7,1.0,9.0,,g,,,
+br-hofer-zzu-7536,Zurück zum Ursprung Bio-Haferflocken großblättrig,370.0,13.0,59.0,7.0,0.8,10.0,0.02,g,,,
+br-hofer-zzu-7858,Zurück zum Ursprung Bio-Vielkorn-Flocken,350.0,13.0,61.0,3.7,1.0,,,g,,,
+br-hofer-zzu-11059,Zurück zum Ursprung Kitzbüheler BIO-Bergbauern Heumilch,68.0,3.3,4.8,4.0,4.8,,0.13,ml,,,
+br-hofer-zzu-5665,Zurück zum Ursprung Kitzbüheler BIO-Ursprungs-Schlagobers,345.0,2.3,3.0,36.0,3.0,,0.08,ml,,,
+br-hofer-zzu-7588,Zurück zum Ursprung Bio-Haferflocken kleinblättrig,370.0,13.0,59.0,7.0,0.8,10.0,0.02,g,,,
+br-hofer-zzu-12096,Zurück zum Ursprung Leichte Kitzbüheler BIO-Heumilch länger frisch,42.0,3.5,4.9,0.9,4.9,,0.13,ml,,,
+br-hofer-zzu-5617,Zurück zum Ursprung Leichte Murauer BIO-Heumilch länger frisch,42.0,3.5,4.9,0.9,4.9,,0.13,ml,,,
+br-hofer-zzu-8189,Zurück zum Ursprung BIO-Kraftkekse Apfel-Hafer,436.0,9.6,63.0,15.0,23.0,5.3,0.01,g,,,
+br-hofer-zzu-5720,Zurück zum Ursprung Mühlviertler BIO-Weidebutter,744.0,0.7,0.7,82.0,0.7,,0.03,g,,,
+br-hofer-zzu-7241,Zurück zum Ursprung Murauer BIO-Ursprungs-Schlagobers,345.0,2.3,3.0,36.0,3.0,,0.09,g,,,
+br-hofer-zzu-11761,Zurück zum Ursprung Murauer Bergbauern BIO-Heumilch,68.0,3.3,4.8,4.0,4.8,,0.13,ml,,,
+br-hofer-zzu-7626,Zurück zum Ursprung Original Kitzbüheler Bio-Heumilch länger frisch,65.0,3.4,4.8,3.6,4.8,,0.13,ml,,,
+br-hofer-zzu-5616,"Zurück zum Ursprung Original Murauer BIO-Heumilch länger frisch, LaWi der Zukunft",66.0,3.4,4.8,3.7,4.8,,0.12,ml,,,
+br-hofer-zzu-5615,Zurück zum Ursprung Steirische BIO-Weidebutter,744.0,0.7,0.7,82.0,0.7,,0.06,g,,,
+br-hofer-zzu-12409,Zurück zum Ursprung BIO-Bergbauern Toastkäse Scheiben,338.0,26.0,0.0,26.0,0.0,,1.5,g,,,
+br-hofer-zzu-11888,Zurück zum Ursprung Bio-Vollkorntoast,260.0,10.0,41.0,4.5,2.5,6.7,0.97,g,,,
+br-hofer-zzu-8188,Zurück zum Ursprung Bio-Hafermark,370.0,13.0,59.0,7.0,0.8,,0.02,g,,,
+br-hofer-zzu-11714,Zurück zum Ursprung Bio-Almbaron in Scheiben,346.0,28.0,0.0,26.0,0.0,,1.3,g,,,
+br-hofer-zzu-11712,Zurück zum Ursprung Bio-Gouda,352.0,25.0,0.0,28.0,0.0,,1.5,g,,,
+br-hofer-zzu-11833,Zurück zum Ursprung BIO-Haferdrink Natur in der Mehrwegflasche,63.0,0.9,8.5,2.8,4.9,,0.09,ml,,,
+br-hofer-zzu-11953,Zurück zum Ursprung Bio-Gouda in Scheiben,338.0,26.0,0.0,26.0,0.0,,1.5,g,,,
+br-hofer-zzu-11709,Zurück zum Ursprung Bio-Mozzarella gerieben,312.0,25.0,3.6,22.0,1.0,,0.8,g,,,
+br-hofer-zzu-12435,Zurück zum Ursprung BIO-Ursprungs-Naturjoghurt im Mehrwegglas,68.0,4.1,3.9,4.0,3.9,,0.13,g,,,
+br-hofer-zzu-11710,Zurück zum Ursprung Bio-Pizzakäse gerieben,335.0,25.0,2.6,25.0,0.0,,1.8,g,,,
+br-hofer-zzu-12309,Zurück zum Ursprung Bio-Heumilch Sennkäse Scheiben Kräuter,381.0,25.0,,31.0,,,1.7,g,,,
+br-hofer-zzu-12308,Zurück zum Ursprung Bio-Heumilch Sennkäse Scheiben Pfeffer,381.0,25.0,,31.0,,,1.7,g,,,
+br-hofer-zzu-11667,Zurück zum Ursprung Bio-Bergsenner,362.0,27.0,0.0,28.0,0.0,,1.6,g,,,
+br-hofer-zzu-11668,Zurück zum Ursprung Bio-Bergtilsiter,385.0,28.0,0.0,30.0,0.0,,1.6,g,,,
+br-hofer-zzu-11715,Zurück zum Ursprung BIO-Tilsiter in Scheiben,333.0,27.0,0.0,25.0,0.0,,1.5,g,,,
+br-hofer-zzu-11658,Zurück zum Ursprung Bio-Weinkäse,342.0,28.0,0.0,26.0,0.0,,2.3,g,,,
+br-lidl-10000418,Lidl Pizza Salami 116 g,217.0,8.4,29.0,6.8,1.5,2.2,1.2,g,,,
+br-lidl-10007018,Lidl Börekstange mit Spinat und Käse 90 g,279.0,7.3,32.0,13.0,2.6,2.2,1.1,g,,,
+br-lidl-10017039,Lidl Bio-Kornspitz bestreut 80 g,294.0,12.0,45.0,5.6,1.5,7.8,1.7,g,,,
+br-lidl-10017043,Lidl Marillenspitz ca. 125 g,284.0,4.1,32.0,15.0,10.0,1.5,0.48,g,,,
+br-lidl-10017044,Lidl Frusta Prosciutto,194.0,9.6,29.0,4.1,2.3,1.3,1.7,g,,,
+br-lidl-10017045,Lidl Käse-Schinken-Twister 95 g,309.0,11.0,32.0,15.0,2.0,1.9,1.4,g,,,
+br-lidl-10028830,Lidl Marillenkrapfen 80 g,320.0,5.9,48.0,11.0,17.0,1.8,0.8,g,,,
+br-lidl-10029635,Lidl Nuss-Nougat-Croissant 85 g,438.0,6.2,47.0,24.0,17.0,2.3,0.95,g,,,
+br-lidl-10029638,Lidl Österreichisches Bio Mehrkornlaibchen 78 g,301.0,11.0,45.0,7.1,1.4,5.1,1.4,g,,,
+br-lidl-10029639,Lidl Käsesemmel 75 g,289.0,14.0,42.0,6.6,1.1,2.7,1.6,g,,,
+br-lidl-10032437,Lidl Barchetta ai Formaggi 180 g,223.0,11.0,28.0,7.1,5.7,2.2,1.3,g,,,
+br-lidl-10039001,Lidl Krapfen mit Nuss-Nougatcreme 85 g,419.0,7.4,46.0,22.0,21.0,2.6,0.7,g,,,
+br-lidl-10047607,Lidl Pizzatasche vegetarisch 87 g,300.0,5.8,28.0,18.0,5.0,1.6,1.25,g,,,
+br-lidl-10047609,Lidl Laugenbrezel 95 g,286.0,9.4,50.0,4.4,3.1,3.9,2.2,g,,,
+br-lidl-10047611,Lidl Mini Buttercroissant 25 g,405.0,7.5,40.0,24.0,6.4,1.6,1.2,g,,,
+br-lidl-10055709,Lidl Briocheteig Croissant 98 g,384.0,9.0,59.0,12.0,15.0,1.8,1.2,g,,,
+br-lidl-10055710,Lidl Mini Ovale Prosciutto 140 g,237.0,9.7,37.9,4.7,2.0,2.1,2.0,g,,,
+br-lidl-10055711,Lidl Das Echte 500 g,234.0,7.6,48.0,0.8,0.7,3.2,1.6,g,,,
+br-lidl-10055712,Lidl Pane Rustico 500 g,235.0,8.2,47.0,0.8,1.4,3.4,1.5,g,,,
+br-lidl-10055713,Lidl Laugenknoten 100 g,275.0,8.7,50.0,3.7,3.5,3.5,1.2,g,,,
+br-lidl-10055983,Lidl Laugenstange,270.0,9.1,49.0,3.5,3.2,3.8,1.4,g,,,
+br-lidl-10056180,Lidl Salzstangerl,252.0,8.6,47.0,2.4,1.7,4.5,2.5,g,,,
+br-lidl-10056313,Lidl Bio Langsemmel,263.0,11.0,49.0,2.1,1.8,3.5,1.2,g,,,
+br-lidl-10056318,Lidl Brezel mit Cremefüllung und Mandeltopping,374.0,6.3,50.0,16.0,31.0,2.4,0.99,g,,,
+br-lidl-99900031,Lidl Hausbrot 1 kg,209.0,6.7,42.8,0.3,1.3,4.3,1.1,g,,,
+br-lidl-99900036,Lidl Körndlbrot mit Natursauerteig 750 g,251.0,10.0,39.0,4.9,2.0,4.4,1.1,g,,,
+br-lidl-99900037,Lidl Österreichisches Salzstangerl ca. 80 g,252.0,8.6,47.0,2.4,1.7,4.5,2.5,g,,,
+br-lidl-99900053,Lidl Österreichisches Mohnflesserl ca. 75 g,275.0,10.0,48.0,3.8,1.7,4.2,1.2,g,,,
+br-lidl-99900058,Lidl Österreichischer Bio-Kornspitz ca. 75 g,263.0,11.0,45.0,2.8,1.7,7.0,1.7,g,,,
+br-lidl-99900063,Lidl Buchweizenbrot mit Walnüssen 400 g,305.0,9.5,38.0,12.0,4.5,3.5,1.1,g,,,
+br-lidl-99900066,Lidl Krustenlaib 500 g,215.0,5.6,44.0,0.8,2.2,5.0,1.1,g,,,
+br-lidl-99900098,Lidl Österreichisches Dinkelweckerl 85 g,241.0,10.0,46.0,1.0,0.8,4.5,1.3,g,,,
+br-lidl-99900118,Lidl Kürbiskernweckerl 80 g,333.0,13.0,46.0,10.0,3.1,4.3,0.91,g,,,
+br-lidl-99902404,Lidl Schokodonut 56 g,434.0,6.8,42.0,26.0,14.0,2.3,0.75,g,,,
+br-lidl-99904691,Lidl Sonnenblumenbrot 500 g,255.0,8.3,35.0,7.7,3.2,7.2,1.3,g,,,
+br-lidl-99905901,Lidl Bio-Korntaler 71 g,236.0,9.0,39.0,4.0,2.6,3.2,1.3,g,,,
+br-lidl-99907467,Lidl Baguettino Mediterranè 113 g,247.0,9.3,43.0,3.0,5.5,6.0,1.4,g,,,
+br-lidl-99910182,Lidl Süße Brezel 70 g,423.0,7.4,46.0,23.0,11.0,2.0,0.65,g,,,
+br-lidl-99914733,Lidl Butter-Croissant 60 g,437.0,8.7,44.0,24.0,7.2,1.8,1.0,g,,,
+br-lidl-99915128,Lidl Käseschnecke 89 g,325.0,11.0,29.0,18.0,2.4,1.5,1.8,g,,,
+br-lidl-99923711,Lidl Österreichische Bio Langsemmel ca. 65 g,263.0,11.0,49.0,2.1,1.8,3.5,1.2,g,,,
+br-lidl-99926357,Lidl Bio Dinkelvollkornbrot 500 g,242.0,9.6,38.0,4.2,2.9,6.3,1.6,g,,,
+br-lidl-99927986,Lidl Fladenbrot 200 g,232.0,7.5,49.0,0.7,3.0,0.0,1.1,g,,,
+br-lidl-99947416,Lidl Pizzabreze,282.0,14.0,33.0,10.0,4.2,2.1,1.5,g,,,
+br-lidl-99948825,Lidl Laugenstange 95 g,270.0,9.1,49.0,3.5,3.2,3.8,1.4,g,,,
+br-lidl-99951313,Lidl Rustikales Wurzelbrot 420 g,240.0,9.7,46.0,1.0,1.4,3.1,1.3,g,,,
+br-lidl-99953085,Lidl Simit Sesamring 120 g,303.0,9.4,42.0,10.0,6.4,3.7,0.5,g,,,

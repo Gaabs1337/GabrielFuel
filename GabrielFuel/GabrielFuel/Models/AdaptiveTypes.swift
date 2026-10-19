@@ -74,6 +74,7 @@ enum ReasonCode: String, Codable {
     case trendOverpace        // Losing faster than goal → increase kcal
     case trendOpposed         // Trend in opposite direction
     case plateau              // 4+ weeks no movement
+    case insufficientHistory  // confidence counts pass, but <14d usable trend
     case insufficientWeighings
     case insufficientLogDays
     case highVariance         // STDEV gate (period/water spike)
@@ -104,4 +105,77 @@ struct DataSnapshot: Equatable {
     let weighingsCount7d: Int
     let logDaysCount7d: Int
     let trendStddev7d: Double?
+}
+
+/// How much evidence supports an adaptive projection. This is intentionally a
+/// coarse product concept rather than a statistical confidence interval: the
+/// app communicates data quality without pretending body weight is deterministic.
+enum ForecastConfidence: String, Equatable {
+    case low
+    case medium
+    case high
+
+    var displayName: String {
+        switch self {
+        case .low: return "Noch unsicher"
+        case .medium: return "Solide Datenbasis"
+        case .high: return "Starke Datenbasis"
+        }
+    }
+}
+
+/// Transparent inputs used to grade a forecast. Counts are distinct calendar
+/// days so several weigh-ins or meals on one day cannot inflate quality.
+struct ForecastEvidence: Equatable {
+    let weighInDays14: Int
+    let logDays14: Int
+    let trendHistoryDays: Int
+    let weeklyRateStddev: Double?
+
+    static let unknown = ForecastEvidence(
+        weighInDays14: 0,
+        logDays14: 0,
+        trendHistoryDays: 0,
+        weeklyRateStddev: nil
+    )
+}
+
+/// A deliberately honest arrival corridor. `likelyWeeks` is the current
+/// trajectory; earliest/latest widen it according to evidence quality.
+struct ForecastWindow: Equatable {
+    let earliestWeeks: Double
+    let likelyWeeks: Double
+    let latestWeeks: Double
+    let kgPerWeek: Double
+    let confidence: ForecastConfidence
+    let evidence: ForecastEvidence
+}
+
+/// Pure, non-persisted summary for the seven-day review card.
+struct WeeklyReviewSummary: Equatable {
+    enum Pace: Equatable {
+        case onTrack
+        case fasterThanPlanned
+        case slowerThanPlanned
+        case oppositeDirection
+        case maintaining
+        case insufficientWeightData
+    }
+
+    let observedRateKgPerWeek: Double?
+    let goalRateKgPerWeek: Double
+    let averageCaloriesPerLoggedDay: Double?
+    let calorieTarget: Double
+    let logDays: Int
+    let weighInDays: Int
+    let pace: Pace
+    let confidence: ForecastConfidence
+}
+
+/// Validated target state applied after an achieved goal. Keeping this pure
+/// prevents UI direction choices from ever persisting a rate with the wrong sign.
+struct GoalTransitionPlan: Equatable {
+    let mode: GoalMode
+    let weeklyRateKg: Double
+    let targetWeightKg: Double?
 }

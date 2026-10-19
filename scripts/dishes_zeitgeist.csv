@@ -151,9 +151,9 @@ dish-colazero,Cola Zero,0.3,0,0,0,0,0,0,ml,drink,Glas,330
 dish-energydrink,Energy Drink,45,0,11,0,11,0,0.1,ml,drink,Dose,250
 dish-eistee,Eistee,30,0,7.5,0,7,0,0,ml,drink,Glas,330
 dish-kombucha,Kombucha,25,0,6,0,5,0,0,ml,drink,Glas,250
-dish-aperolspritz,Aperol Spritz,120,0,12,0,11,0,0,ml,drink,Glas,200
-dish-hugo,Hugo,90,0,9,0,8,0,0,ml,drink,Glas,200
-dish-gintonic,Gin Tonic,80,0,7,0,7,0,0,ml,drink,Glas,250
+dish-aperolspritz,Aperol Spritz,120,0,12,0,11,0,0,ml,drink,Glas,180
+dish-hugo,Hugo,90,0,9,0,8,0,0,ml,drink,Glas,160
+dish-gintonic,Gin Tonic,80,0,7,0,7,0,0,ml,drink,Glas,200
 dish-bierpils,Bier Pils,42,0.5,3.3,0,0,0,0,ml,drink,Glas,500
 dish-weissbier,Weißbier,45,0.5,3.5,0,0.3,0,0,ml,drink,Glas,500
 dish-radler,Radler,40,0.3,5,0,4.5,0,0,ml,drink,Glas,500

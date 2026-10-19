@@ -72,7 +72,7 @@ struct WeeklyCheckinCardV2: View {
                 }
 
                 if suggestion.multiWeekConvergence, let diff = suggestion.kcalDiff {
-                    Text("Vollständige Anpassung über ~\(Int((abs(diff) / 150).rounded(.up))) Wochen")
+                    Text("Zum Schutz vor Ausreißern auf \(Int(abs(diff))) kcal begrenzt.")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -80,6 +80,22 @@ struct WeeklyCheckinCardV2: View {
                 Text(reasonText(for: suggestion.reasonCode))
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)
+
+                if let change14d = suggestion.dataSnapshot.trendChange14d {
+                    HStack(spacing: 18) {
+                        rateMetric(label: "Trend", value: change14d / 2)
+                        rateMetric(label: "Ziel", value: settings.weeklyRateKg ?? 0)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 2)
+                }
+
+                if let average = suggestion.dataSnapshot.avgCaloriesLogged14d,
+                   let tdee = suggestion.dataSnapshot.tdeeEstimate {
+                    Text("Basis: Ø \(Int(average).formatted()) kcal gegessen · TDEE ≈ \(Int(tdee).formatted()) kcal")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
 
                 if plateauActive {
                     Label("Plateau seit 4+ Wochen — Re-Feed oder TDEE-Recalibration erwägen.",
@@ -129,6 +145,18 @@ struct WeeklyCheckinCardV2: View {
         }
     }
 
+    private func rateMetric(label: String, value: Double) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.appPill)
+                .tracking(0.9)
+                .foregroundStyle(Color.textTertiary)
+            Text(String(format: "%+.2f kg/W", value))
+                .font(.appNumericSm)
+                .foregroundStyle(Color.textPrimary)
+        }
+    }
+
     private func secondaryButton(label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
@@ -147,10 +175,21 @@ struct WeeklyCheckinCardV2: View {
     private func reasonText(for code: ReasonCode) -> String {
         switch code {
         case .trendOnTrack: return "Du bist im Plan. Keine Anpassung nötig."
-        case .trendLag: return "Trend langsamer als geplant — Empfehlung: Defizit erhöhen."
-        case .trendOverpace: return "Trend schneller als geplant — Empfehlung: Defizit verringern."
-        case .trendOpposed: return "Trend gegenläufig zum Ziel — Empfehlung beim nächsten Check-in."
+        case .trendLag:
+            return settings.goalMode == .bulk
+                ? "Zunahme langsamer als geplant — kleine Erhöhung empfohlen."
+                : "Abnahme langsamer als geplant — kleine Reduktion empfohlen."
+        case .trendOverpace:
+            return settings.goalMode == .bulk
+                ? "Zunahme schneller als geplant — kleine Reduktion empfohlen."
+                : "Abnahme schneller als geplant — etwas mehr Energie empfohlen."
+        case .trendOpposed:
+            return settings.goalMode == .maintain
+                ? "Gewicht driftet aus dem Haltebereich — vorsichtige Korrektur empfohlen."
+                : "Trend läuft aktuell gegen dein Ziel — vorsichtige Korrektur empfohlen."
         case .plateau: return "Plateau seit 4 Wochen. Erwäge Re-Feed-Woche oder TDEE-Recalibration."
+        case .insufficientHistory:
+            return "Für eine sichere Empfehlung fehlen noch 14 volle Tage Trendverlauf."
         case .insufficientWeighings:
             return "Bitte wiege dich häufiger — \(suggestion.dataSnapshot.weighingsCount7d) von 4 nötigen Messungen."
         case .insufficientLogDays:

@@ -23,6 +23,7 @@ struct RecipeBuilderView: View {
     @State private var pendingFoodItem: FoodItem? = nil
     @State private var pendingServings: Double = 1.0
     @State private var initialized: Bool = false
+    @State private var persistenceError: String?
 
     init(recipe: Recipe? = nil, seedFoodItems: [FoodItem] = []) {
         self.existingRecipe = recipe
@@ -142,6 +143,14 @@ struct RecipeBuilderView: View {
                     addIngredient(foodItem: foodItem, servings: servings)
                 }
             }
+            .alert("Mahlzeit konnte nicht gespeichert werden", isPresented: Binding(
+                get: { persistenceError != nil },
+                set: { if !$0 { persistenceError = nil } }
+            )) {
+                Button("OK", role: .cancel) { persistenceError = nil }
+            } message: {
+                Text(persistenceError ?? "Bitte versuche es erneut.")
+            }
             .onAppear {
                 guard !initialized else { return }
                 initialized = true
@@ -231,6 +240,13 @@ struct RecipeBuilderView: View {
             r.recomputeTotals()
         }
 
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return
+        }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         dismiss()
     }

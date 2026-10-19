@@ -114,6 +114,7 @@ struct NewFoodItemView: View {
     @State private var saltPer100Text: String = ""
     @State private var servingOptions: [ServingOption] = []
     @State private var defaultNamedIndex: Int? = nil
+    @State private var persistenceError: String?
 
     init(
         initialName: String = "",
@@ -133,9 +134,18 @@ struct NewFoodItemView: View {
     }
 
     private var isValid: Bool {
-        !name.isEmpty
-            && parseDecimal(caloriesPer100Text) != nil
-            && servingOptions.allSatisfy { $0.gramEquivalent > 0 }
+        let optionalTexts = [proteinPer100Text, carbsPer100Text, fatPer100Text,
+                             sugarPer100Text, fiberPer100Text, saltPer100Text]
+        guard let calories = parseDecimal(caloriesPer100Text) else { return false }
+        let sugar = parseDecimal(sugarPer100Text)
+        let carbs = parseDecimal(carbsPer100Text)
+        return !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && calories.isFinite && calories > 0
+            && optionalTexts.allSatisfy { text in
+                text.isEmpty || parseDecimal(text).map { $0.isFinite && $0 >= 0 && $0 <= 100 } == true
+            }
+            && (sugar.map { value in carbs.map { value <= $0 } ?? true } ?? true)
+            && servingOptions.allSatisfy { $0.gramEquivalent.isFinite && $0.gramEquivalent > 0 }
     }
 
     /// Index into the final `servingOptions` (base auto-prepended at 0) to mark default.
@@ -204,7 +214,7 @@ struct NewFoodItemView: View {
                     Button("Speichern") {
                         guard isValid else { return }
                         let item = FoodItem(
-                            name: name,
+                            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                             caloriesPer100: parseDecimal(caloriesPer100Text) ?? 0,
                             baseUnit: baseUnit,
                             proteinPer100: parseDecimal(proteinPer100Text),
@@ -219,11 +229,26 @@ struct NewFoodItemView: View {
                             source: .manual
                         )
                         modelContext.insert(item)
+                        do {
+                            try modelContext.save()
+                        } catch {
+                            modelContext.rollback()
+                            persistenceError = error.localizedDescription
+                            return
+                        }
                         dismiss()
                         onCreate(item)
                     }
                     .disabled(!isValid)
                 }
+            }
+            .alert("Lebensmittel konnte nicht gespeichert werden", isPresented: Binding(
+                get: { persistenceError != nil },
+                set: { if !$0 { persistenceError = nil } }
+            )) {
+                Button("OK", role: .cancel) { persistenceError = nil }
+            } message: {
+                Text(persistenceError ?? "Bitte versuche es erneut.")
             }
         }
     }

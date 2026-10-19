@@ -4,12 +4,34 @@ import XCTest
 final class GenericFoodCatalogTests: XCTestCase {
     func test_bundled_catalog_loads_and_is_valid() {
         let all = GenericFoodCatalog.shared.all
-        XCTAssertGreaterThanOrEqual(all.count, 7)
+        XCTAssertEqual(all.count, 5_710)
+        XCTAssertEqual(Set(all.map(\.id)).count, all.count, "catalog IDs must be unique")
+        XCTAssertEqual(
+            Set(all.map { FoodTextNormalizer.matchKey($0.name) }).count,
+            all.count,
+            "catalog names must be unique under the exact app match-key"
+        )
         for food in all {
             XCTAssertFalse(food.name.isEmpty)
             XCTAssertGreaterThan(food.kcal, 0)
             XCTAssertTrue(food.baseUnit == "g" || food.baseUnit == "ml")
+            XCTAssertTrue([food.protein, food.carbs, food.fat, food.sugar, food.fiber, food.salt]
+                .compactMap { $0 }
+                .allSatisfy { $0 >= 0 && $0 <= 100 })
+            if let sugar = food.sugar, let carbs = food.carbs {
+                XCTAssertLessThanOrEqual(sugar, carbs + 0.01, "sugar exceeds carbs for \(food.id)")
+            }
+            XCTAssertEqual(food.defaultServingName == nil, food.defaultServingGrams == nil)
+            if let grams = food.defaultServingGrams { XCTAssertGreaterThan(grams, 0) }
         }
+    }
+
+    func test_processed_catalog_rows_are_not_rewarded_as_unprocessed_staples() {
+        let all = GenericFoodCatalog.shared.all
+        XCTAssertEqual(all.first { $0.id == "core-banane" }?.novaGroup, 1)
+        XCTAssertNil(all.first { $0.id == "ff-mcdonalds-big-mac" }?.novaGroup)
+        XCTAssertNil(all.first { $0.id == "br-clever-magertopfen" }?.novaGroup)
+        XCTAssertNil(all.first { $0.id == "dish-doener-kebab" }?.novaGroup)
     }
 
     func test_search_finds_banane_by_exact_and_plural_and_substring() {
@@ -20,6 +42,13 @@ final class GenericFoodCatalogTests: XCTestCase {
 
     func test_search_empty_query_returns_nothing() {
         XCTAssertTrue(GenericFoodCatalog.shared.search("   ").isEmpty)
+    }
+
+    func test_verified_product_barcode_resolves_offline() {
+        let food = GenericFoodCatalog.shared.lookup(barcode: "4066447657715")
+        XCTAssertEqual(food?.name, "Sportness Proteingetränk Clear Whey Drink Wildberry, 500 ml")
+        XCTAssertEqual(food?.kcal, 17)
+        XCTAssertNil(GenericFoodCatalog.shared.lookup(barcode: "0000000000000"))
     }
 
     // MARK: - Performance locks. The catalog is warmed off-main at app start
@@ -44,7 +73,7 @@ final class GenericFoodCatalogTests: XCTestCase {
     }
 
     // MARK: - Real end-to-end search scenarios (catalog + reranker), proving the
-    // user's actual queries resolve correctly against the shipped 4,781-food catalog.
+    // user's actual queries resolve correctly against the shipped catalog.
 
     private func rankedTop(_ query: String, _ n: Int = 5) -> [String] {
         let foods = GenericFoodCatalog.shared.search(query, limit: 200)

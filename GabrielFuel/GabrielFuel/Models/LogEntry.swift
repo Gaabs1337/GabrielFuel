@@ -82,6 +82,115 @@ class LogEntry {
     }
 }
 
+/// A validated, non-persisted log payload. The add-food sheet can stage several
+/// of these before writing anything, which keeps multi-add cancellable and avoids
+/// pretending already-persisted entries are a shopping cart.
+struct FoodLogDraft: Identifiable {
+    let id: UUID
+    let foodItem: FoodItem?
+    let recipe: Recipe?
+    let foodName: String
+    let servings: Double
+    let servingLabel: String?
+    let calories: Double
+    let protein: Double?
+    let carbs: Double?
+    let fat: Double?
+    let sugar: Double?
+    let fiber: Double?
+    let salt: Double?
+    let mealType: MealType
+    let date: Date
+
+    init(
+        id: UUID = UUID(),
+        foodItem: FoodItem? = nil,
+        recipe: Recipe? = nil,
+        foodName: String,
+        servings: Double,
+        servingLabel: String?,
+        calories: Double,
+        protein: Double?,
+        carbs: Double?,
+        fat: Double?,
+        sugar: Double? = nil,
+        fiber: Double? = nil,
+        salt: Double? = nil,
+        mealType: MealType,
+        date: Date
+    ) {
+        self.id = id
+        self.foodItem = foodItem
+        self.recipe = recipe
+        self.foodName = foodName
+        self.servings = servings
+        self.servingLabel = servingLabel
+        self.calories = calories
+        self.protein = protein
+        self.carbs = carbs
+        self.fat = fat
+        self.sugar = sugar
+        self.fiber = fiber
+        self.salt = salt
+        self.mealType = mealType
+        self.date = Calendar.current.startOfDay(for: date)
+    }
+
+    init(repeating entry: LogEntry, mealType: MealType, date: Date) {
+        self.init(
+            foodItem: entry.foodItem,
+            foodName: entry.foodName,
+            servings: entry.servings,
+            servingLabel: entry.servingLabel,
+            calories: entry.calories,
+            protein: entry.protein,
+            carbs: entry.carbs,
+            fat: entry.fat,
+            sugar: entry.sugar,
+            fiber: entry.fiber,
+            salt: entry.salt,
+            mealType: mealType,
+            date: date
+        )
+    }
+
+    var isValid: Bool {
+        let values = [calories, protein, carbs, fat, sugar, fiber, salt].compactMap { $0 }
+        return !foodName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && servings.isFinite && servings > 0
+            && values.allSatisfy { $0.isFinite && $0 >= 0 }
+    }
+
+    /// A live food may occur only once per target meal in the staging tray. A
+    /// second choice replaces its amount. Snapshot-only Quick-Adds remain distinct.
+    var stagingKey: String {
+        if let foodItem {
+            return "\(mealType.rawValue)|food:\(foodItem.id.uuidString)"
+        }
+        return "\(mealType.rawValue)|draft:\(id.uuidString)"
+    }
+
+    func retargeted(to mealType: MealType) -> FoodLogDraft {
+        FoodLogDraft(
+            id: id, foodItem: foodItem, recipe: recipe, foodName: foodName,
+            servings: servings, servingLabel: servingLabel,
+            calories: calories, protein: protein, carbs: carbs, fat: fat,
+            sugar: sugar, fiber: fiber, salt: salt,
+            mealType: mealType, date: date
+        )
+    }
+
+    func reidentified(as id: UUID) -> FoodLogDraft {
+        FoodLogDraft(
+            id: id, foodItem: foodItem, recipe: recipe, foodName: foodName,
+            servings: servings, servingLabel: servingLabel,
+            calories: calories, protein: protein, carbs: carbs, fat: fat,
+            sugar: sugar, fiber: fiber, salt: salt,
+            mealType: mealType, date: date
+        )
+    }
+}
+
 /// Single entry point for creating a food log entry and mirroring it to HealthKit.
 /// The add / quick-add / recipe flows each inline this create-insert-mirror
 /// sequence; the convenience features (duplicate, 1-tap log, copy-day) route
@@ -107,50 +216,163 @@ enum FoodLogger {
         date: Date,
         context: ModelContext,
         healthKit: HealthKitService,
-        settings: UserSettings?
-    ) -> LogEntry {
-        let entry = LogEntry(
-            foodItem: foodItem,
-            foodName: foodName,
-            servings: servings,
-            servingLabel: servingLabel,
-            calories: calories,
-            protein: protein,
-            carbs: carbs,
-            fat: fat,
-            sugar: sugar,
-            fiber: fiber,
-            salt: salt,
-            mealType: mealType,
-            date: date
+        settings: UserSettings?,
+        healthKitDelay: Duration? = nil
+    ) -> LogEntry? {
+        let draft = FoodLogDraft(
+            foodItem: foodItem, foodName: foodName, servings: servings,
+            servingLabel: servingLabel, calories: calories, protein: protein,
+            carbs: carbs, fat: fat, sugar: sugar, fiber: fiber, salt: salt,
+            mealType: mealType, date: date
         )
-        foodItem?.updatedAt = Date()
-        context.insert(entry)
-        // Persist before mirroring: the HK write below fires immediately, while
-        // autosave-only persistence left a window where Health had samples for an
-        // entry that never reached disk (crash / background kill).
-        try? context.save()
+        return persist([draft], context: context, healthKit: healthKit, settings: settings,
+                       healthKitDelay: healthKitDelay).first
+    }
 
-        // Publish the widget snapshot from the log path itself: HomeView's
-        // onChange observers only run while Home is mounted, so logging via the
-        // global "+" FAB on another tab (or the widget deep link) left the
-        // home-screen widget stale until the next Home visit.
+    /// Writes a staged selection as one local transaction: one save and one widget
+    /// refresh. HealthKit still receives one tagged sample set per LogEntry, but the
+    /// sync state is only advanced when every mirror succeeds.
+    @discardableResult
+    static func logBatch(
+        _ drafts: [FoodLogDraft],
+        context: ModelContext,
+        healthKit: HealthKitService,
+        settings: UserSettings?,
+        healthKitDelay: Duration? = nil
+    ) -> [LogEntry] {
+        guard !drafts.isEmpty, drafts.allSatisfy(\.isValid) else { return [] }
+        return persist(drafts, context: context, healthKit: healthKit, settings: settings,
+                       healthKitDelay: healthKitDelay)
+    }
+
+    private static func persist(
+        _ drafts: [FoodLogDraft],
+        context: ModelContext,
+        healthKit: HealthKitService,
+        settings: UserSettings?,
+        healthKitDelay: Duration?
+    ) -> [LogEntry] {
+        let now = Date()
+        let previousFoodUpdates = drafts.compactMap { draft -> (FoodItem, Date)? in
+            guard let foodItem = draft.foodItem else { return nil }
+            return (foodItem, foodItem.updatedAt)
+        }
+        let previousRecipeUpdates = drafts.compactMap { draft -> (Recipe, Date?)? in
+            guard let recipe = draft.recipe else { return nil }
+            return (recipe, recipe.lastUsedAt)
+        }
+        let entries = drafts.map { draft in
+            let entry = LogEntry(
+                foodItem: draft.foodItem,
+                foodName: draft.foodName,
+                servings: draft.servings,
+                servingLabel: draft.servingLabel,
+                calories: draft.calories,
+                protein: draft.protein,
+                carbs: draft.carbs,
+                fat: draft.fat,
+                sugar: draft.sugar,
+                fiber: draft.fiber,
+                salt: draft.salt,
+                mealType: draft.mealType,
+                date: draft.date
+            )
+            draft.foodItem?.updatedAt = now
+            draft.recipe?.lastUsedAt = now
+            context.insert(entry)
+            return entry
+        }
+
+        // Persist before mirroring so Health never contains samples for a local
+        // batch that failed to reach disk.
+        do {
+            try context.save()
+        } catch {
+            entries.forEach { context.delete($0) }
+            previousFoodUpdates.forEach { $0.0.updatedAt = $0.1 }
+            previousRecipeUpdates.forEach { $0.0.lastUsedAt = $0.1 }
+            return []
+        }
         WidgetSnapshotWriter.refreshToday(context: context, settings: settings)
 
         if settings?.healthKitSyncEnabled == true {
-            let id = entry.id
-            let sampleDate = HealthKitService.sampleDate(forDay: entry.date, loggedAt: entry.createdAt)
-            Task {
-                let ok = await healthKit.mirrorDietary(
-                    calories: calories, protein: protein, carbs: carbs, fat: fat,
-                    date: sampleDate, externalId: id
+            let payloads = entries.map {
+                (
+                    id: $0.id,
+                    calories: $0.calories,
+                    protein: $0.protein,
+                    carbs: $0.carbs,
+                    fat: $0.fat,
+                    sampleDate: HealthKitService.sampleDate(forDay: $0.date, loggedAt: $0.createdAt)
                 )
-                if ok {
-                    await MainActor.run { settings?.healthKitLastSync = Date() }
+            }
+            Task {
+                if let healthKitDelay {
+                    try? await Task.sleep(for: healthKitDelay)
+                }
+                var allSucceeded = true
+                var mirroredAny = false
+                for payload in payloads {
+                    // Undoable one-tap logs delay their mirror. If the user undid
+                    // the action during that window, skip the now-deleted entry and
+                    // avoid the write/delete race that produced phantom Health data.
+                    let entryId = payload.id
+                    var descriptor = FetchDescriptor<LogEntry>(
+                        predicate: #Predicate { $0.id == entryId }
+                    )
+                    descriptor.fetchLimit = 1
+                    guard (try? context.fetch(descriptor))?.isEmpty == false else { continue }
+                    let ok = await healthKit.mirrorDietary(
+                        calories: payload.calories,
+                        protein: payload.protein,
+                        carbs: payload.carbs,
+                        fat: payload.fat,
+                        date: payload.sampleDate,
+                        externalId: payload.id
+                    )
+                    // Undo can delete the local entry while HealthKit is saving.
+                    // A post-write check closes that race: the undo-side delete
+                    // may have run before these samples became visible in Health.
+                    guard (try? context.fetch(descriptor))?.isEmpty == false else {
+                        await healthKit.deleteLogEntrySamples(externalId: payload.id)
+                        continue
+                    }
+                    mirroredAny = true
+                    allSucceeded = allSucceeded && ok
+                }
+                if mirroredAny && allSucceeded {
+                    settings?.healthKitLastSync = Date()
                 }
             }
         }
-        return entry
+        return entries
+    }
+
+    /// Removes exactly the entries created by an undoable convenience action and
+    /// their HealthKit samples. Deletion is unconditional with respect to the
+    /// current sync toggle because the samples may have been written while sync was on.
+    @discardableResult
+    static func delete(
+        _ entries: [LogEntry],
+        context: ModelContext,
+        healthKit: HealthKitService,
+        settings: UserSettings?
+    ) -> Bool {
+        let ids = entries.map(\.id)
+        entries.forEach(context.delete)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            return false
+        }
+        WidgetSnapshotWriter.refreshToday(context: context, settings: settings)
+        Task {
+            for id in ids {
+                await healthKit.deleteLogEntrySamples(externalId: id)
+            }
+        }
+        return true
     }
 
     /// The most recent prior log for `item`, used to seed quick-log + the portion
@@ -164,5 +386,55 @@ enum FoodLogger {
         )
         descriptor.fetchLimit = 1
         return (try? context.fetch(descriptor))?.first
+    }
+
+    /// Portion-memory lookup scoped to a meal. An exact-slot match wins; when the
+    /// user has never logged this food in that slot, the global latest entry keeps
+    /// the existing helpful fallback before the FoodItem default is used.
+    static func mostRecentEntry(
+        for item: FoodItem,
+        mealType: MealType,
+        in context: ModelContext
+    ) -> LogEntry? {
+        let itemId = item.id
+        let descriptor = FetchDescriptor<LogEntry>(
+            predicate: #Predicate { $0.foodItem?.id == itemId },
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        let entries = (try? context.fetch(descriptor)) ?? []
+        return entries.first(where: { $0.mealType == mealType }) ?? entries.first
+    }
+
+    /// Repeats the exact stored snapshot into another day / meal slot. Nutrients
+    /// deliberately come from the LogEntry rather than today's FoodItem values:
+    /// "repeat" should reproduce what the user sees in history, even after a food
+    /// was edited or deleted.
+    @discardableResult
+    static func repeatLog(
+        _ source: LogEntry,
+        mealType: MealType,
+        date: Date,
+        context: ModelContext,
+        healthKit: HealthKitService,
+        settings: UserSettings?
+    ) -> LogEntry? {
+        log(
+            foodItem: source.foodItem,
+            foodName: source.foodName,
+            servings: source.servings,
+            servingLabel: source.servingLabel,
+            calories: source.calories,
+            protein: source.protein,
+            carbs: source.carbs,
+            fat: source.fat,
+            sugar: source.sugar,
+            fiber: source.fiber,
+            salt: source.salt,
+            mealType: mealType,
+            date: date,
+            context: context,
+            healthKit: healthKit,
+            settings: settings
+        )
     }
 }

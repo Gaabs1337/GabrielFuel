@@ -18,6 +18,7 @@ struct WeightChartView: View {
 
     /// Presents the full weight history (edit + delete each entry).
     @State private var showHistory = false
+    @State private var persistenceError: String?
 
     private var sorted: [WeightEntry] { entries.sorted { $0.date < $1.date } }
 
@@ -85,6 +86,14 @@ struct WeightChartView: View {
         .premiumCard()
         .sheet(isPresented: $showHistory) {
             WeightHistorySheet()
+        }
+        .alert("Gewicht konnte nicht gespeichert werden", isPresented: Binding(
+            get: { persistenceError != nil },
+            set: { if !$0 { persistenceError = nil } }
+        )) {
+            Button("OK", role: .cancel) { persistenceError = nil }
+        } message: {
+            Text(persistenceError ?? "Bitte versuche es erneut.")
         }
     }
 
@@ -314,19 +323,25 @@ struct WeightChartView: View {
         // sample instead of one per tap. Matches the 0.5s window WeightTrackingCard uses.
         // Also updates settings.healthKitLastSync after a successful write to stay in
         // line with the other write paths.
-        guard syncEnabled else { return }
         let entryId = entry.id
         let entryDate = entry.date
         // Audit fix I-1: capture rooted settings before the Task so the post-write
         // mutation can't silently no-op on first-session installs.
-        let rootedSettings = modelContext.ensuredUserSettings(from: settings)
+        let rootedSettings = syncEnabled ? modelContext.ensuredUserSettings(from: settings) : nil
         hkSyncTask?.cancel()
         hkSyncTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 500_000_000) // 0.5s
             guard !Task.isCancelled else { return }
-            try? modelContext.save()
+            do {
+                try modelContext.save()
+            } catch {
+                modelContext.rollback()
+                persistenceError = error.localizedDescription
+                return
+            }
+            guard syncEnabled else { return }
             let ok = await healthKitService.mirrorWeight(newWeight, date: entryDate, externalId: entryId)
-            if ok { rootedSettings.healthKitLastSync = Date() }
+            if ok { rootedSettings?.healthKitLastSync = Date() }
         }
     }
 }

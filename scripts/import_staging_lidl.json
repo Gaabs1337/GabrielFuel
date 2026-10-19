@@ -1,0 +1,1703 @@
+{
+  "source": "https://www.lidl.at/p/export/AT/de/product_sitemap.xml.gz",
+  "checkedAt": "2026-10-05",
+  "candidatePages": 675,
+  "completeNutritionPages": 62,
+  "fetchErrors": [],
+  "rows": [
+    {
+      "id": "br-lidl-10000418",
+      "name": "Lidl Pizza Salami 116 g",
+      "kcal": 217.0,
+      "protein": 8.4,
+      "carbs": 29.0,
+      "fat": 6.8,
+      "sugar": 1.5,
+      "fiber": 2.2,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10007018",
+      "name": "Lidl Börekstange mit Spinat und Käse 90 g",
+      "kcal": 279.0,
+      "protein": 7.3,
+      "carbs": 32.0,
+      "fat": 13.0,
+      "sugar": 2.6,
+      "fiber": 2.2,
+      "salt": 1.1,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10017039",
+      "name": "Lidl Bio-Kornspitz bestreut 80 g",
+      "kcal": 294.0,
+      "protein": 12.0,
+      "carbs": 45.0,
+      "fat": 5.6,
+      "sugar": 1.5,
+      "fiber": 7.8,
+      "salt": 1.7,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10017043",
+      "name": "Lidl Marillenspitz ca. 125 g",
+      "kcal": 284.0,
+      "protein": 4.1,
+      "carbs": 32.0,
+      "fat": 15.0,
+      "sugar": 10.0,
+      "fiber": 1.5,
+      "salt": 0.48,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10017044",
+      "name": "Lidl Frusta Prosciutto",
+      "kcal": 194.0,
+      "protein": 9.6,
+      "carbs": 29.0,
+      "fat": 4.1,
+      "sugar": 2.3,
+      "fiber": 1.3,
+      "salt": 1.7,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10017045",
+      "name": "Lidl Käse-Schinken-Twister 95 g",
+      "kcal": 309.0,
+      "protein": 11.0,
+      "carbs": 32.0,
+      "fat": 15.0,
+      "sugar": 2.0,
+      "fiber": 1.9,
+      "salt": 1.4,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10028830",
+      "name": "Lidl Marillenkrapfen 80 g",
+      "kcal": 320.0,
+      "protein": 5.9,
+      "carbs": 48.0,
+      "fat": 11.0,
+      "sugar": 17.0,
+      "fiber": 1.8,
+      "salt": 0.8,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10029635",
+      "name": "Lidl Nuss-Nougat-Croissant 85 g",
+      "kcal": 438.0,
+      "protein": 6.2,
+      "carbs": 47.0,
+      "fat": 24.0,
+      "sugar": 17.0,
+      "fiber": 2.3,
+      "salt": 0.95,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10029638",
+      "name": "Lidl Österreichisches Bio Mehrkornlaibchen 78 g",
+      "kcal": 301.0,
+      "protein": 11.0,
+      "carbs": 45.0,
+      "fat": 7.1,
+      "sugar": 1.4,
+      "fiber": 5.1,
+      "salt": 1.4,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10029639",
+      "name": "Lidl Käsesemmel 75 g",
+      "kcal": 289.0,
+      "protein": 14.0,
+      "carbs": 42.0,
+      "fat": 6.6,
+      "sugar": 1.1,
+      "fiber": 2.7,
+      "salt": 1.6,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10032437",
+      "name": "Lidl Barchetta ai Formaggi 180 g",
+      "kcal": 223.0,
+      "protein": 11.0,
+      "carbs": 28.0,
+      "fat": 7.1,
+      "sugar": 5.7,
+      "fiber": 2.2,
+      "salt": 1.3,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10039001",
+      "name": "Lidl Krapfen mit Nuss-Nougatcreme 85 g",
+      "kcal": 419.0,
+      "protein": 7.4,
+      "carbs": 46.0,
+      "fat": 22.0,
+      "sugar": 21.0,
+      "fiber": 2.6,
+      "salt": 0.7,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10047607",
+      "name": "Lidl Pizzatasche vegetarisch 87 g",
+      "kcal": 300.0,
+      "protein": 5.8,
+      "carbs": 28.0,
+      "fat": 18.0,
+      "sugar": 5.0,
+      "fiber": 1.6,
+      "salt": 1.25,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10047609",
+      "name": "Lidl Laugenbrezel 95 g",
+      "kcal": 286.0,
+      "protein": 9.4,
+      "carbs": 50.0,
+      "fat": 4.4,
+      "sugar": 3.1,
+      "fiber": 3.9,
+      "salt": 2.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10047611",
+      "name": "Lidl Mini Buttercroissant 25 g",
+      "kcal": 405.0,
+      "protein": 7.5,
+      "carbs": 40.0,
+      "fat": 24.0,
+      "sugar": 6.4,
+      "fiber": 1.6,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10055709",
+      "name": "Lidl Briocheteig Croissant 98 g",
+      "kcal": 384.0,
+      "protein": 9.0,
+      "carbs": 59.0,
+      "fat": 12.0,
+      "sugar": 15.0,
+      "fiber": 1.8,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10055710",
+      "name": "Lidl Mini Ovale Prosciutto 140 g",
+      "kcal": 237.0,
+      "protein": 9.7,
+      "carbs": 37.9,
+      "fat": 4.7,
+      "sugar": 2.0,
+      "fiber": 2.1,
+      "salt": 2.0,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10055711",
+      "name": "Lidl Das Echte 500 g",
+      "kcal": 234.0,
+      "protein": 7.6,
+      "carbs": 48.0,
+      "fat": 0.8,
+      "sugar": 0.7,
+      "fiber": 3.2,
+      "salt": 1.6,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10055712",
+      "name": "Lidl Pane Rustico 500 g",
+      "kcal": 235.0,
+      "protein": 8.2,
+      "carbs": 47.0,
+      "fat": 0.8,
+      "sugar": 1.4,
+      "fiber": 3.4,
+      "salt": 1.5,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10055713",
+      "name": "Lidl Laugenknoten 100 g",
+      "kcal": 275.0,
+      "protein": 8.7,
+      "carbs": 50.0,
+      "fat": 3.7,
+      "sugar": 3.5,
+      "fiber": 3.5,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10055983",
+      "name": "Lidl Laugenstange",
+      "kcal": 270.0,
+      "protein": 9.1,
+      "carbs": 49.0,
+      "fat": 3.5,
+      "sugar": 3.2,
+      "fiber": 3.8,
+      "salt": 1.4,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10056180",
+      "name": "Lidl Salzstangerl",
+      "kcal": 252.0,
+      "protein": 8.6,
+      "carbs": 47.0,
+      "fat": 2.4,
+      "sugar": 1.7,
+      "fiber": 4.5,
+      "salt": 2.5,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10056313",
+      "name": "Lidl Bio Langsemmel",
+      "kcal": 263.0,
+      "protein": 11.0,
+      "carbs": 49.0,
+      "fat": 2.1,
+      "sugar": 1.8,
+      "fiber": 3.5,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-10056318",
+      "name": "Lidl Brezel mit Cremefüllung und Mandeltopping",
+      "kcal": 374.0,
+      "protein": 6.3,
+      "carbs": 50.0,
+      "fat": 16.0,
+      "sugar": 31.0,
+      "fiber": 2.4,
+      "salt": 0.99,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900031",
+      "name": "Lidl Hausbrot 1 kg",
+      "kcal": 209.0,
+      "protein": 6.7,
+      "carbs": 42.8,
+      "fat": 0.3,
+      "sugar": 1.3,
+      "fiber": 4.3,
+      "salt": 1.1,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900036",
+      "name": "Lidl Körndlbrot mit Natursauerteig 750 g",
+      "kcal": 251.0,
+      "protein": 10.0,
+      "carbs": 39.0,
+      "fat": 4.9,
+      "sugar": 2.0,
+      "fiber": 4.4,
+      "salt": 1.1,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900037",
+      "name": "Lidl Österreichisches Salzstangerl ca. 80 g",
+      "kcal": 252.0,
+      "protein": 8.6,
+      "carbs": 47.0,
+      "fat": 2.4,
+      "sugar": 1.7,
+      "fiber": 4.5,
+      "salt": 2.5,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900053",
+      "name": "Lidl Österreichisches Mohnflesserl ca. 75 g",
+      "kcal": 275.0,
+      "protein": 10.0,
+      "carbs": 48.0,
+      "fat": 3.8,
+      "sugar": 1.7,
+      "fiber": 4.2,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900058",
+      "name": "Lidl Österreichischer Bio-Kornspitz ca. 75 g",
+      "kcal": 263.0,
+      "protein": 11.0,
+      "carbs": 45.0,
+      "fat": 2.8,
+      "sugar": 1.7,
+      "fiber": 7.0,
+      "salt": 1.7,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900063",
+      "name": "Lidl Buchweizenbrot mit Walnüssen 400 g",
+      "kcal": 305.0,
+      "protein": 9.5,
+      "carbs": 38.0,
+      "fat": 12.0,
+      "sugar": 4.5,
+      "fiber": 3.5,
+      "salt": 1.1,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900066",
+      "name": "Lidl Krustenlaib 500 g",
+      "kcal": 215.0,
+      "protein": 5.6,
+      "carbs": 44.0,
+      "fat": 0.8,
+      "sugar": 2.2,
+      "fiber": 5.0,
+      "salt": 1.1,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900098",
+      "name": "Lidl Österreichisches Dinkelweckerl 85 g",
+      "kcal": 241.0,
+      "protein": 10.0,
+      "carbs": 46.0,
+      "fat": 1.0,
+      "sugar": 0.8,
+      "fiber": 4.5,
+      "salt": 1.3,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99900118",
+      "name": "Lidl Kürbiskernweckerl 80 g",
+      "kcal": 333.0,
+      "protein": 13.0,
+      "carbs": 46.0,
+      "fat": 10.0,
+      "sugar": 3.1,
+      "fiber": 4.3,
+      "salt": 0.91,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99902404",
+      "name": "Lidl Schokodonut 56 g",
+      "kcal": 434.0,
+      "protein": 6.8,
+      "carbs": 42.0,
+      "fat": 26.0,
+      "sugar": 14.0,
+      "fiber": 2.3,
+      "salt": 0.75,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99904691",
+      "name": "Lidl Sonnenblumenbrot 500 g",
+      "kcal": 255.0,
+      "protein": 8.3,
+      "carbs": 35.0,
+      "fat": 7.7,
+      "sugar": 3.2,
+      "fiber": 7.2,
+      "salt": 1.3,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99905901",
+      "name": "Lidl Bio-Korntaler 71 g",
+      "kcal": 236.0,
+      "protein": 9.0,
+      "carbs": 39.0,
+      "fat": 4.0,
+      "sugar": 2.6,
+      "fiber": 3.2,
+      "salt": 1.3,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99907467",
+      "name": "Lidl Baguettino Mediterranè 113 g",
+      "kcal": 247.0,
+      "protein": 9.3,
+      "carbs": 43.0,
+      "fat": 3.0,
+      "sugar": 5.5,
+      "fiber": 6.0,
+      "salt": 1.4,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99910182",
+      "name": "Lidl Süße Brezel 70 g",
+      "kcal": 423.0,
+      "protein": 7.4,
+      "carbs": 46.0,
+      "fat": 23.0,
+      "sugar": 11.0,
+      "fiber": 2.0,
+      "salt": 0.65,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99914733",
+      "name": "Lidl Butter-Croissant 60 g",
+      "kcal": 437.0,
+      "protein": 8.7,
+      "carbs": 44.0,
+      "fat": 24.0,
+      "sugar": 7.2,
+      "fiber": 1.8,
+      "salt": 1.0,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99915128",
+      "name": "Lidl Käseschnecke 89 g",
+      "kcal": 325.0,
+      "protein": 11.0,
+      "carbs": 29.0,
+      "fat": 18.0,
+      "sugar": 2.4,
+      "fiber": 1.5,
+      "salt": 1.8,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99923711",
+      "name": "Lidl Österreichische Bio Langsemmel ca. 65 g",
+      "kcal": 263.0,
+      "protein": 11.0,
+      "carbs": 49.0,
+      "fat": 2.1,
+      "sugar": 1.8,
+      "fiber": 3.5,
+      "salt": 1.2,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99926357",
+      "name": "Lidl Bio Dinkelvollkornbrot 500 g",
+      "kcal": 242.0,
+      "protein": 9.6,
+      "carbs": 38.0,
+      "fat": 4.2,
+      "sugar": 2.9,
+      "fiber": 6.3,
+      "salt": 1.6,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99927986",
+      "name": "Lidl Fladenbrot 200 g",
+      "kcal": 232.0,
+      "protein": 7.5,
+      "carbs": 49.0,
+      "fat": 0.7,
+      "sugar": 3.0,
+      "fiber": 0.0,
+      "salt": 1.1,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99947416",
+      "name": "Lidl Pizzabreze",
+      "kcal": 282.0,
+      "protein": 14.0,
+      "carbs": 33.0,
+      "fat": 10.0,
+      "sugar": 4.2,
+      "fiber": 2.1,
+      "salt": 1.5,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99948825",
+      "name": "Lidl Laugenstange 95 g",
+      "kcal": 270.0,
+      "protein": 9.1,
+      "carbs": 49.0,
+      "fat": 3.5,
+      "sugar": 3.2,
+      "fiber": 3.8,
+      "salt": 1.4,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99951313",
+      "name": "Lidl Rustikales Wurzelbrot 420 g",
+      "kcal": 240.0,
+      "protein": 9.7,
+      "carbs": 46.0,
+      "fat": 1.0,
+      "sugar": 1.4,
+      "fiber": 3.1,
+      "salt": 1.3,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    },
+    {
+      "id": "br-lidl-99953085",
+      "name": "Lidl Simit Sesamring 120 g",
+      "kcal": 303.0,
+      "protein": 9.4,
+      "carbs": 42.0,
+      "fat": 10.0,
+      "sugar": 6.4,
+      "fiber": 3.7,
+      "salt": 0.5,
+      "baseUnit": "g",
+      "category": "",
+      "defaultServingName": "",
+      "defaultServingGrams": ""
+    }
+  ],
+  "products": {
+    "br-lidl-10000418": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Pizza Salami 116 g",
+        "url": "https://www.lidl.at/p/pizza-salami-116-g/p10000418"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 217.0,
+        "protein": 8.4,
+        "carbs": 29.0,
+        "fat": 6.8,
+        "sugar": 1.5,
+        "fiber": 2.2,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-10007018": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Börekstange mit Spinat und Käse 90 g",
+        "url": "https://www.lidl.at/p/boerekstange-mit-spinat-und-kaese-90-g/p10007018"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 279.0,
+        "protein": 7.3,
+        "carbs": 32.0,
+        "fat": 13.0,
+        "sugar": 2.6,
+        "fiber": 2.2,
+        "salt": 1.1
+      }
+    },
+    "br-lidl-10017039": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Bio-Kornspitz bestreut 80 g",
+        "url": "https://www.lidl.at/p/bio-kornspitz-bestreut-80-g/p10017039"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 294.0,
+        "protein": 12.0,
+        "carbs": 45.0,
+        "fat": 5.6,
+        "sugar": 1.5,
+        "fiber": 7.8,
+        "salt": 1.7
+      }
+    },
+    "br-lidl-10017043": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Marillenspitz ca. 125 g",
+        "url": "https://www.lidl.at/p/marillenspitz-ca-125-g/p10017043"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 284.0,
+        "protein": 4.1,
+        "carbs": 32.0,
+        "fat": 15.0,
+        "sugar": 10.0,
+        "fiber": 1.5,
+        "salt": 0.48
+      }
+    },
+    "br-lidl-10017044": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Frusta Prosciutto",
+        "url": "https://www.lidl.at/p/frusta-prosciutto/p10017044"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 194.0,
+        "protein": 9.6,
+        "carbs": 29.0,
+        "fat": 4.1,
+        "sugar": 2.3,
+        "fiber": 1.3,
+        "salt": 1.7
+      }
+    },
+    "br-lidl-10017045": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Käse-Schinken-Twister 95 g",
+        "url": "https://www.lidl.at/p/kaese-schinken-twister-95-g/p10017045"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 309.0,
+        "protein": 11.0,
+        "carbs": 32.0,
+        "fat": 15.0,
+        "sugar": 2.0,
+        "fiber": 1.9,
+        "salt": 1.4
+      }
+    },
+    "br-lidl-10028830": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Marillenkrapfen 80 g",
+        "url": "https://www.lidl.at/p/marillenkrapfen-80-g/p10028830"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 320.0,
+        "protein": 5.9,
+        "carbs": 48.0,
+        "fat": 11.0,
+        "sugar": 17.0,
+        "fiber": 1.8,
+        "salt": 0.8
+      }
+    },
+    "br-lidl-10029635": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Nuss-Nougat-Croissant 85 g",
+        "url": "https://www.lidl.at/p/nuss-nougat-croissant-85-g/p10029635"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 438.0,
+        "protein": 6.2,
+        "carbs": 47.0,
+        "fat": 24.0,
+        "sugar": 17.0,
+        "fiber": 2.3,
+        "salt": 0.95
+      }
+    },
+    "br-lidl-10029638": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Österreichisches Bio Mehrkornlaibchen 78 g",
+        "url": "https://www.lidl.at/p/oesterreichisches-bio-mehrkornlaibchen-78-g/p10029638"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 301.0,
+        "protein": 11.0,
+        "carbs": 45.0,
+        "fat": 7.1,
+        "sugar": 1.4,
+        "fiber": 5.1,
+        "salt": 1.4
+      }
+    },
+    "br-lidl-10029639": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Käsesemmel 75 g",
+        "url": "https://www.lidl.at/p/kaesesemmel-75-g/p10029639"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 289.0,
+        "protein": 14.0,
+        "carbs": 42.0,
+        "fat": 6.6,
+        "sugar": 1.1,
+        "fiber": 2.7,
+        "salt": 1.6
+      }
+    },
+    "br-lidl-10032437": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Barchetta ai Formaggi 180 g",
+        "url": "https://www.lidl.at/p/barchetta-ai-formaggi-180-g/p10032437"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 223.0,
+        "protein": 11.0,
+        "carbs": 28.0,
+        "fat": 7.1,
+        "sugar": 5.7,
+        "fiber": 2.2,
+        "salt": 1.3
+      }
+    },
+    "br-lidl-10039001": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Krapfen mit Nuss-Nougatcreme 85 g",
+        "url": "https://www.lidl.at/p/krapfen-mit-nuss-nougatcreme-85-g/p10039001"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 419.0,
+        "protein": 7.4,
+        "carbs": 46.0,
+        "fat": 22.0,
+        "sugar": 21.0,
+        "fiber": 2.6,
+        "salt": 0.7
+      }
+    },
+    "br-lidl-10047607": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Pizzatasche vegetarisch 87 g",
+        "url": "https://www.lidl.at/p/pizzatasche-vegetarisch-87-g/p10047607"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 300.0,
+        "protein": 5.8,
+        "carbs": 28.0,
+        "fat": 18.0,
+        "sugar": 5.0,
+        "fiber": 1.6,
+        "salt": 1.25
+      }
+    },
+    "br-lidl-10047609": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Laugenbrezel 95 g",
+        "url": "https://www.lidl.at/p/laugenbrezel-95-g/p10047609"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 286.0,
+        "protein": 9.4,
+        "carbs": 50.0,
+        "fat": 4.4,
+        "sugar": 3.1,
+        "fiber": 3.9,
+        "salt": 2.2
+      }
+    },
+    "br-lidl-10047611": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Mini Buttercroissant 25 g",
+        "url": "https://www.lidl.at/p/mini-buttercroissant-25-g/p10047611"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 405.0,
+        "protein": 7.5,
+        "carbs": 40.0,
+        "fat": 24.0,
+        "sugar": 6.4,
+        "fiber": 1.6,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-10055709": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Briocheteig Croissant 98 g",
+        "url": "https://www.lidl.at/p/briocheteig-croissant-98-g/p10055709"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 384.0,
+        "protein": 9.0,
+        "carbs": 59.0,
+        "fat": 12.0,
+        "sugar": 15.0,
+        "fiber": 1.8,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-10055710": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Mini Ovale Prosciutto 140 g",
+        "url": "https://www.lidl.at/p/mini-ovale-prosciutto-140-g/p10055710"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 237.0,
+        "protein": 9.7,
+        "carbs": 37.9,
+        "fat": 4.7,
+        "sugar": 2.0,
+        "fiber": 2.1,
+        "salt": 2.0
+      }
+    },
+    "br-lidl-10055711": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Das Echte 500 g",
+        "url": "https://www.lidl.at/p/das-echte-500-g/p10055711"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 234.0,
+        "protein": 7.6,
+        "carbs": 48.0,
+        "fat": 0.8,
+        "sugar": 0.7,
+        "fiber": 3.2,
+        "salt": 1.6
+      }
+    },
+    "br-lidl-10055712": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Pane Rustico 500 g",
+        "url": "https://www.lidl.at/p/pane-rustico-500-g/p10055712"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 235.0,
+        "protein": 8.2,
+        "carbs": 47.0,
+        "fat": 0.8,
+        "sugar": 1.4,
+        "fiber": 3.4,
+        "salt": 1.5
+      }
+    },
+    "br-lidl-10055713": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Laugenknoten 100 g",
+        "url": "https://www.lidl.at/p/laugenknoten-100-g/p10055713"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 275.0,
+        "protein": 8.7,
+        "carbs": 50.0,
+        "fat": 3.7,
+        "sugar": 3.5,
+        "fiber": 3.5,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-10055983": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Laugenstange",
+        "url": "https://www.lidl.at/p/laugenstange/p10055983"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 270.0,
+        "protein": 9.1,
+        "carbs": 49.0,
+        "fat": 3.5,
+        "sugar": 3.2,
+        "fiber": 3.8,
+        "salt": 1.4
+      }
+    },
+    "br-lidl-10056180": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Salzstangerl",
+        "url": "https://www.lidl.at/p/salzstangerl/p10056180"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 252.0,
+        "protein": 8.6,
+        "carbs": 47.0,
+        "fat": 2.4,
+        "sugar": 1.7,
+        "fiber": 4.5,
+        "salt": 2.5
+      }
+    },
+    "br-lidl-10056313": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Bio Langsemmel",
+        "url": "https://www.lidl.at/p/bio-langsemmel/p10056313"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 263.0,
+        "protein": 11.0,
+        "carbs": 49.0,
+        "fat": 2.1,
+        "sugar": 1.8,
+        "fiber": 3.5,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-10056318": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Brezel mit Cremefüllung und Mandeltopping",
+        "url": "https://www.lidl.at/p/brezel-mit-cremefuellung-und-mandeltopping/p10056318"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 374.0,
+        "protein": 6.3,
+        "carbs": 50.0,
+        "fat": 16.0,
+        "sugar": 31.0,
+        "fiber": 2.4,
+        "salt": 0.99
+      }
+    },
+    "br-lidl-99900031": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Hausbrot 1 kg",
+        "url": "https://www.lidl.at/p/hausbrot-1-kg/p99900031"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 209.0,
+        "protein": 6.7,
+        "carbs": 42.8,
+        "fat": 0.3,
+        "sugar": 1.3,
+        "fiber": 4.3,
+        "salt": 1.1
+      }
+    },
+    "br-lidl-99900036": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Körndlbrot mit Natursauerteig 750 g",
+        "url": "https://www.lidl.at/p/koerndlbrot-mit-natursauerteig-750-g/p99900036"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 251.0,
+        "protein": 10.0,
+        "carbs": 39.0,
+        "fat": 4.9,
+        "sugar": 2.0,
+        "fiber": 4.4,
+        "salt": 1.1
+      }
+    },
+    "br-lidl-99900037": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Österreichisches Salzstangerl ca. 80 g",
+        "url": "https://www.lidl.at/p/oesterreichisches-salzstangerl-ca-80-g/p99900037"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 252.0,
+        "protein": 8.6,
+        "carbs": 47.0,
+        "fat": 2.4,
+        "sugar": 1.7,
+        "fiber": 4.5,
+        "salt": 2.5
+      }
+    },
+    "br-lidl-99900053": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Österreichisches Mohnflesserl ca. 75 g",
+        "url": "https://www.lidl.at/p/oesterreichisches-mohnflesserl-ca-75-g/p99900053"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 275.0,
+        "protein": 10.0,
+        "carbs": 48.0,
+        "fat": 3.8,
+        "sugar": 1.7,
+        "fiber": 4.2,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-99900058": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Österreichischer Bio-Kornspitz ca. 75 g",
+        "url": "https://www.lidl.at/p/oesterreichischer-bio-kornspitz-ca-75-g/p99900058"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 263.0,
+        "protein": 11.0,
+        "carbs": 45.0,
+        "fat": 2.8,
+        "sugar": 1.7,
+        "fiber": 7.0,
+        "salt": 1.7
+      }
+    },
+    "br-lidl-99900063": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Buchweizenbrot mit Walnüssen 400 g",
+        "url": "https://www.lidl.at/p/buchweizenbrot-mit-walnuessen-400-g/p99900063"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 305.0,
+        "protein": 9.5,
+        "carbs": 38.0,
+        "fat": 12.0,
+        "sugar": 4.5,
+        "fiber": 3.5,
+        "salt": 1.1
+      }
+    },
+    "br-lidl-99900066": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Krustenlaib 500 g",
+        "url": "https://www.lidl.at/p/krustenlaib-500-g/p99900066"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 215.0,
+        "protein": 5.6,
+        "carbs": 44.0,
+        "fat": 0.8,
+        "sugar": 2.2,
+        "fiber": 5.0,
+        "salt": 1.1
+      }
+    },
+    "br-lidl-99900098": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Österreichisches Dinkelweckerl 85 g",
+        "url": "https://www.lidl.at/p/oesterreichisches-dinkelweckerl-85-g/p99900098"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 241.0,
+        "protein": 10.0,
+        "carbs": 46.0,
+        "fat": 1.0,
+        "sugar": 0.8,
+        "fiber": 4.5,
+        "salt": 1.3
+      }
+    },
+    "br-lidl-99900118": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Kürbiskernweckerl 80 g",
+        "url": "https://www.lidl.at/p/kuerbiskernweckerl-80-g/p99900118"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 333.0,
+        "protein": 13.0,
+        "carbs": 46.0,
+        "fat": 10.0,
+        "sugar": 3.1,
+        "fiber": 4.3,
+        "salt": 0.91
+      }
+    },
+    "br-lidl-99902404": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Schokodonut 56 g",
+        "url": "https://www.lidl.at/p/schokodonut-56-g/p99902404"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 434.0,
+        "protein": 6.8,
+        "carbs": 42.0,
+        "fat": 26.0,
+        "sugar": 14.0,
+        "fiber": 2.3,
+        "salt": 0.75
+      }
+    },
+    "br-lidl-99904691": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Sonnenblumenbrot 500 g",
+        "url": "https://www.lidl.at/p/sonnenblumenbrot-500-g/p99904691"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 255.0,
+        "protein": 8.3,
+        "carbs": 35.0,
+        "fat": 7.7,
+        "sugar": 3.2,
+        "fiber": 7.2,
+        "salt": 1.3
+      }
+    },
+    "br-lidl-99905901": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Bio-Korntaler 71 g",
+        "url": "https://www.lidl.at/p/bio-korntaler-71-g/p99905901"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 236.0,
+        "protein": 9.0,
+        "carbs": 39.0,
+        "fat": 4.0,
+        "sugar": 2.6,
+        "fiber": 3.2,
+        "salt": 1.3
+      }
+    },
+    "br-lidl-99907467": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Baguettino Mediterranè 113 g",
+        "url": "https://www.lidl.at/p/baguettino-mediterrane-113-g/p99907467"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 247.0,
+        "protein": 9.3,
+        "carbs": 43.0,
+        "fat": 3.0,
+        "sugar": 5.5,
+        "fiber": 6.0,
+        "salt": 1.4
+      }
+    },
+    "br-lidl-99910182": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Süße Brezel 70 g",
+        "url": "https://www.lidl.at/p/suesse-brezel-70-g/p99910182"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 423.0,
+        "protein": 7.4,
+        "carbs": 46.0,
+        "fat": 23.0,
+        "sugar": 11.0,
+        "fiber": 2.0,
+        "salt": 0.65
+      }
+    },
+    "br-lidl-99914733": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Butter-Croissant 60 g",
+        "url": "https://www.lidl.at/p/butter-croissant-60-g/p99914733"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 437.0,
+        "protein": 8.7,
+        "carbs": 44.0,
+        "fat": 24.0,
+        "sugar": 7.2,
+        "fiber": 1.8,
+        "salt": 1.0
+      }
+    },
+    "br-lidl-99915128": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Käseschnecke 89 g",
+        "url": "https://www.lidl.at/p/kaeseschnecke-89-g/p99915128"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 325.0,
+        "protein": 11.0,
+        "carbs": 29.0,
+        "fat": 18.0,
+        "sugar": 2.4,
+        "fiber": 1.5,
+        "salt": 1.8
+      }
+    },
+    "br-lidl-99923711": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Österreichische Bio Langsemmel ca. 65 g",
+        "url": "https://www.lidl.at/p/oesterreichische-bio-langsemmel-ca-65-g/p99923711"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 263.0,
+        "protein": 11.0,
+        "carbs": 49.0,
+        "fat": 2.1,
+        "sugar": 1.8,
+        "fiber": 3.5,
+        "salt": 1.2
+      }
+    },
+    "br-lidl-99926357": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Bio Dinkelvollkornbrot 500 g",
+        "url": "https://www.lidl.at/p/bio-dinkelvollkornbrot-500-g/p99926357"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 242.0,
+        "protein": 9.6,
+        "carbs": 38.0,
+        "fat": 4.2,
+        "sugar": 2.9,
+        "fiber": 6.3,
+        "salt": 1.6
+      }
+    },
+    "br-lidl-99927986": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Fladenbrot 200 g",
+        "url": "https://www.lidl.at/p/fladenbrot-200-g/p99927986"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 232.0,
+        "protein": 7.5,
+        "carbs": 49.0,
+        "fat": 0.7,
+        "sugar": 3.0,
+        "fiber": 0.0,
+        "salt": 1.1
+      }
+    },
+    "br-lidl-99947416": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Pizzabreze",
+        "url": "https://www.lidl.at/p/pizzabreze/p99947416"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 282.0,
+        "protein": 14.0,
+        "carbs": 33.0,
+        "fat": 10.0,
+        "sugar": 4.2,
+        "fiber": 2.1,
+        "salt": 1.5
+      }
+    },
+    "br-lidl-99948825": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Laugenstange 95 g",
+        "url": "https://www.lidl.at/p/laugenstange-95-g/p99948825"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 270.0,
+        "protein": 9.1,
+        "carbs": 49.0,
+        "fat": 3.5,
+        "sugar": 3.2,
+        "fiber": 3.8,
+        "salt": 1.4
+      }
+    },
+    "br-lidl-99951313": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Rustikales Wurzelbrot 420 g",
+        "url": "https://www.lidl.at/p/rustikales-wurzelbrot-420-g/p99951313"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 240.0,
+        "protein": 9.7,
+        "carbs": 46.0,
+        "fat": 1.0,
+        "sugar": 1.4,
+        "fiber": 3.1,
+        "salt": 1.3
+      }
+    },
+    "br-lidl-99953085": {
+      "status": "verified",
+      "checkedAt": "2026-10-05",
+      "market": "AT",
+      "source": {
+        "kind": "retailer_product_page",
+        "publisher": "Lidl Österreich GmbH",
+        "title": "Simit Sesamring 120 g",
+        "url": "https://www.lidl.at/p/simit-sesamring-120-g/p99953085"
+      },
+      "evidence": "Official Lidl page states these per-100 values. The Lidl page ID is not a GTIN.",
+      "nutritionPer100": {
+        "kcal": 303.0,
+        "protein": 9.4,
+        "carbs": 42.0,
+        "fat": 10.0,
+        "sugar": 6.4,
+        "fiber": 3.7,
+        "salt": 0.5
+      }
+    }
+  }
+}

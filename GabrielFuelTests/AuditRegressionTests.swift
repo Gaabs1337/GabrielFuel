@@ -192,16 +192,12 @@ final class AuditRegressionTests: XCTestCase {
     }
 }
 
-// MARK: - Crash-recovery: SwiftData store location + wipe
+// MARK: - Crash recovery: SwiftData preservation + explicit reset
 
 /// The app carries the `group.com.gabrielfuel.app` App Group entitlement, so SwiftData's
 /// default `ModelConfiguration` store resolves into the *App Group container*, not the
-/// app-sandbox Application Support directory. The crash-recovery `wipe+retry` in
-/// `GabrielFuelApp.init` must therefore delete the store at the resolved
-/// `ModelConfiguration.url`. The previous implementation deleted a hand-computed Application
-/// Support path (a stale copy), leaving the live corrupt store untouched — so a
-/// non-auto-migratable schema change made the retry reopen the same broken store, fail again,
-/// and hit `fatalError`: an unrecoverable launch crash for every existing install.
+/// app-sandbox Application Support directory. Recovery must operate on the resolved
+/// `ModelConfiguration.url`, preserve a failed store and make destructive reset explicit.
 final class SwiftDataStoreRecoveryTests: XCTestCase {
 
     private static let appGroupID = "group.com.gabrielfuel.app"
@@ -257,7 +253,7 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
             XCTAssertTrue(fm.fileExists(atPath: url.path), "fixture \(url.lastPathComponent) should exist")
         }
 
-        GabrielFuelApp.wipeStore(at: storeURL)
+        PersistentStoreController.wipeStore(at: storeURL)
 
         for url in files {
             XCTAssertFalse(
@@ -267,8 +263,8 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
         }
     }
 
-    /// Wiping when no store exists must be a safe no-op (the fallback may fire before any file
-    /// is written). Guards against `wipeStore` throwing on missing files.
+    /// Wiping when no store exists must be a safe no-op. This helper is used only
+    /// after an explicit user reset (and by deterministic UI-test setup).
     func test_wipeStore_missingFilesIsNoOp() throws {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -276,15 +272,14 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
         defer { try? fm.removeItem(at: dir) }
 
         let storeURL = dir.appendingPathComponent("default.store")
-        GabrielFuelApp.wipeStore(at: storeURL) // must not throw/crash
+        PersistentStoreController.wipeStore(at: storeURL) // must not throw/crash
         XCTAssertFalse(fm.fileExists(atPath: storeURL.path))
     }
 
-    /// End-to-end self-heal: a corrupt store makes the first `ModelContainer` init fail, the
-    /// recovery wipes the store at `config.url`, and the retry succeeds — i.e. the app recovers
-    /// instead of hitting `fatalError`. Mirrors the do/catch/wipe/retry in `GabrielFuelApp.init`,
-    /// pinned to an explicit URL so it never touches the real store.
-    func test_wipeRetry_recoversFromCorruptStore() throws {
+    /// End-to-end: a corrupt store is preserved and backed up while the recovery UI
+    /// runs from memory. Only an explicit reset replaces the original store.
+    @MainActor
+    func test_corruptStore_isPreservedUntilExplicitReset() throws {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -302,25 +297,39 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
             "a corrupt store must make ModelContainer init throw, not silently succeed"
         )
 
-        // 2) Recovery wipes the live store at the resolved URL.
-        GabrielFuelApp.wipeStore(at: config.url)
+        // 2) Recovery opens an in-memory shell and keeps the failed bytes intact.
+        let controller = PersistentStoreController(
+            resetForUITests: false,
+            configuration: config
+        )
+        XCTAssertFalse(controller.isReady)
+        XCTAssertNotNil(controller.failure)
+        XCTAssertEqual(try Data(contentsOf: storeURL), Data("definitely not a sqlite database".utf8))
+        let backupURLs = controller.failure?.backupURLs ?? []
+        XCTAssertFalse(backupURLs.isEmpty, "recovery should snapshot the failed store")
+        defer {
+            Set(backupURLs.map { $0.deletingLastPathComponent() }).forEach {
+                try? fm.removeItem(at: $0)
+            }
+        }
 
-        // 3) Retry succeeds against a fresh store → app self-heals instead of crashing.
+        // 3) The explicitly confirmed reset creates a working persistent store.
+        controller.resetStoreAfterConfirmation()
+        XCTAssertTrue(controller.isReady)
         XCTAssertNoThrow(
-            try ModelContainer(for: schema, migrationPlan: AppMigrationPlan.self, configurations: [config]),
-            "after wiping the corrupt store, init must succeed"
+            try ModelContainer(for: schema, migrationPlan: AppMigrationPlan.self, configurations: [config])
         )
     }
 }
 
 /// Proves the explicit V1→V2 SwiftData migration upgrades an on-disk v1 store without data
-/// loss — i.e. a normal versioned upgrade does NOT trip the wipe+retry fallback in
-/// `GabrielFuelApp.init`. `SchemaV1` is the frozen launch baseline; `AppMigrationPlan` bridges
+/// loss — i.e. a normal versioned upgrade does NOT enter recovery in
+/// `GabrielFuelApp`. `SchemaV1` is the frozen launch baseline; `AppMigrationPlan` bridges
 /// it to the live `SchemaV2` shape via a lightweight stage. As `SchemaV2` evolves, this test
 /// keeps verifying a true-v1 store still migrates cleanly.
 ///
 /// NOTE: today V1≡V2, so the lightweight stage performs no field changes — this currently
-/// validates a no-op reopen-through-the-plan (the wipe+retry path is NOT taken). It becomes a
+/// validates a no-op reopen-through-the-plan (the recovery path is NOT taken). It becomes a
 /// genuine data-transforming migration test the moment a live model diverges from `SchemaV1`.
 final class SchemaMigrationTests: XCTestCase {
 
@@ -478,8 +487,8 @@ final class SchemaMigrationTests: XCTestCase {
 ///
 /// SwiftData persists `String`-rawValue enums as the raw string itself, and Codable structs
 /// as their JSON encoding. If the rawValue or the Codable shape changes, every existing
-/// v1 store row decodes incorrectly or fails outright — and the wipe+retry fallback in
-/// `GabrielFuelApp.init` silently nukes the user's data.
+/// v1 store row decodes incorrectly or fails outright. The recovery controller preserves
+/// that store, but this test still prevents shipping a migration that strands user data.
 ///
 /// These tests fail at build-test time the instant a rawValue or struct field is changed,
 /// so a renamed `MealType` case or a typo-fixed `"openfoodfacts"` is caught before TestFlight
@@ -554,6 +563,7 @@ final class PersistedSchemaStabilityTests: XCTestCase {
         XCTAssertEqual(ReasonCode.trendOverpace.rawValue, "trendOverpace")
         XCTAssertEqual(ReasonCode.trendOpposed.rawValue, "trendOpposed")
         XCTAssertEqual(ReasonCode.plateau.rawValue, "plateau")
+        XCTAssertEqual(ReasonCode.insufficientHistory.rawValue, "insufficientHistory")
         XCTAssertEqual(ReasonCode.insufficientWeighings.rawValue, "insufficientWeighings")
         XCTAssertEqual(ReasonCode.insufficientLogDays.rawValue, "insufficientLogDays")
         XCTAssertEqual(ReasonCode.highVariance.rawValue, "highVariance")

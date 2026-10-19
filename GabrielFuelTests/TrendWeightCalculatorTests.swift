@@ -69,6 +69,27 @@ final class TrendWeightCalculatorTests: XCTestCase {
         XCTAssertEqual(trend.last!.trend, 80.1, accuracy: 0.001)
     }
 
+    func test_trendValue_interpolates_exact_14_day_cutoff() throws {
+        let latest = Self.dateFor(daysAgo: 0)
+        let points = [
+            TrendWeightCalculator.TrendPoint(date: Self.dateFor(daysAgo: 16), trend: 82.0),
+            TrendWeightCalculator.TrendPoint(date: Self.dateFor(daysAgo: 12), trend: 81.0),
+            TrendWeightCalculator.TrendPoint(date: latest, trend: 80.0)
+        ]
+        let past = try XCTUnwrap(TrendWeightCalculator.trendValue(daysAgo: 14, in: points))
+        let change = try XCTUnwrap(TrendWeightCalculator.trendChange(overDays: 14, in: points))
+        XCTAssertEqual(past, 81.5, accuracy: 0.001)
+        XCTAssertEqual(change, -1.5, accuracy: 0.001)
+    }
+
+    func test_trendValue_requires_full_history() {
+        let points = [
+            TrendWeightCalculator.TrendPoint(date: Self.dateFor(daysAgo: 10), trend: 81),
+            TrendWeightCalculator.TrendPoint(date: Self.dateFor(daysAgo: 0), trend: 80)
+        ]
+        XCTAssertNil(TrendWeightCalculator.trendValue(daysAgo: 14, in: points))
+    }
+
     private static func dateFor(daysAgo: Int) -> Date {
         Calendar.current.startOfDay(for: Date().addingTimeInterval(TimeInterval(-daysAgo * 86_400)))
     }

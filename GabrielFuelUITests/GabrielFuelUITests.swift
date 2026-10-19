@@ -57,6 +57,9 @@ final class GabrielFuelUITests: XCTestCase {
 
     /// Types into the food-search field (identified by `addfood.search`).
     private func typeSearch(_ app: XCUIApplication, _ query: String, file: StaticString = #filePath, line: UInt = #line) {
+        let searchMode = app.buttons["Lebensmittel suchen"]
+        XCTAssertTrue(searchMode.waitForExistence(timeout: 10), "Search mode not found", file: file, line: line)
+        searchMode.tap()
         let field = app.textFields["addfood.search"]
         XCTAssertTrue(field.waitForExistence(timeout: 10), "Search field not found", file: file, line: line)
         field.tap()
@@ -87,6 +90,120 @@ final class GabrielFuelUITests: XCTestCase {
         shot(app, "01_Home")
     }
 
+    func test_targetReached_offersMaintenanceAndValidatedNewGoal() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestTargetReached"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 30))
+
+        let reached = app.staticTexts["ZIEL ERREICHT"]
+        XCTAssertTrue(reached.waitForExistence(timeout: 10), "Reached-goal transition missing")
+        XCTAssertTrue(app.buttons["goalReached.maintain"].exists)
+        XCTAssertTrue(app.buttons["goalReached.newGoal"].exists)
+        shot(app, "05_Target_reached_choices")
+
+        app.buttons["goalReached.newGoal"].tap()
+        XCTAssertTrue(app.staticTexts["Neues Ziel"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.textFields["newGoal.targetWeight"].exists)
+        XCTAssertTrue(app.buttons["newGoal.apply"].isEnabled)
+        shot(app, "06_New_goal_sheet")
+
+        app.buttons["Abbrechen"].tap()
+        XCTAssertTrue(app.buttons["goalReached.maintain"].waitForExistence(timeout: 8))
+        app.buttons["goalReached.maintain"].tap()
+        let retired = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: reached
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [retired], timeout: 8), .completed,
+                       "Maintenance did not retire the achieved target")
+        shot(app, "07_Maintain_target_retired")
+    }
+
+    func test_stats_showWeeklyReviewAndForecastWindow() throws {
+        let app = launchAppOnHome()
+        app.buttons["Stats"].tap()
+        XCTAssertTrue(app.staticTexts["Statistiken"].waitForExistence(timeout: 12))
+
+        let adaptiveTile = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "ADAPTIVE")
+        ).firstMatch
+        XCTAssertTrue(adaptiveTile.waitForExistence(timeout: 8))
+        adaptiveTile.tap()
+        XCTAssertTrue(app.otherElements["stats.weeklyReview"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["DEINE WOCHE"].exists)
+        shot(app, "43_Weekly_review")
+
+        app.buttons["BackButton"].tap()
+        let weightTile = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "GEWICHT")
+        ).firstMatch
+        XCTAssertTrue(weightTile.waitForExistence(timeout: 8))
+        weightTile.tap()
+        XCTAssertTrue(app.staticTexts["PROGNOSE"].waitForExistence(timeout: 8))
+        let quality = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Datenqualität:")
+        ).firstMatch
+        XCTAssertTrue(quality.exists, "Forecast does not expose data quality")
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "Wochen bis")
+        ).firstMatch.exists)
+        shot(app, "44_Forecast_window")
+    }
+
+    func test_freshInstall_onboardingExplainsCompleteFlow() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestFreshInstall"]
+        app.launch()
+
+        let pageTitles = [
+            "GabrielFuel",
+            "Mahlzeiten loggen",
+            "Adaptiver Modus",
+            "Kalorien & Aktivität synchronisieren?",
+            "Sanfte Reminder?",
+            "Ziel & Werte",
+        ]
+
+        for (index, title) in pageTitles.enumerated() {
+            XCTAssertTrue(
+                app.staticTexts[title].waitForExistence(timeout: index == 0 ? 30 : 8),
+                "Onboarding page \(index + 1) missing: \(title)"
+            )
+            XCTAssertTrue(app.staticTexts["\(index + 1) / \(pageTitles.count)"].exists)
+            shot(app, "00_Onboarding_\(index + 1)")
+            if index < pageTitles.count - 1 {
+                app.buttons["onboarding.next"].tap()
+            }
+        }
+
+        XCTAssertEqual(app.buttons["onboarding.next"].label, "Los geht's")
+    }
+
+    func test_addFood_usesCompactFiveModeNavigation() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+
+        for mode in [
+            "Verlauf öffnen",
+            "Lebensmittel suchen",
+            "Barcode scannen",
+            "Kalorien schnell hinzufügen",
+            "Gespeicherte Mahlzeit hinzufügen",
+        ] {
+            XCTAssertTrue(app.buttons[mode].waitForExistence(timeout: 5),
+                          "Add-food mode \(mode) is missing")
+        }
+
+        for scope in ["Diese Mahlzeit", "Alle", "Favoriten"] {
+            XCTAssertTrue(app.buttons[scope].exists,
+                          "History scope \(scope) is missing")
+        }
+        XCTAssertFalse(app.buttons["Mehrere"].exists,
+                       "Implicit composer must not expose a hidden batch-mode toggle")
+        shot(app, "02_AddFood_History")
+    }
+
     // MARK: - 1. Search finds & ranks
 
     func test_search_finds_expected_foods() throws {
@@ -97,9 +214,11 @@ final class GabrielFuelUITests: XCTestCase {
             ("Big Mac", "Big Mac", "11_Search_BigMac"),
             ("ESN", "ESN", "12_Search_ESN"),
             ("Matcha Latte", "Matcha Latte", "13_Search_MatchaLatte"),
-            // AT-brand expansion: umlaut-folded brand prefix + sweets classic.
-            ("nöm", "NÖM Vollmilch", "14_Search_NOEM"),
-            ("Manner", "Manner Original Neapolitaner", "15_Search_Manner"),
+            // The broader nöm catalog has many valid prefix hits. A specific
+            // query verifies the staple remains reachable and highly ranked.
+            ("nöm Vollmilch", "NÖM Vollmilch", "14_Search_NOEM"),
+            ("Manner Original Neapolitaner", "Manner Original Neapolitaner", "15_Search_Manner"),
+            ("Vegavita Hafer Barista", "Vegavita Hafer Barista", "16_Search_VegavitaBarista"),
         ]
 
         for c in cases {
@@ -119,7 +238,7 @@ final class GabrielFuelUITests: XCTestCase {
                           "No result cell containing \"\(c.expect)\" for query \"\(c.query)\"")
             XCTAssertTrue(match.isHittable,
                           "Top result \"\(c.expect)\" is not immediately tappable")
-            XCTAssertFalse(app.staticTexts["Zuletzt verwendet"].exists,
+            XCTAssertFalse(app.staticTexts["Zuletzt geloggt"].exists,
                            "Recents must not push results below the keyboard while searching")
             shot(app, c.shotName)
 
@@ -128,6 +247,38 @@ final class GabrielFuelUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 10),
                           "Did not return Home after cancelling AddFoodSheet")
         }
+    }
+
+    func test_searchStagesMultipleFoodsBeforeOneCommitAndOffersUndo() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        typeSearch(app, "Banane")
+
+        let firstAdd = app.buttons["Banane auswählen"].firstMatch
+        XCTAssertTrue(firstAdd.waitForExistence(timeout: 10), "Banane has no selection action")
+        firstAdd.tap()
+        XCTAssertTrue(app.buttons["1 Lebensmittel hinzufügen"].waitForExistence(timeout: 5),
+                      "The first food was not staged")
+
+        let search = app.textFields["addfood.search"]
+        search.tap()
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Banane".count)
+                        + "Haferflocken")
+        let secondAdd = app.buttons["Haferflocken auswählen"].firstMatch
+        XCTAssertTrue(secondAdd.waitForExistence(timeout: 10), "Haferflocken has no selection action")
+        secondAdd.tap()
+        let commit = app.buttons["2 Lebensmittel hinzufügen"]
+        XCTAssertTrue(commit.waitForExistence(timeout: 5), "Both foods were not staged together")
+        shot(app, "15_Search_two_food_selection")
+
+        commit.tap()
+        XCTAssertTrue(app.staticTexts["2 Lebensmittel hinzugefügt"].waitForExistence(timeout: 10),
+                      "Batch commit did not confirm both foods")
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5),
+                      "Batch commit has no undo action")
+        app.buttons["Rückgängig"].tap()
+        XCTAssertFalse(app.staticTexts["2 Lebensmittel hinzugefügt"].exists,
+                       "Undo confirmation remained after undo")
     }
 
     // MARK: - 1b. Historical entry reuse
@@ -210,9 +361,9 @@ final class GabrielFuelUITests: XCTestCase {
         // meal-slot routing deterministically (no flaky recents-row coordinate
         // taps). The marker name can't collide with any seeded food, so finding it
         // under Snacks unambiguously proves the picker routed the log there.
-        let methodPicker = app.segmentedControls["addfood.methodPicker"]
-        XCTAssertTrue(methodPicker.waitForExistence(timeout: 10), "Method picker not found")
-        methodPicker.buttons["Quick-Add"].tap()
+        let quickAddMode = app.buttons["Kalorien schnell hinzufügen"]
+        XCTAssertTrue(quickAddMode.waitForExistence(timeout: 10), "Quick-Add mode not found")
+        quickAddMode.tap()
 
         let marker = "ZZSnackprobe"
         let nameField = app.textFields["quickadd.name"]
@@ -229,7 +380,14 @@ final class GabrielFuelUITests: XCTestCase {
 
         app.buttons["Hinzufügen"].firstMatch.tap()
 
-        // Back on Home. The sheet dismisses itself after logging.
+        let commit = app.buttons["1 Lebensmittel hinzufügen"]
+        XCTAssertTrue(commit.waitForExistence(timeout: 10), "Implicit composer footer missing")
+        commit.tap()
+        let done = app.buttons["Fertig"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), "Composer did not enter committed state")
+        done.tap()
+
+        // Back on Home after explicitly finishing the still-open composer.
         XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 15),
                       "Did not return Home after logging")
 
@@ -255,30 +413,15 @@ final class GabrielFuelUITests: XCTestCase {
 
     // MARK: - 2b. Per-slot "Von gestern übernehmen" chip
 
-    /// The seeder logs NO snack today (daysAgo%5==0) but one yesterday, so a
-    /// fresh install deterministically shows the yesterday-chip on the Snacks
-    /// slot. Tapping it must copy yesterday's snack into today's slot.
-    func test_emptySlot_copyYesterday_chip() throws {
+    /// Direction 5 reserves at most one contextual nudge. Yesterday-repeat rows
+    /// must never stack across several meal cards and compete with a learned combo.
+    func test_contextualSuggestion_neverStacksAcrossMealSlots() throws {
         let app = launchAppOnHome()
-
-        let chip = app.buttons["mealSlot.Snacks.copyYesterday"]
-        XCTAssertTrue(chip.waitForExistence(timeout: 10), "Yesterday-chip not in hierarchy")
-        var swipes = 0
-        while !chip.isHittable && swipes < 12 {
-            app.swipeUp()
-            swipes += 1
-        }
-        shot(app, "25_Snacks_yesterday_chip")
-        XCTAssertTrue(chip.isHittable, "Yesterday-chip never became visible")
-        chip.tap()
-
-        // The chip disappears (slot filled) and the copied snack appears under
-        // Snacks — the seeder's yesterday snack is Mandeln.
-        let copied = app.buttons["entry.Snacks.Mandeln"]
-        XCTAssertTrue(copied.waitForExistence(timeout: 10),
-                      "Snacks slot did not fill after tapping the yesterday-chip")
-        XCTAssertFalse(chip.exists, "Chip still visible after copying")
-        shot(app, "26_Snacks_filled_from_yesterday")
+        let nudges = app.buttons.matching(
+            NSPredicate(format: "identifier CONTAINS %@", ".copyYesterday")
+        )
+        XCTAssertLessThanOrEqual(nudges.count, 1, "Home is showing competing contextual nudges")
+        shot(app, "25_Contextual_nudge")
     }
 
     // MARK: - 3. Quick-Add macros
@@ -287,10 +430,10 @@ final class GabrielFuelUITests: XCTestCase {
         let app = launchAppOnHome()
         openAddFoodSheet(app)
 
-        // Switch to the Quick-Add method tab.
-        let methodPicker = app.segmentedControls["addfood.methodPicker"]
-        XCTAssertTrue(methodPicker.waitForExistence(timeout: 10), "Method picker not found")
-        methodPicker.buttons["Quick-Add"].tap()
+        // Switch to the Quick-Add method.
+        let quickAddMode = app.buttons["Kalorien schnell hinzufügen"]
+        XCTAssertTrue(quickAddMode.waitForExistence(timeout: 10), "Quick-Add mode not found")
+        quickAddMode.tap()
 
         // The macro fields must exist.
         let kcal = app.textFields["quickadd.kcal"]
@@ -322,7 +465,14 @@ final class GabrielFuelUITests: XCTestCase {
 
         app.buttons["Hinzufügen"].firstMatch.tap()
 
-        // The sheet dismisses on success → back on Home. Assert the entry logged
+        let commit = app.buttons["1 Lebensmittel hinzufügen"]
+        XCTAssertTrue(commit.waitForExistence(timeout: 10), "Implicit composer footer missing")
+        commit.tap()
+        let done = app.buttons["Fertig"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), "Composer did not enter committed state")
+        done.tap()
+
+        // Finish the composer, then assert the entry logged
         // by finding a "Testsnack" row somewhere on Home.
         XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 15),
                       "Did not return Home after Quick-Add")
@@ -341,7 +491,7 @@ final class GabrielFuelUITests: XCTestCase {
 
         // Stats
         app.buttons["Stats"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Verlauf"].waitForExistence(timeout: 15),
+        XCTAssertTrue(app.staticTexts["Statistiken"].waitForExistence(timeout: 15),
                       "Stats tab did not load")
         shot(app, "40_Stats")
 
@@ -349,6 +499,8 @@ final class GabrielFuelUITests: XCTestCase {
         app.buttons["Mahlzeiten"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Mahlzeiten"].waitForExistence(timeout: 15),
                       "Mahlzeiten tab did not load")
+        XCTAssertTrue(app.buttons["Neue Mahlzeit anlegen"].waitForExistence(timeout: 5),
+                      "Mahlzeiten create action is missing")
         shot(app, "41_Mahlzeiten")
 
         // Mehr / Einstellungen
@@ -359,8 +511,58 @@ final class GabrielFuelUITests: XCTestCase {
 
         // Back Home
         app.buttons["Heute"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["TAGESÜBERSICHT"].waitForExistence(timeout: 15),
+        XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 15),
                       "Did not return to Home")
+    }
+
+    func test_savedMeal_embeddedQuickLogOffersUndo() throws {
+        let app = launchAppOnHome()
+        app.buttons["Mahlzeiten"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Mahlzeiten"].waitForExistence(timeout: 15),
+                      "Mahlzeiten tab did not load")
+
+        let suggestion = app.buttons["Als Mahlzeit speichern"].firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 10),
+                      "No deterministic meal suggestion available")
+        suggestion.tap()
+
+        let builderTitle = app.staticTexts["Mahlzeit erstellen"]
+        XCTAssertTrue(builderTitle.waitForExistence(timeout: 10),
+                      "Recipe builder did not open")
+        let name = app.textFields["z.B. Mein Frühstück"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "Recipe name field missing")
+        name.tap()
+        name.typeText("Test-Frühstück")
+        let save = app.buttons["Speichern"]
+        XCTAssertTrue(save.isEnabled, "Prefilled meal suggestion has no ingredients")
+        save.tap()
+
+        let builderDismissed = NSPredicate(format: "exists == false")
+        expectation(for: builderDismissed, evaluatedWith: builderTitle)
+        waitForExpectations(timeout: 10)
+        shot(app, "43_Mahlzeiten_after_save")
+
+        if !app.staticTexts["Deine Mahlzeiten"].exists {
+            app.swipeUp()
+        }
+
+        XCTAssertTrue(app.staticTexts["Deine Mahlzeiten"].waitForExistence(timeout: 10),
+                      "Embedded saved-meals section did not appear")
+        XCTAssertTrue(app.staticTexts["Test-Frühstück"].waitForExistence(timeout: 5),
+                      "Saved meal row is missing")
+        shot(app, "43_Mahlzeiten_populated")
+
+        let quickLog = app.buttons["Test-Frühstück sofort loggen"]
+        XCTAssertTrue(quickLog.waitForExistence(timeout: 5),
+                      "One-tap meal log action is missing")
+        quickLog.tap()
+        let undo = app.buttons["Rückgängig"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 2),
+                      "Undo affordance did not appear after quick log")
+        XCTAssertTrue(undo.isHittable,
+                      "Undo affordance exists in accessibility but is not visibly tappable")
+        shot(app, "44_Mahlzeiten_quicklog_undo")
+        undo.tap()
     }
 
     // MARK: - 5. Attribution (Datenquellen)

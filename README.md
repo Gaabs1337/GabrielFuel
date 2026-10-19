@@ -2,7 +2,7 @@
 
 Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, keine sozialen Features, keine Abo-Upsells — nur schnelles, friktionsloses Logging mit einem adaptiven Algorithmus, der wöchentlich deine Targets anpasst.
 
-> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) + V1 Feature-Erweiterungen (Edit, Onboarding, Workouts, Wasser, Notifications, Rezepte) implementiert. TestFlight-vorbereitet (PrivacyManifest, Privacy-Strings, HealthKit-Dedup). Build erfolgreich auf iOS 26.4 Simulator.
+> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) + V1 Feature-Erweiterungen (Edit, Onboarding, Workouts, Wasser, Notifications, Rezepte) implementiert. Der frühere Build 12 war technisch für TestFlight vorbereitet. Die aktuellen Workflow- und Katalogänderungen bestehen den generischen iOS-Build; Simulator- und Gerätedurchlauf stehen noch aus. Für den App-Store-Connect-Export muss außerdem der Developer-Account in Xcode angemeldet sein und eine Apple-Distribution-Identität bereitstehen.
 
 ---
 
@@ -14,11 +14,17 @@ Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, kei
 - Vier Mahlzeiten-Slots (Frühstück / Mittag / Abend / Snacks)
 - Wischen nach links/rechts navigiert zwischen Tagen
 
-### Lebensmittel hinzufügen — vier Wege
+### Lebensmittel hinzufügen — fünf Wege
 1. **Suche** — durchsucht zuerst lokale DB, dann OpenFoodFacts API (DACH-Raum bevorzugt)
-2. **Barcode-Scanner** — AVFoundation-basiert, EAN-8/13/UPC-A/E
-3. **Quick-Add** — nur kcal eingeben für friktionsloses Logging
-4. **Rezept** — gespeichertes Meal-Template mit einem Tap loggen
+2. **Verlauf** — mahlzeitspezifisch, global oder nur Favoriten
+3. **Barcode-Scanner** — AVFoundation-basiert, EAN-8/13/UPC-A/E
+4. **Quick-Add** — Kalorien und optional Makros friktionslos loggen
+5. **Gespeicherte Mahlzeit** — Meal-Template mit einem Tap loggen
+
+Mehrere Lebensmittel können gesammelt und anschließend mit einem gemeinsamen
+„N Lebensmittel hinzufügen“-Button übernommen werden. Typische Mengen werden
+pro Lebensmittel und Mahlzeit gemerkt; wiederkehrende Kombinationen und die
+letzte Mahlzeit lassen sich direkt wiederholen.
 
 OpenFoodFacts-Treffer werden automatisch in die lokale DB kopiert (offline-fähig beim nächsten Mal).
 
@@ -52,10 +58,12 @@ OpenFoodFacts-Treffer werden automatisch in die lokale DB kopiert (offline-fähi
 - Lokal gespeichert via SwiftData (kein Backend)
 
 ### Statistiken
-- Frei wählbarer Zeitraum (7T / 30T / 90T / Custom)
+- Frei wählbarer Zeitraum (7T / 30T / 90T / 1J)
 - Kalorien-Balkendiagramm vs. Ziel-Linie
 - Makro-Trends mit gleitendem Durchschnitt
 - Gewichtsverlauf mit Trend-Linie
+- Zielprognose als ehrliches Zeitfenster mit sichtbarer Datenqualität statt scheinpräzisem Datum
+- Wochenrückblick aus Gewichtstrend, tatsächlichen Kalorien, Aktivität und Logging-Abdeckung
 - Insights: Streak, bester/schlechtester Tag, Wochentag-Heatmap, Konsistenz-Score
 
 ### Apple Health
@@ -64,7 +72,7 @@ OpenFoodFacts-Treffer werden automatisch in die lokale DB kopiert (offline-fähi
 - Optional, App funktioniert komplett ohne
 
 ### Adaptiver Modus *(Phase 2 Feature)*
-Siehe nächste Sektion — das ist der Game-Changer.
+Siehe nächste Sektion für Schutzmechanismen und Berechnung.
 
 ---
 
@@ -79,7 +87,7 @@ Du wiegst dich + loggst dein Essen
        ↓
 EWMA-Trend-Weight (geglättet)
        ↓
-14-Tage-rolling TDEE-Schätzung
+14-Tage-TDEE-Schätzung + beobachtete Änderungsrate
        ↓
 Sonntag: Wöchentlicher Check-in
        ↓
@@ -91,8 +99,10 @@ Du: Übernehmen / Editieren / Überspringen
 ### Drei Schutzschichten
 
 1. **Confidence Gate** — Algorithmus schweigt, wenn Daten unzulänglich (< 4 Wiegungen oder < 5 Log-Tage in der Woche, oder hohe Trend-Schwankung). Lieber keine Empfehlung als eine schlechte.
-2. **Forecast** — Zeigt vor jedem Adjustment, wie sich dein Verlauf ändern würde. ETA bis Zielgewicht basiert auf *aktueller* Rate, nicht auf der Setup-Rate.
+2. **Forecast** — Zeigt ein realistisches Zeitfenster bis zum Ziel, basierend auf der *aktuellen* Rate. Breite und Qualitätsstufe berücksichtigen Wiegungen, Log-Tage, Trendhistorie und Ratenschwankung.
 3. **Editierbar + Skip** — Du kannst die Vorschlagszahl ändern, oder die Woche komplett skippen (Krankheit, Reise, Periode).
+
+Nach erreichtem Ziel führt die App bewusst in „Gewicht halten“ oder zu einem neuen Cut-/Aufbauziel weiter. Das alte Ziel wird dabei abgeschlossen, sodass keine veraltete Restzeit stehen bleibt.
 
 ### Die Mathematik
 
@@ -100,7 +110,9 @@ Alle Konstanten sind nicht magisch, sondern aus publizierten Studien (Hall et al
 
 - **EWMA mit adaptivem α** = `1 − 0.9^days_gap` — funktioniert sowohl für tägliches als auch wöchentliches Wiegen
 - **TDEE-Backout** = `mean(cal_logged_14d) − (trend_change × 7700) / 14`
-- **Target** = `TDEE + (goal_rate × 7700) / 7`, gecappt auf ±150 kcal/Woche, quantisiert auf 25-kcal-Schritte
+- **Ratenfehler** = `goal_rate − observed_rate`
+- **Adjustment** = `Ratenfehler × 7700 / 7 × 0,5`, mit ±150 kcal pro Check-in begrenzt und auf 25-kcal-Schritte quantisiert
+- **Deadband** = bei höchstens 0,10 kg/Woche Abweichung bleibt das Ziel stabil
 - **Plateau-Detection** = Trend-Änderung < 0.1 kg über 28 Tage (in Cut/Bulk)
 
 Konstante 7700 kcal/kg in Backout *und* Forward — mathematisch konsistent, second-order Effekte werden vom wöchentlichen Loop absorbiert.
@@ -123,7 +135,7 @@ Activity-Picker gibt's nicht — Selbstauskunft ist unzuverlässiger als echte D
 ## Tech Stack
 
 - **Sprache:** Swift 5.9+
-- **UI:** SwiftUI (iOS 17 `@Observable`, kein UIKit)
+- **UI:** SwiftUI (iOS 17 `@Observable`) mit kleinen UIKit-Bridges für Systemfunktionen
 - **Persistenz:** SwiftData (rein lokal, kein Backend)
 - **Charts:** Swift Charts
 - **Kamera:** AVFoundation (Barcode-Scanner)
@@ -153,7 +165,7 @@ xcodebuild -project GabrielFuel.xcodeproj \
 **Vor dem ersten Run nötig:**
 1. Xcode → `GabrielFuel` Target → Signing & Capabilities → Apple Developer Team setzen
 2. HealthKit Capability ist bereits aktiviert
-3. App-Icon liegt unter `Assets.xcassets/AppIcon.appiconset/AppIcon.png` (Platzhalter; vor Submission austauschen)
+3. App-Icon liegt unter `Assets.xcassets/AppIcon.appiconset/AppIcon.png`
 
 **Tests laufen lassen:**
 
@@ -165,16 +177,31 @@ xcodebuild test -project GabrielFuel.xcodeproj \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-52 Tests grün, 1 skipped (EWMA-Fixture-Issue, dokumentiert im Test).
+250+ Unit-Tests plus UI-Flows decken Logging, Migration, Adaptive-Logik,
+Suche, Datenqualität und den First-Launch ab. Der aktuelle Release-Status steht
+in `docs/release-checklist.md`.
 
 ### Generic-food catalog
 
-The bundled catalog (`GabrielFuel/GabrielFuel/Resources/GenericFoods.json`, ~4,600 foods) is generated by `scripts/build_generic_foods.py` by merging three sources (in match-key priority order): hand-curated core staples (`scripts/generic_foods_core.csv`, clean values + named servings), the curated BLS generic foods, and ~200 contemporary dishes (`scripts/dishes_zeitgeist.csv` — Döner, Pizza Salami, Matcha Latte, Sushi-Box, Açaí Bowl, Schnitzel … with standard portions; these fill the composite-meal gap the BLS noise-group exclusion leaves), and ~46 fast-food chain items (`scripts/fastfood_brands.csv` — McDonald's, Burger King, KFC, Subway… from the chains' own published nutrition, per-100 computed from official per-item values), and ~140 packaged DACH brand products (`scripts/brands_dach.csv` — ESN/More/Body Attack/Foodspring protein, Ehrmann High Protein, Alpro, Barilla, Clever/Billa & other private labels, Red Bull… from official label values, Atwater-checked). Real BLS data wins over the dish/brand estimates on any name collision. Catalog ≈ 4,780 foods.
+The bundled catalog (`GabrielFuel/GabrielFuel/Resources/GenericFoods.json`, 5,647 foods) is generated by `scripts/build_generic_foods.py` by merging the hand-curated core staples, curated BLS generic foods, contemporary dishes, fast-food items and packaged DACH products. Source provenance and field-level nutrition snapshots are audited by `scripts/audit_food_catalog.py`; 63 older products without exact primary sources remain in the CSV history but are excluded from the app catalog. Previously saved local foods remain available and display their provenance status. Real BLS data wins over curated estimates on a name collision. Verified GTINs are bundled for offline barcode lookup. The 500-product BILLA batch is recorded in `scripts/billa_import_batch_2026-10-03.json`; the new 209-product HOFER and 47-product Lidl batches are recorded in their respective `scripts/*_import_batch_2026-10-05.json` files. Their importers document the official extraction rules; retailer article numbers are never treated as GTINs.
 
-**Rebuild from core only (no external file needed):**
+**Validate committed CSV sources (read-only):**
 
 ```bash
 python3 scripts/build_generic_foods.py --self-test
+```
+
+**Refresh committed CSV-backed rows without the BLS workbook:**
+
+```bash
+python3 scripts/build_generic_foods.py --refresh-curated
+```
+
+This preserves the committed BLS rows and only replaces matching core, dish,
+fast-food and brand IDs. Run the deterministic audit afterwards:
+
+```bash
+python3 scripts/audit_food_catalog.py --report docs/audits/food-catalog-audit.json
 ```
 
 **Full build** (requires the BLS 4.0 "Daten" Excel, which is **not committed** — CC BY 4.0, download from <https://www.blsdb.de/download>). Curation is rule-based: it keeps the generic-food BLS groups and drops the noise groups U (lab-grade meat-cut variants), X (broths/ready meals) and Y (composite dishes), then dedups by match-key:
@@ -250,7 +277,7 @@ Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchen
 - Rezepte / Meal-Templates
 - HealthKit-Delete-Sync (gelöschte Log-Einträge entfernen die zugehörigen HK-Samples)
 - `SchemaMigrationPlan` mit expliziter `SchemaV1 → SchemaV2` Lightweight-Stage (frozen V1-Snapshot + live V2)
-- App-Icon-Platzhalter
+- Home-Widget mit Wasser-Quick-Action
 
 ### ⏳ Phase 3 — Geplant, nicht gebaut
 - Tägliche variable Kalorienziele (Trainingstag = mehr kcal aus Apple Watch — bisher nur Anzeige, kein Goal-Adjustment)
@@ -262,7 +289,7 @@ Vollständig: EWMA-Trend · 4-Tier TDEE-Schätzung · Confidence Gate · Wöchen
 - Sonntag-Auto-Card via `BGAppRefreshTask` (Push reicht in der Praxis, dann müsste die App nicht mehr selbst geöffnet werden)
 
 ### ⛔ Bewusst nicht im Scope
-Cloud-Sync · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachigkeit · AI-Food-Scanner · Intermittent Fasting Tracker
+Cloud-Sync · Soziale Features · iPad-App · Apple-Watch-App · Mehrsprachigkeit · AI-Food-Scanner · Intermittent Fasting Tracker
 
 ---
 
@@ -291,3 +318,5 @@ Cloud-Sync · Soziale Features · iPad · Apple Watch · Widgets · Mehrsprachig
 - [Phase 2 Implementation-Plan](./docs/superpowers/plans/2026-05-04-adaptive-algorithm.md) — 27 Tasks, alle TDD-Patterns, exakte Code-Snippets
 - [Phase 1 Original-Brief](./kalorientracker-brief.md) — ursprüngliche v1 Spec
 - [Phase 1 Hand-off](./NEXT_STEPS.md) — Setup-Schritte und Test-Checklisten für den MVP
+- [Release-Checkliste](./docs/release-checklist.md) — reproduzierbare Checks vor TestFlight/App Store
+- [Food-Catalog-Audit](./docs/audits/food-catalog-audit-2026-08-29.md) — Quellenstatus und offene Datenlücken

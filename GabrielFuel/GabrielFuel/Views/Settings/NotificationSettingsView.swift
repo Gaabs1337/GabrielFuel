@@ -16,16 +16,17 @@ struct NotificationSettingsView: View {
             Form {
                 // Hero header
                 Section {
-                    VStack(spacing: 4) {
-                        Text("ERINNERUNGEN")
-                            .font(.appPill).tracking(1.5)
-                            .foregroundStyle(Color.seaGlass)
-                        Text("Konfiguration")
-                            .font(.appTitle)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Erinnerungen")
+                            .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
+                        Text("Wann GabrielFuel dich unterstützen darf")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
@@ -117,6 +118,7 @@ struct NotificationSettingsView: View {
                     }
                 }
             }
+            .tint(Color.seaGlass)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

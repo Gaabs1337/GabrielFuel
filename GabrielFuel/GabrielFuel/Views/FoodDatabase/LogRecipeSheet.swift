@@ -11,9 +11,12 @@ struct LogRecipeSheet: View {
     let recipe: Recipe
     let mealType: MealType
     let date: Date
+    var initialPortion: Double = 1
+    var onPrepare: ((FoodLogDraft) -> Void)? = nil
     let onLogged: () -> Void
 
     @State private var portion: Double = 1.0
+    @State private var saveError = false
 
     /// Effective kcal for the logged entry: per-serving × portion factor.
     private var loggedKcal: Double {
@@ -67,7 +70,7 @@ struct LogRecipeSheet: View {
                         .foregroundStyle(Color.textTertiary)
                 }
 
-                Section("Wird geloggt") {
+                Section(onPrepare == nil ? "Wird geloggt" : "Zur Auswahl") {
                     HStack {
                         Text("Mahlzeit")
                             .font(.appBody)
@@ -98,7 +101,7 @@ struct LogRecipeSheet: View {
                     }
                 }
             }
-            .navigationTitle("Mahlzeit loggen")
+            .navigationTitle(onPrepare == nil ? "Mahlzeit loggen" : "Mahlzeit auswählen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -106,11 +109,17 @@ struct LogRecipeSheet: View {
                         .foregroundStyle(Color.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Loggen") { log() }
+                    Button(onPrepare == nil ? "Loggen" : "Zur Auswahl") { log() }
                         .disabled(loggedKcal <= 0)
                         .foregroundStyle(Color.seaGlass)
                 }
             }
+        }
+        .onAppear { portion = initialPortion }
+        .alert("Mahlzeit konnte nicht gespeichert werden", isPresented: $saveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Bitte versuche es erneut.")
         }
     }
 
@@ -129,21 +138,34 @@ struct LogRecipeSheet: View {
     }
 
     private func log() {
-        recipe.lastUsedAt = Date()
-        FoodLogger.log(
+        let draft = FoodLogDraft(
+            recipe: recipe,
             foodName: recipe.name,
             servings: portion,
-            servingLabel: nil,
+            servingLabel: "Portion",
             calories: loggedKcal,
             protein: loggedProtein,
             carbs: loggedCarbs,
             fat: loggedFat,
             mealType: mealType,
-            date: date,
+            date: date
+        )
+        if let onPrepare {
+            onPrepare(draft)
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            dismiss()
+            onLogged()
+            return
+        }
+        guard FoodLogger.logBatch(
+            [draft],
             context: modelContext,
             healthKit: healthKitService,
             settings: modelContext.ensuredUserSettings(from: settings)
-        )
+        ).count == 1 else {
+            saveError = true
+            return
+        }
 
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         dismiss()

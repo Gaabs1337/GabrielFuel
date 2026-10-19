@@ -159,6 +159,7 @@ private struct DetailRows: View {
         case .trendOverpace: return "Trend zu schnell"
         case .trendOpposed: return "Trend gegenläufig"
         case .plateau: return "Plateau"
+        case .insufficientHistory: return "Trend noch zu kurz"
         case .insufficientWeighings: return "Zu wenig Wiegungen"
         case .insufficientLogDays: return "Zu wenig Log-Tage"
         case .highVariance: return "Hohe Schwankung"

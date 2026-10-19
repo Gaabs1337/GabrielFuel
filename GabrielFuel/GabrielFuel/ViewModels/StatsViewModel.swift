@@ -15,6 +15,18 @@ enum TimeRange: String, CaseIterable {
     /// Segments the UI exposes — drops `.custom` so the picker stays clean. New
     /// 1-year filter sits at the end so the existing 7/30/90 order is preserved.
     static var pickerCases: [TimeRange] { [.week, .month, .quarter, .year] }
+
+    /// Inclusive calendar-day count represented by the label. A start offset
+    /// of `-7` plus today produced eight days for the old "7T" range.
+    var calendarDayCount: Int? {
+        switch self {
+        case .week: return 7
+        case .month: return 30
+        case .quarter: return 90
+        case .year: return 365
+        case .custom: return nil
+        }
+    }
 }
 
 /// Aggregated nutrition totals for a single calendar day — used as the data point type for all charts.
@@ -44,13 +56,8 @@ class StatsViewModel {
     var customEnd: Date = Date()
 
     var startDate: Date {
-        switch timeRange {
-        case .week: return DateHelper.addDays(-7, to: Date())
-        case .month: return DateHelper.addDays(-30, to: Date())
-        case .quarter: return DateHelper.addDays(-90, to: Date())
-        case .year: return DateHelper.addDays(-365, to: Date())
-        case .custom: return customStart
-        }
+        guard let days = timeRange.calendarDayCount else { return customStart }
+        return DateHelper.addDays(-(days - 1), to: Date())
     }
 
     var endDate: Date { timeRange == .custom ? customEnd : Date() }

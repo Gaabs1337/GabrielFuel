@@ -4,6 +4,7 @@ import SwiftUI
 struct WorkoutSummaryCard: View {
     @EnvironmentObject private var workoutService: WorkoutService
     let date: Date
+    let healthSyncEnabled: Bool
     @State private var summary: DailyWorkoutSummary = .init(totalKcal: 0, workouts: [])
     @State private var showDetail = false
     @State private var showLogManual = false
@@ -42,6 +43,9 @@ struct WorkoutSummaryCard: View {
         }
         .buttonStyle(.plain)
         .task(id: date) { await refresh() }
+        .onChange(of: healthSyncEnabled) { _, _ in
+            Task { await refresh() }
+        }
         // Audit fix M-8: chain sheets via `.sheet(onDismiss:)` instead of a 0.4s sleep.
         // The old approach worked but was fragile to iOS dismiss-timing changes.
         .sheet(isPresented: $showDetail, onDismiss: {
@@ -71,6 +75,7 @@ struct WorkoutSummaryCard: View {
     @State private var pendingLogManual = false
 
     private var statusText: String {
+        if !healthSyncEnabled { return "Apple Health nicht verbunden" }
         if summary.workouts.isEmpty { return "Noch keine Workouts erfasst" }
         if summary.duplicateCount > 0 {
             return "\(summary.keptCount) Workout\(summary.keptCount == 1 ? "" : "s") · \(summary.duplicateCount) Duplikat zusammengeführt"
@@ -79,6 +84,13 @@ struct WorkoutSummaryCard: View {
     }
 
     private func refresh() async {
+        guard healthSyncEnabled else {
+            await MainActor.run {
+                summary = .init(totalKcal: 0, workouts: [])
+                loaded = true
+            }
+            return
+        }
         let result = await workoutService.dailyWorkoutSummary(for: date)
         await MainActor.run {
             summary = result

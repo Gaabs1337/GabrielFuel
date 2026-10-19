@@ -8,3 +8,7 @@ DerivedData/
 .swiftpm/
 .superpowers/
 .claude/
+artifacts/
+scripts/__pycache__/
+scripts/tests/__pycache__/
+*.pyc

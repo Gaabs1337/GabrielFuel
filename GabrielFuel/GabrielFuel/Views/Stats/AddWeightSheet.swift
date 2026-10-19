@@ -17,6 +17,7 @@ struct AddWeightSheet: View {
     @State private var note: String = ""
     @State private var date: Date = Date()
     @State private var didPrefill = false
+    @State private var saveError: String?
 
     init(editing: WeightEntry? = nil) {
         self.editing = editing
@@ -106,6 +107,14 @@ struct AddWeightSheet: View {
                     date = editing.date
                 }
             }
+            .alert("Gewicht konnte nicht gespeichert werden", isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } }
+            )) {
+                Button("OK", role: .cancel) { saveError = nil }
+            } message: {
+                Text(saveError ?? "Bitte versuche es erneut.")
+            }
         }
     }
 
@@ -132,7 +141,13 @@ struct AddWeightSheet: View {
             entryDate = result.entry.date
         }
 
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            saveError = error.localizedDescription
+            return
+        }
         if syncEnabled {
             // Audit fix I-1: capture rooted settings before the Task so the
             // post-write mutation can't silently no-op on first-session installs.

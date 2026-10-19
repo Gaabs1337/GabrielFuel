@@ -1,85 +1,72 @@
 import SwiftUI
 
-/// Proactive one-tap meal-combo card rendered inline in the matching empty meal
-/// slot on Home. When `RecipeSuggestionService` detects a recurring same-slot
-/// combo for the current time-of-day and that slot is empty today, this surfaces
-/// it with a primary "Mit 1 Tap loggen" action (logs every food at the user's
-/// last-used portion) and a small ✕ that snoozes it 30 days (shared with the
-/// Rezepte suggestions). Pure presentation — the parent owns logging + dismissal.
+/// The single reserved adaptive row on Home. It explains why it appeared and
+/// opens the editable composer; it never logs invisibly or moves other sections.
 struct ComboSuggestionCard: View {
     let title: String
     let combo: SuggestedCombo
     /// Pre-summed kcal of the combo at each food's last-used (then default) portion.
     let totalCalories: Double
     let useKJ: Bool
-    let onLog: () -> Void
+    let onSelect: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Color.seaGlass)
-                    Text("VORSCHLAG")
-                        .font(.appPill).tracking(1.5)
-                        .foregroundStyle(Color.seaGlass)
-                }
-                Spacer()
-                Text("\(combo.count)×")
-                    .font(.appNumericSm)
-                    .foregroundStyle(Color.seaGlass)
-                Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color.textTertiary)
-                        .frame(width: 26, height: 26)
-                        .background(Color.bgTertiary)
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Vorschlag ausblenden")
-            }
+        HStack(alignment: .center, spacing: AppSpacing.sm) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color.seaGlass)
+                .frame(width: 34, height: 34)
+                .background(Color.seaGlass.opacity(0.13), in: Circle())
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text("PASST JETZT GUT")
+                        .font(.appPill)
+                        .tracking(1.1)
+                        .foregroundStyle(Color.seaGlass)
+                    Text("· \(combo.count)× in 14 Tagen")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                        .lineLimit(1)
+                }
                 Text(title)
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
-                Text(combo.foodNames.joined(separator: " · "))
+                    .lineLimit(1)
+                Text("\(combo.foodNames.joined(separator: " · ")) · \(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(2)
             }
 
-            HStack(spacing: 12) {
-                Button(action: onLog) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "bolt.fill")
-                            .font(.system(size: 12, weight: .bold))
-                        Text("Mit 1 Tap loggen")
-                            .font(.appBody.weight(.semibold))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 11)
-                    .background(Color.seaGlass)
-                    .clipShape(Capsule())
-                    .shadow(color: Color.seaGlass.opacity(0.3), radius: 6, y: 3)
+            Spacer(minLength: 4)
+
+            VStack(spacing: 8) {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Color.textTertiary)
+                        .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Vorschlag 30 Tage ausblenden")
 
-                Spacer()
-
-                Text(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.textPrimary.opacity(0.8))
+                Button(action: onSelect) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .background(Color.seaGlass, in: Circle())
+                }
+                .buttonStyle(PremiumPressStyle())
+                .accessibilityLabel("Kombination auswählen und Mengen prüfen")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
+        .padding(AppSpacing.sm)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [Color.seaGlass.opacity(0.16), Color.seaGlass.opacity(0.06)],
@@ -87,7 +74,7 @@ struct ComboSuggestionCard: View {
                     )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                         .strokeBorder(Color.seaGlass.opacity(0.25), lineWidth: 0.75)
                 )
         )

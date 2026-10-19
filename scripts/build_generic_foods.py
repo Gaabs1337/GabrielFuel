@@ -5,8 +5,11 @@ Merges the hand-curated core (generic_foods_core.csv) with a curated subset of
 the Bundeslebensmittelschlüssel (BLS) 4.0 spreadsheet.
 
 Usage:
-    # Core only (no BLS file needed) — rewrites the JSON from the curated core:
+    # Validate committed CSV sources without rewriting the bundled JSON:
     python3 scripts/build_generic_foods.py --self-test
+
+    # Refresh only committed CSV-backed rows while preserving BLS rows:
+    python3 scripts/build_generic_foods.py --refresh-curated
 
     # Full build from the BLS 4.0 "Daten" xlsx (CC BY 4.0, Max-Rubner-Institut;
     # NOT committed — see README). Curation is rule-based by BLS food group:
@@ -183,6 +186,10 @@ def row_to_food(row):
     dg = row.get("defaultServingGrams")
     food["defaultServingName"] = (str(dn).strip() or None) if dn else None
     food["defaultServingGrams"] = num(dg)
+    for field in ("kcal", "protein", "carbs", "fat", "sugar", "fiber", "salt", "defaultServingGrams"):
+        raw = row.get(field)
+        if raw is not None and str(raw).strip() not in ("", "-") and food[field] is None:
+            raise ValueError(f"invalid numeric {field}={raw!r} for {food['id'] or food['name']}")
     return food
 
 def load_core():
@@ -190,7 +197,8 @@ def load_core():
         return [row_to_food(r) for r in csv.DictReader(f)]
 
 def load_curated(path, label):
-    if not os.path.exists(path): return []
+    if not os.path.exists(path):
+        sys.exit(f"required curated source missing: {path}")
     with open(path, newline="", encoding="utf-8") as f:
         rows = [row_to_food(r) for r in csv.DictReader(f)]
     print(f"{label}: {len(rows)} rows")
@@ -275,11 +283,127 @@ def validate(foods):
         if f["baseUnit"] not in ("g", "ml"): errors.append(f"bad baseUnit: {f['id']}")
     return errors
 
+def load_committed_rows():
+    """Load every committed CSV-backed row in build-priority order."""
+    return load_core() + load_dishes() + load_fastfood() + load_brands()
+
+def include_in_bundle(food, manifest):
+    """Retain CSV history, but do not ship products without an exact source."""
+    food_id = food["id"]
+    if not food_id.startswith(("br-", "ff-")):
+        return True
+    default_key = "brands_dach.csv" if food_id.startswith("br-") else "fastfood_brands.csv"
+    record = manifest.get("products", {}).get(food_id, {})
+    status = record.get("status", manifest.get("defaults", {}).get(default_key, {}).get("status"))
+    return status != "unverified"
+
+def attach_verified_barcodes(foods, manifest):
+    """Bundle provenance and only GTINs backed by an exact product source."""
+    products = manifest.get("products", {})
+    defaults = manifest.get("defaults", {})
+    alcohol = {
+        "dish-aperolspritz": ("Aperol-Rezept: 90 ml Prosecco, 60 ml Aperol, 30 ml Soda. Nährwerte sind ein Schätzwert; Eis und Garnitur nicht eingerechnet.", "Aperol", "https://www.aperol.com/en-us/aperol-spritz-cocktail/"),
+        "dish-hugo": ("St-Germain-Variante: 40 ml Holunderblütenlikör, 60 ml Prosecco, 60 ml Soda. Nährwerte sind ein Schätzwert; Eis und Garnitur nicht eingerechnet.", "St-Germain", "https://www.shopuk.stgermainliqueur.com/pages/st-germain-hugo-spritz-cocktail"),
+        "dish-gintonic": ("Tanqueray-Variante: 50 ml Gin, 150 ml Tonic. Nährwerte sind ein Schätzwert; Eis und Garnitur nicht eingerechnet.", "Tanqueray", "https://www.tanqueray.com/en-gb/cocktails/gin-and-tonic-tanqueray-london-dry"),
+    }
+    for food in foods:
+        food_id = food["id"]
+        record = products.get(food_id, {})
+        food.pop("barcode", None)
+        for field in ("dataStatus", "sourceName", "sourceURL", "dataNote"):
+            food.pop(field, None)
+        if food_id.startswith("br-") or food_id.startswith("ff-"):
+            default_key = "brands_dach.csv" if food_id.startswith("br-") else "fastfood_brands.csv"
+            status = record.get("status", defaults.get(default_key, {}).get("status", "unverified"))
+            source = record.get("source") or {}
+            if status != "unverified":
+                food["dataStatus"] = status
+                if source.get("publisher"):
+                    food["sourceName"] = source["publisher"]
+                if source.get("url"):
+                    food["sourceURL"] = source["url"]
+                if status == "needs_recheck" and record.get("displayNote"):
+                    food["dataNote"] = record["displayNote"]
+        elif food_id in alcohol:
+            food["dataStatus"] = "estimate"
+            note, publisher, url = alcohol[food_id]
+            food["sourceName"] = publisher
+            food["sourceURL"] = url
+            food["dataNote"] = note
+        if record.get("status") == "verified" and record.get("barcode"):
+            food["barcode"] = str(record["barcode"])
+    return foods
+
+def refresh_curated():
+    """Overlay CSV-backed rows onto the committed full catalog.
+
+    This keeps the BLS rows intact when the uncommitted BLS workbook is
+    unavailable. New committed products are appended after collision checks.
+    Two dish rows remain absent because BLS wins their normalized-name collision;
+    the source manifest records those exclusions.
+    """
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            existing = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        sys.exit(f"cannot refresh curated rows: invalid bundled catalog: {e}")
+
+    manifest_path = os.path.join(REPO, "scripts/food_catalog_sources.json")
+    try:
+        with open(manifest_path, encoding="utf-8") as f:
+            manifest = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        sys.exit(f"cannot refresh curated rows: invalid source manifest: {e}")
+    excluded = set(manifest.get("dedupExclusions", {}))
+
+    curated = [food for food in load_committed_rows() if include_in_bundle(food, manifest)]
+    errors = validate(curated)
+    if errors:
+        sys.exit("VALIDATION FAILED:\n" + "\n".join(errors[:25]))
+    overlay = {food["id"]: food for food in curated}
+    existing_ids = {food.get("id") for food in existing}
+    missing = set(overlay) - existing_ids - excluded
+    stale_exclusions = sorted(excluded - (set(overlay) - existing_ids))
+    if stale_exclusions:
+        sys.exit("stale dedup exclusions: " + ", ".join(stale_exclusions))
+
+    refreshed = [overlay.get(food.get("id"), food) for food in existing if include_in_bundle(food, manifest)]
+    seen_keys = {match_key(food["name"]): food["id"] for food in refreshed}
+    added = 0
+    for food in curated:
+        if food["id"] not in missing:
+            continue
+        key = match_key(food["name"])
+        if key in seen_keys:
+            sys.exit(f"new curated row {food['id']} collides with {seen_keys[key]}: {food['name']}")
+        seen_keys[key] = food["id"]
+        refreshed.append(food)
+        added += 1
+    refreshed = attach_verified_barcodes(refreshed, manifest)
+    errors = validate(refreshed)
+    if errors:
+        sys.exit("VALIDATION FAILED:\n" + "\n".join(errors[:25]))
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(refreshed, f, ensure_ascii=False, indent=0)
+    print(f"Refreshed {len(existing_ids & set(overlay))} curated rows; added {added}; preserved {len(refreshed)} total foods -> {OUT}")
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bls")
-    ap.add_argument("--self-test", action="store_true")
+    modes = ap.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--bls")
+    modes.add_argument("--self-test", action="store_true")
+    modes.add_argument("--refresh-curated", action="store_true")
     a = ap.parse_args()
+    if a.refresh_curated:
+        refresh_curated()
+        return
+    if a.self_test:
+        foods = load_committed_rows()
+        errors = validate(foods)
+        if errors:
+            sys.exit("VALIDATION FAILED:\n" + "\n".join(errors[:25]))
+        print(f"Self-test passed for {len(foods)} committed CSV rows; bundled JSON was not changed")
+        return
     foods = load_core()                      # core first → wins match-key ties
     if a.bls:
         foods += load_bls(a.bls)             # real BLS data wins over dish estimates
@@ -287,6 +411,10 @@ def main():
     foods += load_fastfood()                 # official fast-food chain items
     foods += load_brands()                   # packaged DACH brand products
     foods = dedup_by_matchkey(foods)
+    manifest_path = os.path.join(REPO, "scripts/food_catalog_sources.json")
+    with open(manifest_path, encoding="utf-8") as f:
+        manifest = json.load(f)
+        foods = attach_verified_barcodes([food for food in foods if include_in_bundle(food, manifest)], manifest)
     errors = validate(foods)
     if errors:
         sys.exit("VALIDATION FAILED:\n" + "\n".join(errors[:25]))

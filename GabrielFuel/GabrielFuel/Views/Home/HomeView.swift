@@ -16,39 +16,57 @@ struct DateNavigationRow: View {
             Button(action: onPrevious) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.textPrimary.opacity(0.45))
-                    .frame(width: 38, height: 38)
-                    .background(Color.bgTertiary)
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(width: 36, height: 36)
+                    .background(Color.bgSecondary)
                     .clipShape(Circle())
             }
+            .buttonStyle(PremiumPressStyle())
             .accessibilityIdentifier("home.previousDay")
 
             Spacer()
 
             Button(action: onToday) {
-                VStack(spacing: 2) {
-                    Text(date, format: .dateTime.weekday(.wide))
+                VStack(spacing: 1) {
+                    Text(primaryDateLabel)
+                        .font(.appTitle)
+                        .foregroundStyle(Color.textPrimary)
+                    Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
                         .font(.appCaption)
-                        .foregroundStyle(Color.textPrimary.opacity(0.55))
-                    Text(date, format: .dateTime.day().month(.wide))
-                        .font(.appHeadline)
-                        .foregroundStyle(isToday ? Color.textPrimary : Color.seaGlass)
+                        .foregroundStyle(Color.textTertiary)
                 }
             }
+            .buttonStyle(PremiumPressStyle())
 
             Spacer()
 
             Button(action: onNext) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.textPrimary.opacity(isToday ? 0.15 : 0.45))
-                    .frame(width: 38, height: 38)
-                    .background(Color.bgTertiary.opacity(isToday ? 0.5 : 1.0))
+                    .foregroundStyle(Color.textSecondary.opacity(isToday ? 0.25 : 1))
+                    .frame(width: 36, height: 36)
+                    .background(Color.bgSecondary.opacity(isToday ? 0.45 : 1))
                     .clipShape(Circle())
             }
+            .buttonStyle(PremiumPressStyle())
             .disabled(isToday)
             .accessibilityIdentifier("home.nextDay")
         }
+    }
+
+    private static let compactDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "de_DE")
+        formatter.dateFormat = "d. MMMM"
+        return formatter
+    }()
+
+    private var primaryDateLabel: String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return "Heute" }
+        if calendar.isDateInYesterday(date) { return "Gestern" }
+        if calendar.isDateInTomorrow(date) { return "Morgen" }
+        return Self.compactDateFormatter.string(from: date)
     }
 }
 
@@ -176,6 +194,7 @@ struct UndoDeleteToast: View {
 private struct ConfidenceGateCard: View {
     let missingWeighings: Int
     let missingLogDays: Int
+    let reason: ReasonCode
 
     var body: some View {
         let tint = MealType.snack.pair.bg
@@ -208,6 +227,12 @@ private struct ConfidenceGateCard: View {
     }
 
     private var detailText: String {
+        if reason == .insufficientHistory {
+            return "Wir warten auf 14 volle Tage Trendverlauf, bevor sich dein Ziel ändert."
+        }
+        if reason == .highVariance {
+            return "Die letzten Wiegungen schwanken zu stark. Diese Woche bleibt dein Ziel unverändert."
+        }
         var parts: [String] = []
         if missingWeighings > 0 {
             parts.append("\(missingWeighings) Wiegung\(missingWeighings == 1 ? "" : "en") fehlt noch")
@@ -328,13 +353,20 @@ struct HomeView: View {
     /// presenting either sheet. One atomic route keeps payload + presentation
     /// together and makes every food-sheet transition deterministic.
     private enum FoodSheetRoute: Identifiable {
-        case add(mealType: MealType, date: Date)
+        case add(
+            mealType: MealType,
+            date: Date,
+            initialFoodItemIDs: [UUID],
+            macroGap: MacroGapContext? = nil
+        )
         case edit(entryID: UUID)
 
         var id: String {
             switch self {
-            case .add(let mealType, let date):
-                return "add:\(mealType.rawValue):\(date.timeIntervalSinceReferenceDate)"
+            case .add(let mealType, let date, let initialFoodItemIDs, let macroGap):
+                let seed = initialFoodItemIDs.map(\.uuidString).joined(separator: ",")
+                let focus = macroGap?.initialMacro.rawValue ?? "none"
+                return "add:\(mealType.rawValue):\(date.timeIntervalSinceReferenceDate):\(seed):\(focus)"
             case .edit(let entryID):
                 return "edit:\(entryID.uuidString)"
             }
@@ -356,6 +388,7 @@ struct HomeView: View {
     @State private var foodSheetRoute: FoodSheetRoute?
     @State private var pendingDeleteEntry: LogEntry? = nil
     @State private var deleteTask: Task<Void, Never>? = nil
+    @State private var persistenceError: String?
     @State private var showSettings = false
     /// Freshly saved slot-as-meal Recipe — presented in the builder for naming.
     @State private var namingMealRecipe: Recipe? = nil
@@ -410,16 +443,23 @@ struct HomeView: View {
     private var targetReached: Bool {
         guard currentSettings.adaptiveModeEnabled,
               let target = currentSettings.targetWeightKg,
-              let mode = currentSettings.goalMode,
+              let goalRate = currentSettings.weeklyRateKg,
               // Require an actual trend value — without ≥5 weighings TrendWeightCalculator
               // returns empty and we'd otherwise default to 0 and fire a false positive.
               let trend = TrendWeightCalculator.computeTrend(weighings: allWeighings).last?.trend
         else { return false }
-        switch mode {
-        case .cut: return trend <= target
-        case .bulk: return trend >= target
-        case .maintain: return false
-        }
+        let latestMeasured = allWeighings.max(by: { $0.date < $1.date })?.weight
+        return AdaptiveAlgorithmService.hasReachedTarget(
+            current: trend,
+            target: target,
+            goalRateKgPerWeek: goalRate
+        ) || latestMeasured.map {
+            AdaptiveAlgorithmService.hasReachedTarget(
+                current: $0,
+                target: target,
+                goalRateKgPerWeek: goalRate
+            )
+        } == true
     }
 
     private var dayEntries: [LogEntry] {
@@ -429,23 +469,26 @@ struct HomeView: View {
         }
     }
 
-    /// Localized German label for the selected date: "Heute" / "Gestern" /
-    /// "Morgen" for nearby days; otherwise short weekday + day + month
-    /// (e.g. "Mi, 13. Mai").
-    private static let germanShortFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "de_DE")
-        f.dateFormat = "EE, d. MMM"
-        return f
-    }()
-
-    private var headerDateString: String {
-        let calendar = Calendar.current
-        let date = viewModel.selectedDate
-        if calendar.isDateInToday(date) { return "Heute" }
-        if calendar.isDateInYesterday(date) { return "Gestern" }
-        if calendar.isDateInTomorrow(date) { return "Morgen" }
-        return Self.germanShortFormatter.string(from: date)
+    private func macroGapContext(startingWith macro: Macro) -> MacroGapContext {
+        MacroGapContext(
+            proteinRemaining: max(
+                0,
+                (currentSettings.proteinGoal ?? 0) - viewModel.totalProtein(from: dayEntries)
+            ),
+            carbsRemaining: max(
+                0,
+                (currentSettings.carbsGoal ?? 0) - viewModel.totalCarbs(from: dayEntries)
+            ),
+            fatRemaining: max(
+                0,
+                (currentSettings.fatGoal ?? 0) - viewModel.totalFat(from: dayEntries)
+            ),
+            calorieRemaining: max(
+                0,
+                currentSettings.dailyCalorieGoal - viewModel.totalCalories(from: dayEntries)
+            ),
+            initialMacro: macro
+        )
     }
 
     private func handleDelete(_ entry: LogEntry) {
@@ -474,7 +517,13 @@ struct HomeView: View {
         modelContext.delete(entry)
         // Persist immediately: the HK sample delete below fires right away, and an
         // app kill before autosave would resurrect the entry while HK lost its samples.
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return
+        }
         // Unconditional (not gated on healthKitSyncEnabled): an entry mirrored while
         // sync was ON must still be cleaned up after the user toggles sync OFF —
         // otherwise Health keeps a phantom meal forever. Best-effort no-op when the
@@ -493,7 +542,7 @@ struct HomeView: View {
 
     /// "Nochmal loggen" — logs an identical entry on the same day + meal slot.
     private func handleDuplicate(_ entry: LogEntry) {
-        FoodLogger.log(
+        guard FoodLogger.log(
             foodItem: entry.foodItem,
             foodName: entry.foodName,
             servings: entry.servings,
@@ -510,7 +559,10 @@ struct HomeView: View {
             context: modelContext,
             healthKit: healthKitService,
             settings: currentSettings
-        )
+        ) != nil else {
+            persistenceError = "Der Eintrag konnte nicht gespeichert werden."
+            return
+        }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
@@ -537,7 +589,13 @@ struct HomeView: View {
             modelContext.insert(ingredient)
         }
         recipe.recomputeTotals()
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         namingMealRecipe = recipe
     }
@@ -547,6 +605,13 @@ struct HomeView: View {
     private func handleMove(_ entry: LogEntry, to meal: MealType) {
         guard entry.mealType != meal else { return }
         entry.mealType = meal
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return
+        }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
@@ -611,7 +676,10 @@ struct HomeView: View {
     /// the slot). Only offered for today, where "Gestern" reads correctly.
     private func yesterdaySlotHint(for mealType: MealType) -> String? {
         guard Calendar.current.isDateInToday(viewModel.selectedDate) else { return nil }
-        guard activeSuggestion?.slot != mealType else { return nil }
+        // Today has exactly one contextual nudge. If the learned combo exists it
+        // wins; otherwise only the current time-of-day slot may offer yesterday.
+        guard activeSuggestion == nil else { return nil }
+        guard mealType == MealType.suggestedForCurrentTime() else { return nil }
         // Includes a pending (undoable) delete — same rationale as copy-day:
         // copying while the original can still be restored would duplicate it.
         guard !filledSlotsOnSelectedDay().contains(mealType) else { return nil }
@@ -630,27 +698,7 @@ struct HomeView: View {
     private func copySlotFromYesterday(_ mealType: MealType) {
         let source = yesterdaySlotEntries(for: mealType)
         guard !source.isEmpty else { return }
-        for e in source {
-            FoodLogger.log(
-                foodItem: e.foodItem,
-                foodName: e.foodName,
-                servings: e.servings,
-                servingLabel: e.servingLabel,
-                calories: e.calories,
-                protein: e.protein,
-                carbs: e.carbs,
-                fat: e.fat,
-                sugar: e.sugar,
-                fiber: e.fiber,
-                salt: e.salt,
-                mealType: mealType,
-                date: viewModel.selectedDate,
-                context: modelContext,
-                healthKit: healthKitService,
-                settings: currentSettings
-            )
-        }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        copyEntries(source, mealType: mealType)
     }
 
     /// Meal slots that already hold at least one entry on the selected day. Unlike
@@ -679,25 +727,36 @@ struct HomeView: View {
         let src = cal.startOfDay(for: sourceDay)
         let filledSlots = filledSlotsOnSelectedDay()
         let toCopy = entries.filter { cal.startOfDay(for: $0.date) == src && !filledSlots.contains($0.mealType) }
-        for e in toCopy {
-            FoodLogger.log(
-                foodItem: e.foodItem,
-                foodName: e.foodName,
-                servings: e.servings,
-                servingLabel: e.servingLabel,
-                calories: e.calories,
-                protein: e.protein,
-                carbs: e.carbs,
-                fat: e.fat,
-                sugar: e.sugar,
-                fiber: e.fiber,
-                salt: e.salt,
-                mealType: e.mealType,
-                date: viewModel.selectedDate,
-                context: modelContext,
-                healthKit: healthKitService,
-                settings: currentSettings
+        copyEntries(toCopy)
+    }
+
+    private func copyEntries(_ source: [LogEntry], mealType: MealType? = nil) {
+        guard !source.isEmpty else { return }
+        let drafts = source.map { entry in
+            FoodLogDraft(
+                foodItem: entry.foodItem,
+                foodName: entry.foodName,
+                servings: entry.servings,
+                servingLabel: entry.servingLabel,
+                calories: entry.calories,
+                protein: entry.protein,
+                carbs: entry.carbs,
+                fat: entry.fat,
+                sugar: entry.sugar,
+                fiber: entry.fiber,
+                salt: entry.salt,
+                mealType: mealType ?? entry.mealType,
+                date: viewModel.selectedDate
             )
+        }
+        guard FoodLogger.logBatch(
+            drafts,
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: currentSettings
+        ).count == drafts.count else {
+            persistenceError = "Die Mahlzeit konnte nicht übernommen werden."
+            return
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
@@ -788,42 +847,6 @@ struct HomeView: View {
         }
     }
 
-    /// One-tap batch log: logs every resolvable food in the combo at its last-used
-    /// portion into the combo's typical meal (fallback to the surfaced slot) on the
-    /// selected (= today) date. Skips IDs that no longer resolve. One success haptic.
-    private func logCombo(_ combo: SuggestedCombo, slot: MealType) {
-        let meal = combo.typicalMeal ?? slot
-        var loggedAny = false
-        for id in combo.foodItemIds {
-            guard let r = resolvedPortion(for: id) else { continue }
-            let grams = r.option.gramEquivalent * r.qty
-            let t = r.source.totals(grams: grams)
-            let m = r.source.micros(grams: grams)
-            FoodLogger.log(
-                foodItem: r.item,
-                foodName: r.item.name,
-                servings: r.qty,
-                servingLabel: r.option.name,
-                calories: t.kcal,
-                protein: t.protein,
-                carbs: t.carbs,
-                fat: t.fat,
-                sugar: m.sugar,
-                fiber: m.fiber,
-                salt: m.salt,
-                mealType: meal,
-                date: viewModel.selectedDate,
-                context: modelContext,
-                healthKit: healthKitService,
-                settings: currentSettings
-            )
-            loggedAny = true
-        }
-        if loggedAny {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-        }
-    }
-
     /// Snoozes the combo for 30 days by writing its fingerprint → now into the
     /// shared AppStorage (same encode as RecipeSuggestionsList.dismiss).
     private func snoozeCombo(_ combo: SuggestedCombo) {
@@ -857,7 +880,7 @@ struct HomeView: View {
                     // a seaGlass shadow that provides visual weight, so an
                     // additional teal-tint background would double the brand
                     // statement and feel cluttered.
-                    VStack(spacing: 14) {
+                    VStack(spacing: 12) {
                         DateNavigationRow(
                             date: viewModel.selectedDate,
                             isToday: viewModel.isToday(),
@@ -866,31 +889,27 @@ struct HomeView: View {
                             onToday: viewModel.goToToday
                         )
 
-                        VStack(spacing: 4) {
-                            Text("TAGESÜBERSICHT")
-                                .font(.appPill).tracking(1.5)
-                                .foregroundStyle(Color.seaGlass)
-                            Text(headerDateString)
-                                .font(.appHero)
-                                .foregroundStyle(Color.textPrimary)
-                        }
-
-                        CalorieRingHero(
+                        SculptedDailySummary(
                             calories: Int(viewModel.totalCalories(from: dayEntries)),
-                            goal: Int(currentSettings.dailyCalorieGoal)
-                        )
-
-                        MacroStatStrip(
+                            goal: Int(currentSettings.dailyCalorieGoal),
                             proteinG: Int(viewModel.totalProtein(from: dayEntries)),
                             carbsG:   Int(viewModel.totalCarbs(from: dayEntries)),
                             fatG:     Int(viewModel.totalFat(from: dayEntries)),
                             proteinGoal: currentSettings.proteinGoal,
                             carbsGoal: currentSettings.carbsGoal,
-                            fatGoal: currentSettings.fatGoal
+                            fatGoal: currentSettings.fatGoal,
+                            onCloseMacroGap: { macro in
+                                foodSheetRoute = .add(
+                                    mealType: MealType.suggestedForCurrentTime(),
+                                    date: viewModel.selectedDate,
+                                    initialFoodItemIDs: [],
+                                    macroGap: macroGapContext(startingWith: macro)
+                                )
+                            }
                         )
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 12)
+                    .padding(.top, 10)
                     .padding(.bottom, 8)
 
                     // ── Content cards ──
@@ -909,14 +928,13 @@ struct HomeView: View {
                                 // MealType.suggestedForCurrentTime which was otherwise dead.
                                 foodSheetRoute = .add(
                                     mealType: MealType.suggestedForCurrentTime(),
-                                    date: viewModel.selectedDate
+                                    date: viewModel.selectedDate,
+                                    initialFoodItemIDs: []
                                 )
                             }
                         }
-                        // Macro detail card removed from Home — the hero MacroStatStrip
-                        // now renders goal-progress bars per macro, which was the missing
-                        // signal users had to scroll down to find. Energy-% distribution
-                        // lives in the Stats tab.
+                        // Energy distribution still lives in Stats; Home now keeps
+                        // calories and macro progress inside one sculpted summary.
 
                         // Adaptive cards stay above meals — they're actionable
                         // (check-in, target-reached celebration, forecast) and need to
@@ -925,7 +943,11 @@ struct HomeView: View {
                             TargetReachedCard(settings: currentSettings)
                         }
 
-                        if currentSettings.adaptiveModeEnabled {
+                        // Once the goal is reached, the completion transition is
+                        // the only adaptive action that belongs here. Showing a
+                        // check-in for the retired goal at the same time would ask
+                        // the user to adjust a plan they have already completed.
+                        if currentSettings.adaptiveModeEnabled && !targetReached {
                             if shouldShowCheckinCard {
                                 let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
                                     weighings: allWeighings,
@@ -942,7 +964,8 @@ struct HomeView: View {
                                     // AdaptiveAlgorithmService.confidenceGate.
                                     ConfidenceGateCard(
                                         missingWeighings: max(0, 4 - suggestion.dataSnapshot.weighingsCount7d),
-                                        missingLogDays: max(0, 5 - suggestion.dataSnapshot.logDaysCount7d)
+                                        missingLogDays: max(0, 5 - suggestion.dataSnapshot.logDaysCount7d),
+                                        reason: suggestion.reasonCode
                                     )
                                 }
                             }
@@ -960,7 +983,9 @@ struct HomeView: View {
                         // Offer a one-tap copy of the most recent logged day whenever
                         // it would add at least one new meal slot — works on empty and
                         // partially-filled days alike; never duplicates existing slots.
-                        if let source = mostRecentPriorLoggedDay, copyDayWouldAdd(from: source) {
+                        if !Calendar.current.isDateInToday(viewModel.selectedDate),
+                           let source = mostRecentPriorLoggedDay,
+                           copyDayWouldAdd(from: source) {
                             copyDayPrompt(source: source)
                                 .transition(.opacity)
                         }
@@ -977,7 +1002,13 @@ struct HomeView: View {
                                     combo: s.combo,
                                     totalCalories: comboTotalCalories(s.combo),
                                     useKJ: currentSettings.useKilojoules,
-                                    onLog: { logCombo(s.combo, slot: s.slot) },
+                                    onSelect: {
+                                        foodSheetRoute = .add(
+                                            mealType: s.combo.typicalMeal ?? s.slot,
+                                            date: viewModel.selectedDate,
+                                            initialFoodItemIDs: s.combo.foodItemIds
+                                        )
+                                    },
                                     onDismiss: {
                                         withAnimation(.easeInOut(duration: 0.2)) {
                                             snoozeCombo(s.combo)
@@ -992,7 +1023,11 @@ struct HomeView: View {
                                 entries: viewModel.entries(for: mealType, from: dayEntries),
                                 useKJ: currentSettings.useKilojoules,
                                 onAdd: {
-                                    foodSheetRoute = .add(mealType: mealType, date: viewModel.selectedDate)
+                                    foodSheetRoute = .add(
+                                        mealType: mealType,
+                                        date: viewModel.selectedDate,
+                                        initialFoodItemIDs: []
+                                    )
                                 },
                                 onDelete: { entry in
                                     handleDelete(entry)
@@ -1024,7 +1059,10 @@ struct HomeView: View {
                         // the logging UI off-screen on first load.
                         WeightTrackingCard(settings: currentSettings)
 
-                        WorkoutSummaryCard(date: viewModel.selectedDate)
+                        WorkoutSummaryCard(
+                            date: viewModel.selectedDate,
+                            healthSyncEnabled: currentSettings.healthKitSyncEnabled
+                        )
 
                         WaterCard(date: viewModel.selectedDate)
                     }
@@ -1068,10 +1106,23 @@ struct HomeView: View {
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: pendingDeleteEntry?.id)
+            .alert("Änderung konnte nicht gespeichert werden", isPresented: Binding(
+                get: { persistenceError != nil },
+                set: { if !$0 { persistenceError = nil } }
+            )) {
+                Button("OK", role: .cancel) { persistenceError = nil }
+            } message: {
+                Text(persistenceError ?? "Bitte versuche es erneut.")
+            }
             .sheet(item: $foodSheetRoute) { route in
                 switch route {
-                case .add(let mealType, let date):
-                    AddFoodSheet(mealType: mealType, date: date)
+                case .add(let mealType, let date, let initialFoodItemIDs, let macroGap):
+                    AddFoodSheet(
+                        mealType: mealType,
+                        date: date,
+                        initialFoodItemIDs: initialFoodItemIDs,
+                        macroGap: macroGap
+                    )
                 case .edit(let entryID):
                     if let entry = entries.first(where: { $0.id == entryID }) {
                         EditLogEntrySheet(entry: entry)

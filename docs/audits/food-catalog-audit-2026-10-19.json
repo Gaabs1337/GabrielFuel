@@ -1,0 +1,1147 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-10-19",
+  "strictPrimarySources": false,
+  "summary": {
+    "sourceCsvRows": 1341,
+    "curatedProductRows": 1115,
+    "bundledCatalogRows": 5647,
+    "provenanceCoverage": {
+      "verified": 1050,
+      "unverified": 63,
+      "needs_recheck": 2
+    },
+    "nutritionSnapshots": 996,
+    "errors": 0,
+    "warnings": 140,
+    "findingCodes": {
+      "allowlisted_dedup": 2,
+      "atwater_alcohol": 6,
+      "atwater_outlier": 4,
+      "primary_source_gap": 65,
+      "quarantined_unverified": 63
+    }
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "atwater_alcohol",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 72.0 kcal",
+      "food_id": "dish-aperolspritz",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 154
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_alcohol",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 54.0 kcal",
+      "food_id": "dish-hugo",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 155
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_alcohol",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 52.0 kcal",
+      "food_id": "dish-gintonic",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 156
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_alcohol",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 74.2 kcal",
+      "food_id": "dish-rotwein",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 160
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_alcohol",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 69.2 kcal",
+      "food_id": "dish-weisswein",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 161
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_alcohol",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 71.2 kcal",
+      "food_id": "dish-prosecco",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 162
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_outlier",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 62.4 kcal",
+      "food_id": "br-dm-1713606",
+      "source_file": "brands_dach.csv",
+      "line": 217
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_outlier",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 59.6 kcal",
+      "food_id": "br-dm-3087847",
+      "source_file": "brands_dach.csv",
+      "line": 221
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_outlier",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 59.2 kcal",
+      "food_id": "br-dm-2976980",
+      "source_file": "brands_dach.csv",
+      "line": 223
+    },
+    {
+      "severity": "warning",
+      "code": "atwater_outlier",
+      "message": "label kcal differs from 4P+4C+9F+2Fi by 45.6 kcal",
+      "food_id": "br-hofer-zzu-9111",
+      "source_file": "brands_dach.csv",
+      "line": 975
+    },
+    {
+      "severity": "warning",
+      "code": "allowlisted_dedup",
+      "message": "CSV row is intentionally replaced by bundled F603600",
+      "food_id": "dish-orangensaft",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 146
+    },
+    {
+      "severity": "warning",
+      "code": "allowlisted_dedup",
+      "message": "CSV row is intentionally replaced by bundled W211200",
+      "food_id": "dish-wienerwuerstchen",
+      "source_file": "dishes_zeitgeist.csv",
+      "line": 214
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-mcdonalds-mcflurry-original-ohne-wahlzutat",
+      "source_file": "fastfood_brands.csv",
+      "line": 15
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-mcdonalds-roesti-sticks",
+      "source_file": "fastfood_brands.csv",
+      "line": 20
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-whopper",
+      "source_file": "fastfood_brands.csv",
+      "line": 21
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-big-king",
+      "source_file": "fastfood_brands.csv",
+      "line": 22
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-cheeseburger",
+      "source_file": "fastfood_brands.csv",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-hamburger",
+      "source_file": "fastfood_brands.csv",
+      "line": 24
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-long-chicken",
+      "source_file": "fastfood_brands.csv",
+      "line": 25
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-9er-king-nuggets",
+      "source_file": "fastfood_brands.csv",
+      "line": 26
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-plant-based-whopper",
+      "source_file": "fastfood_brands.csv",
+      "line": 27
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-bacon-king",
+      "source_file": "fastfood_brands.csv",
+      "line": 28
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-crispy-chicken",
+      "source_file": "fastfood_brands.csv",
+      "line": 29
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-burger-king-king-pommes-mittel",
+      "source_file": "fastfood_brands.csv",
+      "line": 30
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-original-recipe-haehnchen-brust",
+      "source_file": "fastfood_brands.csv",
+      "line": 31
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-hot-wings-1-stueck",
+      "source_file": "fastfood_brands.csv",
+      "line": 32
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-hot-wings-6er",
+      "source_file": "fastfood_brands.csv",
+      "line": 33
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-classic-zinger-burger",
+      "source_file": "fastfood_brands.csv",
+      "line": 34
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-crispy-burger-filet-burger",
+      "source_file": "fastfood_brands.csv",
+      "line": 35
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-crispy-strip-1-stueck",
+      "source_file": "fastfood_brands.csv",
+      "line": 36
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-original-bites-popcorn-chicken-1-stueck",
+      "source_file": "fastfood_brands.csv",
+      "line": 37
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-pommes-frites-klein",
+      "source_file": "fastfood_brands.csv",
+      "line": 38
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-kfc-twister-crispy-twister",
+      "source_file": "fastfood_brands.csv",
+      "line": 39
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-subway-chicken-teriyaki-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 40
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-subway-italian-b-m-t-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 41
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-subway-veggie-delite-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 42
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-subway-chicken-fajita-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 43
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-starbucks-caff-latte-grande-mit-vollmilch",
+      "source_file": "fastfood_brands.csv",
+      "line": 44
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-starbucks-cappuccino-grande-mit-vollmilch",
+      "source_file": "fastfood_brands.csv",
+      "line": 45
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-starbucks-caramel-frappuccino-grande-mit-vollmil",
+      "source_file": "fastfood_brands.csv",
+      "line": 46
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "ff-vapiano-pasta-pomodoro-portion",
+      "source_file": "fastfood_brands.csv",
+      "line": 47
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-esn-isoclear-whey-isolate-clear-whey",
+      "source_file": "brands_dach.csv",
+      "line": 9
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-esn-designer-protein-pudding-pulver",
+      "source_file": "brands_dach.csv",
+      "line": 10
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-esn-designer-bar-crunchy-proteinriegel",
+      "source_file": "brands_dach.csv",
+      "line": 11
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-more-nutrition-total-protein-vanilla-ice-cream",
+      "source_file": "brands_dach.csv",
+      "line": 12
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-more-nutrition-total-protein-neutral",
+      "source_file": "brands_dach.csv",
+      "line": 13
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-more-nutrition-protein-pudding-pulver",
+      "source_file": "brands_dach.csv",
+      "line": 14
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-more-nutrition-protein-bar-proteinriegel",
+      "source_file": "brands_dach.csv",
+      "line": 15
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-body-attack-extreme-whey-deluxe",
+      "source_file": "brands_dach.csv",
+      "line": 16
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-body-attack-power-protein-90-mehrkomponenten",
+      "source_file": "brands_dach.csv",
+      "line": 17
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-body-attack-high-protein-shake-trinkfertig",
+      "source_file": "brands_dach.csv",
+      "line": 18
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-weider-gold-whey-protein",
+      "source_file": "brands_dach.csv",
+      "line": 19
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-weider-protein-shake-trinkfertig-250-ml",
+      "source_file": "brands_dach.csv",
+      "line": 20
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-foodspring-whey-protein-schokolade",
+      "source_file": "brands_dach.csv",
+      "line": 21
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-foodspring-protein-bar-extra-chocolate",
+      "source_file": "brands_dach.csv",
+      "line": 22
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-foodspring-protein-cream-haselnuss-schoko-nuss",
+      "source_file": "brands_dach.csv",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-multipower-100-pure-whey-protein",
+      "source_file": "brands_dach.csv",
+      "line": 29
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-ehrmann-high-protein-quark-natur",
+      "source_file": "brands_dach.csv",
+      "line": 36
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-danone-skyr-natur",
+      "source_file": "brands_dach.csv",
+      "line": 37
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-mueller-high-protein-pudding-schoko",
+      "source_file": "brands_dach.csv",
+      "line": 45
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-landliebe-milchreis-traditionell",
+      "source_file": "brands_dach.csv",
+      "line": 49
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-danone-oikos-griechischer-joghurt-natur",
+      "source_file": "brands_dach.csv",
+      "line": 52
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-buitoni-pesto-alla-genovese-basilico",
+      "source_file": "brands_dach.csv",
+      "line": 74
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-mondamin-sossenbinder-hell",
+      "source_file": "brands_dach.csv",
+      "line": 77
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-brueggen-fruehstuecks-muesli",
+      "source_file": "brands_dach.csv",
+      "line": 86
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-clever-toastkaese-35-f-i-t",
+      "source_file": "brands_dach.csv",
+      "line": 97
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-clever-apfelsaft-naturtrueb",
+      "source_file": "brands_dach.csv",
+      "line": 108
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-gut-guenstig-frische-vollmilch-3-5",
+      "source_file": "brands_dach.csv",
+      "line": 116
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-gut-guenstig-naturjoghurt-mild-3-5",
+      "source_file": "brands_dach.csv",
+      "line": 117
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-k-classic-frische-vollmilch-3-5",
+      "source_file": "brands_dach.csv",
+      "line": 120
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-milbona-joghurt-mild-3-5-lidl",
+      "source_file": "brands_dach.csv",
+      "line": 121
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-milbona-skyr-pur-lidl",
+      "source_file": "brands_dach.csv",
+      "line": 122
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-milbona-suessrahmbutter-lidl",
+      "source_file": "brands_dach.csv",
+      "line": 123
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-gut-bio-frische-bio-vollmilch-3-5-aldi",
+      "source_file": "brands_dach.csv",
+      "line": 124
+    },
+    {
+      "severity": "warning",
+      "code": "quarantined_unverified",
+      "message": "Product is kept in source CSV but excluded from the app until verified",
+      "food_id": "br-milfina-vollmilch",
+      "source_file": "brands_dach.csv",
+      "line": 153
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-body-attack-extreme-whey-deluxe",
+      "source_file": "brands_dach.csv",
+      "line": 16
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-body-attack-high-protein-shake-trinkfertig",
+      "source_file": "brands_dach.csv",
+      "line": 18
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-body-attack-power-protein-90-mehrkomponenten",
+      "source_file": "brands_dach.csv",
+      "line": 17
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-brueggen-fruehstuecks-muesli",
+      "source_file": "brands_dach.csv",
+      "line": 86
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-buitoni-pesto-alla-genovese-basilico",
+      "source_file": "brands_dach.csv",
+      "line": 74
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-clever-apfelsaft-naturtrueb",
+      "source_file": "brands_dach.csv",
+      "line": 108
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-clever-toastkaese-35-f-i-t",
+      "source_file": "brands_dach.csv",
+      "line": 97
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-danone-oikos-griechischer-joghurt-natur",
+      "source_file": "brands_dach.csv",
+      "line": 52
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-danone-skyr-natur",
+      "source_file": "brands_dach.csv",
+      "line": 37
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-ehrmann-high-protein-quark-natur",
+      "source_file": "brands_dach.csv",
+      "line": 36
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-esn-designer-bar-crunchy-proteinriegel",
+      "source_file": "brands_dach.csv",
+      "line": 11
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-esn-designer-protein-pudding-pulver",
+      "source_file": "brands_dach.csv",
+      "line": 10
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-esn-isoclear-whey-isolate-clear-whey",
+      "source_file": "brands_dach.csv",
+      "line": 9
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-foodspring-protein-bar-extra-chocolate",
+      "source_file": "brands_dach.csv",
+      "line": 22
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-foodspring-protein-cream-haselnuss-schoko-nuss",
+      "source_file": "brands_dach.csv",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-foodspring-whey-protein-schokolade",
+      "source_file": "brands_dach.csv",
+      "line": 21
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-gut-bio-frische-bio-vollmilch-3-5-aldi",
+      "source_file": "brands_dach.csv",
+      "line": 124
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-gut-guenstig-frische-vollmilch-3-5",
+      "source_file": "brands_dach.csv",
+      "line": 116
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-gut-guenstig-naturjoghurt-mild-3-5",
+      "source_file": "brands_dach.csv",
+      "line": 117
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'needs_recheck'; values were preserved but are not source-verified",
+      "food_id": "br-ja-natuerlich-bio-speisetopfen-mager",
+      "source_file": "brands_dach.csv",
+      "line": 112
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-k-classic-frische-vollmilch-3-5",
+      "source_file": "brands_dach.csv",
+      "line": 120
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-landliebe-milchreis-traditionell",
+      "source_file": "brands_dach.csv",
+      "line": 49
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-milbona-joghurt-mild-3-5-lidl",
+      "source_file": "brands_dach.csv",
+      "line": 121
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-milbona-skyr-pur-lidl",
+      "source_file": "brands_dach.csv",
+      "line": 122
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-milbona-suessrahmbutter-lidl",
+      "source_file": "brands_dach.csv",
+      "line": 123
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-milfina-vollmilch",
+      "source_file": "brands_dach.csv",
+      "line": 153
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-mondamin-sossenbinder-hell",
+      "source_file": "brands_dach.csv",
+      "line": 77
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-more-nutrition-protein-bar-proteinriegel",
+      "source_file": "brands_dach.csv",
+      "line": 15
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-more-nutrition-protein-pudding-pulver",
+      "source_file": "brands_dach.csv",
+      "line": 14
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-more-nutrition-total-protein-neutral",
+      "source_file": "brands_dach.csv",
+      "line": 13
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-more-nutrition-total-protein-vanilla-ice-cream",
+      "source_file": "brands_dach.csv",
+      "line": 12
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-mueller-high-protein-pudding-schoko",
+      "source_file": "brands_dach.csv",
+      "line": 45
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-multipower-100-pure-whey-protein",
+      "source_file": "brands_dach.csv",
+      "line": 29
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-weider-gold-whey-protein",
+      "source_file": "brands_dach.csv",
+      "line": 19
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "br-weider-protein-shake-trinkfertig-250-ml",
+      "source_file": "brands_dach.csv",
+      "line": 20
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-9er-king-nuggets",
+      "source_file": "fastfood_brands.csv",
+      "line": 26
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-bacon-king",
+      "source_file": "fastfood_brands.csv",
+      "line": 28
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-big-king",
+      "source_file": "fastfood_brands.csv",
+      "line": 22
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-cheeseburger",
+      "source_file": "fastfood_brands.csv",
+      "line": 23
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-crispy-chicken",
+      "source_file": "fastfood_brands.csv",
+      "line": 29
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-hamburger",
+      "source_file": "fastfood_brands.csv",
+      "line": 24
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-king-pommes-mittel",
+      "source_file": "fastfood_brands.csv",
+      "line": 30
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-long-chicken",
+      "source_file": "fastfood_brands.csv",
+      "line": 25
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-plant-based-whopper",
+      "source_file": "fastfood_brands.csv",
+      "line": 27
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-burger-king-whopper",
+      "source_file": "fastfood_brands.csv",
+      "line": 21
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-classic-zinger-burger",
+      "source_file": "fastfood_brands.csv",
+      "line": 34
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-crispy-burger-filet-burger",
+      "source_file": "fastfood_brands.csv",
+      "line": 35
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-crispy-strip-1-stueck",
+      "source_file": "fastfood_brands.csv",
+      "line": 36
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-hot-wings-1-stueck",
+      "source_file": "fastfood_brands.csv",
+      "line": 32
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-hot-wings-6er",
+      "source_file": "fastfood_brands.csv",
+      "line": 33
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-original-bites-popcorn-chicken-1-stueck",
+      "source_file": "fastfood_brands.csv",
+      "line": 37
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-original-recipe-haehnchen-brust",
+      "source_file": "fastfood_brands.csv",
+      "line": 31
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-pommes-frites-klein",
+      "source_file": "fastfood_brands.csv",
+      "line": 38
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-kfc-twister-crispy-twister",
+      "source_file": "fastfood_brands.csv",
+      "line": 39
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'needs_recheck'; values were preserved but are not source-verified",
+      "food_id": "ff-mcdonalds-big-mac",
+      "source_file": "fastfood_brands.csv",
+      "line": 2
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-mcdonalds-mcflurry-original-ohne-wahlzutat",
+      "source_file": "fastfood_brands.csv",
+      "line": 15
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-mcdonalds-roesti-sticks",
+      "source_file": "fastfood_brands.csv",
+      "line": 20
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-starbucks-caff-latte-grande-mit-vollmilch",
+      "source_file": "fastfood_brands.csv",
+      "line": 44
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-starbucks-cappuccino-grande-mit-vollmilch",
+      "source_file": "fastfood_brands.csv",
+      "line": 45
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-starbucks-caramel-frappuccino-grande-mit-vollmil",
+      "source_file": "fastfood_brands.csv",
+      "line": 46
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-subway-chicken-fajita-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 43
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-subway-chicken-teriyaki-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 40
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-subway-italian-b-m-t-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 41
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-subway-veggie-delite-15-cm",
+      "source_file": "fastfood_brands.csv",
+      "line": 42
+    },
+    {
+      "severity": "warning",
+      "code": "primary_source_gap",
+      "message": "status is 'unverified'; values were preserved but are not source-verified",
+      "food_id": "ff-vapiano-pasta-pomodoro-portion",
+      "source_file": "fastfood_brands.csv",
+      "line": 47
+    }
+  ]
+}

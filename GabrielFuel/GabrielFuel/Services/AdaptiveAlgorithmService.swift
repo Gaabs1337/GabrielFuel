@@ -72,6 +72,13 @@ extension AdaptiveAlgorithmService {
 extension AdaptiveAlgorithmService {
     static let maxAdjustmentPerWeek: Double = 150
     static let quantizationStep: Double = 25
+    /// Ignore tiny differences that are indistinguishable from normal water/
+    /// measurement noise even after EWMA smoothing.
+    static let rateDeadbandKgPerWeek: Double = 0.10
+    /// Correct half of the observed rate error per check-in. This damps the
+    /// controller so a single unusual fortnight cannot whipsaw the calorie goal.
+    static let rateControllerGain: Double = 0.50
+    static let minimumAutomaticTarget: Double = 1_200
 
     struct AdjustmentResult: Equatable {
         let newTarget: Double          // Quantized, clamped
@@ -80,17 +87,31 @@ extension AdaptiveAlgorithmService {
         let multiWeekConvergence: Bool // True if rawAdjustment exceeded cap
     }
 
-    /// Compute weekly target adjustment. Caller passes already-validated TDEE estimate
-    /// and current target. Output is always 25-kcal-quantized.
+    /// Feedback-controller adjustment based on what the body-weight trend actually
+    /// did versus the requested rate. This deliberately does not jump toward an
+    /// absolute TDEE-derived target: doing that could recommend fewer calories even
+    /// while a user was losing faster than planned whenever actual intake differed
+    /// from the stored target.
+    ///
+    /// Sign safety is inherent in `goalRate - observedRate`:
+    /// - cut faster than planned → positive kcal adjustment
+    /// - cut slower than planned → negative kcal adjustment
+    /// - bulk faster than planned → negative kcal adjustment
+    /// - bulk slower than planned → positive kcal adjustment
     static func computeAdjustment(
-        tdeeEstimate: Double,
         currentTarget: Double,
-        goalRateKgPerWeek: Double
+        goalRateKgPerWeek: Double,
+        observedRateKgPerWeek: Double
     ) -> AdjustmentResult {
-        let rawTarget = tdeeEstimate + (goalRateKgPerWeek * kcalPerKg) / 7
-        let rawAdjustment = rawTarget - currentTarget
+        let rateError = goalRateKgPerWeek - observedRateKgPerWeek
+        let rawAdjustment: Double
+        if abs(rateError) <= rateDeadbandKgPerWeek {
+            rawAdjustment = 0
+        } else {
+            rawAdjustment = rateError * kcalPerKg / 7 * rateControllerGain
+        }
         let clampedAdjustment = max(-maxAdjustmentPerWeek, min(maxAdjustmentPerWeek, rawAdjustment))
-        let newTargetUnquantized = currentTarget + clampedAdjustment
+        let newTargetUnquantized = max(minimumAutomaticTarget, currentTarget + clampedAdjustment)
         let quantized = quantizeTo25(newTargetUnquantized)
         return AdjustmentResult(
             newTarget: quantized,
@@ -119,10 +140,11 @@ extension AdaptiveAlgorithmService {
 extension AdaptiveAlgorithmService {
     enum Forecast: Equatable {
         case historyTooShort                 // <14d trend
+        case targetReached                   // Target crossed in the intended direction
         case trendStable                     // |effective_rate| < 0.05 kg/wk
         case trendOpposed                    // Sign mismatch with goal
         case rateOnly(kgPerWeek: Double)     // No target_weight set
-        case eta(weeks: Double, kgPerWeek: Double)
+        case etaRange(ForecastWindow)
     }
 
     /// Forecast for display only — uses effective rate (last 14d slope), not goal rate.
@@ -131,23 +153,247 @@ extension AdaptiveAlgorithmService {
         trendToday: Double,
         trend14dAgo: Double?,
         targetWeight: Double?,
-        goalRateKgPerWeek: Double
+        goalRateKgPerWeek: Double,
+        latestMeasuredWeight: Double? = nil,
+        evidence: ForecastEvidence = .unknown
     ) -> Forecast {
+        // Reaching the destination is a current-state fact and must not be hidden
+        // behind the 14-day-history requirement used only for projecting an ETA.
+        if let target = targetWeight {
+            if hasReachedTarget(current: trendToday, target: target, goalRateKgPerWeek: goalRateKgPerWeek)
+                || latestMeasuredWeight.map({
+                    hasReachedTarget(current: $0, target: target, goalRateKgPerWeek: goalRateKgPerWeek)
+                }) == true {
+                return .targetReached
+            }
+        }
+
         guard let trend14dAgo = trend14dAgo else { return .historyTooShort }
         let effectiveRate = (trendToday - trend14dAgo) / 2.0  // 14d = 2wk
 
         if abs(effectiveRate) < 0.05 { return .trendStable }
-        if effectiveRate.sign != goalRateKgPerWeek.sign && goalRateKgPerWeek != 0 {
-            return .trendOpposed
-        }
 
         guard let target = targetWeight else {
+            if effectiveRate.sign != goalRateKgPerWeek.sign && goalRateKgPerWeek != 0 {
+                return .trendOpposed
+            }
             return .rateOnly(kgPerWeek: effectiveRate)
         }
 
-        let weightDelta = abs(trendToday - target)
-        let etaWeeks = weightDelta / abs(effectiveRate)
-        return .eta(weeks: etaWeeks, kgPerWeek: effectiveRate)
+        // ETA direction comes from the target itself, not just the setup-rate
+        // sign. Once below a cut target the early return above says "reached";
+        // if movement is away from the still-open target, no fake positive ETA.
+        let remaining = target - trendToday
+        guard remaining * effectiveRate > 0 else { return .trendOpposed }
+        let etaWeeks = remaining / effectiveRate
+        return .etaRange(makeForecastWindow(
+            likelyWeeks: etaWeeks,
+            kgPerWeek: effectiveRate,
+            evidence: evidence
+        ))
+    }
+
+    /// Grades evidence with explicit minimums. High confidence requires four
+    /// weeks of trend history and stable rolling rates; dense recent data alone
+    /// cannot earn the strongest label.
+    static func forecastConfidence(for evidence: ForecastEvidence) -> ForecastConfidence {
+        let variability = evidence.weeklyRateStddev
+        if evidence.weighInDays14 >= 10,
+           evidence.logDays14 >= 12,
+           evidence.trendHistoryDays >= 28,
+           variability.map({ $0 <= 0.20 }) == true {
+            return .high
+        }
+        if evidence.weighInDays14 >= 6,
+           evidence.logDays14 >= 7,
+           evidence.trendHistoryDays >= 14,
+           variability.map({ $0 <= 0.40 }) ?? true {
+            return .medium
+        }
+        return .low
+    }
+
+    static func makeForecastWindow(
+        likelyWeeks: Double,
+        kgPerWeek: Double,
+        evidence: ForecastEvidence
+    ) -> ForecastWindow {
+        let confidence = forecastConfidence(for: evidence)
+        let uncertainty: Double
+        switch confidence {
+        case .high: uncertainty = 0.15
+        case .medium: uncertainty = 0.30
+        case .low: uncertainty = 0.50
+        }
+
+        let likely = max(0, likelyWeeks)
+        let fastestRate = max(0.05, abs(kgPerWeek) * (1 + uncertainty))
+        let slowestRate = max(0.05, abs(kgPerWeek) * (1 - uncertainty))
+        let remainingKg = likely * abs(kgPerWeek)
+        let earliest = remainingKg / fastestRate
+        let latest = min(260, remainingKg / slowestRate)
+        return ForecastWindow(
+            earliestWeeks: min(earliest, likely),
+            likelyWeeks: likely,
+            latestWeeks: max(latest, likely),
+            kgPerWeek: kgPerWeek,
+            confidence: confidence,
+            evidence: evidence
+        )
+    }
+
+    /// Builds evidence relative to the newest trend point, not wall-clock now.
+    /// That keeps imported/backfilled histories and tests deterministic.
+    static func forecastEvidence(
+        weighings: [WeightEntry],
+        logs: [LogEntry],
+        trendPoints: [TrendWeightCalculator.TrendPoint]
+    ) -> ForecastEvidence {
+        guard let newest = trendPoints.last else { return .unknown }
+        let calendar = Calendar.current
+        let referenceDay = calendar.startOfDay(for: newest.date)
+        let cutoff14 = calendar.date(byAdding: .day, value: -13, to: referenceDay) ?? referenceDay
+
+        let weighDays = Set(weighings.compactMap { entry -> Date? in
+            let day = calendar.startOfDay(for: entry.date)
+            return day >= cutoff14 && day <= referenceDay ? day : nil
+        }).count
+        let logDays = Set(logs.compactMap { entry -> Date? in
+            let day = calendar.startOfDay(for: entry.date)
+            return day >= cutoff14 && day <= referenceDay ? day : nil
+        }).count
+        let historyDays: Int = {
+            guard let first = trendPoints.first else { return 0 }
+            return max(1, (calendar.dateComponents(
+                [.day],
+                from: calendar.startOfDay(for: first.date),
+                to: referenceDay
+            ).day ?? 0) + 1)
+        }()
+
+        var rollingRates: [Double] = []
+        for newerOffset in stride(from: 0, through: 21, by: 7) {
+            guard let newer = TrendWeightCalculator.trendValue(daysAgo: newerOffset, in: trendPoints),
+                  let older = TrendWeightCalculator.trendValue(daysAgo: newerOffset + 7, in: trendPoints)
+            else { continue }
+            rollingRates.append(newer - older)
+        }
+        let variability = rollingRates.count >= 2 ? standardDeviation(rollingRates) : nil
+        return ForecastEvidence(
+            weighInDays14: weighDays,
+            logDays14: logDays,
+            trendHistoryDays: historyDays,
+            weeklyRateStddev: variability
+        )
+    }
+
+    static func hasReachedTarget(
+        current: Double,
+        target: Double,
+        goalRateKgPerWeek: Double
+    ) -> Bool {
+        if goalRateKgPerWeek < 0 { return current <= target }
+        if goalRateKgPerWeek > 0 { return current >= target }
+        return abs(current - target) <= 0.1
+    }
+}
+
+extension AdaptiveAlgorithmService {
+    /// Seven-day review. It describes correlation and data coverage only; workout
+    /// context is rendered separately and never used to claim a causal explanation.
+    static func computeWeeklyReview(
+        weighings: [WeightEntry],
+        logs: [LogEntry],
+        calorieTarget: Double,
+        goalRateKgPerWeek: Double,
+        referenceDate: Date = Date()
+    ) -> WeeklyReviewSummary {
+        let calendar = Calendar.current
+        let trend = TrendWeightCalculator.computeTrend(weighings: weighings)
+        let referenceDay = calendar.startOfDay(for: referenceDate)
+        let cutoff = calendar.date(byAdding: .day, value: -6, to: referenceDay) ?? referenceDay
+        let reviewLogs = logs.filter {
+            let day = calendar.startOfDay(for: $0.date)
+            return day >= cutoff && day <= referenceDay
+        }
+        let logDays = uniqueLogDays(reviewLogs)
+        let weighDays = Set(weighings.compactMap { entry -> Date? in
+            let day = calendar.startOfDay(for: entry.date)
+            return day >= cutoff && day <= referenceDay ? day : nil
+        }).count
+        let average = logDays > 0
+            ? reviewLogs.reduce(0.0) { $0 + $1.calories } / Double(logDays)
+            : nil
+        let latestTrendIsCurrent = trend.last.map {
+            calendar.startOfDay(for: $0.date) >= cutoff
+                && calendar.startOfDay(for: $0.date) <= referenceDay
+        } == true
+        let observed = latestTrendIsCurrent
+            ? TrendWeightCalculator.trendChange(overDays: 7, in: trend)
+            : nil
+
+        let pace: WeeklyReviewSummary.Pace = {
+            guard let observed else { return .insufficientWeightData }
+            if abs(goalRateKgPerWeek) < 0.05 {
+                return abs(observed) <= rateDeadbandKgPerWeek ? .maintaining : .oppositeDirection
+            }
+            if observed.sign != goalRateKgPerWeek.sign { return .oppositeDirection }
+            let error = abs(observed) - abs(goalRateKgPerWeek)
+            if abs(error) <= rateDeadbandKgPerWeek { return .onTrack }
+            return error > 0 ? .fasterThanPlanned : .slowerThanPlanned
+        }()
+
+        let confidence: ForecastConfidence
+        if weighDays >= 5 && logDays >= 6 {
+            confidence = .high
+        } else if weighDays >= 3 && logDays >= 4 {
+            confidence = .medium
+        } else {
+            confidence = .low
+        }
+        return WeeklyReviewSummary(
+            observedRateKgPerWeek: observed,
+            goalRateKgPerWeek: goalRateKgPerWeek,
+            averageCaloriesPerLoggedDay: average,
+            calorieTarget: calorieTarget,
+            logDays: logDays,
+            weighInDays: weighDays,
+            pace: pace,
+            confidence: confidence
+        )
+    }
+
+    static func maintenancePlan() -> GoalTransitionPlan {
+        GoalTransitionPlan(mode: .maintain, weeklyRateKg: 0, targetWeightKg: nil)
+    }
+
+    static func newGoalPlan(
+        currentWeightKg: Double,
+        targetWeightKg: Double,
+        rateMagnitudeKgPerWeek: Double,
+        intendedMode: GoalMode? = nil
+    ) -> GoalTransitionPlan? {
+        guard currentWeightKg.isFinite,
+              targetWeightKg.isFinite,
+              rateMagnitudeKgPerWeek.isFinite,
+              (30.0...300.0).contains(targetWeightKg),
+              rateMagnitudeKgPerWeek >= 0.05,
+              abs(targetWeightKg - currentWeightKg) >= 0.2
+        else { return nil }
+
+        let mode: GoalMode = targetWeightKg < currentWeightKg ? .cut : .bulk
+        if let intendedMode, intendedMode != mode { return nil }
+        let cappedMagnitude: Double
+        switch mode {
+        case .cut: cappedMagnitude = min(1.0, rateMagnitudeKgPerWeek)
+        case .bulk: cappedMagnitude = min(0.5, rateMagnitudeKgPerWeek)
+        case .maintain: return nil
+        }
+        return GoalTransitionPlan(
+            mode: mode,
+            weeklyRateKg: mode == .cut ? -cappedMagnitude : cappedMagnitude,
+            targetWeightKg: targetWeightKg
+        )
     }
 }
 
@@ -191,8 +437,8 @@ extension AdaptiveAlgorithmService {
     ) -> AdjustmentSuggestion {
         let calendar = Calendar.current
         let today = Date()
-        let cutoff7d = calendar.date(byAdding: .day, value: -7, to: today) ?? today
-        let cutoff14d = calendar.date(byAdding: .day, value: -14, to: today) ?? today
+        let cutoff7d = calendar.date(byAdding: .day, value: -6, to: today) ?? today
+        let cutoff14d = calendar.date(byAdding: .day, value: -13, to: today) ?? today
 
         // Slice the windows
         let weighings7d = weighings.filter { $0.date >= cutoff7d }
@@ -204,9 +450,7 @@ extension AdaptiveAlgorithmService {
         // Compute trend points and find 14d-ago value
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
         let trendToday = trendPoints.last?.trend
-        let trendAt14dAgo = trendPoints.last(where: { $0.date <= cutoff14d })?.trend
-        let trendChange14d: Double? = (trendToday != nil && trendAt14dAgo != nil)
-            ? (trendToday! - trendAt14dAgo!) : nil
+        let trendChange14d = TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints)
 
         let snapshot = DataSnapshot(
             trendWeight: trendToday,
@@ -237,8 +481,22 @@ extension AdaptiveAlgorithmService {
             )
         }
 
+        // Four recent weighings can satisfy the weekly confidence gate before a
+        // full 14-day trend exists. The previous `?? 0` treated that as stable
+        // weight and could immediately recommend a large calorie cut.
+        guard let trendChange14d else {
+            return AdjustmentSuggestion(
+                suggestedTarget: nil,
+                oldTarget: currentTarget,
+                kcalDiff: nil,
+                reasonCode: .insufficientHistory,
+                multiWeekConvergence: false,
+                dataSnapshot: snapshot
+            )
+        }
+
         // TDEE Tier 1
-        guard let tdeeEstimate = tdeeFromUserData(logs14d: logs14d, trendChange14d: trendChange14d ?? 0) else {
+        guard let tdeeEstimate = tdeeFromUserData(logs14d: logs14d, trendChange14d: trendChange14d) else {
             return AdjustmentSuggestion(
                 suggestedTarget: nil, oldTarget: currentTarget, kcalDiff: nil,
                 reasonCode: .insufficientLogDays,
@@ -257,17 +515,24 @@ extension AdaptiveAlgorithmService {
         )
 
         // Compute adjustment
+        let observedRate = trendChange14d / 2
         let adj = computeAdjustment(
-            tdeeEstimate: tdeeEstimate,
             currentTarget: currentTarget,
-            goalRateKgPerWeek: goalRateKgPerWeek
+            goalRateKgPerWeek: goalRateKgPerWeek,
+            observedRateKgPerWeek: observedRate
         )
 
-        // Reason code: classify based on rawAdjustment direction & magnitude
+        // Explain progress independently of calorie-adjustment sign so Bulk and
+        // Maintain are described correctly too.
         let reason: ReasonCode = {
-            if abs(adj.rawAdjustment) < 25 { return .trendOnTrack }
-            if adj.rawAdjustment < 0 { return .trendLag }
-            return .trendOverpace
+            if abs(goalRateKgPerWeek - observedRate) <= rateDeadbandKgPerWeek {
+                return .trendOnTrack
+            }
+            if goalRateKgPerWeek != 0, observedRate.sign != goalRateKgPerWeek.sign {
+                return .trendOpposed
+            }
+            if goalRateKgPerWeek == 0 { return .trendOpposed }
+            return abs(observedRate) < abs(goalRateKgPerWeek) ? .trendLag : .trendOverpace
         }()
 
         return AdjustmentSuggestion(

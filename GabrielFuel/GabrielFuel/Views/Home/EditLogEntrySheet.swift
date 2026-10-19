@@ -26,6 +26,7 @@ struct EditLogEntrySheet: View {
     @State private var fiber: Double?
     @State private var salt: Double?
     @State private var showDeleteConfirm = false
+    @State private var persistenceError: String?
 
     init(entry: LogEntry) {
         self.entry = entry
@@ -153,8 +154,7 @@ struct EditLogEntrySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Speichern") {
-                        save()
-                        dismiss()
+                        if save() { dismiss() }
                     }
                     .disabled(calories <= 0 || foodName.isEmpty)
                 }
@@ -165,12 +165,19 @@ struct EditLogEntrySheet: View {
                 titleVisibility: .visible
             ) {
                 Button("Löschen", role: .destructive) {
-                    deleteEntry()
-                    dismiss()
+                    if deleteEntry() { dismiss() }
                 }
                 Button("Abbrechen", role: .cancel) {}
             } message: {
                 Text("\"\(foodName)\" wird aus diesem Tag entfernt.")
+            }
+            .alert("Eintrag konnte nicht gespeichert werden", isPresented: Binding(
+                get: { persistenceError != nil },
+                set: { if !$0 { persistenceError = nil } }
+            )) {
+                Button("OK", role: .cancel) { persistenceError = nil }
+            } message: {
+                Text(persistenceError ?? "Bitte versuche es erneut.")
             }
         }
     }
@@ -187,7 +194,7 @@ struct EditLogEntrySheet: View {
         }
     }
 
-    private func save() {
+    private func save() -> Bool {
         let oldCalories = entry.calories
         let oldProtein = entry.protein
         let oldCarbs = entry.carbs
@@ -206,7 +213,13 @@ struct EditLogEntrySheet: View {
         entry.salt = salt
         // Persist before mirroring — see FoodLogger: HK writes fire immediately,
         // autosave-only persistence left a crash window with HK/store drift.
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return false
+        }
 
         // Mirror to HealthKit if enabled. Audit fix C-2: writing a negative delta would crash
         // HK's `store.save()` (HKQuantity rejects negative kcal/macros) and `try?` silently
@@ -248,13 +261,14 @@ struct EditLogEntrySheet: View {
         }
 
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        return true
     }
 
     /// Reuses a historical log without sending the user back through search.
     /// The amount currently visible in the picker is what lands today; the old
     /// entry is deliberately untouched.
     private func logToday() {
-        FoodLogger.log(
+        guard FoodLogger.log(
             foodItem: entry.foodItem,
             foodName: foodName,
             servings: servings,
@@ -271,7 +285,10 @@ struct EditLogEntrySheet: View {
             context: modelContext,
             healthKit: healthKitService,
             settings: modelContext.ensuredUserSettings(from: settings)
-        )
+        ) != nil else {
+            persistenceError = "Der Eintrag konnte nicht gespeichert werden."
+            return
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
@@ -279,10 +296,16 @@ struct EditLogEntrySheet: View {
     /// Mirrors the swipe-to-delete path in HomeView: removes the SwiftData record and
     /// clears the matching HealthKit samples tagged with this entry's UUID. Failure
     /// to delete from HK is non-fatal — the local record is still removed.
-    private func deleteEntry() {
+    private func deleteEntry() -> Bool {
         let entryId = entry.id
         modelContext.delete(entry)
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            persistenceError = error.localizedDescription
+            return false
+        }
         // Unconditional (see HomeView.commitDelete): an entry mirrored while sync
         // was ON must be cleaned up even after the user toggles sync OFF — Health
         // would otherwise keep a phantom meal forever. Best-effort no-op when the
@@ -291,5 +314,6 @@ struct EditLogEntrySheet: View {
             await healthKitService.deleteLogEntrySamples(externalId: entryId)
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        return true
     }
 }

@@ -11,6 +11,11 @@ struct RecipeListView: View {
         case compact
     }
 
+    enum PresentationStyle {
+        case list
+        case embedded
+    }
+
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
@@ -32,64 +37,54 @@ struct RecipeListView: View {
     let logContext: (mealType: MealType, date: Date)?
     /// Called after a recipe is logged, so caller can dismiss its containing sheet.
     let onLogged: (() -> Void)?
+    /// Receives one-tap logs that should expose an undo affordance in the parent.
+    let onQuickLogged: ((LogEntry, String) -> Void)?
+    /// When embedded in the food composer, prepare a recipe instead of writing it immediately.
+    let onPrepare: ((FoodLogDraft) -> Void)?
     let emptyStateStyle: EmptyStateStyle
+    let showsCreateToolbar: Bool
+    let presentationStyle: PresentationStyle
 
     init(
         logContext: (MealType, Date)? = nil,
         onLogged: (() -> Void)? = nil,
-        emptyStateStyle: EmptyStateStyle = .full
+        onQuickLogged: ((LogEntry, String) -> Void)? = nil,
+        onPrepare: ((FoodLogDraft) -> Void)? = nil,
+        emptyStateStyle: EmptyStateStyle = .full,
+        showsCreateToolbar: Bool = true,
+        presentationStyle: PresentationStyle = .list
     ) {
         self.logContext = logContext
         self.onLogged = onLogged
+        self.onQuickLogged = onQuickLogged
+        self.onPrepare = onPrepare
         self.emptyStateStyle = emptyStateStyle
+        self.showsCreateToolbar = showsCreateToolbar
+        self.presentationStyle = presentationStyle
     }
 
     @State private var loggingRecipe: Recipe? = nil
+    @State private var saveError = false
 
     var body: some View {
         VStack(spacing: 0) {
             if recipes.isEmpty {
                 emptyState
+            } else if presentationStyle == .embedded {
+                embeddedRecipes
             } else {
-                List {
-                    ForEach(recipes) { recipe in
-                        Button(action: { tap(recipe) }) {
-                            recipeRow(recipe)
-                        }
-                        .buttonStyle(.plain)
-                        .swipeActions(edge: .leading) {
-                            Button {
-                                recipe.isFavorite.toggle()
-                            } label: {
-                                Label(recipe.isFavorite ? "Aus Favoriten" : "Favorit",
-                                      systemImage: recipe.isFavorite ? "star.slash" : "star.fill")
-                            }
-                            .tint(Color.seaGlass)
-                        }
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                modelContext.delete(recipe)
-                            } label: {
-                                Label("Löschen", systemImage: "trash")
-                            }
-                            Button {
-                                editingRecipe = recipe
-                            } label: {
-                                Label("Bearbeiten", systemImage: "pencil")
-                            }
-                            .tint(Color.seaGlass)
-                        }
-                    }
-                }
+                recipeList
             }
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(action: { showBuilder = true }) {
-                    Image(systemName: "plus")
-                        .foregroundStyle(Color.seaGlass)
+            if showsCreateToolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(action: { showBuilder = true }) {
+                        Image(systemName: "plus")
+                            .foregroundStyle(Color.seaGlass)
+                    }
+                    .accessibilityLabel("Neue Mahlzeit anlegen")
                 }
-                .accessibilityLabel("Neue Mahlzeit anlegen")
             }
         }
         .sheet(isPresented: $showBuilder) {
@@ -101,10 +96,134 @@ struct RecipeListView: View {
         .sheet(item: $loggingRecipe) { recipe in
             LogRecipeSheet(recipe: recipe,
                            mealType: logContext?.mealType ?? .breakfast,
-                           date: logContext?.date ?? Date()) {
+                           date: logContext?.date ?? Date(),
+                           onPrepare: onPrepare) {
                 onLogged?()
             }
         }
+        .alert("Mahlzeit konnte nicht gespeichert werden", isPresented: $saveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Bitte versuche es erneut.")
+        }
+    }
+
+    private var recipeList: some View {
+        List {
+            ForEach(recipes) { recipe in
+                Button(action: { tap(recipe) }) {
+                    recipeRow(recipe)
+                }
+                .buttonStyle(.plain)
+                .swipeActions(edge: .leading) {
+                    Button {
+                        recipe.isFavorite.toggle()
+                    } label: {
+                        Label(recipe.isFavorite ? "Aus Favoriten" : "Favorit",
+                              systemImage: recipe.isFavorite ? "star.slash" : "star.fill")
+                    }
+                    .tint(Color.seaGlass)
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) {
+                        modelContext.delete(recipe)
+                    } label: {
+                        Label("Löschen", systemImage: "trash")
+                    }
+                    Button {
+                        editingRecipe = recipe
+                    } label: {
+                        Label("Bearbeiten", systemImage: "pencil")
+                    }
+                    .tint(Color.seaGlass)
+                }
+            }
+        }
+    }
+
+    /// The top-level Mahlzeiten tab already owns the page scroll. Rendering a
+    /// second `List` inside it causes competing gestures and a visually unrelated
+    /// system surface, so saved meals use compact native-feeling cards here.
+    private var embeddedRecipes: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Deine Mahlzeiten")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
+                Text("\(recipes.count) gespeichert · Favoriten zuerst")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+
+            ForEach(recipes) { recipe in
+                embeddedRecipeRow(recipe)
+                    .padding(.horizontal, 16)
+            }
+        }
+    }
+
+    private func embeddedRecipeRow(_ recipe: Recipe) -> some View {
+        HStack(spacing: 10) {
+            Button(action: { tap(recipe) }) {
+                HStack(spacing: 12) {
+                    FoodThumbnail(foodName: recipe.name, mealContext: nil, size: 44)
+                    recipeSummary(recipe)
+                    Spacer(minLength: 4)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                quickLog(recipe)
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Color.seaGlass)
+                    .frame(width: 34, height: 34)
+                    .background(Color.seaGlass.opacity(0.14))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(PremiumPressStyle())
+            .accessibilityLabel("\(recipe.name) sofort loggen")
+
+            Menu {
+                Button {
+                    recipe.isFavorite.toggle()
+                } label: {
+                    Label(recipe.isFavorite ? "Aus Favoriten entfernen" : "Als Favorit markieren",
+                          systemImage: recipe.isFavorite ? "star.slash" : "star")
+                }
+                Button {
+                    editingRecipe = recipe
+                } label: {
+                    Label("Bearbeiten", systemImage: "pencil")
+                }
+                Button(role: .destructive) {
+                    modelContext.delete(recipe)
+                } label: {
+                    Label("Löschen", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(width: 30, height: 34)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Aktionen für \(recipe.name)")
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.bgSecondary.opacity(0.72))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
+                }
+        )
     }
 
     @ViewBuilder
@@ -167,34 +286,7 @@ struct RecipeListView: View {
     private func recipeRow(_ recipe: Recipe) -> some View {
         HStack(spacing: 12) {
             FoodThumbnail(foodName: recipe.name, mealContext: nil, size: 44)
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    if recipe.isFavorite {
-                        Image(systemName: "star.fill")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.seaGlass)
-                    }
-                    Text(recipe.name)
-                        .font(.appHeadline)
-                        .foregroundStyle(Color.textPrimary)
-                }
-                HStack(spacing: 8) {
-                    Text("\(Int(recipe.totalCalories).formatted()) kcal")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.textSecondary)
-                    Text("·").foregroundStyle(Color.textTertiary)
-                    Text("\(recipe.ingredients.count) Zutat\(recipe.ingredients.count == 1 ? "" : "en")")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.textSecondary)
-                    if recipe.servingsYield != 1 {
-                        Text("·").foregroundStyle(Color.textTertiary)
-                        Text(String(format: "%.0f Portionen", recipe.servingsYield))
-                            .font(.appCaption)
-                            .foregroundStyle(Color.textSecondary)
-                    }
-                }
-            }
+            recipeSummary(recipe)
             Spacer()
             // One-tap log of a single portion — the meal-template promise.
             // Row tap still opens the portion sheet (log mode) or editor (browse).
@@ -211,6 +303,38 @@ struct RecipeListView: View {
         .padding(.vertical, 4)
     }
 
+    private func recipeSummary(_ recipe: Recipe) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                if recipe.isFavorite {
+                    Image(systemName: "star.fill")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
+                }
+                Text(recipe.name)
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
+                    .lineLimit(1)
+            }
+            HStack(spacing: 6) {
+                Text("\(Int(recipe.caloriesPerServing.rounded()).formatted()) kcal")
+                    .font(.appNumericSm)
+                    .foregroundStyle(Color.textSecondary)
+                if recipe.servingsYield != 1 {
+                    Text("pro Portion")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                Text("·")
+                    .foregroundStyle(Color.textTertiary)
+                Text("\(recipe.ingredients.count) Zutat\(recipe.ingredients.count == 1 ? "" : "en")")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            .lineLimit(1)
+        }
+    }
+
     private func tap(_ recipe: Recipe) {
         if logContext != nil {
             loggingRecipe = recipe
@@ -225,22 +349,35 @@ struct RecipeListView: View {
     private func quickLog(_ recipe: Recipe) {
         let meal = logContext?.mealType ?? MealType.suggestedForCurrentTime()
         let date = logContext?.date ?? Date()
-        recipe.lastUsedAt = Date()
-        FoodLogger.log(
+        let draft = FoodLogDraft(
+            recipe: recipe,
             foodName: recipe.name,
             servings: 1,
-            servingLabel: nil,
+            servingLabel: "Portion",
             calories: recipe.caloriesPerServing,
             protein: recipe.proteinPerServing,
             carbs: recipe.carbsPerServing,
             fat: recipe.fatPerServing,
             mealType: meal,
-            date: date,
+            date: date
+        )
+        if let onPrepare {
+            onPrepare(draft)
+            onLogged?()
+            return
+        }
+        guard let entry = FoodLogger.logBatch(
+            [draft],
             context: modelContext,
             healthKit: healthKitService,
-            settings: modelContext.ensuredUserSettings(from: settings)
-        )
+            settings: modelContext.ensuredUserSettings(from: settings),
+            healthKitDelay: onQuickLogged == nil ? nil : .seconds(4)
+        ).first else {
+            saveError = true
+            return
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        onQuickLogged?(entry, "\(recipe.name) hinzugefügt")
         onLogged?()
     }
 }

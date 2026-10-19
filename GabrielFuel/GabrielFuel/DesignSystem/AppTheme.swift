@@ -44,7 +44,7 @@ extension Color {
     // Tertiary copy is still visually quieter than body text, but remains readable.
     // The previous dark value (#444) disappeared against #0A0A0A on real devices
     // and was used for meaningful units, portions and tab labels in 80+ places.
-    static let textTertiary  = Color(UIColor.adaptive(light: "6C6C70", dark: "707075"))
+    static let textTertiary  = Color(UIColor.adaptive(light: "6C6C70", dark: "7A7A80"))
 
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
@@ -82,6 +82,41 @@ extension Font {
     static let appCaption     = Font.system(size: 12, weight: .medium, design: .rounded)
 }
 
+// MARK: - Layout & Motion Tokens
+
+/// A deliberately small scale keeps related surfaces visibly related. Values
+/// outside this set should be reserved for one-off geometry such as charts.
+enum AppRadius {
+    static let compact: CGFloat = 10
+    static let control: CGFloat = 12
+    static let card: CGFloat = 16
+    static let hero: CGFloat = 22
+}
+
+enum AppSpacing {
+    static let xxs: CGFloat = 4
+    static let xs: CGFloat = 8
+    static let sm: CGFloat = 12
+    static let md: CGFloat = 16
+    static let lg: CGFloat = 24
+}
+
+enum AppMotion {
+    static let quick = Animation.easeInOut(duration: 0.2)
+    static let responsive = Animation.spring(response: 0.34, dampingFraction: 0.84)
+}
+
+/// Premium controls acknowledge touch without the exaggerated bounce that makes
+/// a nutrition utility feel playful or unstable.
+struct PremiumPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(AppMotion.quick, value: configuration.isPressed)
+    }
+}
+
 // MARK: - Card Modifier
 
 /// Standard "premium" card chrome used across the app. 16pt continuous radius,
@@ -92,10 +127,10 @@ struct PremiumCard: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                     .fill(Color.bgSecondary)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                             .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
                     )
             )

@@ -30,10 +30,25 @@ struct DailyWorkoutSummary {
     var keptCount: Int { workouts.filter { $0.isUsedInTotal }.count }
 }
 
+struct PeriodWorkoutSummary: Equatable {
+    let totalKcal: Double
+    let workoutCount: Int
+    let activeDays: Int
+}
+
 /// Fetches HKWorkout objects, applies overlap-merge dedup, and returns a summary
 /// for UI display. Pure-functional in spirit — only HealthKit reads, no storage.
 class WorkoutService: ObservableObject {
+    private struct PeriodKey: Hashable {
+        let start: Date
+        let end: Date
+    }
+
     private let store = HKHealthStore()
+    private let cacheLock = NSLock()
+    private var summaryCache: [Date: (createdAt: Date, summary: DailyWorkoutSummary)] = [:]
+    private var periodSummaryCache: [PeriodKey: (createdAt: Date, summary: PeriodWorkoutSummary)] = [:]
+    private let cacheLifetime: TimeInterval = 5 * 60
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     /// Sample types the app must be authorized to SHARE (write) in order to save
@@ -70,6 +85,15 @@ class WorkoutService: ObservableObject {
 
         let calendar = Calendar.current
         let dayStart = calendar.startOfDay(for: date)
+        if let cached = cachedSummary(for: dayStart) { return cached }
+
+        // Do not start an HK sample query before iOS has completed the workout
+        // authorization flow. On fresh installs/simulators that query could keep
+        // the app's event loop busy for ~30 seconds and made tab changes feel stuck.
+        guard await workoutReadRequestIsResolved() else {
+            return DailyWorkoutSummary(totalKcal: 0, workouts: [])
+        }
+
         guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else {
             return DailyWorkoutSummary(totalKcal: 0, workouts: [])
         }
@@ -82,10 +106,106 @@ class WorkoutService: ObservableObject {
 
         do {
             let workouts = try await descriptor.result(for: store)
-            return Self.dedupe(workouts: workouts)
+            let summary = Self.dedupe(workouts: workouts)
+            storeCachedSummary(summary, for: dayStart)
+            return summary
         } catch {
             return DailyWorkoutSummary(totalKcal: 0, workouts: [])
         }
+    }
+
+    /// One HealthKit query for a whole review window. This avoids seven serial
+    /// day queries when the statistics screen opens and applies the same overlap
+    /// deduplication as the Home workout card.
+    func workoutSummary(from startDate: Date, through endDate: Date) async -> PeriodWorkoutSummary {
+        let empty = PeriodWorkoutSummary(totalKcal: 0, workoutCount: 0, activeDays: 0)
+        guard isAvailable else { return empty }
+
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: min(startDate, endDate))
+        let finalDay = calendar.startOfDay(for: max(startDate, endDate))
+        guard let endExclusive = calendar.date(byAdding: .day, value: 1, to: finalDay) else {
+            return empty
+        }
+        let key = PeriodKey(start: start, end: endExclusive)
+        if let cached = cachedPeriodSummary(for: key) { return cached }
+        guard await workoutReadRequestIsResolved() else { return empty }
+
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: endExclusive)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.workout(predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
+        )
+        do {
+            let workouts = try await descriptor.result(for: store)
+            let deduped = Self.dedupe(workouts: workouts)
+            let included = deduped.workouts.filter(\.isUsedInTotal)
+            let summary = PeriodWorkoutSummary(
+                totalKcal: deduped.totalKcal,
+                workoutCount: included.count,
+                activeDays: Set(included.map { calendar.startOfDay(for: $0.workout.startDate) }).count
+            )
+            storeCachedPeriodSummary(summary, for: key)
+            return summary
+        } catch {
+            return empty
+        }
+    }
+
+    private func workoutReadRequestIsResolved() async -> Bool {
+        await withCheckedContinuation { continuation in
+            store.getRequestStatusForAuthorization(
+                // The home card only reads workouts. Keep this check independent
+                // from the optional manual-workout write permission; otherwise a
+                // user who deliberately skipped writing would never see workouts
+                // they already allowed GabrielFuel to read.
+                toShare: [],
+                read: [HKObjectType.workoutType()]
+            ) { status, error in
+                continuation.resume(returning: error == nil && status != .shouldRequest)
+            }
+        }
+    }
+
+    private func cachedSummary(for dayStart: Date) -> DailyWorkoutSummary? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard let cached = summaryCache[dayStart],
+              Date().timeIntervalSince(cached.createdAt) < cacheLifetime else {
+            summaryCache[dayStart] = nil
+            return nil
+        }
+        return cached.summary
+    }
+
+    private func storeCachedSummary(_ summary: DailyWorkoutSummary, for dayStart: Date) {
+        cacheLock.lock()
+        summaryCache[dayStart] = (Date(), summary)
+        cacheLock.unlock()
+    }
+
+    private func cachedPeriodSummary(for key: PeriodKey) -> PeriodWorkoutSummary? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard let cached = periodSummaryCache[key],
+              Date().timeIntervalSince(cached.createdAt) < cacheLifetime else {
+            periodSummaryCache[key] = nil
+            return nil
+        }
+        return cached.summary
+    }
+
+    private func storeCachedPeriodSummary(_ summary: PeriodWorkoutSummary, for key: PeriodKey) {
+        cacheLock.lock()
+        periodSummaryCache[key] = (Date(), summary)
+        cacheLock.unlock()
+    }
+
+    private func invalidateSummaryCache() {
+        cacheLock.lock()
+        summaryCache.removeAll()
+        periodSummaryCache.removeAll()
+        cacheLock.unlock()
     }
 
     /// Pure overlap-merge dedup. Exposed as static for unit-testability (tests can be added later).
@@ -168,6 +288,7 @@ class WorkoutService: ObservableObject {
 
         try await builder.endCollection(at: end)
         _ = try await builder.finishWorkout()
+        invalidateSummaryCache()
     }
 
     /// Delete a workout this app saved. Removes the active-energy sample(s)
@@ -189,6 +310,7 @@ class WorkoutService: ObservableObject {
             try await store.delete(energySamples)
         }
         try await store.delete(workout)
+        invalidateSummaryCache()
     }
 
     /// Returns true if any existing workout on `date` overlaps the proposed manual entry by >50%.
@@ -295,7 +417,7 @@ class WorkoutService: ObservableObject {
         case .rowing: return "Rudern"
         case .elliptical: return "Crosstrainer"
         case .stairClimbing, .stairs: return "Treppen"
-        case .dance: return "Tanzen"
+        case .cardioDance, .socialDance: return "Tanzen"
         case .pilates: return "Pilates"
         case .crossTraining: return "Cross-Training"
         case .other: return "Workout"
@@ -317,7 +439,7 @@ class WorkoutService: ObservableObject {
             (.swimming, "Schwimmen", 7.0 * 75 * 0.0175),  // 9.2
             (.hiking, "Wandern", 6.0 * 75 * 0.0175),      // 7.9
             (.rowing, "Rudern", 7.0 * 75 * 0.0175),       // 9.2
-            (.dance, "Tanzen", 5.0 * 75 * 0.0175),        // 6.6
+            (.cardioDance, "Tanzen", 5.0 * 75 * 0.0175),  // 6.6
             (.pilates, "Pilates", 3.5 * 75 * 0.0175),     // 4.6
             (.other, "Anderes Workout", 5.0 * 75 * 0.0175) // 6.6 default
         ]

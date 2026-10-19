@@ -25,16 +25,17 @@ struct StatsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    VStack(spacing: 2) {
-                        Text("STATISTIKEN")
-                            .font(.appPill).tracking(1.5)
-                            .foregroundStyle(Color.seaGlass)
-                        Text("Verlauf")
-                            .font(.appTitle)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Statistiken")
+                            .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
+                        Text("Dein Verlauf auf einen Blick")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 10)
+                    .padding(.bottom, 2)
 
                     if let insight = StatsHeroInsight.compute(
                         entries: entries,
@@ -177,13 +178,12 @@ struct StatsHeroInsightCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.bgSecondary)
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                .fill(Color.bgSecondary.opacity(0.72))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Color.seaGlass.opacity(0.25), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
                 )
-                .shadow(color: Color.seaGlass.opacity(0.10), radius: 10, y: 4)
         )
     }
 }

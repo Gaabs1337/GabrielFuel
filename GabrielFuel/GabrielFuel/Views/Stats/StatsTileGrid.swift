@@ -26,12 +26,12 @@ private typealias TileTint = StatsTint
 ///
 /// Layout:
 ///   Hero Kalorien tile (full-width, 48pt headline + sparkline)
-///   2×2 grid of secondary tiles (Gewicht, Makros, #1 Food, Adhärenz)
+///   2×2 grid of secondary tiles (Gewicht, Makros, häufigstes Food, Adhärenz)
 ///   Adaptive tile (full-width, if mode on)
 ///
-/// Each tile uses a category-tinted gradient matching the MealSlot pattern,
-/// a glass-edge hairline border, and proportions tuned so the page fills the
-/// available vertical space without scroll on standard iPhones.
+/// Category colour is reserved for orientation and data marks. The neutral
+/// surfaces, hairline border, and compact proportions keep the analytical
+/// hierarchy calm instead of turning the grid into competing colour blocks.
 struct StatsTileGrid: View {
     let entries: [LogEntry]
     let weights: [WeightEntry]
@@ -78,8 +78,9 @@ struct StatsTileGrid: View {
 
 // MARK: - Tile Chrome
 
-/// Shared chrome that gives every tile the same gradient + glass border so
-/// individual tile views only have to focus on their content.
+/// Shared chrome keeps the analytical surface neutral. Category colour is an
+/// orientation cue in the label and chart, not a full-card wash competing with
+/// every other metric on the page.
 private struct TileSurface<Content: View>: View {
     let tint: TileTint
     let label: String
@@ -88,21 +89,28 @@ private struct TileSurface<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label)
-                .font(.appPill)
-                .tracking(1.4)
-                .foregroundStyle(tint.labelColor)
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(tint.base)
+                    .frame(width: 5, height: 5)
+                Text(label)
+                    .font(.appPill)
+                    .tracking(1.15)
+                    .foregroundStyle(Color.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
+            }
 
             content()
         }
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(tint.gradient)
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                .fill(Color.bgSecondary.opacity(0.72))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.4), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
                 )
         )
     }
@@ -114,25 +122,27 @@ private struct KalorienHeroTile: View {
     let entries: [LogEntry]
     let goal: Double
 
-    /// 30-day daily kcal totals for the sparkline. Missing days fall to 0
-    /// so the line has a continuous x-axis instead of skipping holes.
-    private var dailyTotals: [Double] {
+    /// 30 calendar days on a stable x-axis. Missing days remain nil: showing
+    /// them as zero would turn an absent log into a fictional fasting day.
+    private var dailyTotals: [Double?] {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         let perDay = Dictionary(grouping: entries) { cal.startOfDay(for: $0.date) }
         return (0..<30).reversed().map { offset in
-            guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { return 0 }
-            return perDay[day]?.reduce(0) { $0 + $1.calories } ?? 0
+            guard let day = cal.date(byAdding: .day, value: -offset, to: today),
+                  let dayEntries = perDay[day], !dayEntries.isEmpty else { return nil }
+            return dayEntries.reduce(0) { $0 + $1.calories }
         }
     }
 
     private var loggedAverage: Double {
-        let nonZero = dailyTotals.filter { $0 > 0 }
-        guard !nonZero.isEmpty else { return 0 }
-        return nonZero.reduce(0, +) / Double(nonZero.count)
+        let logged = dailyTotals.compactMap { $0 }
+        guard !logged.isEmpty else { return 0 }
+        return logged.reduce(0, +) / Double(logged.count)
     }
 
-    private var hasData: Bool { dailyTotals.contains { $0 > 0 } }
+    private var loggedDayCount: Int { dailyTotals.compactMap { $0 }.count }
+    private var hasData: Bool { loggedDayCount > 0 }
 
     var body: some View {
         NavigationLink(value: StatsTileRoute.kalorien) {
@@ -152,9 +162,11 @@ private struct KalorienHeroTile: View {
                                 .foregroundStyle(Color.textSecondary)
                             Spacer(minLength: 0)
                         }
-                        Text("30 Tage · Ziel \(Int(goal).formatted()) kcal")
+                        Text("\(loggedDayCount)/30 Tage geloggt · Ziel \(Int(goal).formatted()) kcal")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
 
                         Sparkline(values: dailyTotals, tint: TileTint.kalorien.labelColor)
                             .frame(height: 38)
@@ -177,40 +189,58 @@ private struct KalorienHeroTile: View {
 /// Smoothed line with a soft gradient fill underneath. Used on the Kalorien
 /// hero tile; could be reused on any future Spark-tile.
 private struct Sparkline: View {
-    let values: [Double]
+    let values: [Double?]
     let tint: Color
 
     var body: some View {
         GeometryReader { geo in
-            let minV = values.min() ?? 0
-            let maxV = max(values.max() ?? 1, 1)
+            let logged = values.compactMap { $0 }
+            let minV = logged.min() ?? 0
+            let maxV = max(logged.max() ?? 1, 1)
             let range = max(maxV - minV, 1)
             let step = geo.size.width / max(CGFloat(values.count - 1), 1)
 
             Path { path in
-                guard let first = values.first else { return }
-                let firstY = geo.size.height - CGFloat((first - minV) / range) * geo.size.height
-                path.move(to: CGPoint(x: 0, y: firstY))
-                for (i, v) in values.enumerated().dropFirst() {
+                var continuesRun = false
+                for (i, value) in values.enumerated() {
+                    guard let value else {
+                        continuesRun = false
+                        continue
+                    }
                     let x = CGFloat(i) * step
-                    let y = geo.size.height - CGFloat((v - minV) / range) * geo.size.height
-                    path.addLine(to: CGPoint(x: x, y: y))
+                    let y = geo.size.height - CGFloat((value - minV) / range) * geo.size.height
+                    if continuesRun {
+                        path.addLine(to: CGPoint(x: x, y: y))
+                    } else {
+                        path.move(to: CGPoint(x: x, y: y))
+                    }
+                    continuesRun = true
                 }
             }
             .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
 
             Path { path in
-                guard let first = values.first else { return }
-                let firstY = geo.size.height - CGFloat((first - minV) / range) * geo.size.height
-                path.move(to: CGPoint(x: 0, y: geo.size.height))
-                path.addLine(to: CGPoint(x: 0, y: firstY))
-                for (i, v) in values.enumerated().dropFirst() {
-                    let x = CGFloat(i) * step
-                    let y = geo.size.height - CGFloat((v - minV) / range) * geo.size.height
-                    path.addLine(to: CGPoint(x: x, y: y))
+                var index = 0
+                while index < values.count {
+                    while index < values.count, values[index] == nil { index += 1 }
+                    guard index < values.count else { break }
+
+                    let runStart = index
+                    var points: [CGPoint] = []
+                    while index < values.count, let value = values[index] {
+                        points.append(CGPoint(
+                            x: CGFloat(index) * step,
+                            y: geo.size.height - CGFloat((value - minV) / range) * geo.size.height
+                        ))
+                        index += 1
+                    }
+                    guard let first = points.first, let last = points.last else { continue }
+                    path.move(to: CGPoint(x: CGFloat(runStart) * step, y: geo.size.height))
+                    path.addLine(to: first)
+                    points.dropFirst().forEach { path.addLine(to: $0) }
+                    path.addLine(to: CGPoint(x: last.x, y: geo.size.height))
+                    path.closeSubpath()
                 }
-                path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
-                path.closeSubpath()
             }
             .fill(
                 LinearGradient(
@@ -219,6 +249,18 @@ private struct Sparkline: View {
                     endPoint: .bottom
                 )
             )
+
+            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                if let value {
+                    Circle()
+                        .fill(tint)
+                        .frame(width: 3.5, height: 3.5)
+                        .position(
+                            x: CGFloat(index) * step,
+                            y: geo.size.height - CGFloat((value - minV) / range) * geo.size.height
+                        )
+                }
+            }
         }
     }
 }
@@ -302,7 +344,7 @@ private struct MakrosTile: View {
     }
 
     private var totals: Totals? {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
+        let cutoff = Calendar.current.date(byAdding: .day, value: -29, to: Date()) ?? Date()
         let recent = entries.filter { $0.date >= Calendar.current.startOfDay(for: cutoff) }
         let p = recent.reduce(0) { $0 + ($1.protein ?? 0) }
         let c = recent.reduce(0) { $0 + ($1.carbs ?? 0) }
@@ -384,19 +426,23 @@ private struct TopFoodTile: View {
     let entries: [LogEntry]
 
     private var top: (name: String, count: Int)? {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
+        let cutoff = Calendar.current.date(byAdding: .day, value: -29, to: Date()) ?? Date()
         let recent = entries.filter { $0.date >= Calendar.current.startOfDay(for: cutoff) }
         let grouped = Dictionary(grouping: recent, by: { $0.foodName })
         let ranked = grouped.map { (name, group) -> (String, Double, Int) in
             (name, group.reduce(0) { $0 + $1.calories }, group.count)
         }
-        .sorted { $0.1 > $1.1 }
+        .sorted {
+            if $0.2 != $1.2 { return $0.2 > $1.2 }
+            if $0.1 != $1.1 { return $0.1 > $1.1 }
+            return $0.0.localizedCaseInsensitiveCompare($1.0) == .orderedAscending
+        }
         guard let first = ranked.first else { return nil }
         return (first.0, first.2)
     }
 
     var body: some View {
-        TileSurface(tint: .food, label: "#1 FOOD", minHeight: 110) {
+        TileSurface(tint: .food, label: "AM HÄUFIGSTEN", minHeight: 110) {
             if let top {
                 HStack(alignment: .center, spacing: 12) {
                     // Premium trophy treatment: SF Symbol in a tinted circle
@@ -490,6 +536,7 @@ private struct AdaptiveTile: View {
     let weights: [WeightEntry]
     let settings: UserSettings
 
+    @Query private var entries: [LogEntry]
     @Query(sort: \WeeklyCheckin.date, order: .reverse)
     private var checkins: [WeeklyCheckin]
 
@@ -498,28 +545,50 @@ private struct AdaptiveTile: View {
             ?? settings.initialTDEE
     }
 
-    private var weeksToTarget: Int? {
+    private var targetStatus: (value: String, label: String)? {
+        guard let goalRate = settings.weeklyRateKg else { return nil }
+        if let target = settings.targetWeightKg,
+           let latest = weights.max(by: { $0.date < $1.date })?.weight,
+           AdaptiveAlgorithmService.hasReachedTarget(
+               current: latest,
+               target: target,
+               goalRateKgPerWeek: goalRate
+           ) {
+            return ("Erreicht", "Zielstatus")
+        }
         let trend = TrendWeightCalculator.computeTrend(weighings: weights)
-        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
-        guard let trendToday = trend.last?.trend,
-              let goalRate = settings.weeklyRateKg else { return nil }
-        let trend14dAgo = trend.last(where: { $0.date <= cutoff14d })?.trend
+        guard let trendToday = trend.last?.trend else { return nil }
+        let trend14dAgo = TrendWeightCalculator.trendValue(daysAgo: 14, in: trend)
         let forecast = AdaptiveAlgorithmService.computeForecast(
             trendToday: trendToday,
             trend14dAgo: trend14dAgo,
             targetWeight: settings.targetWeightKg,
-            goalRateKgPerWeek: goalRate
+            goalRateKgPerWeek: goalRate,
+            latestMeasuredWeight: weights.max(by: { $0.date < $1.date })?.weight,
+            evidence: AdaptiveAlgorithmService.forecastEvidence(
+                weighings: weights,
+                logs: entries,
+                trendPoints: trend
+            )
         )
-        if case let .eta(weeks, _) = forecast { return Int(weeks.rounded()) }
-        return nil
+        switch forecast {
+        case let .etaRange(window):
+            let earliest = max(1, Int(floor(window.earliestWeeks)))
+            let latest = max(earliest, Int(ceil(window.latestWeeks)))
+            return ("\(earliest)–\(latest)", "Wochen bis Ziel")
+        case .targetReached:
+            return ("Erreicht", "Zielstatus")
+        default:
+            return nil
+        }
     }
 
     var body: some View {
         TileSurface(tint: .adaptive, label: "ADAPTIVE", minHeight: 96) {
             HStack(alignment: .firstTextBaseline, spacing: 28) {
                 statColumn(value: latestTDEE.map { Int($0).formatted() } ?? "—", label: "TDEE kcal")
-                if let w = weeksToTarget {
-                    statColumn(value: "\(w)", label: "Wochen bis Ziel")
+                if let status = targetStatus {
+                    statColumn(value: status.value, label: status.label)
                 }
                 Spacer(minLength: 0)
             }
