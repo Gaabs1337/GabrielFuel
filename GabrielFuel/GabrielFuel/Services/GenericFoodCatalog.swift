@@ -1,9 +1,11 @@
 import Foundation
+import OSLog
 
 /// Loads the bundled generic-food catalog into memory once and answers
 /// synchronous prefix/substring searches. Read-only; never mutated at runtime.
 final class GenericFoodCatalog {
     static let shared = GenericFoodCatalog()
+    private static let logger = Logger(subsystem: "com.gabrielfuel.app", category: "FoodCatalog")
 
     let all: [GenericFood]
     /// Parallel array of normalized match material, index-aligned with `all`.
@@ -33,13 +35,17 @@ final class GenericFoodCatalog {
     func lookup(id: String) -> GenericFood? { byID[id] }
 
     private static func load(from bundle: Bundle) -> [GenericFood] {
-        guard let url = bundle.url(forResource: "GenericFoods", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let foods = try? JSONDecoder().decode([GenericFood].self, from: data) else {
-            assertionFailure("GenericFoods.json missing or undecodable")
+        guard let url = bundle.url(forResource: "GenericFoods", withExtension: "json") else {
+            logger.error("GenericFoods.json is missing from the app bundle")
             return []
         }
-        return foods
+        do {
+            let data = try Data(contentsOf: url)
+            return try JSONDecoder().decode([GenericFood].self, from: data)
+        } catch {
+            logger.error("GenericFoods.json could not be loaded: \(error.localizedDescription, privacy: .public)")
+            return []
+        }
     }
 
     /// Case/umlaut-insensitive search. Matches prefix, token, or substring on the
