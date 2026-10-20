@@ -1,16 +1,17 @@
 # GabrielFuel Release-Checkliste
 
-Stand: 30.08.2026 · Version 1.0 · Build 12
+Stand: 20.10.2026 · Version 1.0 · Build 13 (Vorbereitung)
 
-## Aktueller Build-12-Stand
+## Build 13: noch vor dem TestFlight-Upload
 
-- [x] Release-Archiv erfolgreich gebaut und von Xcode für den Store validiert.
-- [x] App und Widget tragen Version 1.0 / Build 12.
-- [x] 253 Unit-Tests und 14 UI-Flows ohne Fehler.
-- [x] Privacy Manifest, App-/Widget-dSYMs und `ITSAppUsesNonExemptEncryption = NO` im Archiv bestätigt.
-- [x] Food-Self-Test, 5 Python-Regressionsprüfungen und normaler Katalog-Audit ohne Fehler.
-- [ ] App-Store-Connect-Export: In Xcode erneut mit dem Developer-Account anmelden und eine automatisch verwaltete Apple-Distribution-Identität laden. Der Export ist aktuell ausschließlich durch `No Accounts` / `No signing certificate "iOS Distribution" found` blockiert.
-- [ ] Upgrade-Smoke-Test und Geräte-Smoke-Test wie unten beschrieben durchführen.
+- [x] App und Widget auf Version 1.0 / Build 13 gesetzt.
+- [x] Generischer Debug-iOS-Build nach den Log-Änderungen erfolgreich (ohne Codesignierung).
+- [x] Generischer Release-iOS-Build ohne Codesignierung erfolgreich.
+- [x] Katalog-Audit: 5.647 Bundle-Einträge, 0 Fehler; 140 dokumentierte Hinweise (Quellenlücken, Quarantäne und Nährwert-Plausibilität).
+- [ ] Archiv erstellen und validieren.
+- [ ] Aktuelle Unit-/UI-Tests ausführen. Die 253 Unit-Tests und 14 UI-Flows stammen aus dem historischen Build-12-Lauf und gelten nicht als Build-13-Nachweis.
+- [ ] Auf einem Gerät und bei Upgrade von Build 12 prüfen: Auswahl abbrechen, Katalog-/OFF-Produkt auswählen, Portion erneut öffnen, Batch speichern, Save-Fehler und erneuten Versuch.
+- [ ] App-Store-Connect-Export: Developer-Account und gültige Apple-Distribution-Identität in Xcode prüfen. Bei Build 12 war der Export durch fehlendes Konto/Zertifikat blockiert; den Status für Build 13 neu feststellen.
 
 ## Vor jedem Build
 
@@ -35,6 +36,8 @@ python3 scripts/audit_food_catalog.py --report docs/audits/food-catalog-audit-la
 - [ ] Frische Installation: alle sechs Onboarding-Seiten, Überspringen und Abschluss.
 - [ ] Loggen über Verlauf, Suche, Barcode, Quick-Add und gespeicherte Mahlzeit.
 - [ ] Mehrfach-Composer, Rückgängig, letzte Mahlzeit und häufige Kombination testen.
+- [ ] Katalog-/OFF-Treffer nur öffnen und abbrechen: kein neues lokales Produkt. Auswahl leeren: kein neues Produkt. Nach erfolgreichem Batch: genau ein Produkt und ein Log pro Auswahl.
+- [ ] Bereits ausgewählte Portion erneut öffnen: Menge bleibt vorausgewählt; Änderung ersetzt die Auswahl. VoiceOver nennt Auswahl statt sofortiges Loggen.
 - [ ] Prognose bei dichter und dünner Datenlage: plausibles Zeitfenster und passende Qualitätsstufe.
 - [ ] Wochenrückblick: Gewicht, Kalorien, Aktivität und Datenabdeckung sind konsistent; keine unzulässige Kausalbehauptung.
 - [ ] Zielgewicht in Cut und Bulk erreichen/überschreiten: keine falsche ETA; „Gewicht halten“ und „Neues Ziel“ schließen den alten Zustand sauber ab.
@@ -46,7 +49,7 @@ python3 scripts/audit_food_catalog.py --report docs/audits/food-catalog-audit-la
 ## App Store Connect / TestFlight
 
 - [ ] Xcode → Settings → Accounts: Team `AM9JY22ZK6` angemeldet; „Manage Certificates“ zeigt eine gültige Apple-Distribution-Identität.
-- [ ] „Was ist neu“ aus `docs/testflight_build12_notes.md` übernehmen.
+- [ ] „Was ist neu“ aus `docs/testflight_build13_notes.md` übernehmen.
 - [ ] Privacy-Angaben gegen `PrivacyInfo.xcprivacy` und tatsächliche Datenflüsse prüfen.
 - [ ] OpenFoodFacts-Übertragung in Datenschutztext/Metadaten nennen.
 - [ ] Export-Compliance: `ITSAppUsesNonExemptEncryption = NO` im gebauten Info.plist bestätigen.

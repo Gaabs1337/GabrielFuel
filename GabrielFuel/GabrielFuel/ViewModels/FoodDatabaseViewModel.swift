@@ -482,7 +482,6 @@ class FoodDatabaseViewModel {
     }
 
     /// Materializes a catalog food into a persisted FoodItem (or returns the existing one).
-    /// Mirrors createFoodItem(from: OFFProduct). Generic foods enter the store only on log.
     func createFoodItem(from food: GenericFood, context: ModelContext) -> FoodItem {
         if let barcode = food.barcode,
            let existing = localItem(barcode: barcode, context: context) {
@@ -494,6 +493,13 @@ class FoodDatabaseViewModel {
             d.fetchLimit = 1
             if let hit = (try? context.fetch(d))?.first { return hit }
         }
+        let item = makeFoodItem(from: food)
+        context.insert(item)
+        return item
+    }
+
+    /// An unattached item for the portion preview. Opening or cancelling it never writes data.
+    func makeFoodItem(from food: GenericFood) -> FoodItem {
         var options = [ServingOption(name: food.baseUnit, gramEquivalent: 1)]
         var defaultIndex = 0
         if let name = food.defaultServingName, let g = food.defaultServingGrams, g > 0 {
@@ -507,7 +513,6 @@ class FoodDatabaseViewModel {
             servingOptions: options, defaultServingIndex: defaultIndex,
             barcode: food.barcode, catalogId: food.id, source: .generic
         )
-        context.insert(item)
         return item
     }
 

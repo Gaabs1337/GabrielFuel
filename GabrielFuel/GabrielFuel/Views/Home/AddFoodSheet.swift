@@ -59,11 +59,13 @@ struct AddFoodSheet: View {
 
     private enum PortionPickerRoute: Identifiable {
         case food(FoodItem)
+        case catalog(GenericFood)
         case product(OFFProduct)
 
         var id: String {
             switch self {
             case .food(let item):       return "food:\(item.id.uuidString)"
+            case .catalog(let food):    return "catalog:\(food.id)"
             case .product(let product): return "off:\(product.offId ?? product.barcode ?? product.displayName)"
             }
         }
@@ -109,8 +111,8 @@ struct AddFoodSheet: View {
     /// merely unreachable — that prompted needless manual duplicates.
     @State private var scanErrorMessage: String?
     @State private var lookupTask: Task<Void, Never>?
-    /// Multi-scan flow: after logging a scanned product the sheet stays on the
-    /// scanner (ready for the next package) and this toast confirms what landed.
+    /// Multi-scan flow: after selecting a scanned product the sheet stays on the
+    /// scanner (ready for the next package) and this toast confirms the selection.
     @State private var scanSuccess: ScanSuccess?
 
     struct ScanSuccess: Equatable {
@@ -477,8 +479,7 @@ struct AddFoodSheet: View {
             return
         }
         if let catalogFood = GenericFoodCatalog.shared.lookup(barcode: barcode) {
-            let item = viewModel.createFoodItem(from: catalogFood, context: modelContext)
-            portionPickerRoute = .food(item)
+            portionPickerRoute = .catalog(catalogFood)
             return
         }
         guard networkMonitor.isConnected else {
@@ -712,6 +713,10 @@ struct AddFoodSheet: View {
                                     draft: draft,
                                     onAdjust: draft.foodItem.map { item in
                                         { portionPickerRoute = .food(item) }
+                                    } ?? draft.catalogFood.map { food in
+                                        { portionPickerRoute = .catalog(food) }
+                                    } ?? draft.offProduct.map { product in
+                                        { portionPickerRoute = .product(product) }
                                     } ?? draft.recipe.map { _ in
                                         { editingRecipeDraft = draft }
                                     },
@@ -759,10 +764,7 @@ struct AddFoodSheet: View {
                         onSelectResult: { result in
                             switch result {
                             case .generic(let food):
-                                // Materialize the catalog food, then present the local
-                                // portion picker exactly like an existing local item.
-                                let item = viewModel.createFoodItem(from: food, context: modelContext)
-                                portionPickerRoute = .food(item)
+                                portionPickerRoute = .catalog(food)
                             case .local(let item):
                                 portionPickerRoute = .food(item)
                             case .off(let product):
@@ -910,7 +912,10 @@ struct AddFoodSheet: View {
                 switch route {
                 case .food(let item):
                     // Prefer the selected meal's last quantity before the global fallback.
-                    let remembered = FoodLogger.mostRecentEntry(
+                    let queued = pendingLogs.first { $0.foodItem?.id == item.id }
+                    let remembered = queued.map {
+                        PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
+                    } ?? FoodLogger.mostRecentEntry(
                         for: item,
                         mealType: selectedMealType,
                         in: modelContext
@@ -927,12 +932,36 @@ struct AddFoodSheet: View {
                         portionPickerRoute = nil
                         activeTab = .history
                     }
+                case .catalog(let food):
+                    let preview = viewModel.makeFoodItem(from: food)
+                    let queued = pendingLogs.first { $0.catalogFood?.id == food.id }
+                    PortionPickerView(
+                        foodItem: preview,
+                        mealType: selectedMealType,
+                        date: date,
+                        initialSelection: queued.map {
+                            PortionSource(foodItem: preview).selection(forLastServings: $0.servings, label: $0.servingLabel)
+                        },
+                        catalogFood: food,
+                        onPrepare: { enqueue($0) }
+                    ) {
+                        portionPickerRoute = nil
+                        activeTab = .history
+                    }
                 case .product(let product):
+                    let queued = pendingLogs.first {
+                        guard let selected = $0.offProduct else { return false }
+                        return (selected.offId ?? selected.barcode ?? selected.displayName)
+                            == (product.offId ?? product.barcode ?? product.displayName)
+                    }
                     OFFPortionPickerView(
                         product: product,
                         mealType: selectedMealType,
                         date: date,
                         viewModel: viewModel,
+                        initialSelection: queued.map {
+                            PortionSource(offProduct: product).selection(forLastServings: $0.servings, label: $0.servingLabel)
+                        },
                         onPrepare: { enqueue($0) }
                     ) { loggedKcal in
                         if activeTab == .barcode {
@@ -1029,19 +1058,25 @@ private struct ComposerSelectionChip: View {
         HStack(spacing: 7) {
             if let onAdjust {
                 Button(action: onAdjust) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(draft.foodName)
-                            .font(.appCaption.weight(.semibold))
-                            .foregroundStyle(Color.textPrimary)
-                            .lineLimit(1)
-                        Text("\(amountText) · \(Int(draft.calories.rounded())) kcal")
-                            .font(.appPill)
-                            .foregroundStyle(Color.textTertiary)
-                            .lineLimit(1)
+                    HStack(spacing: 6) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(draft.foodName)
+                                .font(.appCaption.weight(.semibold))
+                                .foregroundStyle(Color.textPrimary)
+                                .lineLimit(1)
+                            Text("\(amountText) · \(Int(draft.calories.rounded())) kcal")
+                                .font(.appPill)
+                                .foregroundStyle(Color.textTertiary)
+                                .lineLimit(1)
+                        }
+                        Image(systemName: "pencil")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.seaGlass)
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Menge anpassen")
+                .accessibilityLabel("\(draft.foodName), \(amountText), \(Int(draft.calories.rounded())) Kilokalorien")
+                .accessibilityHint("Portion ändern. Noch nicht geloggt.")
             } else {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(draft.foodName)
@@ -1637,8 +1672,8 @@ struct RecentLogRow: View {
                     .foregroundStyle(Color.seaGlass)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(isQueued ? "\(entry.foodName) ist ausgewählt" : "\(entry.foodName) mit dieser Menge loggen")
-            .accessibilityHint("Loggt \(quantityText) erneut")
+            .accessibilityLabel(isQueued ? "\(entry.foodName) aus Auswahl entfernen" : "\(entry.foodName) zur Auswahl hinzufügen")
+            .accessibilityHint(isQueued ? "Entfernt die ausgewählte Portion" : "Fügt \(quantityText) zur Auswahl hinzu. Noch nicht geloggt.")
         }
         .padding(.vertical, 2)
     }
@@ -1832,6 +1867,7 @@ struct QuickAddView: View {
 
 struct PortionPickerView: View {
     let foodItem: FoodItem
+    let catalogFood: GenericFood?
     let mealType: MealType
     let date: Date
     let onPrepare: ((FoodLogDraft) -> Void)?
@@ -1847,10 +1883,12 @@ struct PortionPickerView: View {
         mealType: MealType,
         date: Date,
         initialSelection: (optionIndex: Int, quantity: Double)? = nil,
+        catalogFood: GenericFood? = nil,
         onPrepare: ((FoodLogDraft) -> Void)? = nil,
         onDone: @escaping () -> Void
     ) {
         self.foodItem = foodItem
+        self.catalogFood = catalogFood
         self.mealType = mealType
         self.date = date
         self.onPrepare = onPrepare
@@ -1916,7 +1954,8 @@ struct PortionPickerView: View {
                         let t = totals
                         let m = source.micros(grams: resolvedGrams)
                         let draft = FoodLogDraft(
-                            foodItem: foodItem,
+                            foodItem: catalogFood == nil ? foodItem : nil,
+                            catalogFood: catalogFood,
                             foodName: foodItem.name,
                             servings: selection.quantity,
                             servingLabel: opt.name,
@@ -1959,8 +1998,8 @@ struct OFFPortionPickerView: View {
     let date: Date
     let viewModel: FoodDatabaseViewModel
     let onPrepare: ((FoodLogDraft) -> Void)?
-    /// Called after a successful log with the logged kcal (drives the scanner's
-    /// multi-scan success toast). Cancelling never invokes this.
+    /// Called after adding a portion with its kcal (drives the scanner's
+    /// multi-scan selection toast). Cancelling never invokes this.
     let onDone: (Double) -> Void
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -1973,6 +2012,7 @@ struct OFFPortionPickerView: View {
         mealType: MealType,
         date: Date,
         viewModel: FoodDatabaseViewModel,
+        initialSelection: (optionIndex: Int, quantity: Double)? = nil,
         onPrepare: ((FoodLogDraft) -> Void)? = nil,
         onDone: @escaping (Double) -> Void
     ) {
@@ -1984,10 +2024,8 @@ struct OFFPortionPickerView: View {
         self.onDone = onDone
         // Seed at frame 0 (see PortionPickerView) to avoid the racy "0.125" opening default.
         let src = PortionSource(offProduct: product)
-        _selection = State(initialValue: PortionSelection(
-            optionIndex: src.defaultServingIndex,
-            quantity: src.defaultQuantity
-        ))
+        let seed = initialSelection ?? (src.defaultServingIndex, src.defaultQuantity)
+        _selection = State(initialValue: PortionSelection(optionIndex: seed.optionIndex, quantity: seed.quantity))
     }
 
     private var source: PortionSource { PortionSource(offProduct: product) }
@@ -2039,9 +2077,8 @@ struct OFFPortionPickerView: View {
                         let opt = source.option(at: selection.optionIndex)
                         let t = totals
                         let m = source.micros(grams: resolvedGrams)
-                        let item = viewModel.createFoodItem(from: product, context: modelContext)
                         let draft = FoodLogDraft(
-                            foodItem: item,
+                            offProduct: product,
                             foodName: product.displayName,
                             servings: selection.quantity,
                             servingLabel: opt.name,

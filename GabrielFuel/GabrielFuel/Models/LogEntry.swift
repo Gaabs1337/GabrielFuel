@@ -88,6 +88,8 @@ class LogEntry {
 struct FoodLogDraft: Identifiable {
     let id: UUID
     let foodItem: FoodItem?
+    let catalogFood: GenericFood?
+    let offProduct: OFFProduct?
     let recipe: Recipe?
     let foodName: String
     let servings: Double
@@ -105,6 +107,8 @@ struct FoodLogDraft: Identifiable {
     init(
         id: UUID = UUID(),
         foodItem: FoodItem? = nil,
+        catalogFood: GenericFood? = nil,
+        offProduct: OFFProduct? = nil,
         recipe: Recipe? = nil,
         foodName: String,
         servings: Double,
@@ -121,6 +125,8 @@ struct FoodLogDraft: Identifiable {
     ) {
         self.id = id
         self.foodItem = foodItem
+        self.catalogFood = catalogFood
+        self.offProduct = offProduct
         self.recipe = recipe
         self.foodName = foodName
         self.servings = servings
@@ -167,12 +173,15 @@ struct FoodLogDraft: Identifiable {
         if let foodItem {
             return "\(mealType.rawValue)|food:\(foodItem.id.uuidString)"
         }
+        if let catalogFood { return "\(mealType.rawValue)|catalog:\(catalogFood.id)" }
+        if let offProduct { return "\(mealType.rawValue)|off:\(offProduct.offId ?? offProduct.barcode ?? offProduct.displayName)" }
         return "\(mealType.rawValue)|draft:\(id.uuidString)"
     }
 
     func retargeted(to mealType: MealType) -> FoodLogDraft {
         FoodLogDraft(
-            id: id, foodItem: foodItem, recipe: recipe, foodName: foodName,
+            id: id, foodItem: foodItem, catalogFood: catalogFood, offProduct: offProduct,
+            recipe: recipe, foodName: foodName,
             servings: servings, servingLabel: servingLabel,
             calories: calories, protein: protein, carbs: carbs, fat: fat,
             sugar: sugar, fiber: fiber, salt: salt,
@@ -182,7 +191,8 @@ struct FoodLogDraft: Identifiable {
 
     func reidentified(as id: UUID) -> FoodLogDraft {
         FoodLogDraft(
-            id: id, foodItem: foodItem, recipe: recipe, foodName: foodName,
+            id: id, foodItem: foodItem, catalogFood: catalogFood, offProduct: offProduct,
+            recipe: recipe, foodName: foodName,
             servings: servings, servingLabel: servingLabel,
             calories: calories, protein: protein, carbs: carbs, fat: fat,
             sugar: sugar, fiber: fiber, salt: salt,
@@ -253,17 +263,18 @@ enum FoodLogger {
         healthKitDelay: Duration?
     ) -> [LogEntry] {
         let now = Date()
-        let previousFoodUpdates = drafts.compactMap { draft -> (FoodItem, Date)? in
-            guard let foodItem = draft.foodItem else { return nil }
-            return (foodItem, foodItem.updatedAt)
-        }
-        let previousRecipeUpdates = drafts.compactMap { draft -> (Recipe, Date?)? in
-            guard let recipe = draft.recipe else { return nil }
-            return (recipe, recipe.lastUsedAt)
-        }
+        let database = FoodDatabaseViewModel()
         let entries = drafts.map { draft in
+            let foodItem: FoodItem?
+            if let catalogFood = draft.catalogFood {
+                foodItem = database.createFoodItem(from: catalogFood, context: context)
+            } else if let offProduct = draft.offProduct {
+                foodItem = database.createFoodItem(from: offProduct, context: context)
+            } else {
+                foodItem = draft.foodItem
+            }
             let entry = LogEntry(
-                foodItem: draft.foodItem,
+                foodItem: foodItem,
                 foodName: draft.foodName,
                 servings: draft.servings,
                 servingLabel: draft.servingLabel,
@@ -277,7 +288,7 @@ enum FoodLogger {
                 mealType: draft.mealType,
                 date: draft.date
             )
-            draft.foodItem?.updatedAt = now
+            foodItem?.updatedAt = now
             draft.recipe?.lastUsedAt = now
             context.insert(entry)
             return entry
@@ -288,9 +299,7 @@ enum FoodLogger {
         do {
             try context.save()
         } catch {
-            entries.forEach { context.delete($0) }
-            previousFoodUpdates.forEach { $0.0.updatedAt = $0.1 }
-            previousRecipeUpdates.forEach { $0.0.lastUsedAt = $0.1 }
+            context.rollback()
             return []
         }
         WidgetSnapshotWriter.refreshToday(context: context, settings: settings)
