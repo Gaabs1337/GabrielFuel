@@ -2,7 +2,7 @@
 
 Eine minimalistische, werbefreie Kalorien-Tracking-App für iOS. Kein Bloat, keine sozialen Features, keine Abo-Upsells — nur schnelles, friktionsloses Logging mit einem adaptiven Algorithmus, der wöchentlich deine Targets anpasst.
 
-> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) + V1 Feature-Erweiterungen (Edit, Onboarding, Workouts, Wasser, Notifications, Rezepte) implementiert. Build 13 ist in Vorbereitung; generische Debug- und Release-iOS-Builds sowie der Katalog-Audit sind erfolgreich. Archivvalidierung, aktuelle Simulator-Tests, Geräte- und Upgrade-Durchlauf stehen noch aus. Für den App-Store-Connect-Export müssen der Developer-Account und eine gültige Apple-Distribution-Identität in Xcode geprüft werden.
+> **Status:** Phase 1 (MVP) + Phase 2 (Adaptiver Algorithmus) + V1 Feature-Erweiterungen (Edit, Onboarding, Workouts, Wasser, Notifications, Rezepte) implementiert. Build 13 ist in Vorbereitung: Debug- und Release-Build, 256 Unit-Tests (1 übersprungen), 15 UI-Tests, 19 Python-Tests, Katalog-Audit und ein unsigniertes Archiv sind geprüft. Geräte- und Upgrade-Durchlauf sowie die Validierung eines signierten Archivs stehen noch aus. Lokal ist derzeit nur eine Apple-Development-Identität verfügbar; für den TestFlight-Export wird eine Apple-Distribution-Identität benötigt.
 
 ---
 

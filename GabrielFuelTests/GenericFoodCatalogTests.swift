@@ -4,7 +4,7 @@ import XCTest
 final class GenericFoodCatalogTests: XCTestCase {
     func test_bundled_catalog_loads_and_is_valid() {
         let all = GenericFoodCatalog.shared.all
-        XCTAssertEqual(all.count, 5_710)
+        XCTAssertEqual(all.count, 5_647)
         XCTAssertEqual(Set(all.map(\.id)).count, all.count, "catalog IDs must be unique")
         XCTAssertEqual(
             Set(all.map { FoodTextNormalizer.matchKey($0.name) }).count,
@@ -55,7 +55,7 @@ final class GenericFoodCatalogTests: XCTestCase {
     // (GabrielFuelApp), but init cost still gates the first search after a cold
     // start on older devices, and search runs on EVERY keystroke.
 
-    /// Full init: JSON decode + normalize/matchKey/tokens for all ~4.8k foods.
+    /// Full init: JSON decode + normalize/matchKey/tokens for all ~5.6k foods.
     func test_perf_catalog_cold_init() {
         measure {
             _ = GenericFoodCatalog(bundle: .main)

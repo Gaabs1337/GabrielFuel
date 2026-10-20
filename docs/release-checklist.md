@@ -8,17 +8,18 @@ Stand: 20.10.2026 · Version 1.0 · Build 13 (Vorbereitung)
 - [x] Generischer Debug-iOS-Build nach den Log-Änderungen erfolgreich (ohne Codesignierung).
 - [x] Generischer Release-iOS-Build ohne Codesignierung erfolgreich.
 - [x] Katalog-Audit: 5.647 Bundle-Einträge, 0 Fehler; 140 dokumentierte Hinweise (Quellenlücken, Quarantäne und Nährwert-Plausibilität).
-- [ ] Archiv erstellen und validieren.
-- [ ] Aktuelle Unit-/UI-Tests ausführen. Die 253 Unit-Tests und 14 UI-Flows stammen aus dem historischen Build-12-Lauf und gelten nicht als Build-13-Nachweis.
+- [x] Unsigniertes Release-Archiv erstellt; App, Widget, beide dSYMs, Privacy Manifest, Version 1.0 / Build 13 und `ITSAppUsesNonExemptEncryption = NO` geprüft.
+- [x] 256 Unit-Tests ohne Fehler (1 Test wegen im Testhost nicht verfügbarer App Group übersprungen), 15 UI-Tests und 19 Python-Regressionsprüfungen erfolgreich.
+- [ ] Signiertes Archiv mit Apple-Distribution-Identität erstellen und über Xcode/App Store Connect validieren.
 - [ ] Auf einem Gerät und bei Upgrade von Build 12 prüfen: Auswahl abbrechen, Katalog-/OFF-Produkt auswählen, Portion erneut öffnen, Batch speichern, Save-Fehler und erneuten Versuch.
-- [ ] App-Store-Connect-Export: Developer-Account und gültige Apple-Distribution-Identität in Xcode prüfen. Bei Build 12 war der Export durch fehlendes Konto/Zertifikat blockiert; den Status für Build 13 neu feststellen.
+- [ ] App-Store-Connect-Export: Developer-Account und gültige Apple-Distribution-Identität in Xcode laden. Am 20.10.2026 war lokal nur eine Apple-Development-Identität verfügbar.
 
 ## Vor jedem Build
 
 - [ ] Keine ungeklärten Schemaänderungen: altes Schema einfrieren, neue `VersionedSchema`-Version ergänzen und Migration testen.
 - [ ] Buildnummer für App und Widget identisch erhöhen.
-- [ ] `git diff --check` ohne Whitespace-Fehler.
-- [ ] Food-Katalog reproduzierbar bauen und auditieren:
+- [x] `git diff --check` ohne Whitespace-Fehler.
+- [x] Food-Katalog reproduzierbar bauen und auditieren:
 
 ```bash
 python3 scripts/build_generic_foods.py --self-test
@@ -26,9 +27,10 @@ python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 python3 scripts/audit_food_catalog.py --report docs/audits/food-catalog-audit-latest.json
 ```
 
-- [ ] Unit-Tests auf einem aktuellen iPhone-Simulator ausführen.
-- [ ] UI-Flows inklusive `-uiTestFreshInstall` ausführen.
-- [ ] Debug und Release kompilieren; Archive validieren und exportieren.
+- [x] Unit-Tests auf dem iPhone-17-Pro-Simulator (iOS 26.4.1) ausführen.
+- [x] UI-Flows inklusive `-uiTestFreshInstall` ausführen.
+- [x] Debug und Release kompilieren; unsigniertes Archiv strukturell prüfen.
+- [ ] Signiertes Archiv validieren und exportieren.
 
 ## Manuelle Smoke-Tests
 
@@ -52,8 +54,8 @@ python3 scripts/audit_food_catalog.py --report docs/audits/food-catalog-audit-la
 - [ ] „Was ist neu“ aus `docs/testflight_build13_notes.md` übernehmen.
 - [ ] Privacy-Angaben gegen `PrivacyInfo.xcprivacy` und tatsächliche Datenflüsse prüfen.
 - [ ] OpenFoodFacts-Übertragung in Datenschutztext/Metadaten nennen.
-- [ ] Export-Compliance: `ITSAppUsesNonExemptEncryption = NO` im gebauten Info.plist bestätigen.
-- [ ] App, Widget, dSYMs und Privacy Manifest im Archive kontrollieren.
+- [x] Export-Compliance: `ITSAppUsesNonExemptEncryption = NO` im unsignierten Archiv bestätigt.
+- [x] App, Widget, dSYMs und Privacy Manifest im unsignierten Archiv kontrolliert.
 - [ ] Auf mindestens einem realen iPhone installieren und Kamera, HealthKit, Notifications sowie Widget testen.
 
 ## Stop-Kriterien

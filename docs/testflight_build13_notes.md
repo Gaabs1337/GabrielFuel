@@ -16,4 +16,4 @@ Suche und Barcode, mehrere Lebensmittel in einer Auswahl, Portion ändern, Auswa
 
 ## Interner Freigabestatus
 
-Dies ist ein Textentwurf. Vor Veröffentlichung sind der aktuelle Release-Build, Archivvalidierung, Simulator- und Geräteprüfung sowie der Upgrade-Test gemäß [Release-Checkliste](release-checklist.md) erforderlich. Build 12 ist in [seinen eigenen Notizen](testflight_build12_notes.md) dokumentiert.
+Dies ist ein Textentwurf. Release-Build, Simulator-Tests und die Strukturprüfung eines unsignierten Archivs sind abgeschlossen. Vor Veröffentlichung sind die Validierung eines signierten Archivs, Geräteprüfung und Upgrade-Test gemäß [Release-Checkliste](release-checklist.md) erforderlich. Build 12 ist in [seinen eigenen Notizen](testflight_build12_notes.md) dokumentiert.

@@ -23,7 +23,7 @@ class FoodCatalogAuditTests(unittest.TestCase):
             report["summary"]["provenanceCoverage"],
             {"unverified": 63, "verified": 1050, "needs_recheck": 2},
         )
-        self.assertEqual(report["summary"]["nutritionSnapshots"], 949)
+        self.assertEqual(report["summary"]["nutritionSnapshots"], 996)
 
     def test_strict_mode_exposes_remaining_primary_source_debt(self):
         report = audit.run_audit(require_primary_sources=True)
