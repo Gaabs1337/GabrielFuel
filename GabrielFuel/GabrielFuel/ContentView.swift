@@ -11,8 +11,16 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var settings: [UserSettings]
-    @Query private var weightEntries: [WeightEntry]
     @Query private var entries: [LogEntry]
+
+    init(forceOnboardingForUITests: Bool = false) {
+        self.forceOnboardingForUITests = forceOnboardingForUITests
+        // This view only checks whether any log exists. Fetching the full diary
+        // here duplicated HomeView's history load on every app launch.
+        var descriptor = FetchDescriptor<LogEntry>()
+        descriptor.fetchLimit = 1
+        _entries = Query(descriptor)
+    }
 
     @State private var selectedTab: Int = 0
     /// Global add-sheet (centre FAB + widget deep link). Independent of the
@@ -164,7 +172,11 @@ struct ContentView: View {
         let hkWeights = await healthKitService.fetchRecentWeights(days: 7)
         guard !hkWeights.isEmpty else { return }
         let cal = Calendar.current
-        var coveredDays = Set(weightEntries.map { cal.startOfDay(for: $0.date) })
+        let cutoff = cal.date(byAdding: .day, value: -7, to: cal.startOfDay(for: Date())) ?? .distantPast
+        let localWeights = (try? modelContext.fetch(FetchDescriptor<WeightEntry>(
+            predicate: #Predicate { $0.date >= cutoff }
+        ))) ?? []
+        var coveredDays = Set(localWeights.map { cal.startOfDay(for: $0.date) })
         // Newest first so the first sample we see for a day is the latest measurement.
         for hkEntry in hkWeights.sorted(by: { $0.date > $1.date }) {
             let day = cal.startOfDay(for: hkEntry.date)
