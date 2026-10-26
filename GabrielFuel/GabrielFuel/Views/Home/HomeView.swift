@@ -374,6 +374,7 @@ struct HomeView: View {
     }
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var healthKitService: HealthKitService
     @Query private var entries: [LogEntry]
     @Query private var settings: [UserSettings]
@@ -1162,7 +1163,17 @@ struct HomeView: View {
             .onChange(of: todayConsumed) { _, _ in updateWidgetSnapshot() }
             .onChange(of: currentSettings.dailyCalorieGoal) { _, _ in updateWidgetSnapshot() }
             .onChange(of: todayWaterMl) { _, _ in updateWidgetSnapshot() }
-            .onAppear { updateWidgetSnapshot() }
+            .onAppear {
+                viewModel.syncWithCurrentDay()
+                updateWidgetSnapshot()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { viewModel.syncWithCurrentDay() }
+            }
+            // Fires at midnight while the app stays in the foreground.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                viewModel.syncWithCurrentDay()
+            }
         }
     }
 }

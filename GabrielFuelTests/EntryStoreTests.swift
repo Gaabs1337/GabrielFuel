@@ -101,3 +101,120 @@ final class EntryStoreTests: XCTestCase {
         XCTAssertEqual(WaterEntryStore.total(on: Date(), in: []), 0)
     }
 }
+
+/// Regression: deleting a Health-imported weigh-in in the app used to be undone
+/// on the next foreground pass, because the import only skipped days that still
+/// had a local entry.
+final class HealthWeightImportTests: XCTestCase {
+
+    private var defaults: UserDefaults!
+    private let suite = "HealthWeightImportTests"
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: suite)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+        super.tearDown()
+    }
+
+    private func day(_ offset: Int, hour: Int = 7) -> Date {
+        let cal = Calendar.current
+        let base = cal.date(byAdding: .day, value: offset, to: cal.startOfDay(for: Date()))!
+        return cal.date(bySettingHour: hour, minute: 0, second: 0, of: base)!
+    }
+
+    func test_deletedWeighIn_isNotReimported() {
+        let dismissed = DismissedHealthWeights(defaults: defaults)
+        let health = [HealthWeightSample(weight: 82.4, date: day(-1))]
+
+        XCTAssertEqual(WeightEntryStore.healthKitImports(from: health, localDays: [], dismissed: dismissed).count, 1,
+                       "an unknown Health weigh-in on an empty day imports")
+
+        // User deletes the imported row → the day is empty again.
+        dismissed.dismiss(weight: 82.4, on: day(-1))
+        XCTAssertTrue(WeightEntryStore.healthKitImports(from: health, localDays: [], dismissed: dismissed).isEmpty,
+                      "the deleted weigh-in must not come back on the next import")
+    }
+
+    func test_newMeasurementOnDismissedDay_stillImports() {
+        let dismissed = DismissedHealthWeights(defaults: defaults)
+        dismissed.dismiss(weight: 82.4, on: day(-1))
+        let health = [HealthWeightSample(weight: 82.4, date: day(-1, hour: 7)),
+                      HealthWeightSample(weight: 81.9, date: day(-1, hour: 20))]
+        let imports = WeightEntryStore.healthKitImports(from: health, localDays: [], dismissed: dismissed)
+        XCTAssertEqual(imports.map(\.weight), [81.9], "a different, newer weigh-in that day is real new data")
+    }
+
+    func test_dismissedLatestSample_doesNotFallBackToOlderSameDaySample() {
+        let dismissed = DismissedHealthWeights(defaults: defaults)
+        dismissed.dismiss(weight: 81.9, on: day(-1))
+        let health = [HealthWeightSample(weight: 82.4, date: day(-1, hour: 7)),
+                      HealthWeightSample(weight: 81.9, date: day(-1, hour: 20))]
+        XCTAssertTrue(WeightEntryStore.healthKitImports(from: health, localDays: [], dismissed: dismissed).isEmpty,
+                      "deleting the day's weight must not resurrect the morning sample in its place")
+    }
+
+    func test_import_skipsLocallyCoveredDays_andKeepsNewestPerDay() {
+        let dismissed = DismissedHealthWeights(defaults: defaults)
+        let cal = Calendar.current
+        let health = [HealthWeightSample(weight: 80.0, date: day(-2)),
+                      HealthWeightSample(weight: 81.0, date: day(-1, hour: 7)),
+                      HealthWeightSample(weight: 80.6, date: day(-1, hour: 21))]
+        let imports = WeightEntryStore.healthKitImports(
+            from: health, localDays: [cal.startOfDay(for: day(-2))], dismissed: dismissed
+        )
+        XCTAssertEqual(imports.map(\.weight), [80.6])
+    }
+
+    func test_dismissals_olderThanRetention_arePruned() {
+        let dismissed = DismissedHealthWeights(defaults: defaults)
+        dismissed.dismiss(weight: 90, on: day(-40))
+        dismissed.dismiss(weight: 82, on: day(-1))   // write triggers pruning
+        XCTAssertFalse(dismissed.contains(weight: 90, on: day(-40)))
+        XCTAssertTrue(dismissed.contains(weight: 82, on: day(-1)))
+    }
+}
+
+/// Regression: HomeViewModel captured "today" once, so an app left open
+/// overnight kept logging the next morning's meals onto yesterday.
+final class HomeViewModelDayRolloverTests: XCTestCase {
+
+    private func date(_ dayOffset: Int, hour: Int) -> Date {
+        let cal = Calendar.current
+        let base = cal.date(byAdding: .day, value: dayOffset, to: cal.startOfDay(for: Date()))!
+        return cal.date(bySettingHour: hour, minute: 0, second: 0, of: base)!
+    }
+
+    func test_viewingToday_followsCalendarAfterMidnight() {
+        let vm = HomeViewModel(now: date(-1, hour: 23))
+        vm.syncWithCurrentDay(now: date(0, hour: 7))
+        XCTAssertTrue(Calendar.current.isDate(vm.selectedDate, inSameDayAs: date(0, hour: 7)),
+                      "a Home left on 'today' must roll over to the new day")
+    }
+
+    func test_browsedPastDay_isKeptAfterMidnight() {
+        let vm = HomeViewModel(now: date(-1, hour: 23))
+        vm.previousDay()   // user deliberately looks at the day before
+        let browsed = vm.selectedDate
+        vm.syncWithCurrentDay(now: date(0, hour: 7))
+        XCTAssertEqual(vm.selectedDate, browsed)
+    }
+
+    func test_sameDay_sync_isNoOp() {
+        let vm = HomeViewModel(now: date(0, hour: 7))
+        let before = vm.selectedDate
+        vm.syncWithCurrentDay(now: date(0, hour: 22))
+        XCTAssertEqual(vm.selectedDate, before)
+    }
+
+    func test_rollsOverAgain_onFollowingMidnight() {
+        let vm = HomeViewModel(now: date(-2, hour: 23))
+        vm.syncWithCurrentDay(now: date(-1, hour: 8))
+        vm.syncWithCurrentDay(now: date(0, hour: 8))
+        XCTAssertTrue(Calendar.current.isDate(vm.selectedDate, inSameDayAs: date(0, hour: 8)))
+    }
+}

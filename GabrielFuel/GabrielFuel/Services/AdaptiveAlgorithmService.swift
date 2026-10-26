@@ -24,12 +24,25 @@ enum AdaptiveAlgorithmService {
 }
 
 extension AdaptiveAlgorithmService {
+    /// A day only counts as watch-measured when its resting energy is at least this
+    /// high. `dailySums` zero-pads days without samples, and a watch worn for part of
+    /// a day reports a fraction of real basal — both would drag the mean toward 0.
+    static let minimumPlausibleBasalPerDay: Double = 800
+    /// Minimum watch-measured days in the 14-day window before Tier 2 is trusted.
+    static let minimumHealthKitEnergyDays = 10
+
     /// Tier 2: Apple Watch energy data. Both arrays must have ≥14 daily samples.
+    /// Returns nil (→ fall back to steps / Mifflin) when fewer than
+    /// `minimumHealthKitEnergyDays` days carry plausible basal energy — e.g. an
+    /// iPhone-only user or denied read access, where HealthKit yields all zeros and
+    /// the old plain mean produced TDEE ≈ 0 and a negative calorie goal.
     static func tdeeFromHealthKitEnergy(basal14d: [Double], active14d: [Double]) -> Double? {
         guard basal14d.count >= 14, active14d.count >= 14 else { return nil }
-        let basalMean = basal14d.suffix(14).reduce(0, +) / 14
-        let activeMean = active14d.suffix(14).reduce(0, +) / 14
-        return basalMean + activeMean
+        let days = zip(basal14d.suffix(14), active14d.suffix(14))
+            .filter { $0.0 >= minimumPlausibleBasalPerDay }
+        guard days.count >= minimumHealthKitEnergyDays else { return nil }
+        let total = days.reduce(0.0) { $0 + $1.0 + max(0, $1.1) }
+        return total / Double(days.count)
     }
 
     /// Tier 3: BMR × step-based multiplier.

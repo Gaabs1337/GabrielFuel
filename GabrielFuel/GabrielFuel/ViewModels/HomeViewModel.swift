@@ -8,7 +8,29 @@ import UIKit
 /// properties they actually read.
 @Observable
 class HomeViewModel {
-    var selectedDate: Date = Calendar.current.startOfDay(for: Date())
+    var selectedDate: Date
+    /// The calendar day that counted as "today" when the view model last checked.
+    private var knownToday: Date
+
+    init(now: Date = Date()) {
+        let today = Calendar.current.startOfDay(for: now)
+        selectedDate = today
+        knownToday = today
+    }
+
+    /// Call when the app returns to the foreground or the clock jumps (midnight,
+    /// timezone change). If the user was looking at the old "today", follow the
+    /// calendar to the new day — otherwise an app left open overnight kept logging
+    /// the next morning's meals onto yesterday. A deliberately browsed past day is
+    /// left alone.
+    func syncWithCurrentDay(now: Date = Date()) {
+        let today = Calendar.current.startOfDay(for: now)
+        guard today != knownToday else { return }
+        if DateHelper.isSameDay(selectedDate, knownToday) {
+            selectedDate = today
+        }
+        knownToday = today
+    }
 
     func nextDay() {
         selectedDate = DateHelper.addDays(1, to: selectedDate)

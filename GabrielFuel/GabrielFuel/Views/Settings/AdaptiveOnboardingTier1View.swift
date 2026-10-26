@@ -134,7 +134,10 @@ struct AdaptiveOnboardingTier1View: View {
 
         // Initial daily target = TDEE adjusted for goal rate
         if let tdee = tdee {
-            let initialTarget = tdee + (rate * AdaptiveAlgorithmService.kcalPerKg) / 7
+            let initialTarget = max(
+                AdaptiveAlgorithmService.minimumAutomaticTarget,
+                tdee + (rate * AdaptiveAlgorithmService.kcalPerKg) / 7
+            )
             settings.dailyCalorieGoal = AdaptiveAlgorithmService.quantizeTo25(initialTarget)
         }
     }

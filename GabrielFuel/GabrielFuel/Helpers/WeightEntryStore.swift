@@ -39,3 +39,78 @@ enum WeightEntryStore {
         return (entry, false)
     }
 }
+
+/// Remembers weigh-ins the user deleted in the app, so the foreground Health
+/// import doesn't bring them straight back. The import only skips days that
+/// already have a local entry — after a delete the day is empty again and the
+/// same Health sample used to be re-imported on the next app open.
+///
+/// Keyed by day + weight: a different weigh-in on the same day (a new
+/// measurement on the scale) still imports.
+struct DismissedHealthWeights {
+    static let storageKey = "dismissedHealthKitWeights"
+    /// The import only looks 7 days back; keep a margin, then forget.
+    static let retentionDays = 30
+
+    let defaults: UserDefaults
+    var calendar: Calendar = .current
+
+    init(defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+        self.defaults = defaults
+        self.calendar = calendar
+    }
+
+    func dismiss(weight: Double, on date: Date, now: Date = Date()) {
+        var keys = Set(defaults.stringArray(forKey: Self.storageKey) ?? [])
+        keys.insert(key(weight: weight, on: date))
+        defaults.set(Array(pruned(keys, now: now)), forKey: Self.storageKey)
+    }
+
+    func contains(weight: Double, on date: Date) -> Bool {
+        (defaults.stringArray(forKey: Self.storageKey) ?? []).contains(key(weight: weight, on: date))
+    }
+
+    private func key(weight: Double, on date: Date) -> String {
+        let day = Int(calendar.startOfDay(for: date).timeIntervalSince1970)
+        return "\(day)|\(Int((weight * 100).rounded()))"
+    }
+
+    private func pruned(_ keys: Set<String>, now: Date) -> Set<String> {
+        guard let cutoff = calendar.date(byAdding: .day, value: -Self.retentionDays,
+                                         to: calendar.startOfDay(for: now)) else { return keys }
+        return keys.filter { key in
+            guard let day = key.split(separator: "|").first.flatMap({ TimeInterval($0) }) else { return false }
+            return day >= cutoff.timeIntervalSince1970
+        }
+    }
+}
+
+/// A body-mass sample read from Health, with its real timestamp. `WeightEntry`
+/// normalises dates to midnight, which made "newest sample of the day" unknowable.
+struct HealthWeightSample: Equatable {
+    let weight: Double
+    let date: Date
+}
+
+extension WeightEntryStore {
+    /// Health weigh-ins to insert locally: at most one per day (the newest sample
+    /// wins), never on a day that already has a local entry, and never one the user
+    /// deleted in the app.
+    static func healthKitImports(
+        from healthWeights: [HealthWeightSample],
+        localDays: Set<Date>,
+        dismissed: DismissedHealthWeights,
+        calendar: Calendar = .current
+    ) -> [HealthWeightSample] {
+        var coveredDays = localDays
+        var imports: [HealthWeightSample] = []
+        for entry in healthWeights.sorted(by: { $0.date > $1.date }) {
+            let day = calendar.startOfDay(for: entry.date)
+            guard !coveredDays.contains(day) else { continue }
+            coveredDays.insert(day)
+            guard !dismissed.contains(weight: entry.weight, on: entry.date) else { continue }
+            imports.append(entry)
+        }
+        return imports
+    }
+}

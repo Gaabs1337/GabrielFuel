@@ -300,7 +300,12 @@ struct AdaptiveOnboardingTier2View: View {
             settings.tdeeSource = tdeeSource
             settings.tdeeLastRecalibratedAt = Date()
 
-            let initialTarget = tdee + (rate * AdaptiveAlgorithmService.kcalPerKg) / 7
+            // Same floor the weekly check-in enforces, so no tier can seed an
+            // unsafe or negative goal.
+            let initialTarget = max(
+                AdaptiveAlgorithmService.minimumAutomaticTarget,
+                tdee + (rate * AdaptiveAlgorithmService.kcalPerKg) / 7
+            )
             settings.dailyCalorieGoal = AdaptiveAlgorithmService.quantizeTo25(initialTarget)
 
             dismiss()

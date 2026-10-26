@@ -223,7 +223,7 @@ class HealthKitService: ObservableObject {
     /// by GabrielFuel itself — otherwise our own writes round-trip back as duplicates.
     /// Used at app start to pre-populate the weight chart with data entered in OTHER apps
     /// (Apple Health manual entry, Withings, smart scales, etc.).
-    func fetchRecentWeights(days: Int = 7) async -> [WeightEntry] {
+    func fetchRecentWeights(days: Int = 7) async -> [HealthWeightSample] {
         guard isAvailable else { return [] }
         let type = HKQuantityType(.bodyMass)
         let startDate = Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()
@@ -242,7 +242,7 @@ class HealthKitService: ObservableObject {
                     sample.sourceRevision.source.bundleIdentifier != ownBundleId
                 }
                 .map { sample in
-                    WeightEntry(
+                    HealthWeightSample(
                         weight: sample.quantity.doubleValue(for: .gramUnit(with: .kilo)),
                         date: sample.startDate
                     )
@@ -265,25 +265,39 @@ extension HealthKitService {
         guard let startDate = calendar.date(byAdding: .day, value: -days, to: endDate) else { return [] }
 
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate)
-        let descriptor = HKSampleQueryDescriptor(
-            predicates: [.quantitySample(type: type, predicate: predicate)],
-            sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
+        // A statistics collection with .cumulativeSum lets HealthKit merge
+        // overlapping sources. Summing raw samples counted iPhone AND Watch steps /
+        // active energy for the same minutes, inflating the step tier and Tier-2 TDEE.
+        let descriptor = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: type, predicate: predicate),
+            options: .cumulativeSum,
+            anchorDate: startDate,
+            intervalComponents: DateComponents(day: 1)
         )
         do {
-            let samples = try await descriptor.result(for: store)
-            // Bucket by day
+            let collection = try await descriptor.result(for: store)
             var perDay: [Date: Double] = [:]
-            for sample in samples {
-                let day = calendar.startOfDay(for: sample.startDate)
-                perDay[day, default: 0] += sample.quantity.doubleValue(for: unit)
+            collection.enumerateStatistics(from: startDate, to: endDate) { statistics, _ in
+                if let sum = statistics.sumQuantity() {
+                    perDay[calendar.startOfDay(for: statistics.startDate)] = sum.doubleValue(for: unit)
+                }
             }
-            // Build dense array: one entry per day
-            return (0..<days).map { offset in
-                let date = calendar.date(byAdding: .day, value: offset, to: startDate) ?? startDate
-                return perDay[calendar.startOfDay(for: date)] ?? 0
-            }
+            return Self.denseDailyValues(perDay, from: startDate, days: days, calendar: calendar)
         } catch {
             return []
+        }
+    }
+
+    /// One value per calendar day starting at `startDate`, 0 for days without data.
+    static func denseDailyValues(
+        _ perDay: [Date: Double],
+        from startDate: Date,
+        days: Int,
+        calendar: Calendar = .current
+    ) -> [Double] {
+        (0..<max(0, days)).map { offset in
+            let date = calendar.date(byAdding: .day, value: offset, to: startDate) ?? startDate
+            return perDay[calendar.startOfDay(for: date)] ?? 0
         }
     }
 

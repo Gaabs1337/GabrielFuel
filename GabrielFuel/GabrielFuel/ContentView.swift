@@ -176,12 +176,12 @@ struct ContentView: View {
         let localWeights = (try? modelContext.fetch(FetchDescriptor<WeightEntry>(
             predicate: #Predicate { $0.date >= cutoff }
         ))) ?? []
-        var coveredDays = Set(localWeights.map { cal.startOfDay(for: $0.date) })
-        // Newest first so the first sample we see for a day is the latest measurement.
-        for hkEntry in hkWeights.sorted(by: { $0.date > $1.date }) {
-            let day = cal.startOfDay(for: hkEntry.date)
-            guard !coveredDays.contains(day) else { continue }
-            coveredDays.insert(day)
+        let imports = WeightEntryStore.healthKitImports(
+            from: hkWeights,
+            localDays: Set(localWeights.map { cal.startOfDay(for: $0.date) }),
+            dismissed: DismissedHealthWeights()
+        )
+        for hkEntry in imports {
             modelContext.insert(WeightEntry(weight: hkEntry.weight, date: hkEntry.date))
         }
         try? modelContext.save()

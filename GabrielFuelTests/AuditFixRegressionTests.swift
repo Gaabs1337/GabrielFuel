@@ -124,6 +124,25 @@ final class HealthKitSampleDateTests: XCTestCase {
         XCTAssertEqual(cal.component(.hour, from: result), 12)
         XCTAssertEqual(cal.component(.minute, from: result), 0)
     }
+
+    // MARK: Daily sums (statistics-collection path)
+
+    func test_denseDailyValues_oneSlotPerDay_inOrder_zeroForMissingDays() {
+        let cal = Calendar.current
+        let start = cal.date(byAdding: .day, value: -4, to: cal.startOfDay(for: Date()))!
+        let day1 = cal.date(byAdding: .day, value: 1, to: start)!
+        let day3 = cal.date(byAdding: .day, value: 3, to: start)!
+        // One already-merged value per day, as HKStatisticsCollection delivers it.
+        let values = HealthKitService.denseDailyValues(
+            [start: 8000, day1: 9500, day3: 4200], from: start, days: 4
+        )
+        XCTAssertEqual(values, [8000, 9500, 0, 4200])
+    }
+
+    func test_denseDailyValues_nonPositiveDays_returnsEmpty() {
+        XCTAssertEqual(HealthKitService.denseDailyValues([:], from: Date(), days: 0), [])
+        XCTAssertEqual(HealthKitService.denseDailyValues([:], from: Date(), days: -3), [])
+    }
 }
 
 final class UserSettingsSingletonTests: XCTestCase {

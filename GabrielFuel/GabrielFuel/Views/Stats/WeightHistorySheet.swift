@@ -128,6 +128,9 @@ struct WeightHistorySheet: View {
     private func performDelete(_ entry: WeightEntry) {
         let entryId = entry.id
         let wasSynced = syncEnabled
+        // Health may still hold this weigh-in (from a scale or another app); keep the
+        // foreground import from re-creating the row the user just removed.
+        DismissedHealthWeights().dismiss(weight: entry.weight, on: entry.date)
         modelContext.delete(entry)
         pendingDelete = nil
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()

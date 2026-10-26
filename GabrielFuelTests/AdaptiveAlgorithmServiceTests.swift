@@ -77,6 +77,31 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertNil(tdee)
     }
 
+    func test_tdee_tier2_returns_nil_when_healthkit_has_no_energy_data() {
+        // iPhone-only user / denied read access: dailySums zero-pads every day.
+        let zeros = Array(repeating: 0.0, count: 14)
+        XCTAssertNil(AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: zeros, active14d: zeros),
+                     "all-zero Health data must fall back to a lower tier, not yield TDEE 0")
+        // Active energy only (iPhone motion) without basal is not a TDEE either.
+        let active = Array(repeating: 300.0, count: 14)
+        XCTAssertNil(AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: zeros, active14d: active))
+    }
+
+    func test_tdee_tier2_returns_nil_with_too_few_watch_days() {
+        // Watch worn on 9 of 14 days → below the 10-day minimum.
+        let basal = Array(repeating: 1700.0, count: 9) + Array(repeating: 0.0, count: 5)
+        let active = Array(repeating: 500.0, count: 14)
+        XCTAssertNil(AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active))
+    }
+
+    func test_tdee_tier2_averages_only_watch_measured_days() throws {
+        // 11 full days + 3 zero-padded / partial-wear days must not dilute the mean.
+        let basal = Array(repeating: 1700.0, count: 11) + [0, 0, 400]
+        let active = Array(repeating: 500.0, count: 11) + [0, 0, 50]
+        let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromHealthKitEnergy(basal14d: basal, active14d: active))
+        XCTAssertEqual(tdee, 2200, accuracy: 0.01)
+    }
+
     // MARK: TDEE Tier 3 (steps + BMR)
 
     func test_tdee_tier3_male_8000_steps() {
