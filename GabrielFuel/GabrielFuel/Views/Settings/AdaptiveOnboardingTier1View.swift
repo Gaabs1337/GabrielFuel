@@ -112,16 +112,21 @@ struct AdaptiveOnboardingTier1View: View {
     }
 
     private func activate() {
-        // Compute Tier-1 TDEE from existing data
-        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
+        // Same windows and trend maths as the weekly check-in: whole calendar days
+        // and an interpolated 14-day trend change (a stale point from e.g. 18 days
+        // ago used to be treated as exactly 14 days old).
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let cutoff14d = calendar.date(byAdding: .day, value: -13, to: today) ?? today
         let logs14d = logs.filter { $0.date >= cutoff14d }
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
-        let trendToday = trendPoints.last?.trend ?? 0
-        let trend14dAgo = trendPoints.last(where: { $0.date <= cutoff14d })?.trend ?? trendToday
-        let tdee = AdaptiveAlgorithmService.tdeeFromUserData(
-            logs14d: logs14d,
-            trendChange14d: trendToday - trend14dAgo
-        )
+        let tdee = TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints).flatMap {
+            AdaptiveAlgorithmService.tdeeFromUserData(
+                logs14d: logs14d,
+                trendChange14d: $0,
+                referenceTarget: settings.dailyCalorieGoal
+            )
+        }
 
         settings.adaptiveModeEnabled = true
         settings.goalMode = mode
@@ -134,11 +139,9 @@ struct AdaptiveOnboardingTier1View: View {
 
         // Initial daily target = TDEE adjusted for goal rate
         if let tdee = tdee {
-            let initialTarget = max(
-                AdaptiveAlgorithmService.minimumAutomaticTarget,
-                tdee + (rate * AdaptiveAlgorithmService.kcalPerKg) / 7
+            settings.dailyCalorieGoal = AdaptiveAlgorithmService.initialTarget(
+                tdee: tdee, goalRateKgPerWeek: rate
             )
-            settings.dailyCalorieGoal = AdaptiveAlgorithmService.quantizeTo25(initialTarget)
         }
     }
 }

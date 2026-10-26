@@ -165,6 +165,7 @@ private struct DetailRows: View {
         case .highVariance: return "Hohe Schwankung"
         case .userSkipped: return "Übersprungen"
         case .userEdited: return "Manuell angepasst"
+        case .adherenceGap: return "Abweichung vom Ziel"
         }
     }
 }

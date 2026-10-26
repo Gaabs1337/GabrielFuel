@@ -194,6 +194,7 @@ struct UndoDeleteToast: View {
 private struct ConfidenceGateCard: View {
     let missingWeighings: Int
     let missingLogDays: Int
+    let missingCompleteDays: Int
     let reason: ReasonCode
 
     var body: some View {
@@ -239,6 +240,8 @@ private struct ConfidenceGateCard: View {
         }
         if missingLogDays > 0 {
             parts.append("\(missingLogDays) Log-Tag\(missingLogDays == 1 ? "" : "e") fehlen")
+        } else if reason == .insufficientLogDays && missingCompleteDays > 0 {
+            parts.append("\(missingCompleteDays) vollständig geloggte\(missingCompleteDays == 1 ? "r" : "") Tag\(missingCompleteDays == 1 ? "" : "e") fehl\(missingCompleteDays == 1 ? "t" : "en") noch")
         }
         return parts.isEmpty ? "Wir warten auf mehr Daten." : parts.joined(separator: " · ")
     }
@@ -955,7 +958,10 @@ struct HomeView: View {
                                     logs: entries,
                                     currentTarget: currentSettings.dailyCalorieGoal,
                                     goalRateKgPerWeek: currentSettings.weeklyRateKg ?? 0,
-                                    mode: currentSettings.goalMode ?? .maintain
+                                    mode: currentSettings.goalMode ?? .maintain,
+                                    // Smoothing prior: last check-in's TDEE, else the setup estimate.
+                                    previousTDEE: allCheckins.first(where: { $0.tdeeEstimate != nil })?.tdeeEstimate
+                                        ?? currentSettings.initialTDEE
                                 )
                                 if suggestion.suggestedTarget != nil {
                                     WeeklyCheckinCardV2(settings: currentSettings, suggestion: suggestion)
@@ -966,6 +972,8 @@ struct HomeView: View {
                                     ConfidenceGateCard(
                                         missingWeighings: max(0, 4 - suggestion.dataSnapshot.weighingsCount7d),
                                         missingLogDays: max(0, 5 - suggestion.dataSnapshot.logDaysCount7d),
+                                        missingCompleteDays: max(0, AdaptiveAlgorithmService.minimumCompleteDays14d
+                                            - suggestion.dataSnapshot.completeLogDays14d),
                                         reason: suggestion.reasonCode
                                     )
                                 }

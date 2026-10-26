@@ -10,16 +10,42 @@ enum AdaptiveAlgorithmService {
 
     // MARK: - TDEE Estimation
 
-    /// Tier 1 (best): rolling 14d TDEE from user's own data.
-    /// Returns nil if logs are empty (signals: fall back to lower tier).
-    static func tdeeFromUserData(logs14d: [LogEntry], trendChange14d: Double) -> Double? {
-        guard !logs14d.isEmpty else { return nil }
-        // Average per logged DAY, not per LogEntry — dividing by the row count
-        // collapsed a 4-meals-a-day user's 2000 kcal/d intake to "500 kcal", and
-        // Tier-1 activation feeds this straight into dailyCalorieGoal. Days the
-        // user didn't log are excluded (they were unlogged, not zero-calorie).
-        let avgCal = logs14d.reduce(0.0) { $0 + $1.calories } / Double(uniqueLogDays(logs14d))
-        return avgCal - (trendChange14d * kcalPerKg) / 14.0
+    /// Tier 1 (best): rolling 14d TDEE from the user's own data.
+    ///
+    /// Intake is averaged over *complete* logged days only (see `completeDayIntakes`):
+    /// a day where only breakfast was logged would otherwise read as a 400-kcal day
+    /// and drag the estimate down. Unlogged days are excluded too — unknown, not zero.
+    /// Returns nil when fewer than `minimumCompleteDays14d` complete days exist
+    /// (signals: fall back to a lower tier / no suggestion this week).
+    static func tdeeFromUserData(
+        logs14d: [LogEntry],
+        trendChange14d: Double,
+        referenceTarget: Double
+    ) -> Double? {
+        let intakes = completeDayIntakes(logs14d, referenceTarget: referenceTarget)
+        guard intakes.count >= minimumCompleteDays14d else { return nil }
+        let avgIntake = intakes.reduce(0, +) / Double(intakes.count)
+        return avgIntake - (trendChange14d * kcalPerKg) / 14.0
+    }
+}
+
+extension AdaptiveAlgorithmService {
+    /// A logged day counts as complete when it reaches this share of the target.
+    static let completeDayFraction: Double = 0.5
+    /// Complete days needed in the 14-day window before a TDEE estimate is trusted.
+    static let minimumCompleteDays14d = 8
+
+    /// Per-day intake totals for days that look completely logged, in no particular
+    /// order. The threshold uses at least the global calorie floor so a tiny or
+    /// missing target can't make every snack-only day count as complete.
+    static func completeDayIntakes(_ logs: [LogEntry], referenceTarget: Double) -> [Double] {
+        let calendar = Calendar.current
+        var perDay: [Date: Double] = [:]
+        for entry in logs {
+            perDay[calendar.startOfDay(for: entry.date), default: 0] += entry.calories
+        }
+        let threshold = completeDayFraction * max(referenceTarget, minimumCalorieTarget)
+        return perDay.values.filter { $0 >= threshold }
     }
 }
 
@@ -85,58 +111,94 @@ extension AdaptiveAlgorithmService {
 extension AdaptiveAlgorithmService {
     static let maxAdjustmentPerWeek: Double = 150
     static let quantizationStep: Double = 25
-    /// Ignore tiny differences that are indistinguishable from normal water/
-    /// measurement noise even after EWMA smoothing.
+    /// Ignore tiny rate differences that are indistinguishable from normal water/
+    /// measurement noise even after EWMA smoothing. Used to describe pace.
     static let rateDeadbandKgPerWeek: Double = 0.10
-    /// Correct half of the observed rate error per check-in. This damps the
-    /// controller so a single unusual fortnight cannot whipsaw the calorie goal.
-    static let rateControllerGain: Double = 0.50
-    static let minimumAutomaticTarget: Double = 1_200
+    /// Target changes smaller than this are noise — the goal stays put.
+    static let targetDeadbandKcal: Double = 50
+    /// Weight of a new 14-day TDEE estimate against the previous one. One unusual
+    /// fortnight can move the TDEE by at most half the difference.
+    static let tdeeSmoothing: Double = 0.5
+    /// The single floor for every calorie target — computed or typed in.
+    static let minimumCalorieTarget: Double = 1_200
 
     struct AdjustmentResult: Equatable {
-        let newTarget: Double          // Quantized, clamped
-        let adjustment: Double         // Clamped (always in [-150, 150])
-        let rawAdjustment: Double      // Pre-clamp
-        let multiWeekConvergence: Bool // True if rawAdjustment exceeded cap
+        let newTarget: Double          // Quantized, clamped, floored
+        let adjustment: Double         // newTarget − currentTarget
+        let rawAdjustment: Double      // desired − currentTarget, pre-deadband/clamp
+        let multiWeekConvergence: Bool // True if rawAdjustment exceeded the weekly cap
     }
 
-    /// Feedback-controller adjustment based on what the body-weight trend actually
-    /// did versus the requested rate. This deliberately does not jump toward an
-    /// absolute TDEE-derived target: doing that could recommend fewer calories even
-    /// while a user was losing faster than planned whenever actual intake differed
-    /// from the stored target.
-    ///
-    /// Sign safety is inherent in `goalRate - observedRate`:
-    /// - cut faster than planned → positive kcal adjustment
-    /// - cut slower than planned → negative kcal adjustment
-    /// - bulk faster than planned → negative kcal adjustment
-    /// - bulk slower than planned → positive kcal adjustment
+    /// Sets the target from energy balance: TDEE plus the deficit/surplus the goal
+    /// rate needs. Because the TDEE is backed out of what the user actually ate,
+    /// the result is right regardless of adherence — eating 1 500 against a 2 000
+    /// target and losing fast yields the target the goal needs, instead of the old
+    /// rate controller's blind "+150 because you're losing too fast".
     static func computeAdjustment(
         currentTarget: Double,
-        goalRateKgPerWeek: Double,
-        observedRateKgPerWeek: Double
+        tdeeEstimate: Double,
+        goalRateKgPerWeek: Double
     ) -> AdjustmentResult {
-        let rateError = goalRateKgPerWeek - observedRateKgPerWeek
-        let rawAdjustment: Double
-        if abs(rateError) <= rateDeadbandKgPerWeek {
-            rawAdjustment = 0
-        } else {
-            rawAdjustment = rateError * kcalPerKg / 7 * rateControllerGain
-        }
-        let clampedAdjustment = max(-maxAdjustmentPerWeek, min(maxAdjustmentPerWeek, rawAdjustment))
-        let newTargetUnquantized = max(minimumAutomaticTarget, currentTarget + clampedAdjustment)
-        let quantized = quantizeTo25(newTargetUnquantized)
+        let desired = tdeeEstimate + goalRateKgPerWeek * kcalPerKg / 7
+        let rawAdjustment = desired - currentTarget
+        let step = abs(rawAdjustment) < targetDeadbandKcal ? 0 : rawAdjustment
+        let clamped = max(-maxAdjustmentPerWeek, min(maxAdjustmentPerWeek, step))
+        let newTarget = flooredCalorieTarget(quantizeTo25(currentTarget + clamped))
         return AdjustmentResult(
-            newTarget: quantized,
-            adjustment: quantized - currentTarget,
+            newTarget: newTarget,
+            adjustment: newTarget - currentTarget,
             rawAdjustment: rawAdjustment,
             multiWeekConvergence: abs(rawAdjustment) > maxAdjustmentPerWeek
         )
     }
 
+    /// Blends a fresh estimate into the previous one; the first estimate is used as-is.
+    static func smoothedTDEE(new estimate: Double, previous: Double?) -> Double {
+        guard let previous, previous.isFinite, previous > 0 else { return estimate }
+        return previous + tdeeSmoothing * (estimate - previous)
+    }
+
+    /// Applies the global floor (and 25-kcal rounding) to any calorie target.
+    static func flooredCalorieTarget(_ value: Double) -> Double {
+        guard value.isFinite else { return minimumCalorieTarget }
+        return max(minimumCalorieTarget, quantizeTo25(value))
+    }
+
+    /// Floor for a value the user typed in: same minimum, but kept to the kcal
+    /// they chose instead of snapping to 25-kcal steps.
+    static func flooredManualTarget(_ value: Double) -> Double {
+        guard value.isFinite else { return minimumCalorieTarget }
+        return max(minimumCalorieTarget, value.rounded())
+    }
+
+    /// Initial target for a freshly estimated TDEE (adaptive setup).
+    static func initialTarget(tdee: Double, goalRateKgPerWeek: Double) -> Double {
+        flooredCalorieTarget(tdee + goalRateKgPerWeek * kcalPerKg / 7)
+    }
+
     /// Round to nearest 25-kcal step.
     static func quantizeTo25(_ value: Double) -> Double {
         return (value / quantizationStep).rounded() * quantizationStep
+    }
+}
+
+extension AdaptiveAlgorithmService {
+    static let adherenceToleranceKcal: Double = 150
+    static let adherenceToleranceFraction: Double = 0.10
+    static let minimumCompleteDaysForAdherence = 3
+
+    /// Average intake on complete days of the last 7 minus the current target.
+    /// Negative = ate less than the target. nil when too few complete days.
+    static func adherenceGap(logs7d: [LogEntry], currentTarget: Double) -> Double? {
+        let intakes = completeDayIntakes(logs7d, referenceTarget: currentTarget)
+        guard intakes.count >= minimumCompleteDaysForAdherence else { return nil }
+        return intakes.reduce(0, +) / Double(intakes.count) - currentTarget
+    }
+
+    /// True when the user clearly ate off-target: beyond 150 kcal or 10 %,
+    /// whichever is larger.
+    static func isAdherenceGap(_ gap: Double, currentTarget: Double) -> Bool {
+        abs(gap) > max(adherenceToleranceKcal, adherenceToleranceFraction * currentTarget)
     }
 }
 
@@ -438,106 +500,97 @@ extension AdaptiveAlgorithmService {
 }
 
 extension AdaptiveAlgorithmService {
-    /// Top-level orchestrator. Pulls in raw data, runs confidence gate, computes
-    /// adjustment, attaches reason code. Caller passes already-fetched arrays —
-    /// the function is still pure.
+    /// Top-level orchestrator. Pulls in raw data, runs confidence gate, estimates
+    /// TDEE, sets the target from it and attaches a reason code. Caller passes
+    /// already-fetched arrays — the function is still pure (`now` is injectable).
     static func computeWeeklyCheckin(
         weighings: [WeightEntry],
         logs: [LogEntry],
         currentTarget: Double,
         goalRateKgPerWeek: Double,
-        mode: GoalMode
+        mode: GoalMode,
+        previousTDEE: Double? = nil,
+        now: Date = Date()
     ) -> AdjustmentSuggestion {
         let calendar = Calendar.current
-        let today = Date()
+        let today = calendar.startOfDay(for: now)
         let cutoff7d = calendar.date(byAdding: .day, value: -6, to: today) ?? today
         let cutoff14d = calendar.date(byAdding: .day, value: -13, to: today) ?? today
 
-        // Slice the windows
+        // Slice the windows (whole calendar days, so a 7 am weigh-in six days ago
+        // isn't dropped just because the check-in runs at 9 am).
         let weighings7d = weighings.filter { $0.date >= cutoff7d }
         let logs14d = logs.filter { $0.date >= cutoff14d }
+        let logs7d = logs.filter { $0.date >= cutoff7d }
         let weighings7dValues = weighings7d.map(\.weight)
-        let logDays7d = uniqueLogDays(logs.filter { $0.date >= cutoff7d })
+        let logDays7d = uniqueLogDays(logs7d)
         let stddev7d = standardDeviation(weighings7dValues)
+        let completeIntakes14d = completeDayIntakes(logs14d, referenceTarget: currentTarget)
 
-        // Compute trend points and find 14d-ago value
+        // Compute trend points and the interpolated 14d change
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
         let trendToday = trendPoints.last?.trend
         let trendChange14d = TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints)
+        let adherence = adherenceGap(logs7d: logs7d, currentTarget: currentTarget)
 
-        let snapshot = DataSnapshot(
-            trendWeight: trendToday,
-            trendChange14d: trendChange14d,
-            // Per logged day, matching tdeeFromUserData (per-entry would show a
-            // 4-meals-a-day user "500 kcal" in the check-in card).
-            avgCaloriesLogged14d: logs14d.isEmpty ? nil : logs14d.reduce(0.0) { $0 + $1.calories } / Double(uniqueLogDays(logs14d)),
-            tdeeEstimate: nil,
+        func snapshot(tdee: Double?) -> DataSnapshot {
+            DataSnapshot(
+                trendWeight: trendToday,
+                trendChange14d: trendChange14d,
+                // Per complete logged day, matching tdeeFromUserData.
+                avgCaloriesLogged14d: completeIntakes14d.isEmpty
+                    ? nil : completeIntakes14d.reduce(0, +) / Double(completeIntakes14d.count),
+                tdeeEstimate: tdee,
+                weighingsCount7d: weighings7d.count,
+                logDaysCount7d: logDays7d,
+                trendStddev7d: weighings7dValues.count >= 2 ? stddev7d : nil,
+                completeLogDays14d: completeIntakes14d.count,
+                adherenceGap7d: adherence
+            )
+        }
+
+        func noSuggestion(_ reason: ReasonCode) -> AdjustmentSuggestion {
+            AdjustmentSuggestion(
+                suggestedTarget: nil, oldTarget: currentTarget, kcalDiff: nil,
+                reasonCode: reason, multiWeekConvergence: false,
+                dataSnapshot: snapshot(tdee: nil)
+            )
+        }
+
+        // Confidence gate
+        if case .fail(let reason) = confidenceGate(
             weighingsCount7d: weighings7d.count,
             logDaysCount7d: logDays7d,
             trendStddev7d: weighings7dValues.count >= 2 ? stddev7d : nil
-        )
-
-        // Confidence gate
-        let gate = confidenceGate(
-            weighingsCount7d: weighings7d.count,
-            logDaysCount7d: logDays7d,
-            trendStddev7d: snapshot.trendStddev7d
-        )
-        if case .fail(let reason) = gate {
-            return AdjustmentSuggestion(
-                suggestedTarget: nil,
-                oldTarget: currentTarget,
-                kcalDiff: nil,
-                reasonCode: reason,
-                multiWeekConvergence: false,
-                dataSnapshot: snapshot
-            )
+        ) {
+            return noSuggestion(reason)
         }
 
         // Four recent weighings can satisfy the weekly confidence gate before a
-        // full 14-day trend exists. The previous `?? 0` treated that as stable
-        // weight and could immediately recommend a large calorie cut.
-        guard let trendChange14d else {
-            return AdjustmentSuggestion(
-                suggestedTarget: nil,
-                oldTarget: currentTarget,
-                kcalDiff: nil,
-                reasonCode: .insufficientHistory,
-                multiWeekConvergence: false,
-                dataSnapshot: snapshot
-            )
+        // full 14-day trend exists. Treating that as "stable weight" could
+        // immediately recommend a large calorie change.
+        guard let trendChange14d else { return noSuggestion(.insufficientHistory) }
+
+        guard let rawTDEE = tdeeFromUserData(
+            logs14d: logs14d, trendChange14d: trendChange14d, referenceTarget: currentTarget
+        ) else {
+            return noSuggestion(.insufficientLogDays)
         }
+        let tdee = smoothedTDEE(new: rawTDEE, previous: previousTDEE)
 
-        // TDEE Tier 1
-        guard let tdeeEstimate = tdeeFromUserData(logs14d: logs14d, trendChange14d: trendChange14d) else {
-            return AdjustmentSuggestion(
-                suggestedTarget: nil, oldTarget: currentTarget, kcalDiff: nil,
-                reasonCode: .insufficientLogDays,
-                multiWeekConvergence: false, dataSnapshot: snapshot
-            )
-        }
-
-        let snapshotWithTDEE = DataSnapshot(
-            trendWeight: snapshot.trendWeight,
-            trendChange14d: snapshot.trendChange14d,
-            avgCaloriesLogged14d: snapshot.avgCaloriesLogged14d,
-            tdeeEstimate: tdeeEstimate,
-            weighingsCount7d: snapshot.weighingsCount7d,
-            logDaysCount7d: snapshot.logDaysCount7d,
-            trendStddev7d: snapshot.trendStddev7d
-        )
-
-        // Compute adjustment
-        let observedRate = trendChange14d / 2
         let adj = computeAdjustment(
             currentTarget: currentTarget,
-            goalRateKgPerWeek: goalRateKgPerWeek,
-            observedRateKgPerWeek: observedRate
+            tdeeEstimate: tdee,
+            goalRateKgPerWeek: goalRateKgPerWeek
         )
 
-        // Explain progress independently of calorie-adjustment sign so Bulk and
-        // Maintain are described correctly too.
+        // Explain progress. A clear adherence gap is named first: it is why the
+        // trend differs from plan, and the new target already accounts for it.
+        let observedRate = trendChange14d / 2
         let reason: ReasonCode = {
+            if let adherence, isAdherenceGap(adherence, currentTarget: currentTarget) {
+                return .adherenceGap
+            }
             if abs(goalRateKgPerWeek - observedRate) <= rateDeadbandKgPerWeek {
                 return .trendOnTrack
             }
@@ -554,7 +607,7 @@ extension AdaptiveAlgorithmService {
             kcalDiff: adj.adjustment,
             reasonCode: reason,
             multiWeekConvergence: adj.multiWeekConvergence,
-            dataSnapshot: snapshotWithTDEE
+            dataSnapshot: snapshot(tdee: tdee)
         )
     }
 }

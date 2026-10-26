@@ -330,8 +330,7 @@ struct OnboardingFlow: View {
         )
         let tdee = bmr * 1.5
         let rateAdjustment = goalMode == .maintain ? 0 : (weeklyRate * AdaptiveAlgorithmService.kcalPerKg) / 7
-        let raw = max(1200, tdee + rateAdjustment)
-        return AdaptiveAlgorithmService.quantizeTo25(raw)
+        return AdaptiveAlgorithmService.flooredCalorieTarget(tdee + rateAdjustment)
     }
 
     private var goalPage: some View {
@@ -432,7 +431,7 @@ struct OnboardingFlow: View {
                         .font(.appCaption)
                         .foregroundStyle(Color.seaGlass)
                     } else {
-                        Text("Automatisch berechnet aus deinen Werten. Du kannst überschreiben.")
+                        Text("Automatisch berechnet aus deinen Werten. Du kannst überschreiben (mindestens 1.200 kcal).")
                             .font(.appCaption)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -509,9 +508,9 @@ struct OnboardingFlow: View {
         settings.goalMode = goalMode
         settings.weeklyRateKg = goalMode == .maintain ? 0 : weeklyRate
         // Floor a manual override so a fat-fingered or emptied field can't persist
-        // as an unsafe 0–few-hundred kcal goal. The computed target is already
-        // floored; this guards the override path.
-        settings.dailyCalorieGoal = max(goalOverride ?? computedDailyTarget, 800)
+        // as an unsafe goal — same minimum as every computed target.
+        settings.dailyCalorieGoal = goalOverride.map(AdaptiveAlgorithmService.flooredManualTarget)
+            ?? computedDailyTarget
 
         // Seed the weight chart so adaptive-mode prerequisites (≥5 weighings) start
         // with a baseline. Only inserts when the user actually provided a value —

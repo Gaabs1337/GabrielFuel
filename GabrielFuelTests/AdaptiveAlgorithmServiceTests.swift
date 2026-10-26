@@ -13,7 +13,7 @@ final class AdaptiveAlgorithmServiceTests: XCTestCase {
         let trend14dAgo = 80.0
         let trendToday = 80.0
         let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
-            logs14d: logs, trendChange14d: trendToday - trend14dAgo
+            logs14d: logs, trendChange14d: trendToday - trend14dAgo, referenceTarget: 2200
         ))
         XCTAssertEqual(tdee, 2200.0, accuracy: 1)
     }
@@ -25,14 +25,14 @@ final class AdaptiveAlgorithmServiceTests: XCTestCase {
                      date: TestDates.dateFor(daysAgo: 14 - i))
         }
         let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
-            logs14d: logs, trendChange14d: -0.5
+            logs14d: logs, trendChange14d: -0.5, referenceTarget: 2200
         ))
         XCTAssertEqual(tdee, 2475.0, accuracy: 1)
     }
 
     func test_tdee_tier1_returns_nil_with_too_few_logs() {
         let logs: [LogEntry] = []
-        let tdee = AdaptiveAlgorithmService.tdeeFromUserData(logs14d: logs, trendChange14d: 0)
+        let tdee = AdaptiveAlgorithmService.tdeeFromUserData(logs14d: logs, trendChange14d: 0, referenceTarget: 2000)
         XCTAssertNil(tdee)
     }
 
@@ -47,7 +47,7 @@ final class AdaptiveAlgorithmServiceTests: XCTestCase {
             }
         }
         let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
-            logs14d: logs, trendChange14d: 0
+            logs14d: logs, trendChange14d: 0, referenceTarget: 2000
         ))
         XCTAssertEqual(tdee, 2000.0, accuracy: 1)
     }
@@ -168,6 +168,94 @@ extension AdaptiveAlgorithmServiceTests {
         XCTAssertEqual(result.reasonCode, .insufficientHistory)
     }
 
+    func test_weeklyCheckin_eatingUnderTarget_doesNotBlindlyRaiseTarget() throws {
+        // Target 2000, but the user actually eats 1500 and loses ~0.7 kg/week
+        // (goal −0.5). The old rate controller saw "losing too fast" and added
+        // +150 kcal. Real TDEE ≈ 1500 + 0.7 × 1100 ≈ 2270 → the goal needs ≈ 1720,
+        // so the target must move DOWN, and the card must name the intake gap.
+        let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: linearWeighings(days: 35, startWeight: 84, dailyChange: -0.1),
+            logs: completeLogs(days: 14, dailyCalories: 1_500),
+            currentTarget: 2_000,
+            goalRateKgPerWeek: -0.5,
+            mode: .cut
+        )
+
+        XCTAssertEqual(result.reasonCode, .adherenceGap)
+        let suggested = try XCTUnwrap(result.suggestedTarget)
+        XCTAssertLessThan(suggested, 2_000, "target follows real TDEE, not the pace error")
+        XCTAssertEqual(result.dataSnapshot.adherenceGap7d ?? 0, -500, accuracy: 0.01)
+        XCTAssertEqual(result.dataSnapshot.tdeeEstimate ?? 0, 2_270, accuracy: 60)
+    }
+
+    func test_weeklyCheckin_partialDays_doNotDepressTDEE() throws {
+        // 10 complete 2000-kcal days + 4 breakfast-only days, stable weight.
+        let logs = completeLogs(days: 10, dailyCalories: 2_000)
+            + (10..<14).map { daysAgo in
+                LogEntry(foodName: "Frühstück", calories: 350, mealType: .breakfast,
+                         date: TestDates.dateFor(daysAgo: daysAgo))
+            }
+        let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: linearWeighings(days: 35, startWeight: 80, dailyChange: 0),
+            logs: logs,
+            currentTarget: 2_000,
+            goalRateKgPerWeek: 0,
+            mode: .maintain
+        )
+
+        XCTAssertEqual(result.dataSnapshot.completeLogDays14d, 10)
+        XCTAssertEqual(result.dataSnapshot.tdeeEstimate ?? 0, 2_000, accuracy: 1)
+        XCTAssertEqual(result.suggestedTarget, 2_000)
+    }
+
+    func test_weeklyCheckin_tooFewCompleteDays_givesNoSuggestion() {
+        // Logged every day (passes the 5-of-7 gate), but only 6 days are complete.
+        let logs = completeLogs(days: 6, dailyCalories: 2_000)
+            + (6..<14).map { daysAgo in
+                LogEntry(foodName: "Snack", calories: 300, mealType: .snack,
+                         date: TestDates.dateFor(daysAgo: daysAgo))
+            }
+        let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: linearWeighings(days: 35, startWeight: 80, dailyChange: 0),
+            logs: logs,
+            currentTarget: 2_000,
+            goalRateKgPerWeek: -0.5,
+            mode: .cut
+        )
+
+        XCTAssertNil(result.suggestedTarget)
+        XCTAssertEqual(result.reasonCode, .insufficientLogDays)
+        XCTAssertEqual(result.dataSnapshot.completeLogDays14d, 6)
+    }
+
+    func test_weeklyCheckin_smoothsTowardPreviousTDEE() throws {
+        // Fresh fortnight says TDEE 2000 (stable weight), previous check-in said 2400:
+        // one fortnight may move the estimate at most halfway → 2200.
+        let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: linearWeighings(days: 35, startWeight: 80, dailyChange: 0),
+            logs: completeLogs(days: 14, dailyCalories: 2_000),
+            currentTarget: 2_000,
+            goalRateKgPerWeek: 0,
+            mode: .maintain,
+            previousTDEE: 2_400
+        )
+
+        XCTAssertEqual(result.dataSnapshot.tdeeEstimate ?? 0, 2_200, accuracy: 1)
+        XCTAssertEqual(result.suggestedTarget, 2_150, "+200 wanted, capped at +150")
+        XCTAssertTrue(result.multiWeekConvergence)
+    }
+
+    func test_weeklyCheckin_neverSuggestsBelowFloor() throws {
+        let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: linearWeighings(days: 35, startWeight: 60, dailyChange: 0),
+            logs: completeLogs(days: 14, dailyCalories: 1_250),
+            currentTarget: 1_250,
+            goalRateKgPerWeek: -1.0,
+            mode: .cut
+        )
+        XCTAssertEqual(try XCTUnwrap(result.suggestedTarget), 1_200)
+    }
+
     private func linearWeighings(days: Int, startWeight: Double, dailyChange: Double) -> [WeightEntry] {
         (0..<days).map { index in
             WeightEntry(
@@ -230,68 +318,152 @@ extension AdaptiveAlgorithmServiceTests {
 }
 
 extension AdaptiveAlgorithmServiceTests {
-    // MARK: Weekly adjustment
+    // MARK: Weekly adjustment (target = TDEE + goal)
 
-    func test_adjustment_zero_when_on_track() {
+    func test_adjustment_zero_when_target_already_matches_tdee_and_goal() {
+        // TDEE 2750, goal −0.5 kg/wk → 2750 − 550 = 2200 = current target.
         let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2200, goalRateKgPerWeek: -0.5, observedRateKgPerWeek: -0.55
+            currentTarget: 2200, tdeeEstimate: 2750, goalRateKgPerWeek: -0.5
         )
         XCTAssertEqual(result.newTarget, 2200, accuracy: 0.01)
         XCTAssertEqual(result.adjustment, 0, accuracy: 0.01)
         XCTAssertFalse(result.multiWeekConvergence)
     }
 
-    func test_adjustment_clamped_at_minus_150_when_cut_is_too_slow() {
+    func test_adjustment_deadband_ignores_changes_under_50kcal() {
+        let small = AdaptiveAlgorithmService.computeAdjustment(
+            currentTarget: 2200, tdeeEstimate: 2790, goalRateKgPerWeek: -0.5   // desired 2240 (+40)
+        )
+        XCTAssertEqual(small.adjustment, 0, accuracy: 0.01)
+
+        let real = AdaptiveAlgorithmService.computeAdjustment(
+            currentTarget: 2200, tdeeEstimate: 2810, goalRateKgPerWeek: -0.5   // desired 2260 (+60)
+        )
+        XCTAssertEqual(real.newTarget, 2250, accuracy: 0.01)
+    }
+
+    func test_adjustment_clamped_at_minus_150() {
         let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2200, goalRateKgPerWeek: -0.5, observedRateKgPerWeek: -0.1
+            currentTarget: 2200, tdeeEstimate: 2300, goalRateKgPerWeek: -0.5   // desired 1750
         )
         XCTAssertEqual(result.newTarget, 2050, accuracy: 0.01)
         XCTAssertEqual(result.adjustment, -150, accuracy: 0.01)
+        XCTAssertEqual(result.rawAdjustment, -450, accuracy: 0.01)
         XCTAssertTrue(result.multiWeekConvergence)
     }
 
-    func test_adjustment_clamped_at_plus_150_when_cut_is_too_fast() {
+    func test_adjustment_clamped_at_plus_150() {
         let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2200, goalRateKgPerWeek: -0.5, observedRateKgPerWeek: -1.0
+            currentTarget: 2200, tdeeEstimate: 3200, goalRateKgPerWeek: -0.5   // desired 2650
         )
         XCTAssertEqual(result.newTarget, 2350, accuracy: 0.01)
         XCTAssertTrue(result.multiWeekConvergence)
     }
 
-    func test_faster_weight_loss_never_recommends_fewer_calories() {
+    func test_bulk_target_sits_above_tdee() {
+        // TDEE 2600, +0.3 kg/wk → 2600 + 330 = 2930 → capped step from 2800.
         let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2200, goalRateKgPerWeek: -0.5, observedRateKgPerWeek: -0.72
+            currentTarget: 2800, tdeeEstimate: 2600, goalRateKgPerWeek: 0.3
         )
-        XCTAssertGreaterThanOrEqual(result.adjustment, 0)
-        XCTAssertEqual(result.newTarget, 2325, accuracy: 0.01)
-    }
-
-    func test_bulk_too_slow_recommends_more_calories() {
-        let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2600, goalRateKgPerWeek: 0.3, observedRateKgPerWeek: 0.05
-        )
-        XCTAssertGreaterThan(result.adjustment, 0)
+        XCTAssertEqual(result.newTarget, 2925, accuracy: 0.01)
     }
 
     func test_automatic_target_never_below_floor() {
         let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 1225, goalRateKgPerWeek: -1.0, observedRateKgPerWeek: 0.2
+            currentTarget: 1250, tdeeEstimate: 1100, goalRateKgPerWeek: -1.0
         )
         XCTAssertEqual(result.newTarget, 1200)
     }
 
     func test_adjustment_quantized_to_25() {
         let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2200, goalRateKgPerWeek: -0.5, observedRateKgPerWeek: -0.72
+            currentTarget: 2213, tdeeEstimate: 2700, goalRateKgPerWeek: -0.5   // desired 2150
         )
+        XCTAssertEqual(result.newTarget, 2150, accuracy: 0.01)
         XCTAssertEqual(result.newTarget.truncatingRemainder(dividingBy: 25), 0, accuracy: 0.01)
     }
 
-    func test_adjustment_quantization_rounds_correctly() {
-        let result = AdaptiveAlgorithmService.computeAdjustment(
-            currentTarget: 2213, goalRateKgPerWeek: -0.5, observedRateKgPerWeek: -0.2
-        )
-        XCTAssertEqual(result.newTarget, 2075, accuracy: 0.01)
+    // MARK: TDEE smoothing
+
+    func test_smoothedTDEE_moves_halfway_toward_new_estimate() {
+        XCTAssertEqual(AdaptiveAlgorithmService.smoothedTDEE(new: 2800, previous: 2200), 2500, accuracy: 0.01)
+        XCTAssertEqual(AdaptiveAlgorithmService.smoothedTDEE(new: 1800, previous: 2200), 2000, accuracy: 0.01)
+    }
+
+    func test_smoothedTDEE_first_estimate_used_as_is() {
+        XCTAssertEqual(AdaptiveAlgorithmService.smoothedTDEE(new: 2450, previous: nil), 2450)
+        XCTAssertEqual(AdaptiveAlgorithmService.smoothedTDEE(new: 2450, previous: 0), 2450)
+    }
+
+    // MARK: Complete-day detection
+
+    func test_tdee_ignores_incomplete_days() throws {
+        // 10 full days at 2200 + 4 breakfast-only days at 300, stable weight.
+        // Counting the partial days would read as ~1657 kcal intake.
+        let logs = dayLogs(Array(repeating: 2200, count: 10) + [300, 300, 300, 300])
+        let tdee = try XCTUnwrap(AdaptiveAlgorithmService.tdeeFromUserData(
+            logs14d: logs, trendChange14d: 0, referenceTarget: 2200
+        ))
+        XCTAssertEqual(tdee, 2200, accuracy: 0.5)
+    }
+
+    func test_tdee_nil_with_fewer_than_8_complete_days() {
+        let logs = dayLogs(Array(repeating: 2200, count: 7) + Array(repeating: 400, count: 7))
+        XCTAssertNil(AdaptiveAlgorithmService.tdeeFromUserData(
+            logs14d: logs, trendChange14d: 0, referenceTarget: 2200
+        ))
+    }
+
+    func test_complete_day_threshold_never_below_half_the_floor() {
+        // A broken 300-kcal target must not make 200-kcal snack days "complete".
+        let intakes = AdaptiveAlgorithmService.completeDayIntakes(dayLogs([200, 650]), referenceTarget: 300)
+        XCTAssertEqual(intakes, [650])
+    }
+
+    // MARK: Adherence
+
+    func test_adherenceGap_detects_eating_well_under_target() throws {
+        let gap = try XCTUnwrap(AdaptiveAlgorithmService.adherenceGap(
+            logs7d: dayLogs(Array(repeating: 1500, count: 7)), currentTarget: 2000
+        ))
+        XCTAssertEqual(gap, -500, accuracy: 0.01)
+        XCTAssertTrue(AdaptiveAlgorithmService.isAdherenceGap(gap, currentTarget: 2000))
+    }
+
+    func test_adherenceGap_tolerates_small_deviation() {
+        // 150 kcal or 10 %, whichever is larger: 2400 target → 240 kcal tolerance.
+        XCTAssertFalse(AdaptiveAlgorithmService.isAdherenceGap(-100, currentTarget: 2000))
+        XCTAssertFalse(AdaptiveAlgorithmService.isAdherenceGap(200, currentTarget: 2400))
+        XCTAssertTrue(AdaptiveAlgorithmService.isAdherenceGap(260, currentTarget: 2400))
+    }
+
+    func test_adherenceGap_nil_with_too_few_complete_days() {
+        XCTAssertNil(AdaptiveAlgorithmService.adherenceGap(
+            logs7d: dayLogs([1500, 1500]), currentTarget: 2000
+        ))
+    }
+
+    // MARK: One floor everywhere
+
+    func test_initialTarget_floors_low_or_broken_tdee() {
+        XCTAssertEqual(AdaptiveAlgorithmService.initialTarget(tdee: 2750, goalRateKgPerWeek: -0.5), 2200)
+        XCTAssertEqual(AdaptiveAlgorithmService.initialTarget(tdee: 0, goalRateKgPerWeek: -0.5), 1200)
+        XCTAssertEqual(AdaptiveAlgorithmService.initialTarget(tdee: .nan, goalRateKgPerWeek: -0.5), 1200)
+    }
+
+    func test_manual_targets_share_the_1200_floor() {
+        XCTAssertEqual(AdaptiveAlgorithmService.flooredManualTarget(800), 1200)
+        XCTAssertEqual(AdaptiveAlgorithmService.flooredManualTarget(0), 1200)
+        XCTAssertEqual(AdaptiveAlgorithmService.flooredManualTarget(1830), 1830, "manual values keep their exact kcal")
+        XCTAssertEqual(AdaptiveAlgorithmService.flooredCalorieTarget(1190), 1200)
+        XCTAssertEqual(AdaptiveAlgorithmService.flooredCalorieTarget(2213), 2225)
+    }
+
+    private func dayLogs(_ dailyCalories: [Double]) -> [LogEntry] {
+        dailyCalories.enumerated().map { index, kcal in
+            LogEntry(foodName: "x", calories: kcal, mealType: .lunch,
+                     date: TestDates.dateFor(daysAgo: index))
+        }
     }
 
     func test_quantize_to_25() {

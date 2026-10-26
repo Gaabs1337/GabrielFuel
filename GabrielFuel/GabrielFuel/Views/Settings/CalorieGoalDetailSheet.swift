@@ -118,7 +118,7 @@ struct CalorieGoalDetailSheet: View {
 
     @ViewBuilder
     private var staticSection: some View {
-        Section("Tagesziel") {
+        Section {
             HStack {
                 Text("Kalorien")
                     .font(.appHeadline)
@@ -126,7 +126,9 @@ struct CalorieGoalDetailSheet: View {
                 Spacer()
                 TextField("2000", value: Binding(
                     get: { settings.dailyCalorieGoal },
-                    set: { settings.dailyCalorieGoal = $0 }
+                    // Value-format fields commit on submit, so flooring here
+                    // doesn't fight the user mid-typing.
+                    set: { settings.dailyCalorieGoal = AdaptiveAlgorithmService.flooredManualTarget($0) }
                 ), format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
@@ -135,6 +137,10 @@ struct CalorieGoalDetailSheet: View {
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)
             }
+        } header: {
+            Text("Tagesziel")
+        } footer: {
+            Text("Mindestens 1.200 kcal.")
         }
     }
 
@@ -202,7 +208,7 @@ struct CalorieGoalDetailSheet: View {
         settings.adaptiveModeEnabled = false
         // Restore last static goal if we have it; otherwise keep current adaptive value as static
         if let lastStatic = settings.lastStaticGoal {
-            settings.dailyCalorieGoal = lastStatic
+            settings.dailyCalorieGoal = AdaptiveAlgorithmService.flooredManualTarget(lastStatic)
         }
         // Clear adaptive state to avoid stale data when re-activating later
         settings.tdeeLastRecalibratedAt = nil

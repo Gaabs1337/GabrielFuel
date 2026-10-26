@@ -28,7 +28,7 @@ struct EditTargetSheet: View {
                             .multilineTextAlignment(.trailing)
                         Text("kcal").foregroundStyle(Color.textSecondary)
                     }
-                    Text("Wird auf 25 kcal-Schritte gerundet.")
+                    Text("Wird auf 25 kcal-Schritte gerundet, mindestens 1.200 kcal.")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -41,7 +41,7 @@ struct EditTargetSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Übernehmen") {
-                        onSave(AdaptiveAlgorithmService.quantizeTo25(entered))
+                        onSave(AdaptiveAlgorithmService.flooredCalorieTarget(entered))
                         dismiss()
                     }
                 }

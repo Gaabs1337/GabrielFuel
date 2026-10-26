@@ -566,6 +566,7 @@ final class PersistedSchemaStabilityTests: XCTestCase {
         XCTAssertEqual(ReasonCode.insufficientHistory.rawValue, "insufficientHistory")
         XCTAssertEqual(ReasonCode.insufficientWeighings.rawValue, "insufficientWeighings")
         XCTAssertEqual(ReasonCode.insufficientLogDays.rawValue, "insufficientLogDays")
+        XCTAssertEqual(ReasonCode.adherenceGap.rawValue, "adherenceGap")
         XCTAssertEqual(ReasonCode.highVariance.rawValue, "highVariance")
         XCTAssertEqual(ReasonCode.userSkipped.rawValue, "userSkipped")
         XCTAssertEqual(ReasonCode.userEdited.rawValue, "userEdited")

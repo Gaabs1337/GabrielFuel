@@ -80,6 +80,7 @@ enum ReasonCode: String, Codable {
     case highVariance         // STDEV gate (period/water spike)
     case userSkipped
     case userEdited
+    case adherenceGap         // Ate clearly above/below target; target follows real TDEE
 }
 
 /// Result of running the algorithm for one week. The view layer renders this directly.
@@ -105,6 +106,10 @@ struct DataSnapshot: Equatable {
     let weighingsCount7d: Int
     let logDaysCount7d: Int
     let trendStddev7d: Double?
+    /// Days in the 14-day window logged to at least half the target.
+    var completeLogDays14d: Int = 0
+    /// Average complete-day intake of the last 7 days minus the target (negative = under).
+    var adherenceGap7d: Double? = nil
 }
 
 /// How much evidence supports an adaptive projection. This is intentionally a

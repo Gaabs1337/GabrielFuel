@@ -17,16 +17,13 @@ struct WeeklyCheckinCardV2: View {
     @State private var showEditSheet = false
 
     private var plateauActive: Bool {
+        // Interpolated like the check-in itself; nil = less than 28 days of trend.
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: allWeighings)
-        let cutoff28d = Calendar.current.date(byAdding: .day, value: -28, to: Date()) ?? Date()
-        let trendNow = trendPoints.last?.trend ?? 0
-        let trend28dAgo = trendPoints.last(where: { $0.date <= cutoff28d })?.trend
-        let hasFullHistory = trend28dAgo != nil
-        let change = (trendNow - (trend28dAgo ?? trendNow))
+        let change = TrendWeightCalculator.trendChange(overDays: 28, in: trendPoints)
         return AdaptiveAlgorithmService.isPlateau(
-            trendChange28d: change,
+            trendChange28d: change ?? 0,
             mode: settings.goalMode ?? .maintain,
-            hasFullHistory: hasFullHistory
+            hasFullHistory: change != nil
         )
     }
 
@@ -92,7 +89,7 @@ struct WeeklyCheckinCardV2: View {
 
                 if let average = suggestion.dataSnapshot.avgCaloriesLogged14d,
                    let tdee = suggestion.dataSnapshot.tdeeEstimate {
-                    Text("Basis: Ø \(Int(average).formatted()) kcal gegessen · TDEE ≈ \(Int(tdee).formatted()) kcal")
+                    Text("Basis: Ø \(Int(average).formatted()) kcal an vollständigen Tagen · TDEE ≈ \(Int(tdee).formatted()) kcal")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -187,13 +184,27 @@ struct WeeklyCheckinCardV2: View {
             return settings.goalMode == .maintain
                 ? "Gewicht driftet aus dem Haltebereich — vorsichtige Korrektur empfohlen."
                 : "Trend läuft aktuell gegen dein Ziel — vorsichtige Korrektur empfohlen."
+        case .adherenceGap:
+            let gap = Int(abs(suggestion.dataSnapshot.adherenceGap7d ?? 0).rounded())
+            let under = (suggestion.dataSnapshot.adherenceGap7d ?? 0) < 0
+            let effect: String
+            switch settings.goalMode ?? .maintain {
+            case .cut: effect = under ? "deshalb nimmst du schneller ab als geplant" : "deshalb nimmst du langsamer ab als geplant"
+            case .bulk: effect = under ? "deshalb nimmst du langsamer zu als geplant" : "deshalb nimmst du schneller zu als geplant"
+            case .maintain: effect = under ? "deshalb sinkt dein Gewicht" : "deshalb steigt dein Gewicht"
+            }
+            return "Du hast im Schnitt \(gap) kcal \(under ? "unter" : "über") deinem Ziel gegessen – \(effect). Das neue Ziel basiert auf deinem tatsächlichen Verbrauch."
         case .plateau: return "Plateau seit 4 Wochen. Erwäge Re-Feed-Woche oder TDEE-Recalibration."
         case .insufficientHistory:
             return "Für eine sichere Empfehlung fehlen noch 14 volle Tage Trendverlauf."
         case .insufficientWeighings:
             return "Bitte wiege dich häufiger — \(suggestion.dataSnapshot.weighingsCount7d) von 4 nötigen Messungen."
         case .insufficientLogDays:
-            return "Logge an mehr Tagen — aktuell \(suggestion.dataSnapshot.logDaysCount7d) von 5 nötigen Tagen."
+            let snap = suggestion.dataSnapshot
+            if snap.logDaysCount7d >= 5 {
+                return "Logge an mehr vollständigen Tagen — aktuell \(snap.completeLogDays14d) von \(AdaptiveAlgorithmService.minimumCompleteDays14d) in den letzten 14 Tagen."
+            }
+            return "Logge an mehr Tagen — aktuell \(snap.logDaysCount7d) von 5 nötigen Tagen."
         case .highVariance:
             return "Hohe Schwankung in den Wiegungen — warte bis Trend stabilisiert (möglicher Wasser-Spike)."
         case .userSkipped: return "Diese Woche übersprungen."
