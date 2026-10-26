@@ -56,7 +56,7 @@ struct WeeklyCheckinCardV2: View {
                         .foregroundStyle(Color.textSecondary)
                 }
 
-                if let diff = suggestion.kcalDiff {
+                if let diff = suggestion.kcalDiff, diff != 0 {
                     Text(diff >= 0 ? "+\(Int(diff)) kcal" : "\(Int(diff)) kcal")
                         .font(.appPill).tracking(0.4)
                         .padding(.horizontal, 10).padding(.vertical, 4)
@@ -187,13 +187,20 @@ struct WeeklyCheckinCardV2: View {
         case .adherenceGap:
             let gap = Int(abs(suggestion.dataSnapshot.adherenceGap7d ?? 0).rounded())
             let under = (suggestion.dataSnapshot.adherenceGap7d ?? 0) < 0
+            let intake = "Du hast im Schnitt \(gap) kcal \(under ? "unter" : "über") deinem Ziel gegessen"
+            // Only claim an effect on the trend when the pace visibly deviates.
+            let observed = (suggestion.dataSnapshot.trendChange14d ?? 0) / 2
+            let goal = settings.weeklyRateKg ?? 0
+            guard abs(observed - goal) > AdaptiveAlgorithmService.rateDeadbandKgPerWeek else {
+                return "\(intake). Dein Ziel wird an deinen tatsächlichen Verbrauch angepasst."
+            }
             let effect: String
             switch settings.goalMode ?? .maintain {
             case .cut: effect = under ? "deshalb nimmst du schneller ab als geplant" : "deshalb nimmst du langsamer ab als geplant"
             case .bulk: effect = under ? "deshalb nimmst du langsamer zu als geplant" : "deshalb nimmst du schneller zu als geplant"
             case .maintain: effect = under ? "deshalb sinkt dein Gewicht" : "deshalb steigt dein Gewicht"
             }
-            return "Du hast im Schnitt \(gap) kcal \(under ? "unter" : "über") deinem Ziel gegessen – \(effect). Das neue Ziel basiert auf deinem tatsächlichen Verbrauch."
+            return "\(intake) – \(effect). Das neue Ziel basiert auf deinem tatsächlichen Verbrauch."
         case .plateau: return "Plateau seit 4 Wochen. Erwäge Re-Feed-Woche oder TDEE-Recalibration."
         case .insufficientHistory:
             return "Für eine sichere Empfehlung fehlen noch 14 volle Tage Trendverlauf."

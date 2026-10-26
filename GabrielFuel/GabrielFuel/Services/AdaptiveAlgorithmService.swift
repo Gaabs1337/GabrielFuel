@@ -578,12 +578,6 @@ extension AdaptiveAlgorithmService {
         }
         let tdee = smoothedTDEE(new: rawTDEE, previous: previousTDEE)
 
-        let adj = computeAdjustment(
-            currentTarget: currentTarget,
-            tdeeEstimate: tdee,
-            goalRateKgPerWeek: goalRateKgPerWeek
-        )
-
         // Explain progress. A clear adherence gap is named first: it is why the
         // trend differs from plan, and the new target already accounts for it.
         let observedRate = trendChange14d / 2
@@ -600,6 +594,21 @@ extension AdaptiveAlgorithmService {
             if goalRateKgPerWeek == 0 { return .trendOpposed }
             return abs(observedRate) < abs(goalRateKgPerWeek) ? .trendLag : .trendOverpace
         }()
+
+        // On pace while eating on target is direct evidence the target works; the
+        // model estimate (possibly still pulled by a stale prior) must not override it.
+        let adj = reason == .trendOnTrack
+            ? AdjustmentResult(
+                newTarget: flooredManualTarget(currentTarget),
+                adjustment: flooredManualTarget(currentTarget) - currentTarget,
+                rawAdjustment: 0,
+                multiWeekConvergence: false
+            )
+            : computeAdjustment(
+                currentTarget: currentTarget,
+                tdeeEstimate: tdee,
+                goalRateKgPerWeek: goalRateKgPerWeek
+            )
 
         return AdjustmentSuggestion(
             suggestedTarget: adj.newTarget,

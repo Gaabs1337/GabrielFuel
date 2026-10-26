@@ -230,19 +230,39 @@ extension AdaptiveAlgorithmServiceTests {
 
     func test_weeklyCheckin_smoothsTowardPreviousTDEE() throws {
         // Fresh fortnight says TDEE 2000 (stable weight), previous check-in said 2400:
-        // one fortnight may move the estimate at most halfway → 2200.
+        // one fortnight may move the estimate at most halfway → 2200. The user eats
+        // 2000 against an 1800 target, so the target is recalculated (not on-target).
         let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
             weighings: linearWeighings(days: 35, startWeight: 80, dailyChange: 0),
             logs: completeLogs(days: 14, dailyCalories: 2_000),
-            currentTarget: 2_000,
+            currentTarget: 1_800,
             goalRateKgPerWeek: 0,
             mode: .maintain,
             previousTDEE: 2_400
         )
 
         XCTAssertEqual(result.dataSnapshot.tdeeEstimate ?? 0, 2_200, accuracy: 1)
-        XCTAssertEqual(result.suggestedTarget, 2_150, "+200 wanted, capped at +150")
+        XCTAssertEqual(result.suggestedTarget, 1_950, "+400 wanted, capped at +150")
         XCTAssertTrue(result.multiWeekConvergence)
+    }
+
+    func test_weeklyCheckin_onPace_andOnTarget_keepsTarget_despiteStalePrior() throws {
+        // Losing exactly the planned 0.5 kg/week while eating the 2200 target:
+        // the target is empirically right. A stale previous TDEE (3000) must not
+        // talk the card into "+150 kcal" next to "Du bist im Plan".
+        let result = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: linearWeighings(days: 45, startWeight: 85, dailyChange: -0.5 / 7),
+            logs: completeLogs(days: 14, dailyCalories: 2_200),
+            currentTarget: 2_200,
+            goalRateKgPerWeek: -0.5,
+            mode: .cut,
+            previousTDEE: 3_000
+        )
+
+        XCTAssertEqual(result.reasonCode, .trendOnTrack)
+        XCTAssertEqual(result.suggestedTarget, 2_200)
+        XCTAssertEqual(result.kcalDiff, 0)
+        XCTAssertFalse(result.multiWeekConvergence)
     }
 
     func test_weeklyCheckin_neverSuggestsBelowFloor() throws {

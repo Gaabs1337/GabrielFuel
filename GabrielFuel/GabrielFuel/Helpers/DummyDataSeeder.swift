@@ -37,8 +37,58 @@ enum DummyDataSeeder {
         seedWeights(context: context, today: today, calendar: calendar)
         seedWeeklyCheckins(context: context, settings: settings, today: today, calendar: calendar)
 
+        // Debug-only visual states for the weekly check-in card. Launch with
+        // `-uiTestWeeklyCheckin` (eating on target) or `-uiTestCheckinAdherence`
+        // (target ~450 kcal above what was actually eaten).
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-uiTestWeeklyCheckin") || arguments.contains("-uiTestCheckinAdherence") {
+            applyWeeklyCheckinScenario(
+                context: context,
+                settings: settings,
+                today: today,
+                calendar: calendar,
+                adherenceGap: arguments.contains("-uiTestCheckinAdherence")
+            )
+        }
+
         try? context.save()
         print("[DummyDataSeeder] Seeded 90 days of demo data")
+    }
+
+    // MARK: - Weekly check-in scenario
+
+    /// Makes this week's check-in card appear with a real suggestion: removes the
+    /// seeded check-in for the current Sunday, replaces the every-3-days weigh-ins
+    /// with daily ones (the gate needs 4 per week) and sets the target relative to
+    /// what the seeded logs actually contain.
+    private static func applyWeeklyCheckinScenario(
+        context: ModelContext,
+        settings: UserSettings,
+        today: Date,
+        calendar: Calendar,
+        adherenceGap: Bool
+    ) {
+        let sunday = DateHelper.mostRecentSundayStart(today, calendar: calendar)
+        for checkin in (try? context.fetch(FetchDescriptor<WeeklyCheckin>())) ?? [] where checkin.date == sunday {
+            context.delete(checkin)
+        }
+
+        for entry in (try? context.fetch(FetchDescriptor<WeightEntry>())) ?? [] {
+            context.delete(entry)
+        }
+        // −0.6 kg/week with light day-to-day noise, 35 days so a 14-day trend exists.
+        for daysAgo in 0..<35 {
+            guard let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) else { continue }
+            let noise = sin(Double(daysAgo) * 1.3) * 0.15
+            context.insert(WeightEntry(weight: 83.0 + Double(daysAgo) * 0.6 / 7 + noise, date: date))
+        }
+
+        let cutoff = calendar.date(byAdding: .day, value: -6, to: today) ?? today
+        let logs = (try? context.fetch(FetchDescriptor<LogEntry>(predicate: #Predicate { $0.date >= cutoff }))) ?? []
+        var perDay: [Date: Double] = [:]
+        for entry in logs { perDay[calendar.startOfDay(for: entry.date), default: 0] += entry.calories }
+        let average = perDay.isEmpty ? 2_000 : perDay.values.reduce(0, +) / Double(perDay.count)
+        settings.dailyCalorieGoal = AdaptiveAlgorithmService.flooredCalorieTarget(average + (adherenceGap ? 450 : 0))
     }
 
     // MARK: - Settings
