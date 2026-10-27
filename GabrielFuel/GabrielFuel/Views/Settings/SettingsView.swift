@@ -164,6 +164,8 @@ struct SettingsView: View {
                     }
                 }
 
+                BackupSettingsSection()
+
                 Section("Export") {
                     ShareLink(
                         item: CSVExporter.exportLogEntries(allEntries),

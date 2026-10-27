@@ -626,4 +626,25 @@ final class GabrielFuelUITests: XCTestCase {
                       "OpenFoodFacts attribution text not found")
         shot(app, "50_Profil_Datenquellen")
     }
+
+    func test_settings_backupOpensShareSheet() throws {
+        let app = launchAppOnHome()
+        app.buttons["Mehr"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Einstellungen"].waitForExistence(timeout: 15),
+                      "Mehr tab did not load")
+
+        let export = app.buttons["settings.backup.export"]
+        var attempts = 0
+        while !export.isHittable && attempts < 12 {
+            app.swipeUp()
+            attempts += 1
+        }
+        XCTAssertTrue(app.buttons["settings.backup.import"].exists, "restore button missing")
+        export.tap()
+
+        // The system share sheet hosts its targets in "ActivityListView".
+        let shareSheet = app.otherElements["ActivityListView"]
+        XCTAssertTrue(shareSheet.waitForExistence(timeout: 10), "share sheet with the backup did not open")
+        shot(app, "51_Backup_ShareSheet")
+    }
 }

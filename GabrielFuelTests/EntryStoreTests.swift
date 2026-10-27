@@ -218,3 +218,231 @@ final class HomeViewModelDayRolloverTests: XCTestCase {
         XCTAssertTrue(Calendar.current.isDate(vm.selectedDate, inSameDayAs: date(0, hour: 8)))
     }
 }
+
+/// Backup & restore: a full export → import round trip, rejection of unreadable or
+/// newer files, the safety copy before replacing, and the weekly rotating copies.
+@MainActor
+final class BackupServiceTests: XCTestCase {
+
+    private var directory: URL!
+    private var defaults: UserDefaults!
+    private var suiteName: String!
+
+    override func setUp() {
+        super.setUp()
+        directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("BackupTests-\(UUID().uuidString)", isDirectory: true)
+        suiteName = "BackupServiceTests-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: directory)
+        defaults.removePersistentDomain(forName: suiteName)
+        super.tearDown()
+    }
+
+    private func makeContext() throws -> ModelContext {
+        let schema = Schema([FoodItem.self, LogEntry.self, WeightEntry.self,
+                             UserSettings.self, Recipe.self, RecipeIngredient.self,
+                             WaterEntry.self, WeeklyCheckin.self])
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        return ModelContext(try ModelContainer(for: schema, configurations: config))
+    }
+
+    private let day = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_790_000_000))
+
+    /// One of everything, with links between them and non-default settings.
+    private func seedFullData(into context: ModelContext) throws -> (food: FoodItem, entry: LogEntry) {
+        let food = FoodItem(
+            name: "Haferflocken", caloriesPer100: 370, proteinPer100: 13, carbsPer100: 59, fatPer100: 7,
+            sugarPer100: 1, fiberPer100: 10, saltPer100: 0.02,
+            servingOptions: [ServingOption(name: "Portion", gramEquivalent: 50)],
+            defaultServingIndex: 1, isFavorite: true, barcode: "4000000000000",
+            catalogId: "C123", source: .generic
+        )
+        context.insert(food)
+        let entry = LogEntry(
+            foodItem: food, foodName: "Haferflocken", servings: 1.5, servingLabel: "Portion",
+            calories: 277.5, protein: 9.75, carbs: 44.25, fat: 5.25, sugar: 0.75, fiber: 7.5, salt: 0.015,
+            mealType: .breakfast, date: day
+        )
+        context.insert(entry)
+        context.insert(LogEntry(foodName: "Schnell", calories: 300, mealType: .snack, date: day))
+        context.insert(WeightEntry(weight: 81.4, date: day, note: "morgens"))
+        context.insert(WaterEntry(amountMl: 500, date: day))
+
+        let recipe = Recipe(name: "Frühstück", notes: "nach dem Training", servingsYield: 2, isFavorite: true)
+        context.insert(recipe)
+        let linked = RecipeIngredient(foodItem: food, foodName: "Haferflocken", servings: 1,
+                                      calories: 185, protein: 6.5, carbs: 29.5, fat: 3.5)
+        let loose = RecipeIngredient(foodName: "Milch", servings: 1, calories: 130)
+        for ingredient in [linked, loose] {
+            context.insert(ingredient)
+            ingredient.recipe = recipe
+        }
+        recipe.recomputeTotals()
+        recipe.lastUsedAt = day
+
+        context.insert(WeeklyCheckin(
+            date: day, status: .applied, oldTarget: 2100, suggestedTarget: 2000, appliedTarget: 2000,
+            reasonCode: .adherenceGap, trendWeight: 81.2, trendChange14d: -0.9,
+            avgCaloriesLogged14d: 1900, tdeeEstimate: 2450, weighingsCount7d: 6, logDaysCount7d: 7,
+            trendStddev7d: 0.3
+        ))
+
+        let settings = UserSettings(dailyCalorieGoal: 2000, proteinGoal: 150, useKilojoules: true,
+                                    healthKitSyncEnabled: true, adaptiveModeEnabled: true,
+                                    hasSeenOnboarding: true)
+        settings.sexRaw = "male"
+        settings.birthYear = 1990
+        settings.heightCm = 182
+        settings.goalModeRaw = "cut"
+        settings.weeklyRateKg = -0.5
+        settings.initialTDEE = 2500
+        settings.loggingReminderHour = 20
+        settings.wantsCheckinReminder = true
+        settings.dailyWaterGoalMl = 2500
+        context.insert(settings)
+        try context.save()
+
+        defaults.set(["1790000000|8140"], forKey: DismissedHealthWeights.storageKey)
+        defaults.set("{\"a\":1}", forKey: BackupService.dismissedCombosKey)
+        return (food, entry)
+    }
+
+    func test_exportThenRestore_reproducesEveryTableAndLink() throws {
+        let source = try makeContext()
+        let (food, entry) = try seedFullData(into: source)
+        let now = Date(timeIntervalSince1970: 1_790_100_000)
+        let data = try BackupService.encode(BackupService.makeBackup(context: source, defaults: defaults, now: now))
+
+        // The target has its own, different data that must be replaced.
+        let target = try makeContext()
+        target.insert(LogEntry(foodName: "Alt", calories: 999, mealType: .dinner))
+        target.insert(WeightEntry(weight: 90))
+        let oldSettings = UserSettings(dailyCalorieGoal: 2500)
+        target.insert(oldSettings)
+        try target.save()
+        let targetDefaults = UserDefaults(suiteName: suiteName + "-target")!
+        defer { targetDefaults.removePersistentDomain(forName: suiteName + "-target") }
+
+        try BackupService.restore(BackupService.decode(data), into: target, defaults: targetDefaults)
+
+        let logs = try target.fetch(FetchDescriptor<LogEntry>())
+        XCTAssertEqual(logs.count, 2)
+        XCTAssertFalse(logs.contains { $0.foodName == "Alt" }, "old data must be replaced")
+        let restoredEntry = try XCTUnwrap(logs.first { $0.id == entry.id })
+        XCTAssertEqual(restoredEntry.foodItem?.id, food.id, "log → food link survives")
+        XCTAssertEqual(restoredEntry.servingLabel, "Portion")
+        XCTAssertEqual(restoredEntry.salt, 0.015)
+        XCTAssertEqual(restoredEntry.date, day)
+
+        let restoredFood = try XCTUnwrap(try target.fetch(FetchDescriptor<FoodItem>()).first)
+        XCTAssertEqual(restoredFood.servingOptions.map(\.name), ["g", "Portion"])
+        XCTAssertEqual(restoredFood.defaultServingIndex, 1)
+        XCTAssertEqual(restoredFood.source, .generic)
+        XCTAssertEqual(restoredFood.catalogId, "C123")
+
+        let recipe = try XCTUnwrap(try target.fetch(FetchDescriptor<Recipe>()).first)
+        XCTAssertEqual(recipe.ingredients.count, 2)
+        XCTAssertEqual(recipe.ingredients.first { $0.foodName == "Haferflocken" }?.foodItem?.id, food.id)
+        XCTAssertEqual(recipe.totalCalories, 315)
+
+        let weights = try target.fetch(FetchDescriptor<WeightEntry>())
+        XCTAssertEqual(weights.map(\.weight), [81.4])
+        XCTAssertEqual(weights.first?.note, "morgens")
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<WaterEntry>()), 1)
+        let checkin = try XCTUnwrap(try target.fetch(FetchDescriptor<WeeklyCheckin>()).first)
+        XCTAssertEqual(checkin.reasonCode, .adherenceGap)
+        XCTAssertEqual(checkin.tdeeEstimate, 2450)
+
+        // Settings are updated in place: views holding the singleton keep a live object.
+        let settings = try target.fetch(FetchDescriptor<UserSettings>())
+        XCTAssertEqual(settings.count, 1)
+        XCTAssertTrue(settings.first === oldSettings)
+        XCTAssertEqual(oldSettings.dailyCalorieGoal, 2000)
+        XCTAssertEqual(oldSettings.goalModeRaw, "cut")
+        XCTAssertEqual(oldSettings.initialTDEE, 2500)
+        XCTAssertEqual(oldSettings.loggingReminderHour, 20)
+        XCTAssertTrue(oldSettings.useKilojoules)
+
+        XCTAssertEqual(targetDefaults.stringArray(forKey: DismissedHealthWeights.storageKey), ["1790000000|8140"])
+        XCTAssertEqual(targetDefaults.string(forKey: BackupService.dismissedCombosKey), "{\"a\":1}")
+
+        // Exporting the restored store gives back the identical file.
+        let again = try BackupService.encode(BackupService.makeBackup(context: target, defaults: targetDefaults, now: now))
+        XCTAssertEqual(String(decoding: again, as: UTF8.self), String(decoding: data, as: UTF8.self))
+    }
+
+    func test_decode_rejectsGarbageAndNewerVersions() throws {
+        XCTAssertThrowsError(try BackupService.decode(Data("kein json".utf8))) {
+            XCTAssertEqual($0 as? BackupError, .unreadable)
+        }
+        XCTAssertThrowsError(try BackupService.decode(Data(#"{"formatVersion":1}"#.utf8))) {
+            XCTAssertEqual($0 as? BackupError, .unreadable, "missing tables are not a valid backup")
+        }
+        XCTAssertThrowsError(try BackupService.decode(Data(#"{"formatVersion":2}"#.utf8))) {
+            XCTAssertEqual($0 as? BackupError, .newerFormat(2))
+        }
+    }
+
+    func test_replaceCurrentData_savesSafetyCopyOfOldDataFirst() throws {
+        let context = try makeContext()
+        context.insert(LogEntry(foodName: "Vorher", calories: 400, mealType: .lunch))
+        try context.save()
+        let empty = AppBackup(
+            formatVersion: 1, createdAt: Date(), appVersion: nil, foods: [], logEntries: [], weights: [],
+            water: [], recipes: [], checkins: [], settings: nil,
+            preferences: .init(dismissedHealthWeights: [], dismissedRecipeCombos: nil)
+        )
+
+        let safety = try BackupService.replaceCurrentData(
+            with: empty, context: context, directory: directory, defaults: defaults
+        )
+
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<LogEntry>()), 0)
+        XCTAssertTrue(safety.lastPathComponent.hasPrefix("GabrielFuel-Vor-Wiederherstellung-"))
+        let saved = try BackupService.decode(Data(contentsOf: safety))
+        XCTAssertEqual(saved.logEntries.map(\.foodName), ["Vorher"])
+    }
+
+    func test_rotation_keepsNewestFourPerKind() throws {
+        let context = try makeContext()
+        context.insert(WeightEntry(weight: 80))
+        try context.save()
+        let start = Date(timeIntervalSince1970: 1_790_000_000)
+        for week in 0..<6 {
+            try BackupService.writeRotatingCopy(
+                kind: .automatic, context: context, directory: directory, defaults: defaults,
+                now: start.addingTimeInterval(Double(week) * 7 * 86_400)
+            )
+        }
+        try BackupService.writeRotatingCopy(kind: .beforeRestore, context: context,
+                                            directory: directory, defaults: defaults, now: start)
+
+        let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        let automatic = files.filter { $0.hasPrefix("GabrielFuel-Auto-") }.sorted()
+        XCTAssertEqual(automatic.count, 4)
+        XCTAssertEqual(automatic.first, BackupService.fileName(for: start.addingTimeInterval(2 * 7 * 86_400), kind: .automatic))
+        XCTAssertEqual(files.filter { $0.hasPrefix("GabrielFuel-Vor-Wiederherstellung-") }.count, 1,
+                       "rotation of automatic copies never touches safety copies")
+    }
+
+    func test_automaticBackup_runsWeeklyAndSkipsEmptyStore() throws {
+        let context = try makeContext()
+        let start = Date(timeIntervalSince1970: 1_790_000_000)
+        XCTAssertNil(BackupService.runAutomaticBackupIfDue(
+            context: context, directory: directory, defaults: defaults, now: start),
+            "an empty store must not rotate good backups away")
+
+        context.insert(LogEntry(foodName: "Apfel", calories: 80, mealType: .snack))
+        try context.save()
+        XCTAssertNotNil(BackupService.runAutomaticBackupIfDue(
+            context: context, directory: directory, defaults: defaults, now: start))
+        XCTAssertNil(BackupService.runAutomaticBackupIfDue(
+            context: context, directory: directory, defaults: defaults, now: start.addingTimeInterval(3 * 86_400)))
+        XCTAssertNotNil(BackupService.runAutomaticBackupIfDue(
+            context: context, directory: directory, defaults: defaults, now: start.addingTimeInterval(7 * 86_400)))
+    }
+}

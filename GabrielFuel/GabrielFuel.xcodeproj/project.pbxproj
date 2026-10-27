@@ -112,6 +112,8 @@
 		AAA201AAAAAAAAAAAAAAAAAA /* WeightCardMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */; };
 		AAA202AAAAAAAAAAAAAAAAAA /* WorkoutAuthorizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */; };
 		AAA210AAAAAAAAAAAAAAAAAA /* WeightEntryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB210BBBBBBBBBBBBBBBBBB /* WeightEntryStore.swift */; };
+		AAA302AAAAAAAAAAAAAAAAAA /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB302BBBBBBBBBBBBBBBBBB /* BackupService.swift */; };
+		AAA303AAAAAAAAAAAAAAAAAA /* BackupSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB303BBBBBBBBBBBBBBBBBB /* BackupSettingsSection.swift */; };
 		AAA211AAAAAAAAAAAAAAAAAA /* WaterEntryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB211BBBBBBBBBBBBBBBBBB /* WaterEntryStore.swift */; };
 		AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */; };
 		AAA301AAAAAAAAAAAAAAAAAA /* AuditFixRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */; };
@@ -288,6 +290,8 @@
 		BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightCardMetrics.swift; sourceTree = "<group>"; };
 		BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutAuthorizationTests.swift; sourceTree = "<group>"; };
 		BBB210BBBBBBBBBBBBBBBBBB /* WeightEntryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightEntryStore.swift; sourceTree = "<group>"; };
+		BBB302BBBBBBBBBBBBBBBBBB /* BackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupService.swift; sourceTree = "<group>"; };
+		BBB303BBBBBBBBBBBBBBBBBB /* BackupSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupSettingsSection.swift; sourceTree = "<group>"; };
 		BBB211BBBBBBBBBBBBBBBBBB /* WaterEntryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterEntryStore.swift; sourceTree = "<group>"; };
 		BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EntryStoreTests.swift; sourceTree = "<group>"; };
 		BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuditFixRegressionTests.swift; sourceTree = "<group>"; };
@@ -472,6 +476,7 @@
 				BBB009BBBBBBBBBBBBBBBBBB /* CalorieGoalDetailSheet.swift */,
 				BBB017BBBBBBBBBBBBBBBBBB /* AdaptiveModeIntroSheet.swift */,
 				BBB028BBBBBBBBBBBBBBBBBB /* NotificationSettingsView.swift */,
+				BBB303BBBBBBBBBBBBBBBBBB /* BackupSettingsSection.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -486,6 +491,7 @@
 				BBB004BBBBBBBBBBBBBBBBBB /* StepMultiplier.swift */,
 				BBB005BBBBBBBBBBBBBBBBBB /* TrendWeightCalculator.swift */,
 				BBB210BBBBBBBBBBBBBBBBBB /* WeightEntryStore.swift */,
+				BBB302BBBBBBBBBBBBBBBBBB /* BackupService.swift */,
 				BBB211BBBBBBBBBBBBBBBBBB /* WaterEntryStore.swift */,
 				BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */,
 				BBB051BBBBBBBBBBBBBBBBBB /* DummyDataSeeder.swift */,
@@ -916,6 +922,8 @@
 				AAA004AAAAAAAAAAAAAAAAAA /* StepMultiplier.swift in Sources */,
 				AAA005AAAAAAAAAAAAAAAAAA /* TrendWeightCalculator.swift in Sources */,
 				AAA210AAAAAAAAAAAAAAAAAA /* WeightEntryStore.swift in Sources */,
+				AAA302AAAAAAAAAAAAAAAAAA /* BackupService.swift in Sources */,
+				AAA303AAAAAAAAAAAAAAAAAA /* BackupSettingsSection.swift in Sources */,
 				AAA211AAAAAAAAAAAAAAAAAA /* WaterEntryStore.swift in Sources */,
 				AAA201AAAAAAAAAAAAAAAAAA /* WeightCardMetrics.swift in Sources */,
 				AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */,
@@ -1190,6 +1198,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GabrielFuel/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "GabrielFuel benötigt Kamerazugriff um Barcodes auf Lebensmittelverpackungen zu scannen.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "GabrielFuel liest dein Gewicht, deine Schritte und deinen Energieumsatz aus Apple Health, um deinen Kalorienbedarf präzise zu schätzen.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "GabrielFuel speichert deine Kalorien- und Gewichtsdaten in Apple Health.";
@@ -1295,6 +1304,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GabrielFuel/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "GabrielFuel benötigt Kamerazugriff um Barcodes auf Lebensmittelverpackungen zu scannen.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "GabrielFuel liest dein Gewicht, deine Schritte und deinen Energieumsatz aus Apple Health, um deinen Kalorienbedarf präzise zu schätzen.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "GabrielFuel speichert deine Kalorien- und Gewichtsdaten in Apple Health.";

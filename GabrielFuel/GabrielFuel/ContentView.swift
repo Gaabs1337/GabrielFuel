@@ -60,6 +60,7 @@ struct ContentView: View {
                 currentSettings.hasSeenOnboarding = true
             }
             drainWaterOutbox()
+            BackupService.runAutomaticBackupIfDue(context: modelContext)
             await importHealthKitWeights()
         }
         .onChange(of: scenePhase) { _, phase in

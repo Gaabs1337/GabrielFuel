@@ -18,5 +18,8 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Shows Documents (weekly backups) in Files → Auf meinem iPhone → GabrielFuel. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
 </dict>
 </plist>
