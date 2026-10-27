@@ -180,28 +180,41 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertEqual(app.buttons["onboarding.next"].label, "Los geht's")
     }
 
-    func test_addFood_usesCompactFiveModeNavigation() throws {
+    func test_addFood_usesThreeModesWithScannerInSearchField() throws {
         let app = launchAppOnHome()
         openAddFoodSheet(app)
 
         for mode in [
-            "Verlauf öffnen",
             "Lebensmittel suchen",
-            "Barcode scannen",
             "Kalorien schnell hinzufügen",
             "Gespeicherte Mahlzeit hinzufügen",
         ] {
             XCTAssertTrue(app.buttons[mode].waitForExistence(timeout: 5),
                           "Add-food mode \(mode) is missing")
         }
+        XCTAssertFalse(app.buttons["Verlauf öffnen"].exists,
+                       "History is the empty-search state, not a separate mode")
 
+        // Search is the landing view: the field is visible without switching
+        // modes, and the empty query shows the history scopes underneath.
+        XCTAssertTrue(app.textFields["addfood.search"].waitForExistence(timeout: 5),
+                      "Search field is not part of the landing view")
         for scope in ["Diese Mahlzeit", "Alle", "Favoriten"] {
             XCTAssertTrue(app.buttons[scope].exists,
                           "History scope \(scope) is missing")
         }
-        XCTAssertFalse(app.buttons["Mehrere"].exists,
-                       "Implicit composer must not expose a hidden batch-mode toggle")
-        shot(app, "02_AddFood_History")
+        shot(app, "02_AddFood_Landing")
+
+        // The barcode scanner opens from the search field and closes back to it.
+        let scan = app.buttons["addfood.scan"]
+        XCTAssertTrue(scan.exists, "Barcode button is missing from the search field")
+        scan.tap()
+        let closeScanner = app.buttons["addfood.closeScanner"]
+        XCTAssertTrue(closeScanner.waitForExistence(timeout: 5), "Scanner did not open")
+        shot(app, "03_AddFood_Scanner")
+        closeScanner.tap()
+        XCTAssertTrue(app.textFields["addfood.search"].waitForExistence(timeout: 5),
+                      "Closing the scanner did not return to search")
     }
 
     // MARK: - 1. Search finds & ranks
@@ -243,42 +256,65 @@ final class GabrielFuelUITests: XCTestCase {
             shot(app, c.shotName)
 
             // Close the sheet for the next iteration.
-            app.buttons["Abbrechen"].firstMatch.tap()
+            app.buttons["addfood.done"].tap()
             XCTAssertTrue(app.staticTexts["Heute"].waitForExistence(timeout: 10),
                           "Did not return Home after cancelling AddFoodSheet")
         }
     }
 
-    func test_searchStagesMultipleFoodsBeforeOneCommitAndOffersUndo() throws {
+    func test_searchPlusLogsImmediatelyAndUndoRemovesIt() throws {
         let app = launchAppOnHome()
         openAddFoodSheet(app)
         typeSearch(app, "Banane")
 
-        let firstAdd = app.buttons["Banane auswählen"].firstMatch
-        XCTAssertTrue(firstAdd.waitForExistence(timeout: 10), "Banane has no selection action")
-        firstAdd.tap()
-        XCTAssertTrue(app.buttons["1 Lebensmittel hinzufügen"].waitForExistence(timeout: 5),
-                      "The first food was not staged")
+        let add = app.buttons["Banane hinzufügen"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "Banane has no one-tap add action")
+        add.tap()
 
+        // Logged immediately — no selection bar, just the undo notice.
+        XCTAssertTrue(app.staticTexts["Banane hinzugefügt"].waitForExistence(timeout: 5),
+                      "One tap did not log the food")
+        XCTAssertFalse(app.buttons["1 Lebensmittel hinzufügen"].exists,
+                       "A batch commit bar must no longer exist")
+        let undo = app.buttons["Rückgängig"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3), "Immediate log has no undo action")
+        XCTAssertTrue(undo.isHittable, "Undo exists but is not visibly tappable")
+        shot(app, "15_Search_one_tap_logged")
+
+        undo.tap()
+        XCTAssertFalse(app.staticTexts["Banane hinzugefügt"].exists,
+                       "Undo confirmation remained after undo")
+
+        // A second food logs on its own, again with one tap.
         let search = app.textFields["addfood.search"]
         search.tap()
         search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Banane".count)
                         + "Haferflocken")
-        let secondAdd = app.buttons["Haferflocken auswählen"].firstMatch
-        XCTAssertTrue(secondAdd.waitForExistence(timeout: 10), "Haferflocken has no selection action")
-        secondAdd.tap()
-        let commit = app.buttons["2 Lebensmittel hinzufügen"]
-        XCTAssertTrue(commit.waitForExistence(timeout: 5), "Both foods were not staged together")
-        shot(app, "15_Search_two_food_selection")
+        let second = app.buttons["Haferflocken hinzufügen"].firstMatch
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "Haferflocken has no one-tap add action")
+        second.tap()
+        XCTAssertTrue(app.staticTexts["Haferflocken hinzugefügt"].waitForExistence(timeout: 5),
+                      "Second one-tap log was not confirmed")
+    }
 
-        commit.tap()
-        XCTAssertTrue(app.staticTexts["2 Lebensmittel hinzugefügt"].waitForExistence(timeout: 10),
-                      "Batch commit did not confirm both foods")
-        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5),
-                      "Batch commit has no undo action")
-        app.buttons["Rückgängig"].tap()
-        XCTAssertFalse(app.staticTexts["2 Lebensmittel hinzugefügt"].exists,
-                       "Undo confirmation remained after undo")
+    func test_historyComboLogsAllFoodsAndUndoesThemTogether() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        // Seeded combos are breakfast combos; the FAB picks the slot by time of day.
+        app.segmentedControls["addfood.mealPicker"].buttons["Frühstück"].tap()
+
+        let combo = app.buttons["history.comboSuggestion"]
+        XCTAssertTrue(combo.waitForExistence(timeout: 10), "No seeded combo suggestion in history")
+        combo.tap()
+
+        XCTAssertTrue(app.staticTexts["Kombi hinzugefügt"].waitForExistence(timeout: 5),
+                      "Combo was not logged immediately")
+        let undo = app.buttons["Rückgängig"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3), "Combo log has no undo action")
+        shot(app, "16_History_combo_logged")
+        undo.tap()
+        XCTAssertFalse(app.staticTexts["Kombi hinzugefügt"].exists,
+                       "Undo confirmation remained after undoing the combo")
     }
 
     // MARK: - 1b. Historical entry reuse
@@ -380,11 +416,11 @@ final class GabrielFuelUITests: XCTestCase {
 
         app.buttons["Hinzufügen"].firstMatch.tap()
 
-        let commit = app.buttons["1 Lebensmittel hinzufügen"]
-        XCTAssertTrue(commit.waitForExistence(timeout: 10), "Implicit composer footer missing")
-        commit.tap()
-        let done = app.buttons["Fertig"]
-        XCTAssertTrue(done.waitForExistence(timeout: 10), "Composer did not enter committed state")
+        // Logged immediately; the sheet stays open for more until "Fertig".
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5),
+                      "Quick-Add did not log immediately")
+        let done = app.buttons["addfood.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), "Done button missing")
         done.tap()
 
         // Back on Home after explicitly finishing the still-open composer.
@@ -465,11 +501,11 @@ final class GabrielFuelUITests: XCTestCase {
 
         app.buttons["Hinzufügen"].firstMatch.tap()
 
-        let commit = app.buttons["1 Lebensmittel hinzufügen"]
-        XCTAssertTrue(commit.waitForExistence(timeout: 10), "Implicit composer footer missing")
-        commit.tap()
-        let done = app.buttons["Fertig"]
-        XCTAssertTrue(done.waitForExistence(timeout: 10), "Composer did not enter committed state")
+        // Logged immediately; the sheet stays open for more until "Fertig".
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5),
+                      "Quick-Add did not log immediately")
+        let done = app.buttons["addfood.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), "Done button missing")
         done.tap()
 
         // Finish the composer, then assert the entry logged

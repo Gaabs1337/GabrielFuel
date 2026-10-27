@@ -70,7 +70,7 @@ struct LogRecipeSheet: View {
                         .foregroundStyle(Color.textTertiary)
                 }
 
-                Section(onPrepare == nil ? "Wird geloggt" : "Zur Auswahl") {
+                Section("Wird geloggt") {
                     HStack {
                         Text("Mahlzeit")
                             .font(.appBody)
@@ -101,7 +101,7 @@ struct LogRecipeSheet: View {
                     }
                 }
             }
-            .navigationTitle(onPrepare == nil ? "Mahlzeit loggen" : "Mahlzeit auswählen")
+            .navigationTitle("Mahlzeit loggen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -109,7 +109,7 @@ struct LogRecipeSheet: View {
                         .foregroundStyle(Color.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(onPrepare == nil ? "Loggen" : "Zur Auswahl") { log() }
+                    Button("Loggen") { log() }
                         .disabled(loggedKcal <= 0)
                         .foregroundStyle(Color.seaGlass)
                 }

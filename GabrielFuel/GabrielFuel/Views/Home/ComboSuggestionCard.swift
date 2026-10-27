@@ -60,7 +60,7 @@ struct ComboSuggestionCard: View {
                         .background(Color.seaGlass, in: Circle())
                 }
                 .buttonStyle(PremiumPressStyle())
-                .accessibilityLabel("Kombination auswählen und Mengen prüfen")
+                .accessibilityLabel("Kombination öffnen")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

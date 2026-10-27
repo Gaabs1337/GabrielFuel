@@ -1,18 +1,17 @@
 import SwiftUI
 import SwiftData
 
+/// Three modes. Search is the landing view: with an empty query it shows the
+/// history and suggestions, typing turns it into the ranked search. The barcode
+/// scanner lives as a button inside the search field.
 enum AddFoodTab: String, CaseIterable {
-    case history = "Verlauf"
-    case search = "Suche"
-    case barcode = "Barcode"
-    case quickAdd = "Quick-Add"
-    case recipe = "Mahlzeit"
+    case search = "Suchen"
+    case quickAdd = "Schnell"
+    case recipe = "Mahlzeiten"
 
     var icon: String {
         switch self {
-        case .history:  return "clock.arrow.circlepath"
         case .search:   return "magnifyingglass"
-        case .barcode:  return "barcode.viewfinder"
         case .quickAdd: return "bolt.fill"
         case .recipe:   return "fork.knife"
         }
@@ -20,9 +19,7 @@ enum AddFoodTab: String, CaseIterable {
 
     var accessibilityLabel: String {
         switch self {
-        case .history: return "Verlauf öffnen"
         case .search: return "Lebensmittel suchen"
-        case .barcode: return "Barcode scannen"
         case .quickAdd: return "Kalorien schnell hinzufügen"
         case .recipe: return "Gespeicherte Mahlzeit hinzufügen"
         }
@@ -45,6 +42,7 @@ struct AddFoodSheet: View {
     private struct UndoLogNotice: Identifiable {
         let id = UUID()
         let entries: [LogEntry]
+        let drafts: [FoodLogDraft]
         let message: String
     }
 
@@ -72,12 +70,11 @@ struct AddFoodSheet: View {
     }
 
     let date: Date
-    /// Optional smart-suggestion seed. The foods arrive as an editable selection;
-    /// nothing is written until the user confirms the composer footer.
+    /// Optional smart-suggestion seed (Home combo card). The foods appear as a
+    /// "Vorschlag" card; nothing is written until the user taps "Alle hinzufügen".
     let initialFoodItemIDs: [UUID]
     /// Optional goal lens opened from the Home macro summary. It changes only the
-    /// recommendation order and suggested portion; the normal composer remains in
-    /// control and nothing is auto-logged.
+    /// recommendation order and suggested portion; nothing is auto-logged.
     let macroGap: MacroGapContext?
     /// Seeded from the init param (FAB = time-based, meal row = that slot) but
     /// changeable inside the sheet via the top segmented picker, so every log
@@ -99,7 +96,6 @@ struct AddFoodSheet: View {
     /// three-state setup could render an empty sheet for one frame because SwiftUI
     /// observed `showPortionPicker` before the selected item/product update.
     @State private var portionPickerRoute: PortionPickerRoute?
-    @State private var editingRecipeDraft: FoodLogDraft?
     @State private var pendingPortionRoute: PortionPickerRoute?
     @State private var showScanNotFound = false
     /// `ConfirmSheet` dismisses itself after invoking its action. Defer the
@@ -111,8 +107,11 @@ struct AddFoodSheet: View {
     /// merely unreachable — that prompted needless manual duplicates.
     @State private var scanErrorMessage: String?
     @State private var lookupTask: Task<Void, Never>?
-    /// Multi-scan flow: after selecting a scanned product the sheet stays on the
-    /// scanner (ready for the next package) and this toast confirms the selection.
+    /// The scanner is opened from the search field's barcode button and replaces
+    /// the mode content until closed.
+    @State private var isScanning = false
+    /// Multi-scan flow: after logging a scanned product the sheet stays on the
+    /// scanner (ready for the next package) and this toast confirms it.
     @State private var scanSuccess: ScanSuccess?
 
     struct ScanSuccess: Equatable {
@@ -123,14 +122,15 @@ struct AddFoodSheet: View {
     /// that used to live in the deleted Lebensmittel tab.
     @State private var editingItem: FoodItem?
     @State private var deleteConfirmItem: FoodItem?
-    @State private var pendingLogs: [FoodLogDraft] = []
     @State private var commitError: String?
-    @State private var hasCommittedInSession = false
+    /// Foods from the Home combo card, offered as one "Vorschlag" card.
+    @State private var seededSuggestion: [FoodLogDraft] = []
     @State private var didSeedInitialSelection = false
     @State private var undoNotice: UndoLogNotice?
     @State private var undoTask: Task<Void, Never>?
-    @State private var showDiscardSelection = false
-    @State private var dismissAfterDiscard = false
+    /// Staging keys of foods logged in the last moments. Their rows show a
+    /// checkmark and ignore taps briefly, so a double tap can't log twice.
+    @State private var recentlyLoggedKeys: Set<String> = []
     @State private var historyInsights = CachedHistoryInsights()
     @State private var selectedGapMacro: Macro?
     @State private var gapRecommendations: [MacroGapRecommendation] = []
@@ -142,7 +142,7 @@ struct AddFoodSheet: View {
     init(
         mealType: MealType,
         date: Date,
-        initialTab: AddFoodTab = .history,
+        initialTab: AddFoodTab = .search,
         initialFoodItemIDs: [UUID] = [],
         macroGap: MacroGapContext? = nil
     ) {
@@ -215,9 +215,8 @@ struct AddFoodSheet: View {
 
     private var selectedGapRemaining: Double {
         guard let macroGap, let selectedGapMacro else { return 0 }
-        let staged = pendingLogs.reduce(0) { $0 + macroValue(selectedGapMacro, in: $1) }
         let committed = committedGapContributions[selectedGapMacro, default: 0]
-        return max(0, macroGap.remaining(for: selectedGapMacro) - staged - committed)
+        return max(0, macroGap.remaining(for: selectedGapMacro) - committed)
     }
 
     /// Builds a realistic serving aimed at the selected gap. Scaling is capped to
@@ -322,44 +321,91 @@ struct AddFoodSheet: View {
         .map { $0 }
     }
 
-    private func enqueue(_ draft: FoodLogDraft, togglesExisting: Bool = false) {
-        if let index = pendingLogs.firstIndex(where: { $0.stagingKey == draft.stagingKey }) {
-            if togglesExisting {
-                pendingLogs.remove(at: index)
-            } else {
-                pendingLogs[index] = draft
-            }
-        } else {
-            pendingLogs.append(draft)
+    /// Every add action logs immediately; the undo toast is the safety net.
+    /// Health mirroring waits until the undo window has passed, so an undone log
+    /// never reaches Apple Health.
+    private func logNow(_ drafts: [FoodLogDraft], message: String) {
+        guard !drafts.isEmpty else { return }
+        let entries = FoodLogger.logBatch(
+            drafts,
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: currentSettings,
+            healthKitDelay: .seconds(4.25)
+        )
+        guard !entries.isEmpty else {
+            commitError = "Das Lebensmittel konnte nicht gespeichert werden. Bitte versuche es erneut."
+            return
         }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        adjustGapContributions(by: drafts, sign: 1)
+        markRecentlyLogged(drafts)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        presentUndo(for: entries, drafts: drafts, message: message)
+    }
+
+    private func adjustGapContributions(by drafts: [FoodLogDraft], sign: Double) {
+        for macro in Macro.allCases {
+            committedGapContributions[macro, default: 0] += sign * drafts.reduce(0) {
+                $0 + macroValue(macro, in: $1)
+            }
+        }
+    }
+
+    private func markRecentlyLogged(_ drafts: [FoodLogDraft]) {
+        let keys = Set(drafts.map(\.stagingKey))
+        recentlyLoggedKeys.formUnion(keys)
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            await MainActor.run { recentlyLoggedKeys.subtract(keys) }
+        }
+    }
+
+    private func wasJustLogged(_ draft: FoodLogDraft) -> Bool {
+        recentlyLoggedKeys.contains(draft.stagingKey)
     }
 
     private func quickLog(_ item: FoodItem) {
-        handleOneTap([draft(for: item)], message: "\(item.name) hinzugefügt")
+        let draft = draft(for: item)
+        guard !wasJustLogged(draft) else { return }
+        logNow([draft], message: "\(item.name) hinzugefügt")
+    }
+
+    /// "+" on a catalog search result logs the food's default serving.
+    private func quickLogCatalog(_ food: GenericFood) {
+        let preview = viewModel.makeFoodItem(from: food)
+        let source = PortionSource(foodItem: preview)
+        let option = source.option(at: source.defaultServingIndex)
+        let grams = option.gramEquivalent * source.defaultQuantity
+        let totals = source.totals(grams: grams)
+        let micros = source.micros(grams: grams)
+        let draft = FoodLogDraft(
+            catalogFood: food,
+            foodName: preview.name,
+            servings: source.defaultQuantity,
+            servingLabel: option.name,
+            calories: totals.kcal,
+            protein: totals.protein,
+            carbs: totals.carbs,
+            fat: totals.fat,
+            sugar: micros.sugar,
+            fiber: micros.fiber,
+            salt: micros.salt,
+            mealType: selectedMealType,
+            date: date
+        )
+        guard !wasJustLogged(draft) else { return }
+        logNow([draft], message: "\(preview.name) hinzugefügt")
     }
 
     private func repeatLog(_ entry: LogEntry) {
-        handleOneTap(
-            [FoodLogDraft(repeating: entry, mealType: selectedMealType, date: date)],
-            message: "\(entry.foodName) hinzugefügt"
-        )
+        let draft = FoodLogDraft(repeating: entry, mealType: selectedMealType, date: date)
+        guard !wasJustLogged(draft) else { return }
+        logNow([draft], message: "\(entry.foodName) hinzugefügt")
     }
 
-    /// Every fast action participates in the same implicit selection session. This
-    /// removes the hidden "single vs. multiple" mode and makes + / checkmark the
-    /// complete interaction model across history and search.
-    private func handleOneTap(
-        _ drafts: [FoodLogDraft],
-        message _: String,
-        toggleInBatch: Bool = true
-    ) {
-        drafts.forEach { enqueue($0, togglesExisting: toggleInBatch) }
-    }
-
-    private func presentUndo(for entries: [LogEntry], message: String) {
+    private func presentUndo(for entries: [LogEntry], drafts: [FoodLogDraft], message: String) {
         undoTask?.cancel()
-        let notice = UndoLogNotice(entries: entries, message: message)
+        let notice = UndoLogNotice(entries: entries, drafts: drafts, message: message)
         undoNotice = notice
         undoTask = Task {
             try? await Task.sleep(for: .seconds(4))
@@ -370,7 +416,7 @@ struct AddFoodSheet: View {
         }
     }
 
-    private func undoLastQuickLog() {
+    private func undoLastLog() {
         guard let notice = undoNotice else { return }
         undoTask?.cancel()
         guard FoodLogger.delete(
@@ -382,42 +428,20 @@ struct AddFoodSheet: View {
             commitError = "Das Rückgängigmachen konnte nicht gespeichert werden. Bitte versuche es erneut."
             return
         }
+        adjustGapContributions(by: notice.drafts, sign: -1)
+        recentlyLoggedKeys.subtract(notice.drafts.map(\.stagingKey))
         undoNotice = nil
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
-    private func commitPendingLogs() {
-        let committedCount = pendingLogs.count
-        let committedDrafts = pendingLogs
-        let entries = FoodLogger.logBatch(
-            pendingLogs,
-            context: modelContext,
-            healthKit: healthKitService,
-            settings: currentSettings,
-            healthKitDelay: .seconds(4.25)
+    /// Seeds the search reranker's recency boost from the last 30 days of logs.
+    private func refreshRecentScores() {
+        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
+        let scores = FoodDatabaseViewModel.recentLogScores(
+            allLogEntries.filter { $0.createdAt >= cutoff },
+            now: Date()
         )
-        guard !entries.isEmpty else {
-            commitError = "Deine Auswahl konnte nicht gespeichert werden. Sie bleibt erhalten; bitte versuche es erneut."
-            return
-        }
-        for macro in Macro.allCases {
-            committedGapContributions[macro, default: 0] += committedDrafts.reduce(0) {
-                $0 + macroValue(macro, in: $1)
-            }
-        }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        pendingLogs.removeAll()
-        hasCommittedInSession = true
-        presentUndo(for: entries, message: "\(committedCount) Lebensmittel hinzugefügt")
-    }
-
-    private func requestDismiss() {
-        if pendingLogs.isEmpty {
-            dismiss()
-        } else {
-            dismissAfterDiscard = true
-            showDiscardSelection = true
-        }
+        viewModel.recentItemIds = Set(scores.filter { $0.value > 0 }.keys)
     }
 
     /// Rebuild the relatively expensive groupings only when the observed history
@@ -454,11 +478,7 @@ struct AddFoodSheet: View {
         let drafts = snapshot.entries.map {
             FoodLogDraft(repeating: $0, mealType: selectedMealType, date: date)
         }
-        handleOneTap(
-            drafts,
-            message: "\(Self.shortLabel(selectedMealType)) hinzugefügt",
-            toggleInBatch: false
-        )
+        logNow(drafts, message: "\(Self.shortLabel(selectedMealType)) übernommen")
     }
 
     private func logSuggestedCombo(_ combo: SuggestedCombo) {
@@ -467,7 +487,7 @@ struct AddFoodSheet: View {
             return draft(for: item)
         }
         guard !drafts.isEmpty else { return }
-        handleOneTap(drafts, message: "Kombo hinzugefügt", toggleInBatch: false)
+        logNow(drafts, message: "Kombi hinzugefügt")
     }
 
     /// Resolves a scanned barcode against OFF. Distinguishes "doesn't exist"
@@ -496,7 +516,7 @@ struct AddFoodSheet: View {
                     // method tab (and maybe opened a different portion picker
                     // there) — presenting the OFF picker then would hijack that
                     // flow and log the scanned product instead of the chosen food.
-                    guard activeTab == .barcode else { return }
+                    guard isScanning else { return }
                     portionPickerRoute = .product(product)
                 }
             } catch is CancellationError {
@@ -507,7 +527,7 @@ struct AddFoodSheet: View {
                     // Same guard as the success path: don't park "not found" /
                     // error sheet state while the barcode branch is unmounted —
                     // it would resurface as a stale sheet on the next tab visit.
-                    guard activeTab == .barcode else { return }
+                    guard isScanning else { return }
                     switch error {
                     case OFFError.notFound, OFFError.incompleteData:
                         newFoodBarcode = barcode
@@ -584,7 +604,7 @@ struct AddFoodSheet: View {
                 .frame(height: 4)
 
                 if selectedGapRemaining < 1 {
-                    Label("Mit deiner Auswahl passend ergänzt", systemImage: "checkmark.circle.fill")
+                    Label("Lücke passend geschlossen", systemImage: "checkmark.circle.fill")
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.seaGlass)
                         .transition(.opacity)
@@ -592,7 +612,7 @@ struct AddFoodSheet: View {
                     Text("Für dieses Makro fehlen noch Lebensmittel mit vollständigen Nährwerten.")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
-                } else if activeTab == .history || activeTab == .search {
+                } else if activeTab == .search {
                     VStack(alignment: .leading, spacing: AppSpacing.xs) {
                         Text("Passende Portionen aus deiner Sammlung")
                             .font(.appCaption)
@@ -601,11 +621,13 @@ struct AddFoodSheet: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: AppSpacing.xs) {
                                 ForEach(gapRecommendations) { recommendation in
-                                    let queued = pendingLogs.contains {
-                                        $0.foodItem?.id == recommendation.item.id
-                                    }
+                                    let queued = wasJustLogged(recommendation.draft)
                                     Button {
-                                        enqueue(recommendation.draft, togglesExisting: true)
+                                        guard !queued else { return }
+                                        logNow(
+                                            [recommendation.draft],
+                                            message: "\(recommendation.item.name) hinzugefügt"
+                                        )
                                     } label: {
                                         VStack(alignment: .leading, spacing: 5) {
                                             HStack {
@@ -659,7 +681,7 @@ struct AddFoodSheet: View {
                         }
                     }
                 } else {
-                    Text("Wechsle zu Verlauf oder Suche für passende Vorschläge.")
+                    Text("Wechsle zu Suchen für passende Vorschläge.")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -678,6 +700,166 @@ struct AddFoodSheet: View {
             .animation(AppMotion.quick, value: selectedGapRemaining)
             .accessibilityIdentifier("addfood.macroGapGuide")
         }
+    }
+
+    /// One card for the foods suggested by the Home combo card.
+    @ViewBuilder
+    private var seededSuggestionCard: some View {
+        if !seededSuggestion.isEmpty {
+            let kcal = Int(seededSuggestion.reduce(0) { $0 + $1.calories }.rounded())
+            HistoryInsightRow(
+                icon: "sparkles",
+                title: seededSuggestion.map(\.foodName).joined(separator: " + "),
+                subtitle: "Vorschlag · \(kcal) kcal",
+                actionLabel: "Alle hinzufügen"
+            ) {
+                let drafts = seededSuggestion
+                seededSuggestion = []
+                logNow(drafts, message: "Kombi hinzugefügt")
+            }
+            .padding(12)
+            .background(Color.bgSecondary, in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+            .padding(.horizontal, AppSpacing.md)
+            .padding(.bottom, AppSpacing.xs)
+            .accessibilityIdentifier("addfood.seededSuggestion")
+        }
+    }
+
+    /// Landing view: search field on top (barcode inside). Empty query shows the
+    /// history and suggestions, typing shows the ranked search results.
+    private var searchContent: some View {
+        VStack(spacing: 0) {
+            SearchField(
+                text: $viewModel.searchText,
+                placeholder: "Lebensmittel suchen…",
+                fieldIdentifier: "addfood.search",
+                onScan: { isScanning = true }
+            )
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+
+            if viewModel.searchText.isEmpty {
+                FoodHistoryView(
+                    mealType: selectedMealType,
+                    date: date,
+                    logEntries: allLogEntries,
+                    allFoodItems: allFoodItems,
+                    previousMeal: historyInsights.previousMeal,
+                    suggestedCombo: historyInsights.suggestedCombo,
+                    suggestions: historyInsights.suggestions,
+                    justLoggedKeys: recentlyLoggedKeys,
+                    onSelectFoodItem: { portionPickerRoute = .food($0) },
+                    onRepeatLog: repeatLog,
+                    onQuickLog: quickLog,
+                    onRepeatMeal: repeatPreviousMeal,
+                    onLogCombo: logSuggestedCombo,
+                    onEditItem: { editingItem = $0 },
+                    onDeleteItem: { deleteConfirmItem = $0 }
+                )
+            } else {
+                SearchFoodView(
+                    viewModel: viewModel,
+                    isConnected: networkMonitor.isConnected,
+                    onSelectResult: { result in
+                        switch result {
+                        case .generic(let food):
+                            portionPickerRoute = .catalog(food)
+                        case .local(let item):
+                            portionPickerRoute = .food(item)
+                        case .off(let product):
+                            portionPickerRoute = .product(product)
+                        }
+                    },
+                    onCreateNew: {
+                        newFoodInitialName = viewModel.searchText
+                        newFoodBarcode = nil
+                        showNewFoodItem = true
+                    },
+                    onQuickLog: { item in quickLog(item) },
+                    onQuickLogCatalog: { food in quickLogCatalog(food) },
+                    justLoggedKeys: recentlyLoggedKeys,
+                    mealType: selectedMealType,
+                    onEditItem: { item in editingItem = item },
+                    onDeleteItem: { item in deleteConfirmItem = item }
+                )
+            }
+        }
+    }
+
+    private var scannerContent: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Label("Barcode scannen", systemImage: "barcode.viewfinder")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Button("Fertig") { isScanning = false }
+                    .font(.appBody.weight(.semibold))
+                    .foregroundStyle(Color.seaGlass)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("addfood.closeScanner")
+            }
+            .padding(.horizontal, AppSpacing.md)
+            .padding(.bottom, AppSpacing.xs)
+
+            BarcodeScannerView(
+                onScan: { barcode in handleBarcodeScan(barcode) },
+                isActive: Binding(
+                    get: { isScanning && portionPickerRoute == nil && !showScanNotFound && !showNewFoodItem && scanErrorMessage == nil },
+                    set: { _ in }
+                ),
+                onCancelLookup: {
+                    lookupTask?.cancel()
+                    lookupTask = nil
+                }
+            )
+            .sheet(isPresented: $showScanNotFound, onDismiss: {
+                guard presentManualFoodAfterScanNotFound else { return }
+                presentManualFoodAfterScanNotFound = false
+                showNewFoodItem = true
+            }) {
+                ConfirmSheet(
+                    title: "Produkt nicht gefunden",
+                    message: "Dieser Barcode ist nicht in der Datenbank. Möchtest du das Lebensmittel manuell anlegen?",
+                    actions: [
+                        .init(label: "Manuell anlegen", role: .primary) {
+                            newFoodInitialName = ""
+                            presentManualFoodAfterScanNotFound = true
+                        },
+                        .init(label: "Abbrechen", role: .neutral) {}
+                    ]
+                )
+            }
+            .sheet(isPresented: Binding(
+                get: { scanErrorMessage != nil },
+                set: { if !$0 { scanErrorMessage = nil } }
+            )) {
+                ConfirmSheet(
+                    title: "Suche fehlgeschlagen",
+                    message: scanErrorMessage ?? "",
+                    actions: [.init(label: "OK", role: .neutral) {}]
+                )
+            }
+            .overlay(alignment: .top) {
+                if let success = scanSuccess {
+                    ScanSuccessToast(name: success.name, kcal: success.kcal)
+                        .padding(.top, 24)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: scanSuccess)
+        }
+    }
+
+    /// Prefers the selected meal's last quantity for a food before the default.
+    private func rememberedSelection(for item: FoodItem) -> (optionIndex: Int, quantity: Double)? {
+        FoodLogger.mostRecentEntry(for: item, mealType: selectedMealType, in: modelContext).map {
+            PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
+        }
+    }
+
+    private func logFromPicker(_ draft: FoodLogDraft) {
+        logNow([draft], message: "\(draft.foodName) hinzugefügt")
     }
 
     var body: some View {
@@ -700,199 +882,81 @@ struct AddFoodSheet: View {
 
                 macroGapGuide
 
-                if !pendingLogs.isEmpty {
-                    Text("Auswahl für \(Self.shortLabel(selectedMealType)) · noch nicht geloggt")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, AppSpacing.md)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: AppSpacing.xs) {
-                            ForEach(pendingLogs) { draft in
-                                ComposerSelectionChip(
-                                    draft: draft,
-                                    onAdjust: draft.foodItem.map { item in
-                                        { portionPickerRoute = .food(item) }
-                                    } ?? draft.catalogFood.map { food in
-                                        { portionPickerRoute = .catalog(food) }
-                                    } ?? draft.offProduct.map { product in
-                                        { portionPickerRoute = .product(product) }
-                                    } ?? draft.recipe.map { _ in
-                                        { editingRecipeDraft = draft }
-                                    },
-                                    onRemove: {
-                                        pendingLogs.removeAll { $0.id == draft.id }
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                    }
-                                )
-                            }
+                if isScanning {
+                    scannerContent
+                } else {
+                    switch activeTab {
+                    case .search:
+                        seededSuggestionCard
+                        searchContent
+                    case .quickAdd:
+                        QuickAddView(
+                            mealType: selectedMealType,
+                            date: date,
+                            onPrepare: { logFromPicker($0) }
+                        ) {
+                            activeTab = .search
                         }
-                        .padding(.horizontal, AppSpacing.md)
-                    }
-                    .padding(.bottom, AppSpacing.xs)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                    .accessibilityIdentifier("addfood.selectionTray")
-                }
-
-                switch activeTab {
-                case .history:
-                    FoodHistoryView(
-                        mealType: selectedMealType,
-                        date: date,
-                        logEntries: allLogEntries,
-                        allFoodItems: allFoodItems,
-                        previousMeal: historyInsights.previousMeal,
-                        suggestedCombo: historyInsights.suggestedCombo,
-                        suggestions: historyInsights.suggestions,
-                        queuedKeys: Set(pendingLogs.map(\.stagingKey)),
-                        onSelectFoodItem: { portionPickerRoute = .food($0) },
-                        onRepeatLog: repeatLog,
-                        onQuickLog: quickLog,
-                        onRepeatMeal: repeatPreviousMeal,
-                        onLogCombo: logSuggestedCombo,
-                        onEditItem: { editingItem = $0 },
-                        onDeleteItem: { deleteConfirmItem = $0 }
-                    )
-                case .search:
-                    SearchFoodView(
-                        viewModel: viewModel,
-                        allFoodItems: allFoodItems,
-                        isConnected: networkMonitor.isConnected,
-                        onSelectFoodItem: { item in
-                            portionPickerRoute = .food(item)
-                        },
-                        onSelectResult: { result in
-                            switch result {
-                            case .generic(let food):
-                                portionPickerRoute = .catalog(food)
-                            case .local(let item):
-                                portionPickerRoute = .food(item)
-                            case .off(let product):
-                                portionPickerRoute = .product(product)
-                            }
-                        },
-                        onCreateNew: {
-                            newFoodInitialName = viewModel.searchText
-                            newFoodBarcode = nil
-                            showNewFoodItem = true
-                        },
-                        onQuickLog: { item in quickLog(item) },
-                        queuedFoodItemIDs: Set(pendingLogs.compactMap { $0.foodItem?.id }),
-                        onEditItem: { item in editingItem = item },
-                        onDeleteItem: { item in deleteConfirmItem = item }
-                    )
-                case .barcode:
-                    BarcodeScannerView(
-                        onScan: { barcode in handleBarcodeScan(barcode) },
-                        isActive: Binding(
-                            get: { activeTab == .barcode && portionPickerRoute == nil && !showScanNotFound && !showNewFoodItem && scanErrorMessage == nil },
-                            set: { _ in }
-                        ),
-                        onCancelLookup: {
-                            lookupTask?.cancel()
-                            lookupTask = nil
-                        }
-                    )
-                    .sheet(isPresented: $showScanNotFound, onDismiss: {
-                        guard presentManualFoodAfterScanNotFound else { return }
-                        presentManualFoodAfterScanNotFound = false
-                        showNewFoodItem = true
-                    }) {
-                        ConfirmSheet(
-                            title: "Produkt nicht gefunden",
-                            message: "Dieser Barcode ist nicht in der Datenbank. Möchtest du das Lebensmittel manuell anlegen?",
-                            actions: [
-                                .init(label: "Manuell anlegen", role: .primary) {
-                                    newFoodInitialName = ""
-                                    presentManualFoodAfterScanNotFound = true
-                                },
-                                .init(label: "Abbrechen", role: .neutral) {}
-                            ]
+                    case .recipe:
+                        RecipeListView(
+                            logContext: (selectedMealType, date),
+                            onLogged: { activeTab = .search },
+                            onPrepare: { logFromPicker($0) }
                         )
                     }
-                    .sheet(isPresented: Binding(
-                        get: { scanErrorMessage != nil },
-                        set: { if !$0 { scanErrorMessage = nil } }
-                    )) {
-                        ConfirmSheet(
-                            title: "Suche fehlgeschlagen",
-                            message: scanErrorMessage ?? "",
-                            actions: [.init(label: "OK", role: .neutral) {}]
-                        )
-                    }
-                    .overlay(alignment: .top) {
-                        if let success = scanSuccess {
-                            ScanSuccessToast(name: success.name, kcal: success.kcal)
-                                .padding(.top, 24)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-                    }
-                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: scanSuccess)
-                case .quickAdd:
-                    QuickAddView(
-                        mealType: selectedMealType,
-                        date: date,
-                        onPrepare: { enqueue($0) }
-                    ) {
-                        activeTab = .history
-                    }
-                case .recipe:
-                    RecipeListView(
-                        logContext: (selectedMealType, date),
-                        onLogged: { activeTab = .history },
-                        onPrepare: { enqueue($0) }
-                    )
                 }
             }
             .navigationTitle("Lebensmittel hinzufügen")
             .navigationBarTitleDisplayMode(.inline)
-            // Leaving the Barcode tab abandons any in-flight lookup — its
-            // continuation must never fire into another tab's UI state.
-            .onChange(of: activeTab) { _, newTab in
-                if newTab != .barcode {
+            // Switching modes closes the scanner; leaving the scanner abandons any
+            // in-flight lookup — its continuation must never fire into another
+            // mode's UI state.
+            .onChange(of: activeTab) { _, _ in isScanning = false }
+            .onChange(of: isScanning) { _, scanning in
+                if !scanning {
                     lookupTask?.cancel()
                     lookupTask = nil
                 }
             }
+            .onChange(of: viewModel.searchText) {
+                viewModel.triggerOFFSearch(isConnected: networkMonitor.isConnected, localItems: allFoodItems)
+            }
             .task {
                 refreshHistoryInsights()
                 refreshMacroGapRecommendations()
+                refreshRecentScores()
                 guard !didSeedInitialSelection, !initialFoodItemIDs.isEmpty else { return }
                 didSeedInitialSelection = true
                 let ids = Set(initialFoodItemIDs)
-                pendingLogs = allFoodItems.filter { ids.contains($0.id) }.map { draft(for: $0) }
-                if !pendingLogs.isEmpty {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                }
+                seededSuggestion = allFoodItems.filter { ids.contains($0.id) }.map { draft(for: $0) }
             }
             .onChange(of: selectedMealType) { _, _ in
-                pendingLogs = pendingLogs.map { $0.retargeted(to: selectedMealType) }
+                seededSuggestion = seededSuggestion.map { $0.retargeted(to: selectedMealType) }
                 refreshHistoryInsights()
                 refreshMacroGapRecommendations()
             }
             .onChange(of: selectedGapMacro) { _, _ in refreshMacroGapRecommendations() }
             .onChange(of: allFoodItems.count) { _, _ in refreshMacroGapRecommendations() }
             .onChange(of: allLogEntries.count) { _, _ in
-                refreshHistoryInsights()
+                // While the undo toast shows, keep the suggestion rows where they
+                // are: a just-logged food would otherwise vanish from "Oft zum …"
+                // and slide the next food under the user's finger.
+                if undoNotice == nil { refreshHistoryInsights() }
                 refreshMacroGapRecommendations()
+                refreshRecentScores()
+            }
+            .onChange(of: undoNotice?.id) { _, id in
+                if id == nil { refreshHistoryInsights() }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(hasCommittedInSession ? "Fertig" : "Abbrechen") { requestDismiss() }
+                    Button("Fertig") { dismiss() }
+                        .accessibilityIdentifier("addfood.done")
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !pendingLogs.isEmpty {
-                    BatchLogBar(
-                        count: pendingLogs.count,
-                        calories: pendingLogs.reduce(0) { $0 + $1.calories },
-                        onClear: {
-                            pendingLogs.removeAll()
-                        },
-                        onCommit: commitPendingLogs
-                    )
-                } else if let notice = undoNotice {
-                    UndoAddToast(message: notice.message, onUndo: undoLastQuickLog)
+                if let notice = undoNotice {
+                    UndoAddToast(message: notice.message, onUndo: undoLastLog)
                         .id(notice.id)
                 }
             }
@@ -911,90 +975,44 @@ struct AddFoodSheet: View {
             .sheet(item: $portionPickerRoute) { route in
                 switch route {
                 case .food(let item):
-                    // Prefer the selected meal's last quantity before the global fallback.
-                    let queued = pendingLogs.first { $0.foodItem?.id == item.id }
-                    let remembered = queued.map {
-                        PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
-                    } ?? FoodLogger.mostRecentEntry(
-                        for: item,
-                        mealType: selectedMealType,
-                        in: modelContext
-                    ).map {
-                        PortionSource(foodItem: item).selection(forLastServings: $0.servings, label: $0.servingLabel)
-                    }
                     PortionPickerView(
                         foodItem: item,
                         mealType: selectedMealType,
                         date: date,
-                        initialSelection: remembered,
-                        onPrepare: { enqueue($0) }
+                        initialSelection: rememberedSelection(for: item),
+                        onPrepare: { logFromPicker($0) }
                     ) {
                         portionPickerRoute = nil
-                        activeTab = .history
                     }
                 case .catalog(let food):
-                    let preview = viewModel.makeFoodItem(from: food)
-                    let queued = pendingLogs.first { $0.catalogFood?.id == food.id }
                     PortionPickerView(
-                        foodItem: preview,
+                        foodItem: viewModel.makeFoodItem(from: food),
                         mealType: selectedMealType,
                         date: date,
-                        initialSelection: queued.map {
-                            PortionSource(foodItem: preview).selection(forLastServings: $0.servings, label: $0.servingLabel)
-                        },
                         catalogFood: food,
-                        onPrepare: { enqueue($0) }
+                        onPrepare: { logFromPicker($0) }
                     ) {
                         portionPickerRoute = nil
-                        activeTab = .history
                     }
                 case .product(let product):
-                    let queued = pendingLogs.first {
-                        guard let selected = $0.offProduct else { return false }
-                        return (selected.offId ?? selected.barcode ?? selected.displayName)
-                            == (product.offId ?? product.barcode ?? product.displayName)
-                    }
                     OFFPortionPickerView(
                         product: product,
                         mealType: selectedMealType,
                         date: date,
                         viewModel: viewModel,
-                        initialSelection: queued.map {
-                            PortionSource(offProduct: product).selection(forLastServings: $0.servings, label: $0.servingLabel)
-                        },
-                        onPrepare: { enqueue($0) }
+                        onPrepare: { logFromPicker($0) }
                     ) { loggedKcal in
-                        if activeTab == .barcode {
-                            // Multi-scan: stay on the scanner, confirm via toast, and
-                            // arm the session for the next package.
-                            portionPickerRoute = nil
+                        portionPickerRoute = nil
+                        if isScanning {
+                            // Multi-scan: stay on the scanner and confirm via toast
+                            // so the next package can be scanned right away.
                             scanSuccess = ScanSuccess(name: product.displayName, kcal: Int(loggedKcal.rounded()))
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
                             Task {
                                 try? await Task.sleep(for: .seconds(1.8))
                                 scanSuccess = nil
                             }
-                        } else {
-                            portionPickerRoute = nil
-                            activeTab = .history
                         }
                     }
-                }
-            }
-            .sheet(item: $editingRecipeDraft) { draft in
-                if let recipe = draft.recipe {
-                    LogRecipeSheet(
-                        recipe: recipe,
-                        mealType: selectedMealType,
-                        date: date,
-                        initialPortion: draft.servings,
-                        onPrepare: { updated in
-                            if let index = pendingLogs.firstIndex(where: { $0.id == draft.id }) {
-                                pendingLogs[index] = updated.reidentified(as: draft.id)
-                            }
-                        },
-                        onLogged: { editingRecipeDraft = nil }
-                    )
                 }
             }
             .onChange(of: networkMonitor.isConnected) {
@@ -1015,21 +1033,6 @@ struct AddFoodSheet: View {
                     ]
                 )
             }
-            .confirmationDialog(
-                "Auswahl verwerfen?",
-                isPresented: $showDiscardSelection,
-                titleVisibility: .visible
-            ) {
-                Button("Auswahl verwerfen", role: .destructive) {
-                    pendingLogs.removeAll()
-                    if dismissAfterDiscard { dismiss() }
-                    dismissAfterDiscard = false
-                }
-                Button("Weiter auswählen", role: .cancel) {}
-            } message: {
-                Text("\(pendingLogs.count) ausgewählte Lebensmittel wurden noch nicht geloggt.")
-            }
-            .interactiveDismissDisabled(!pendingLogs.isEmpty)
             .alert("Lebensmittel konnten nicht hinzugefügt werden", isPresented: Binding(
                 get: { commitError != nil },
                 set: { if !$0 { commitError = nil } }
@@ -1042,83 +1045,13 @@ struct AddFoodSheet: View {
     }
 }
 
-/// Always-visible evidence of the implicit selection session. Smart suggestions
-/// land here too, so every proposed food can be inspected, adjusted, or removed
-/// before the single commit at the bottom.
-private struct ComposerSelectionChip: View {
-    let draft: FoodLogDraft
-    let onAdjust: (() -> Void)?
-    let onRemove: () -> Void
-
-    private var amountText: String {
-        "\(PortionSource.formatQuantity(draft.servings)) \(draft.servingLabel ?? "Portion")"
-    }
-
-    var body: some View {
-        HStack(spacing: 7) {
-            if let onAdjust {
-                Button(action: onAdjust) {
-                    HStack(spacing: 6) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(draft.foodName)
-                                .font(.appCaption.weight(.semibold))
-                                .foregroundStyle(Color.textPrimary)
-                                .lineLimit(1)
-                            Text("\(amountText) · \(Int(draft.calories.rounded())) kcal")
-                                .font(.appPill)
-                                .foregroundStyle(Color.textTertiary)
-                                .lineLimit(1)
-                        }
-                        Image(systemName: "pencil")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Color.seaGlass)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(draft.foodName), \(amountText), \(Int(draft.calories.rounded())) Kilokalorien")
-                .accessibilityHint("Portion ändern. Noch nicht geloggt.")
-            } else {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(draft.foodName)
-                        .font(.appCaption.weight(.semibold))
-                        .foregroundStyle(Color.textPrimary)
-                    Text("\(Int(draft.calories.rounded())) kcal")
-                        .font(.appPill)
-                        .foregroundStyle(Color.textTertiary)
-                }
-            }
-
-            Button(action: onRemove) {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.textTertiary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(draft.foodName) aus Auswahl entfernen")
-        }
-        .padding(.leading, 11)
-        .padding(.trailing, 8)
-        .padding(.vertical, 7)
-        .background(Color.bgSecondary, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.seaGlass.opacity(0.18), lineWidth: 0.75))
-    }
-}
-
 // MARK: - Add method navigation
 
-/// Five long labels do not fit a native segmented control at comfortable text
-/// sizes. This compact icon rail preserves one-tap access and switches to a
-/// horizontal layout for accessibility Dynamic Type instead of crushing labels.
+/// Compact icon rail for the three add modes. Switches to a horizontal scroll
+/// for accessibility Dynamic Type instead of crushing labels.
 struct AddFoodModeBar: View {
     @Binding var selection: AddFoodTab
-    var restrictToBatchCompatible = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private func isDisabled(_ tab: AddFoodTab) -> Bool {
-        // Recipes currently log as a single atomic meal. Barcode scanning, search
-        // and Quick-Add all feed the implicit composer and remain freely mixable.
-        restrictToBatchCompatible && tab == .recipe
-    }
 
     private func button(for tab: AddFoodTab, flexible: Bool) -> some View {
         Button {
@@ -1133,7 +1066,6 @@ struct AddFoodModeBar: View {
                     .minimumScaleFactor(0.72)
             }
             .foregroundStyle(selection == tab ? Color.seaGlass : Color.textSecondary)
-            .opacity(isDisabled(tab) ? 0.35 : 1)
             .frame(maxWidth: flexible ? .infinity : nil, minHeight: 48)
             .frame(minWidth: flexible ? nil : 72)
             .background(
@@ -1143,7 +1075,6 @@ struct AddFoodModeBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PremiumPressStyle())
-        .disabled(isDisabled(tab))
         .accessibilityLabel(tab.accessibilityLabel)
         .accessibilityAddTraits(selection == tab ? .isSelected : [])
         .accessibilityIdentifier("addfood.mode.\(tab.rawValue)")
@@ -1174,7 +1105,8 @@ struct FoodHistoryView: View {
     let previousMeal: MealLogSnapshot?
     let suggestedCombo: SuggestedCombo?
     let suggestions: [MealFoodSuggestion]
-    let queuedKeys: Set<String>
+    /// Foods logged moments ago; their rows briefly show a checkmark.
+    let justLoggedKeys: Set<String>
     let onSelectFoodItem: (FoodItem) -> Void
     let onRepeatLog: (LogEntry) -> Void
     let onQuickLog: (FoodItem) -> Void
@@ -1205,9 +1137,9 @@ struct FoodHistoryView: View {
         }
     }
 
-    private func isQueued(_ entry: LogEntry) -> Bool {
+    private func isJustLogged(_ entry: LogEntry) -> Bool {
         guard let item = entry.foodItem else { return false }
-        return queuedKeys.contains("\(mealType.rawValue)|food:\(item.id.uuidString)")
+        return justLoggedKeys.contains("\(mealType.rawValue)|food:\(item.id.uuidString)")
     }
 
     private var mealSectionTitle: String {
@@ -1273,7 +1205,7 @@ struct FoodHistoryView: View {
                                         { onSelectFoodItem(item) }
                                     },
                                     onRepeat: { onRepeatLog(suggestion.entry) },
-                                    isQueued: isQueued(suggestion.entry),
+                                    isJustLogged: isJustLogged(suggestion.entry),
                                     contextText: "An \(suggestion.distinctDays) Tagen"
                                 )
                             }
@@ -1294,7 +1226,7 @@ struct FoodHistoryView: View {
                                 FoodItemRow(
                                     item: item,
                                     onQuickLog: { onQuickLog(item) },
-                                    isQueued: queuedKeys.contains("\(mealType.rawValue)|food:\(item.id.uuidString)")
+                                    isJustLogged: justLoggedKeys.contains("\(mealType.rawValue)|food:\(item.id.uuidString)")
                                 ) {
                                     onSelectFoodItem(item)
                                 }
@@ -1325,7 +1257,7 @@ struct FoodHistoryView: View {
                                 entry: entry,
                                 onAdjust: entry.foodItem.map { item in { onSelectFoodItem(item) } },
                                 onRepeat: { onRepeatLog(entry) },
-                                isQueued: isQueued(entry)
+                                isJustLogged: isJustLogged(entry)
                             )
                         }
                     }
@@ -1384,53 +1316,6 @@ struct HistoryEmptyState: View {
     }
 }
 
-struct BatchLogBar: View {
-    let count: Int
-    let calories: Double
-    let onClear: () -> Void
-    let onCommit: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Button(action: onClear) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .bold))
-                    .frame(width: 32, height: 32)
-                    .background(Color.bgTertiary, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.textSecondary)
-            .accessibilityLabel("Auswahl leeren")
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Ausgewählt")
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.textPrimary)
-                Text("\(Int(calories.rounded())) kcal ausgewählt")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.textSecondary)
-            }
-            Spacer()
-            Button(action: onCommit) {
-                Text("\(count) Lebensmittel hinzufügen")
-                    .font(.appBody.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 11)
-                    .background(Color.seaGlass, in: Capsule())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.78)
-            }
-            .buttonStyle(PremiumPressStyle())
-            .accessibilityLabel("\(count) Lebensmittel hinzufügen")
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.regularMaterial)
-        .overlay(alignment: .top) { Divider() }
-    }
-}
-
 struct UndoAddToast: View {
     let message: String
     let onUndo: () -> Void
@@ -1458,68 +1343,43 @@ struct UndoAddToast: View {
 
 // MARK: - Search
 
+/// Ranked search results ("Treffer"). Shown only while the query is non-empty;
+/// the field itself and the OFF trigger live in `AddFoodSheet`.
 struct SearchFoodView: View {
     @Bindable var viewModel: FoodDatabaseViewModel
-    let allFoodItems: [FoodItem]
-    /// Recent history is used only to rank results; visible history lives in its
-    /// own top-level mode so search can stay focused.
-    @Query private var logEntries: [LogEntry]
     let isConnected: Bool
-    let onSelectFoodItem: (FoodItem) -> Void
-    /// One seamless ranked list ("Treffer") routes every source through here.
+    /// One seamless ranked list routes every source through here.
     let onSelectResult: (SearchResult) -> Void
     let onCreateNew: () -> Void
-    /// One-tap log of an item's default serving (the trailing "+").
+    /// One-tap log of a saved food's remembered serving (the trailing "+").
     let onQuickLog: (FoodItem) -> Void
-    let queuedFoodItemIDs: Set<UUID>
+    /// One-tap log of a catalog food's default serving.
+    let onQuickLogCatalog: (GenericFood) -> Void
+    let justLoggedKeys: Set<String>
+    let mealType: MealType
     /// Stage 10A: edit/delete callbacks let parent present FoodItemDetailView
     /// and a ConfirmSheet — replacing the deleted Lebensmittel tab's flows.
     let onEditItem: (FoodItem) -> Void
     let onDeleteItem: (FoodItem) -> Void
 
-    init(
-        viewModel: FoodDatabaseViewModel,
-        allFoodItems: [FoodItem],
-        isConnected: Bool,
-        onSelectFoodItem: @escaping (FoodItem) -> Void,
-        onSelectResult: @escaping (SearchResult) -> Void,
-        onCreateNew: @escaping () -> Void,
-        onQuickLog: @escaping (FoodItem) -> Void,
-        queuedFoodItemIDs: Set<UUID> = [],
-        onEditItem: @escaping (FoodItem) -> Void,
-        onDeleteItem: @escaping (FoodItem) -> Void
-    ) {
-        self.viewModel = viewModel
-        self.allFoodItems = allFoodItems
-        self.isConnected = isConnected
-        self.onSelectFoodItem = onSelectFoodItem
-        self.onSelectResult = onSelectResult
-        self.onCreateNew = onCreateNew
-        self.onQuickLog = onQuickLog
-        self.queuedFoodItemIDs = queuedFoodItemIDs
-        self.onEditItem = onEditItem
-        self.onDeleteItem = onDeleteItem
-        let recentCutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
-        _logEntries = Query(
-            filter: #Predicate<LogEntry> { $0.createdAt >= recentCutoff },
-            sort: \LogEntry.createdAt,
-            order: .reverse
-        )
+    private func isJustLogged(_ result: SearchResult) -> Bool {
+        switch result {
+        case .local(let item): return justLoggedKeys.contains("\(mealType.rawValue)|food:\(item.id.uuidString)")
+        case .generic(let food): return justLoggedKeys.contains("\(mealType.rawValue)|catalog:\(food.id)")
+        case .off: return false
+        }
     }
 
-    /// Recompute frequency+recency scores only when the log set changes and seed
-    /// the search reranker's recent ids. The visible history uses exact snapshots.
-    private func refreshRecentScores() {
-        let scores = FoodDatabaseViewModel.recentLogScores(logEntries, now: Date())
-        viewModel.recentItemIds = Set(scores.filter { $0.value > 0 }.keys)
+    private func quickAdd(for result: SearchResult) -> (() -> Void)? {
+        switch result {
+        case .local(let item): return { onQuickLog(item) }
+        case .generic(let food): return { onQuickLogCatalog(food) }
+        case .off: return nil
+        }
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            SearchField(text: $viewModel.searchText, placeholder: "Lebensmittel suchen…", fieldIdentifier: "addfood.search")
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-
             List {
                 if !isConnected {
                     Label("Offline – gespeicherte Lebensmittel und Katalog verfügbar", systemImage: "wifi.slash")
@@ -1528,48 +1388,38 @@ struct SearchFoodView: View {
                         .listRowBackground(Color.seaGlassDim)
                 }
 
-                if viewModel.searchText.isEmpty {
-                    Section {
-                        HistoryEmptyState(
-                            icon: "magnifyingglass",
-                            title: "Lebensmittel suchen",
-                            message: "Gespeicherte Lebensmittel erscheinen sofort, Online-Treffer kurz danach."
-                        )
+                Section("Treffer") {
+                    ForEach(viewModel.results) { result in
+                        SearchResultRow(
+                            result: result,
+                            isJustLogged: isJustLogged(result),
+                            onQuickAdd: quickAdd(for: result)
+                        ) { onSelectResult(result) }
                     }
-                } else {
-                    Section("Treffer") {
-                        ForEach(viewModel.results) { result in
-                            SearchResultRow(
-                                result: result,
-                                isQueued: result.localFoodItem.map { queuedFoodItemIDs.contains($0.id) } ?? false,
-                                onQuickAdd: result.localFoodItem.map { item in { onQuickLog(item) } }
-                            ) { onSelectResult(result) }
+                    if viewModel.isSearchingOFF {
+                        // Labelled loading so the wait reads as activity, not a freeze.
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Suche läuft…")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textSecondary)
                         }
-                        if viewModel.isSearchingOFF {
-                            // Labelled loading so the wait reads as activity, not a freeze.
-                            HStack(spacing: 8) {
-                                ProgressView().controlSize(.small)
-                                Text("Suche läuft…")
+                        OFFSkeletonRow()   // appended BELOW the instant local-first rows
+                    } else if viewModel.results.isEmpty {
+                        if let err = viewModel.offError {
+                            Label(err, systemImage: "exclamationmark.triangle")
+                                .foregroundStyle(Color.warningRed)
+                                .font(.appCaption)
+                        } else {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Keine Treffer")
+                                    .font(.appBody)
+                                    .foregroundStyle(Color.textPrimary)
+                                Text("Prüfe die Schreibweise oder lege das Lebensmittel selbst an.")
                                     .font(.appCaption)
                                     .foregroundStyle(Color.textSecondary)
                             }
-                            OFFSkeletonRow()   // appended BELOW the instant local-first rows
-                        } else if viewModel.results.isEmpty {
-                            if let err = viewModel.offError {
-                                Label(err, systemImage: "exclamationmark.triangle")
-                                    .foregroundStyle(Color.warningRed)
-                                    .font(.appCaption)
-                            } else {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Keine Treffer")
-                                        .font(.appBody)
-                                        .foregroundStyle(Color.textPrimary)
-                                    Text("Prüfe die Schreibweise oder lege das Lebensmittel selbst an.")
-                                        .font(.appCaption)
-                                        .foregroundStyle(Color.textSecondary)
-                                }
-                                .padding(.vertical, 4)
-                            }
+                            .padding(.vertical, 4)
                         }
                     }
                 }
@@ -1589,18 +1439,6 @@ struct SearchFoodView: View {
                 }
             }
         }
-        .onAppear {
-            // Compute the memoized scores once and seed the recency boost so the very
-            // first search already uses it.
-            refreshRecentScores()
-        }
-        .onChange(of: logEntries.count) {
-            // A log made earlier in this sheet can shift recents — recompute once.
-            refreshRecentScores()
-        }
-        .onChange(of: viewModel.searchText) {
-            viewModel.triggerOFFSearch(isConnected: isConnected, localItems: allFoodItems)
-        }
     }
 }
 
@@ -1611,7 +1449,7 @@ struct RecentLogRow: View {
     let entry: LogEntry
     let onAdjust: (() -> Void)?
     let onRepeat: () -> Void
-    var isQueued: Bool = false
+    var isJustLogged: Bool = false
     var contextText: String? = nil
 
     private var quantityText: String {
@@ -1667,13 +1505,15 @@ struct RecentLogRow: View {
             }
 
             Button(action: onRepeat) {
-                Image(systemName: isQueued ? "checkmark.circle.fill" : "arrow.clockwise.circle.fill")
+                Image(systemName: isJustLogged ? "checkmark.circle.fill" : "arrow.clockwise.circle.fill")
                     .font(.system(size: 22))
                     .foregroundStyle(Color.seaGlass)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(isQueued ? "\(entry.foodName) aus Auswahl entfernen" : "\(entry.foodName) zur Auswahl hinzufügen")
-            .accessibilityHint(isQueued ? "Entfernt die ausgewählte Portion" : "Fügt \(quantityText) zur Auswahl hinzu. Noch nicht geloggt.")
+            .accessibilityLabel(isJustLogged ? "\(entry.foodName) hinzugefügt" : "\(entry.foodName) hinzufügen")
+            .accessibilityHint(isJustLogged ? "" : "Loggt \(quantityText) sofort.")
         }
         .padding(.vertical, 2)
     }
@@ -1681,9 +1521,9 @@ struct RecentLogRow: View {
 
 struct FoodItemRow: View {
     let item: FoodItem
-    /// When set, a trailing + / checkmark toggles the implicit selection.
+    /// When set, a trailing + logs the food's remembered serving immediately.
     var onQuickLog: (() -> Void)? = nil
-    var isQueued = false
+    var isJustLogged = false
     let onTap: () -> Void
 
     var body: some View {
@@ -1707,12 +1547,14 @@ struct FoodItemRow: View {
 
             if let onQuickLog {
                 Button(action: onQuickLog) {
-                    Image(systemName: isQueued ? "checkmark.circle.fill" : "plus.circle.fill")
+                    Image(systemName: isJustLogged ? "checkmark.circle.fill" : "plus.circle.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(Color.seaGlass)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(isQueued ? "\(item.name) aus Auswahl entfernen" : "\(item.name) auswählen")
+                .accessibilityLabel(isJustLogged ? "\(item.name) hinzugefügt" : "\(item.name) hinzufügen")
             }
         }
     }
@@ -2162,7 +2004,7 @@ enum FoodIcon {
 /// One seamless result row — identical styling for every source. ★ only for favorites.
 struct SearchResultRow: View {
     let result: SearchResult
-    var isQueued = false
+    var isJustLogged = false
     var onQuickAdd: (() -> Void)? = nil
     let onTap: () -> Void
 
@@ -2212,12 +2054,14 @@ struct SearchResultRow: View {
 
             if let onQuickAdd {
                 Button(action: onQuickAdd) {
-                    Image(systemName: isQueued ? "checkmark.circle.fill" : "plus.circle.fill")
+                    Image(systemName: isJustLogged ? "checkmark.circle.fill" : "plus.circle.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(Color.seaGlass)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(isQueued ? "\(result.displayName) aus Auswahl entfernen" : "\(result.displayName) auswählen")
+                .accessibilityLabel(isJustLogged ? "\(result.displayName) hinzugefügt" : "\(result.displayName) hinzufügen")
             } else {
                 Image(systemName: "chevron.right")
                     .font(.appCaption.weight(.semibold))
@@ -2245,7 +2089,7 @@ struct ScanSuccessToast: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
-                Text("\(kcal) kcal zur Auswahl hinzugefügt")
+                Text("\(kcal) kcal hinzugefügt")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
             }

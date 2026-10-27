@@ -10,6 +10,8 @@ struct SearchField: View {
     /// the field directly (`app.textFields[fieldIdentifier]`). Left nil at every
     /// call site except the food search, so only that field gets a stable id.
     var fieldIdentifier: String? = nil
+    /// When set, a barcode button sits at the trailing end of the field.
+    var onScan: (() -> Void)? = nil
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -37,6 +39,19 @@ struct SearchField: View {
                 }
                 .buttonStyle(.plain)
                 .transition(.scale.combined(with: .opacity))
+            }
+
+            if let onScan {
+                Button(action: onScan) {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.seaGlass)
+                        .frame(minWidth: 36, minHeight: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Barcode scannen")
+                .accessibilityIdentifier("addfood.scan")
             }
         }
         .padding(.horizontal, 14)
