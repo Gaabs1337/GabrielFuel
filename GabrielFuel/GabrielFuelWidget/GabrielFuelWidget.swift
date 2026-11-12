@@ -370,9 +370,47 @@ private struct StepsProvider: TimelineProvider {
 }
 
 private struct StepsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: StepsEntry
 
+    private var url: URL? {
+        // Without data the hint says to connect Health, so open Settings; otherwise Home.
+        URL(string: entry.snapshot == nil ? "gabrielfuel://steps" : "gabrielfuel://home")
+    }
+
     var body: some View {
+        if family == .accessoryCircular {
+            lockScreenSquare
+        } else {
+            homeScreenTile
+        }
+    }
+
+    /// Lock screen: a rounded square in the circular slot. The system renders it
+    /// monochrome/vibrant, so shape and accent carry the look instead of colour.
+    private var lockScreenSquare: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                .fill(.white.opacity(0.18))
+            VStack(spacing: 1) {
+                Image(systemName: "figure.walk")
+                    .font(.system(size: 14, weight: .semibold))
+                    .widgetAccentable()
+                Text(entry.snapshot.map { $0.count.formatted(.number.grouping(.automatic)) } ?? "–")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+            }
+            .padding(.horizontal, 5)
+        }
+        .containerBackground(for: .widget) { Color.clear }
+        .widgetURL(url)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.snapshot.map { "\($0.count) Schritte heute" } ?? "Schritte: Apple Health verbinden")
+    }
+
+    private var homeScreenTile: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Heute")
@@ -433,8 +471,7 @@ private struct StepsWidgetView: View {
                     .offset(x: 45, y: -35)
             }
         }
-        // Without data the hint says to connect Health, so open Settings; otherwise Home.
-        .widgetURL(URL(string: entry.snapshot == nil ? "gabrielfuel://steps" : "gabrielfuel://home"))
+        .widgetURL(url)
     }
 }
 
@@ -447,6 +484,6 @@ struct GabrielFuelStepsWidget: Widget {
         }
         .configurationDisplayName("Schritte heute")
         .description("Deine heutigen Schritte aus Apple Health auf einen Blick.")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .accessoryCircular])
     }
 }
