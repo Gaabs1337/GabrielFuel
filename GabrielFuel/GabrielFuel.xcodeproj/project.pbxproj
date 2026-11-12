@@ -118,6 +118,11 @@
 		AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */; };
 		AAA301AAAAAAAAAAAAAAAAAA /* AuditFixRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
+		AAA310AAAAAAAAAAAAAAAAAAAAA /* FoodHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */; };
+		AAA311AAAAAAAAAAAAAAAAAAAAA /* SearchFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */; };
+		AAA312AAAAAAAAAAAAAAAAAAAAA /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */; };
+		AAA313AAAAAAAAAAAAAAAAAAAAA /* PortionPickerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB313BBBBBBBBBBBBBBBBBBBBB /* PortionPickerViews.swift */; };
+		AAA314AAAAAAAAAAAAAAAAAAAAA /* AddFoodComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB314BBBBBBBBBBBBBBBBBBBBB /* AddFoodComponents.swift */; };
 		AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */; };
 		AE0C2A5859EA4A0079BC21BB /* FoodTextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E4F73A38D50195E23B003C /* FoodTextNormalizer.swift */; };
 		B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686F4DFB07425CAB75EE17A6 /* GenericFood.swift */; };
@@ -193,6 +198,11 @@
 		272009E55BB0473FADF9FF71 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		309087887B20D83CBDA68F09 /* FoodSearchRanker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodSearchRanker.swift; sourceTree = "<group>"; };
 		377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodSheet.swift; sourceTree = "<group>"; };
+		BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodHistoryView.swift; sourceTree = "<group>"; };
+		BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFoodView.swift; sourceTree = "<group>"; };
+		BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddView.swift; sourceTree = "<group>"; };
+		BBB313BBBBBBBBBBBBBBBBBBBBB /* PortionPickerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerViews.swift; sourceTree = "<group>"; };
+		BBB314BBBBBBBBBBBBBBBBBBBBB /* AddFoodComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodComponents.swift; sourceTree = "<group>"; };
 		47CFF60252974DE19A3395DD /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
 		530B948368C54CBC8DD15B6D /* AddWeightSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWeightSheet.swift; sourceTree = "<group>"; };
 		577C2277FC69B041491BB209 /* NotificationResponder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationResponder.swift; sourceTree = "<group>"; };
@@ -583,6 +593,11 @@
 				FCFB984B9DA5441DB695DFA2 /* HomeView.swift */,
 				CF55933B61054740A196CD17 /* MealSlotView.swift */,
 				377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */,
+				BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */,
+				BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */,
+				BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */,
+				BBB313BBBBBBBBBBBBBBBBBBBBB /* PortionPickerViews.swift */,
+				BBB314BBBBBBBBBBBBBBBBBBBBB /* AddFoodComponents.swift */,
 				AB57305632554FECAB851FC5 /* NewFoodItemView.swift */,
 				BBB049BBBBBBBBBBBBBBBBBB /* ForecastCardV2.swift */,
 				BBB050BBBBBBBBBBBBBBBBBB /* WeeklyCheckinCardV2.swift */,
@@ -877,6 +892,11 @@
 				4311A6C533A7445AAC8C79A2 /* HomeView.swift in Sources */,
 				8BE6D35660CC493A9971F997 /* MealSlotView.swift in Sources */,
 				AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */,
+				AAA310AAAAAAAAAAAAAAAAAAAAA /* FoodHistoryView.swift in Sources */,
+				AAA311AAAAAAAAAAAAAAAAAAAAA /* SearchFoodView.swift in Sources */,
+				AAA312AAAAAAAAAAAAAAAAAAAAA /* QuickAddView.swift in Sources */,
+				AAA313AAAAAAAAAAAAAAAAAAAAA /* PortionPickerViews.swift in Sources */,
+				AAA314AAAAAAAAAAAAAAAAAAAAA /* AddFoodComponents.swift in Sources */,
 				4960E60FD21D497B8734661F /* NewFoodItemView.swift in Sources */,
 				CB4C3CD2A3EF44FFB2340D12 /* StatsView.swift in Sources */,
 				06A82B488707494083E489D0 /* TimeRangePicker.swift in Sources */,
