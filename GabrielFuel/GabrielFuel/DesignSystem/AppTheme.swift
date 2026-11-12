@@ -64,22 +64,26 @@ extension Color {
 // the ExerciseThumbnail's letter-tile DNA.
 
 extension Font {
-    /// Hero-screen title (Onboarding, big page titles).
-    static let appHero        = Font.system(size: 34, weight: .heavy, design: .rounded)
-    /// Active-Workout / centred screen title.
-    static let appTitle       = Font.system(size: 22, weight: .heavy, design: .rounded)
-    /// Section-header / card title.
-    static let appHeadline    = Font.system(size: 17, weight: .bold,  design: .rounded)
-    /// Body in onboarding subtitles, longer copy.
-    static let appBody        = Font.system(size: 15, weight: .medium, design: .rounded)
-    /// Big mono digits used in timers and headline stats.
-    static let appNumericLg   = Font.system(size: 28, weight: .heavy,  design: .rounded).monospacedDigit()
-    /// Inline mono digits (set rows, ghost-prev).
-    static let appNumericSm   = Font.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit()
-    /// Pill / chip / muscle-tag label.
-    static let appPill        = Font.system(size: 11, weight: .heavy,  design: .rounded)
-    /// Caption-equivalent (helper text).
-    static let appCaption     = Font.system(size: 12, weight: .medium, design: .rounded)
+    // Each token is an iOS text style whose default size matches the original
+    // fixed size, so the app looks unchanged at the standard setting but grows
+    // with Dynamic Type (Einstellungen → Anzeige & Helligkeit → Textgröße).
+
+    /// Hero-screen title (Onboarding, big page titles). 34 pt.
+    static let appHero        = Font.system(.largeTitle, design: .rounded, weight: .heavy)
+    /// Active-Workout / centred screen title. 22 pt.
+    static let appTitle       = Font.system(.title2, design: .rounded, weight: .heavy)
+    /// Section-header / card title. 17 pt.
+    static let appHeadline    = Font.system(.headline, design: .rounded, weight: .bold)
+    /// Body in onboarding subtitles, longer copy. 15 pt.
+    static let appBody        = Font.system(.subheadline, design: .rounded, weight: .medium)
+    /// Big mono digits used in timers and headline stats. 28 pt.
+    static let appNumericLg   = Font.system(.title, design: .rounded, weight: .heavy).monospacedDigit()
+    /// Inline mono digits (set rows, ghost-prev). 13 pt.
+    static let appNumericSm   = Font.system(.footnote, design: .rounded, weight: .semibold).monospacedDigit()
+    /// Pill / chip / muscle-tag label. 11 pt.
+    static let appPill        = Font.system(.caption2, design: .rounded, weight: .heavy)
+    /// Caption-equivalent (helper text). 12 pt.
+    static let appCaption     = Font.system(.caption, design: .rounded, weight: .medium)
 }
 
 // MARK: - Layout & Motion Tokens
@@ -140,5 +144,15 @@ struct PremiumCard: ViewModifier {
 extension View {
     func premiumCard() -> some View {
         modifier(PremiumCard())
+    }
+
+    /// Grows the tap area of a small control to Apple's 44×44 pt minimum without
+    /// changing its look or the surrounding layout. Apply inside a Button label,
+    /// after the visual frame.
+    func minimumTapArea(visualSize: CGFloat) -> some View {
+        let inset = max(0, (44 - visualSize) / 2)
+        return padding(inset)
+            .contentShape(Rectangle())
+            .padding(-inset)
     }
 }

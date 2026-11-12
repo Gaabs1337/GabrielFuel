@@ -372,6 +372,53 @@ final class GabrielFuelUITests: XCTestCase {
         shot(app, "17_Edit_sheet_from_row")
     }
 
+    /// Home rows live in a ScrollView, so swiping is custom: a fling deletes right
+    /// away (undo toast follows), a short slow drag opens the row on its action
+    /// button, and neither may switch the day.
+    func test_homeRowSwipe_deletesWithUndoAndDuplicates() throws {
+        let app = launchAppOnHome()
+        let row = app.buttons["entry.Frühstück.Haferflocken"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "today's Haferflocken row missing")
+        centerOnScreen(row, in: app)
+
+        // Fling left = full swipe → deleted, with undo.
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5), "no undo toast after a full swipe")
+        XCTAssertTrue(app.staticTexts["Heute"].exists, "row swipe switched the day")
+        app.buttons["Rückgängig"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "undo did not bring the row back")
+        centerOnScreen(row, in: app)
+
+        // Short slow drag left → row stays open on Löschen; a tap on the row closes it.
+        slowDrag(row, by: -110)
+        let delete = app.buttons["entry.swipe.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "short left swipe did not reveal Löschen")
+        shot(app, "18_Row_swipe_delete")
+        row.tap()
+        XCTAssertFalse(app.staticTexts["Eintrag bearbeiten"].waitForExistence(timeout: 2),
+                       "tapping an open row should only close it")
+        XCTAssertTrue(delete.waitForNonExistence(timeout: 3), "tap did not close the open row")
+
+        // Short slow drag right → Nochmal logs a second copy.
+        let copies = app.buttons.matching(identifier: "entry.Frühstück.Haferflocken")
+        let before = copies.count
+        slowDrag(row, by: 110)
+        let duplicate = app.buttons["entry.swipe.duplicate"]
+        XCTAssertTrue(duplicate.waitForExistence(timeout: 5), "short right swipe did not reveal Nochmal")
+        duplicate.tap()
+        let deadline = Date().addingTimeInterval(5)
+        while copies.count == before && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        XCTAssertEqual(copies.count, before + 1, "Nochmal did not log a second Haferflocken")
+        XCTAssertTrue(app.staticTexts["Heute"].exists, "row swipe switched the day")
+    }
+
+    /// A slow horizontal drag from the row's centre, so it lands short of a full swipe.
+    private func slowDrag(_ element: XCUIElement, by dx: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: dx, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 150, thenHoldForDuration: 0.1)
+    }
+
     // MARK: - 2. Meal picker routing (the user's original bug)
 
     /// Core fix: logging via the FAB with the meal-slot picker set to Snacks must

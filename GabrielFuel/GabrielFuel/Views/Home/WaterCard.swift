@@ -48,6 +48,7 @@ struct WaterCard: View {
                     .frame(width: 30, height: 30)
                     .background(Color.blue.opacity(0.13))
                     .clipShape(Circle())
+                    .minimumTapArea(visualSize: 30)
             }
             .accessibilityLabel("Wasser hinzufügen")
         }

@@ -48,6 +48,7 @@ struct ComboSuggestionCard: View {
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(Color.textTertiary)
                         .frame(width: 24, height: 24)
+                        .minimumTapArea(visualSize: 24)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Vorschlag 30 Tage ausblenden")
@@ -58,6 +59,7 @@ struct ComboSuggestionCard: View {
                         .foregroundStyle(.white)
                         .frame(width: 30, height: 30)
                         .background(Color.seaGlass, in: Circle())
+                        .minimumTapArea(visualSize: 30)
                 }
                 .buttonStyle(PremiumPressStyle())
                 .accessibilityLabel("Kombination öffnen")

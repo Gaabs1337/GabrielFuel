@@ -33,6 +33,8 @@ struct CustomTabBar: View {
         .padding(.horizontal, 8)
         .padding(.top, 8)
         .padding(.bottom, 8)
+        // Like the system tab bar: labels stop growing at XL so five items fit.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .background(
             Color.bgPrimary
                 .overlay(

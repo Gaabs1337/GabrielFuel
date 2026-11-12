@@ -15,6 +15,10 @@ struct MealSlotView: View {
     /// Only rendered while the slot is empty; nil hides the row entirely.
     var yesterdayHint: String? = nil
     var onCopyYesterday: (() -> Void)? = nil
+    /// The one row currently swiped open across all slots (nil = none).
+    var openRowID: Binding<UUID?> = .constant(nil)
+    /// Called while a row swipe is in progress, so Home skips its day swipe.
+    var onRowSwipe: () -> Void = {}
 
     private var totalCalories: Double {
         NutritionCalculator.totalCalories(from: entries)
@@ -72,6 +76,7 @@ struct MealSlotView: View {
                             .frame(width: 30, height: 30)
                             .background(Color.bgPrimary.opacity(0.72))
                             .clipShape(Circle())
+                            .minimumTapArea(visualSize: 30)
                     }
                     .buttonStyle(PremiumPressStyle())
                     .accessibilityLabel("\(mealType.rawValue) als Mahlzeit speichern")
@@ -84,6 +89,7 @@ struct MealSlotView: View {
                         .frame(width: 32, height: 32)
                         .background(Color.seaGlass)
                         .clipShape(Circle())
+                        .minimumTapArea(visualSize: 32)
                 }
                 .buttonStyle(PremiumPressStyle())
                 .accessibilityLabel("\(mealType.rawValue) hinzufügen")
@@ -148,51 +154,73 @@ struct MealSlotView: View {
                     .padding(.leading, 14)
 
                 ForEach(entries) { entry in
-                    // onTapGesture + contextMenu on a plain view, NOT a Button:
-                    // Button-primary-action + .contextMenu in a ScrollView drops
-                    // taps (the long-press recognizer claims the touch first) —
-                    // the source of the "entries don't react" reports.
-                    LogEntryRow(entry: entry, useKJ: useKJ, mealContext: mealType)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        onEdit(entry)
-                    }
-                    // ONE accessibility element per row. Without .combine the row
-                    // fragments into per-text AX buttons whose activation points
-                    // land outside the tappable area — VoiceOver and UI tests then
-                    // "tap" the row without ever reaching onTapGesture.
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityIdentifier("entry.\(mealType.rawValue).\(entry.foodName)")
-                    // Long-press → menu. (.swipeActions only works inside a List;
-                    // these rows live in a ScrollView, and a custom horizontal
-                    // swipe would fight HomeView's day-navigation swipe.) Löschen
-                    // routes through onDelete → the undo-toast flow, so no extra
-                    // confirmation dialog is needed.
-                    .contextMenu {
-                        Button {
-                            onEdit(entry)
-                        } label: {
-                            Label("Bearbeiten", systemImage: "pencil")
-                        }
-                        Button {
-                            onDuplicate(entry)
-                        } label: {
-                            Label("Nochmal loggen", systemImage: "plus.square.on.square")
-                        }
-                        Menu {
-                            ForEach(MealType.allCases, id: \.self) { meal in
-                                if meal != entry.mealType {
-                                    Button(meal.rawValue) { onMove(entry, meal) }
-                                }
+                    // Swipe right → Nochmal, swipe left → Löschen (undo toast, so no
+                    // confirmation). SwipeableRow reports its drags so HomeView's
+                    // day swipe ignores them.
+                    SwipeableRow(
+                        id: entry.id,
+                        openRowID: openRowID,
+                        leading: RowSwipeAction(
+                            label: "Nochmal", systemImage: "plus.square.on.square",
+                            tint: Color.seaGlass, identifier: "entry.swipe.duplicate"
+                        ) { onDuplicate(entry) },
+                        trailing: RowSwipeAction(
+                            label: "Löschen", systemImage: "trash",
+                            tint: Color.warningRed, identifier: "entry.swipe.delete"
+                        ) { onDelete(entry) },
+                        onSwipeBegan: onRowSwipe
+                    ) {
+                        // onTapGesture + contextMenu on a plain view, NOT a Button:
+                        // Button-primary-action + .contextMenu in a ScrollView drops
+                        // taps (the long-press recognizer claims the touch first) —
+                        // the source of the "entries don't react" reports.
+                        LogEntryRow(entry: entry, useKJ: useKJ, mealContext: mealType)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            // A tap on a swiped-open row only closes it.
+                            if openRowID.wrappedValue == entry.id {
+                                openRowID.wrappedValue = nil
+                            } else {
+                                onEdit(entry)
                             }
-                        } label: {
-                            Label("Verschieben zu…", systemImage: "arrow.left.arrow.right")
                         }
-                        Button(role: .destructive) {
-                            onDelete(entry)
-                        } label: {
-                            Label("Löschen", systemImage: "trash")
+                        // ONE accessibility element per row. Without .combine the row
+                        // fragments into per-text AX buttons whose activation points
+                        // land outside the tappable area — VoiceOver and UI tests then
+                        // "tap" the row without ever reaching onTapGesture.
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("entry.\(mealType.rawValue).\(entry.foodName)")
+                        .accessibilityAction(named: "Nochmal loggen") { onDuplicate(entry) }
+                        .accessibilityAction(named: "Löschen") { onDelete(entry) }
+                        // Long-press → the full menu, including moving to another slot.
+                        // Löschen routes through onDelete → the undo-toast flow, so no
+                        // extra confirmation dialog is needed.
+                        .contextMenu {
+                            Button {
+                                onEdit(entry)
+                            } label: {
+                                Label("Bearbeiten", systemImage: "pencil")
+                            }
+                            Button {
+                                onDuplicate(entry)
+                            } label: {
+                                Label("Nochmal loggen", systemImage: "plus.square.on.square")
+                            }
+                            Menu {
+                                ForEach(MealType.allCases, id: \.self) { meal in
+                                    if meal != entry.mealType {
+                                        Button(meal.rawValue) { onMove(entry, meal) }
+                                    }
+                                }
+                            } label: {
+                                Label("Verschieben zu…", systemImage: "arrow.left.arrow.right")
+                            }
+                            Button(role: .destructive) {
+                                onDelete(entry)
+                            } label: {
+                                Label("Löschen", systemImage: "trash")
+                            }
                         }
                     }
                 }
@@ -212,6 +240,8 @@ struct MealSlotView: View {
                         .padding(.vertical, 14)
                 }
         )
+        // Swiped rows reveal square action panes; keep them inside the card corners.
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
         // NOTE: deliberately NO .accessibilityElement(children: .contain) here.
         // The container looked harmless but rerouted synthesized taps away from
         // the row buttons (row taps + long-presses dead under XCUITest). Tests

@@ -87,6 +87,10 @@ struct CalorieRingHero: View {
                     Text(isOverGoal ? "über Ziel" : "verbraucht")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
+                        // Lives inside a fixed-size ring: grows a little, never wraps.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
         }
@@ -174,18 +178,31 @@ struct SculptedDailySummary: View {
                 Button {
                     onCloseMacroGap(primaryGap.macro)
                 } label: {
-                    HStack(spacing: 6) {
-                        Text("\(Int(primaryGap.grams.rounded())) g \(primaryGap.macro.shortLabel) offen")
-                            .font(.appCaption.weight(.semibold))
-                        Spacer(minLength: 8)
-                        Text("Vorschläge")
-                            .font(.appCaption.weight(.bold))
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 10, weight: .bold))
+                    let gapText = Text("\(Int(primaryGap.grams.rounded())) g \(primaryGap.macro.shortLabel) offen")
+                        .font(.appCaption.weight(.semibold))
+                    let arrow = Image(systemName: "arrow.right")
+                        .font(.system(size: 10, weight: .bold))
+                    // With large text the gap wins the space; the arrow alone still
+                    // reads as "more" and the button keeps its accessibility hint.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            gapText.lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text("Vorschläge")
+                                .font(.appCaption.weight(.bold))
+                                .lineLimit(1)
+                            arrow
+                        }
+                        HStack(spacing: 6) {
+                            gapText.lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 8)
+                            arrow
+                        }
                     }
                     .foregroundStyle(Color.seaGlass)
                     .padding(.horizontal, 12)
-                    .frame(height: 36)
+                    // Grows with large text instead of clipping it.
+                    .frame(minHeight: 36)
                     .background(Color.seaGlass.opacity(0.09))
                     .clipShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
                     .contentShape(Rectangle())

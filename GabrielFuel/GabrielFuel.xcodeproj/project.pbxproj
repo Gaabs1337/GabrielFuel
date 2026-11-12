@@ -118,6 +118,7 @@
 		AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */; };
 		AAA301AAAAAAAAAAAAAAAAAA /* AuditFixRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
+		AAA320AAAAAAAAAAAAAAAAAAAAA /* SwipeableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB320BBBBBBBBBBBBBBBBBBBBB /* SwipeableRow.swift */; };
 		AAA310AAAAAAAAAAAAAAAAAAAAA /* FoodHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */; };
 		AAA311AAAAAAAAAAAAAAAAAAAAA /* SearchFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */; };
 		AAA312AAAAAAAAAAAAAAAAAAAAA /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */; };
@@ -198,6 +199,7 @@
 		272009E55BB0473FADF9FF71 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		309087887B20D83CBDA68F09 /* FoodSearchRanker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodSearchRanker.swift; sourceTree = "<group>"; };
 		377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodSheet.swift; sourceTree = "<group>"; };
+		BBB320BBBBBBBBBBBBBBBBBBBBB /* SwipeableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeableRow.swift; sourceTree = "<group>"; };
 		BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodHistoryView.swift; sourceTree = "<group>"; };
 		BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFoodView.swift; sourceTree = "<group>"; };
 		BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddView.swift; sourceTree = "<group>"; };
@@ -593,6 +595,7 @@
 				FCFB984B9DA5441DB695DFA2 /* HomeView.swift */,
 				CF55933B61054740A196CD17 /* MealSlotView.swift */,
 				377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */,
+				BBB320BBBBBBBBBBBBBBBBBBBBB /* SwipeableRow.swift */,
 				BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */,
 				BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */,
 				BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */,
@@ -892,6 +895,7 @@
 				4311A6C533A7445AAC8C79A2 /* HomeView.swift in Sources */,
 				8BE6D35660CC493A9971F997 /* MealSlotView.swift in Sources */,
 				AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */,
+				AAA320AAAAAAAAAAAAAAAAAAAAA /* SwipeableRow.swift in Sources */,
 				AAA310AAAAAAAAAAAAAAAAAAAAA /* FoodHistoryView.swift in Sources */,
 				AAA311AAAAAAAAAAAAAAAAAAAAA /* SearchFoodView.swift in Sources */,
 				AAA312AAAAAAAAAAAAAAAAAAAAA /* QuickAddView.swift in Sources */,

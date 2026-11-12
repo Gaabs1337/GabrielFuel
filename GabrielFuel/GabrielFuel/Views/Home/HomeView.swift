@@ -20,6 +20,7 @@ struct DateNavigationRow: View {
                     .frame(width: 36, height: 36)
                     .background(Color.bgSecondary)
                     .clipShape(Circle())
+                    .minimumTapArea(visualSize: 36)
             }
             .buttonStyle(PremiumPressStyle())
             .accessibilityIdentifier("home.previousDay")
@@ -47,6 +48,7 @@ struct DateNavigationRow: View {
                     .frame(width: 36, height: 36)
                     .background(Color.bgSecondary.opacity(isToday ? 0.45 : 1))
                     .clipShape(Circle())
+                    .minimumTapArea(visualSize: 36)
             }
             .buttonStyle(PremiumPressStyle())
             .disabled(isToday)
@@ -72,71 +74,48 @@ struct DateNavigationRow: View {
 
 // MARK: - Empty Day Prompt
 
+/// A slim one-line prompt: the meal slots below are the real call to action,
+/// so an empty day no longer pushes them down behind a large illustration card.
 struct EmptyDayPrompt: View {
     let onAdd: () -> Void
-    @State private var appear = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .fill(Color.seaGlass.opacity(0.06))
-                    .frame(width: 110, height: 110)
-                Circle()
-                    .fill(Color.seaGlassDim)
-                    .frame(width: 80, height: 80)
+        Button(action: onAdd) {
+            HStack(spacing: AppSpacing.sm) {
                 Image(systemName: "fork.knife")
-                    .font(.system(size: 32, weight: .light))
-                    .foregroundStyle(Color.seaGlass.opacity(0.55))
-            }
-            .scaleEffect(appear ? 1 : 0.7)
-            .opacity(appear ? 1 : 0)
-
-            VStack(spacing: 6) {
-                Text("Noch nichts geloggt")
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.textPrimary.opacity(0.7))
-                Text("Tippe auf den Button — oder direkt\nauf eine Mahlzeit weiter unten.")
-                    .font(.appBody)
-                    .foregroundStyle(Color.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-            .opacity(appear ? 1 : 0)
-            .offset(y: appear ? 0 : 8)
-
-            Button(action: onAdd) {
-                HStack(spacing: 6) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.seaGlass)
+                    .frame(width: 36, height: 36)
+                    .background(Color.seaGlassDim, in: Circle())
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Noch nichts geloggt")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.textPrimary)
                     Text("Erste Mahlzeit eintragen")
-                        .font(.appBody.weight(.semibold))
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
                 }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 22)
-                .padding(.vertical, 12)
-                .background(Color.seaGlass)
-                .clipShape(Capsule())
-                .shadow(color: Color.seaGlass.opacity(0.35), radius: 8, y: 4)
+                Spacer(minLength: 0)
+                Image(systemName: "plus")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Color.seaGlass, in: Circle())
             }
-            .opacity(appear ? 1 : 0)
-            .offset(y: appear ? 0 : 12)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                    .fill(Color.bgSecondary)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                    )
+            )
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.bgSecondary)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-                )
-        )
-        .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.05)) {
-                appear = true
-            }
-        }
-        .onDisappear { appear = false }
+        .buttonStyle(PremiumPressStyle())
+        .accessibilityIdentifier("home.emptyDay.add")
     }
 }
 
@@ -391,6 +370,10 @@ struct HomeView: View {
     @State private var viewModel = HomeViewModel()
     @State private var foodSheetRoute: FoodSheetRoute?
     @State private var pendingDeleteEntry: LogEntry? = nil
+    /// The meal row currently swiped open (one at a time across all slots).
+    @State private var openSwipeRowID: UUID? = nil
+    /// Last moment a meal row was being swiped; the day swipe ignores that drag.
+    @State private var lastRowSwipeAt: Date = .distantPast
     @State private var deleteTask: Task<Void, Never>? = nil
     @State private var persistenceError: String?
     @State private var showSettings = false
@@ -1057,7 +1040,14 @@ struct HomeView: View {
                                     saveSlotAsMeal(mealType)
                                 },
                                 yesterdayHint: yesterdaySlotHint(for: mealType),
-                                onCopyYesterday: { copySlotFromYesterday(mealType) }
+                                onCopyYesterday: { copySlotFromYesterday(mealType) },
+                                openRowID: $openSwipeRowID,
+                                onRowSwipe: {
+                                    // Only write when stale: this fires on every drag change.
+                                    if Date().timeIntervalSince(lastRowSwipeAt) > 0.2 {
+                                        lastRowSwipeAt = Date()
+                                    }
+                                }
                             )
                         }
 
@@ -1098,6 +1088,8 @@ struct HomeView: View {
                         // translation.width alone, so any 50-pt vertical scroll with
                         // a few points of sideways drift silently switched the day.
                         guard abs(h) > 60, abs(h) > abs(v) * 1.5 else { return }
+                        // The same drag swiped a meal row open — not a day change.
+                        guard Date().timeIntervalSince(lastRowSwipeAt) > 0.5 else { return }
                         if h < 0 && !viewModel.isToday() {
                             viewModel.nextDay()
                         } else if h > 0 {
@@ -1115,6 +1107,8 @@ struct HomeView: View {
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: pendingDeleteEntry?.id)
+            // Another day shows other rows; a stale open id would eat their first tap.
+            .onChange(of: viewModel.selectedDate) { _, _ in openSwipeRowID = nil }
             .alert("Änderung konnte nicht gespeichert werden", isPresented: Binding(
                 get: { persistenceError != nil },
                 set: { if !$0 { persistenceError = nil } }
