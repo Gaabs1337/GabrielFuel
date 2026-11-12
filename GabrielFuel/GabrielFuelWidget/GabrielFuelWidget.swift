@@ -321,3 +321,132 @@ struct GabrielFuelWidget: Widget {
         dayStart: Calendar.current.startOfDay(for: .now).timeIntervalSince1970,
         consumed: 1561, goal: 2200, protein: 138, carbs: 132, fat: 52))
 }
+
+// MARK: - Small steps widget
+
+/// KEEP IN SYNC with StepsWidgetSnapshot in HealthKitService.swift.
+private struct StepsWidgetSnapshot: Codable {
+    let dayStart: Double
+    let count: Int
+    let updatedAt: Double
+}
+
+private struct StepsEntry: TimelineEntry {
+    let date: Date
+    let snapshot: StepsWidgetSnapshot?
+}
+
+private struct StepsProvider: TimelineProvider {
+    private func current(now: Date = Date()) -> StepsWidgetSnapshot? {
+        guard let defaults = UserDefaults(suiteName: FuelStore.appGroup),
+              defaults.bool(forKey: "fuelStepsEnabled"),
+              let data = defaults.data(forKey: "fuelStepsSnapshot"),
+              let snapshot = try? JSONDecoder().decode(StepsWidgetSnapshot.self, from: data),
+              Calendar.current.isDate(Date(timeIntervalSince1970: snapshot.dayStart), inSameDayAs: now)
+        else { return nil }
+        return snapshot
+    }
+
+    func placeholder(in context: Context) -> StepsEntry {
+        StepsEntry(date: .now, snapshot: StepsWidgetSnapshot(
+            dayStart: Calendar.current.startOfDay(for: .now).timeIntervalSince1970,
+            count: 6_842, updatedAt: Date().timeIntervalSince1970))
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (StepsEntry) -> Void) {
+        completion(StepsEntry(date: .now, snapshot: current()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<StepsEntry>) -> Void) {
+        let now = Date()
+        let nextMidnight = Calendar.current.nextDate(
+            after: now, matching: DateComponents(hour: 0, minute: 0, second: 0),
+            matchingPolicy: .nextTime
+        ) ?? now.addingTimeInterval(3600)
+        let nextRefresh = min(now.addingTimeInterval(3600), nextMidnight)
+        completion(Timeline(entries: [StepsEntry(date: now, snapshot: current(now: now))],
+                            policy: .after(nextRefresh)))
+    }
+}
+
+private struct StepsWidgetView: View {
+    let entry: StepsEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Heute")
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.83))
+                Spacer()
+                Image(systemName: "figure.walk")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Color(hex: 0x73E2BC))
+                    .frame(width: 31, height: 31)
+                    .background(.white.opacity(0.09), in: Circle())
+            }
+            Spacer(minLength: 6)
+            if let snapshot = entry.snapshot {
+                Text(snapshot.count.formatted(.number.grouping(.automatic)))
+                    .font(.system(size: 41, weight: .bold, design: .rounded))
+                    .tracking(-1.6)
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .minimumScaleFactor(0.58)
+                    .lineLimit(1)
+                    .contentTransition(.numericText())
+                Text("Schritte")
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.70))
+                Spacer(minLength: 5)
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(Color(hex: 0x73E2BC))
+                        .frame(width: 5, height: 5)
+                    Text("Stand \(Date(timeIntervalSince1970: snapshot.updatedAt).formatted(.dateTime.hour().minute()))")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.62))
+                }
+            } else {
+                Text("Schritte")
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("App öffnen und Apple Health verbinden")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.70))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .containerBackground(for: .widget) {
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(colors: [Color(hex: 0x123D35), Color(hex: 0x071F1C)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                Circle()
+                    .stroke(.white.opacity(0.06), lineWidth: 1)
+                    .frame(width: 140, height: 140)
+                    .offset(x: 46, y: -60)
+                Circle()
+                    .fill(Color(hex: 0x2E9C7B).opacity(0.20))
+                    .frame(width: 115, height: 115)
+                    .blur(radius: 33)
+                    .offset(x: 45, y: -35)
+            }
+        }
+        // Without data the hint says to connect Health, so open Settings; otherwise Home.
+        .widgetURL(URL(string: entry.snapshot == nil ? "gabrielfuel://steps" : "gabrielfuel://home"))
+    }
+}
+
+struct GabrielFuelStepsWidget: Widget {
+    let kind = "GabrielFuelStepsWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: StepsProvider()) { entry in
+            StepsWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Schritte heute")
+        .description("Deine heutigen Schritte aus Apple Health auf einen Blick.")
+        .supportedFamilies([.systemSmall])
+    }
+}

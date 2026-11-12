@@ -110,14 +110,18 @@ struct SettingsView: View {
                                                     syncStatus = healthKitService.dietaryWriteDenied
                                                         ? "" // persistent warning row below takes over
                                                         : "Verbunden"
+                                                    StepWidgetSync.shared.start()
                                                 }
                                             } catch {
                                                 await MainActor.run {
                                                     currentSettings.healthKitSyncEnabled = false
                                                     syncStatus = "Berechtigung abgelehnt"
+                                                    StepWidgetSync.shared.stop()
                                                 }
                                             }
                                         }
+                                    } else {
+                                        StepWidgetSync.shared.stop()
                                     }
                                 }
                             ))

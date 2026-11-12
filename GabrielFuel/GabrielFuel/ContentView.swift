@@ -69,6 +69,7 @@ struct ContentView: View {
             // and widget water taps reconcile into SwiftData.
             if phase == .active {
                 drainWaterOutbox()
+                if currentSettings.healthKitSyncEnabled { StepWidgetSync.shared.refresh() }
                 Task { await importHealthKitWeights() }
             }
         }
@@ -111,6 +112,11 @@ struct ContentView: View {
                 // active, and after logging the user expects to see today's slots.
                 selectedTab = 0
                 presentGlobalAdd()
+            } else if url.host == "steps" {
+                // Steps widget without data: Health is connected in Settings.
+                selectedTab = 3
+            } else if url.host == "home" {
+                selectedTab = 0
             }
         }
     }

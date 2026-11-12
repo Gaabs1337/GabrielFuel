@@ -12,5 +12,6 @@ import SwiftUI
 struct GabrielFuelWidgetBundle: WidgetBundle {
     var body: some Widget {
         GabrielFuelWidget()
+        GabrielFuelStepsWidget()
     }
 }

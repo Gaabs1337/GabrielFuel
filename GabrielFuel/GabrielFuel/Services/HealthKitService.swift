@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import WidgetKit
 
 /// Wraps all HealthKit read/write operations. Gracefully degrades when HealthKit is
 /// unavailable (older devices) or permission is denied — the app never crashes or blocks.
@@ -322,4 +323,80 @@ extension HealthKitService {
         let sorted = arr.sorted()
         return Int(sorted[sorted.count / 2])
     }
+}
+
+/// Keeps the small steps widget current without giving the extension direct
+/// access to HealthKit. The app owns Health authorization and publishes only
+/// today's aggregate into its existing shared App Group.
+final class StepWidgetSync {
+    static let shared = StepWidgetSync()
+
+    private let store = HKHealthStore()
+    private let stepType = HKQuantityType(.stepCount)
+    private var observer: HKObserverQuery?
+    private let appGroup = "group.com.gabrielfuel.app"
+    private let snapshotKey = "fuelStepsSnapshot"
+    private let enabledKey = "fuelStepsEnabled"
+
+    private init() {}
+
+    func start() {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        UserDefaults(suiteName: appGroup)?.set(true, forKey: enabledKey)
+        if observer == nil {
+            let query = HKObserverQuery(sampleType: stepType, predicate: nil) { [weak self] _, completion, _ in
+                guard let self else { completion(); return }
+                self.refresh { completion() }
+            }
+            observer = query
+            store.execute(query)
+            // Step-count background delivery is capped by iOS (at most hourly).
+            store.enableBackgroundDelivery(for: stepType, frequency: .hourly) { _, _ in }
+        }
+        refresh()
+    }
+
+    func stop() {
+        UserDefaults(suiteName: appGroup)?.set(false, forKey: enabledKey)
+        if let observer {
+            store.stop(observer)
+            self.observer = nil
+        }
+        store.disableBackgroundDelivery(for: stepType) { _, _ in }
+        UserDefaults(suiteName: appGroup)?.removeObject(forKey: snapshotKey)
+        WidgetCenter.shared.reloadTimelines(ofKind: "GabrielFuelStepsWidget")
+    }
+
+    func refresh(completion: @escaping () -> Void = {}) {
+        guard HKHealthStore.isHealthDataAvailable() else { completion(); return }
+        let now = Date()
+        let dayStart = Calendar.current.startOfDay(for: now)
+        let predicate = HKQuery.predicateForSamples(withStart: dayStart, end: now)
+        let query = HKStatisticsQuery(
+            quantityType: stepType,
+            quantitySamplePredicate: predicate,
+            options: .cumulativeSum
+        ) { [weak self] _, statistics, error in
+            defer { completion() }
+            guard let self, error == nil else { return }
+            // A query begun before midnight must never publish yesterday's count.
+            guard Calendar.current.isDate(dayStart, inSameDayAs: Date()) else { return }
+            let count = max(0, Int((statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0).rounded()))
+            let snapshot = StepsWidgetSnapshot(dayStart: dayStart.timeIntervalSince1970,
+                                               count: count, updatedAt: Date().timeIntervalSince1970)
+            guard let data = try? JSONEncoder().encode(snapshot) else { return }
+            guard let defaults = UserDefaults(suiteName: self.appGroup),
+                  defaults.bool(forKey: self.enabledKey) else { return }
+            defaults.set(data, forKey: self.snapshotKey)
+            WidgetCenter.shared.reloadTimelines(ofKind: "GabrielFuelStepsWidget")
+        }
+        store.execute(query)
+    }
+}
+
+/// KEEP IN SYNC with the widget extension's StepsWidgetSnapshot.
+private struct StepsWidgetSnapshot: Codable {
+    let dayStart: Double
+    let count: Int
+    let updatedAt: Double
 }

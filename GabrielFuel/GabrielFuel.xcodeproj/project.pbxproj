@@ -206,7 +206,7 @@
 		7848BA46121310DB62600962 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		816E0DD4C7624222B0A90F41 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		83EFB2C24151B5074541ADAB /* GenericFoods.json */ = {isa = PBXFileReference; includeInIndex = 1; path = GenericFoods.json; sourceTree = "<group>"; };
+		83EFB2C24151B5074541ADAB /* GenericFoods.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; path = GenericFoods.json; sourceTree = "<group>"; };
 		8784592A19DD426CBEDA1663 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
 		8F89E7FD551F492BB1E1022E /* DateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelper.swift; sourceTree = "<group>"; };
 		923C863E9F0D4B649F64C380 /* GabrielFuel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GabrielFuel.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -313,7 +313,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		0BF97ABB2FC46E3400E24FCE /* Exceptions for "GabrielFuelWidget" folder in "GabrielFuelWidgetExtension" target */ = {
+		0BF97ABB2FC46E3400E24FCE /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -323,18 +323,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		0BF97AAD2FC46E3300E24FCE /* GabrielFuelWidget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				0BF97ABB2FC46E3400E24FCE /* Exceptions for "GabrielFuelWidget" folder in "GabrielFuelWidgetExtension" target */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = GabrielFuelWidget;
-			sourceTree = "<group>";
-		};
+		0BF97AAD2FC46E3300E24FCE /* GabrielFuelWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (0BF97ABB2FC46E3400E24FCE /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = GabrielFuelWidget; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -463,7 +452,6 @@
 			children = (
 				83EFB2C24151B5074541ADAB /* GenericFoods.json */,
 			);
-			name = Resources;
 			path = Resources;
 			sourceTree = "<group>";
 		};
@@ -770,7 +758,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2650;
-				LastUpgradeCheck = 2650;
+				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					0BF97AA72FC46E3200E24FCE = {
 						CreatedOnToolsVersion = 26.5;
@@ -1124,6 +1112,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -1237,6 +1226,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;

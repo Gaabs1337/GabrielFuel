@@ -805,6 +805,13 @@ struct GabrielFuelApp: App {
         // Reminder tap / "Jetzt loggen" action → add sheet.
         UNUserNotificationCenter.current().delegate = notificationResponder
         NotificationScheduler.registerCategories()
+
+        // Register on every launch, including HealthKit background launches.
+        if controller.isReady,
+           let settings = (try? controller.container.mainContext.fetch(FetchDescriptor<UserSettings>()))?.first,
+           settings.healthKitSyncEnabled {
+            StepWidgetSync.shared.start()
+        }
     }
 
     var body: some Scene {
