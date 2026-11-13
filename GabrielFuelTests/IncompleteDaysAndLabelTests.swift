@@ -98,4 +98,57 @@ final class NutritionLabelParserTests: XCTestCase {
         XCTAssertNil(r.protein)
         XCTAssertNil(r.calories)
     }
+
+    // Fragments laid out like a photo: label column, then two value columns.
+    private func table(_ header: (String, String), _ rows: [(String, String, String)]) -> [NutritionLabelParser.Fragment] {
+        var out: [NutritionLabelParser.Fragment] = [
+            .init(text: header.0, midY: 0.9, minX: 0.5, maxX: 0.62, height: 0.03),
+            .init(text: header.1, midY: 0.9, minX: 0.7, maxX: 0.9, height: 0.03),
+        ]
+        for (i, row) in rows.enumerated() {
+            let y = 0.85 - Double(i) * 0.05
+            out.append(.init(text: row.0, midY: y, minX: 0.1, maxX: 0.3, height: 0.03))
+            out.append(.init(text: row.1, midY: y, minX: 0.5, maxX: 0.58, height: 0.03))
+            out.append(.init(text: row.2, midY: y, minX: 0.7, maxX: 0.78, height: 0.03))
+        }
+        return out
+    }
+
+    func test_portionColumnFirst_picksHundredGramColumn() {
+        let r = NutritionLabelParser.parse(fragments: table(("pro Portion (30 g)", "pro 100 g"), [
+            ("Brennwert", "75 kcal", "250 kcal"), ("Fett", "2,9 g", "9,5 g"), ("Eiweiß", "1,6 g", "5,3 g"),
+        ]))
+        XCTAssertEqual(r.calories, 250)
+        XCTAssertEqual(r.fat, 9.5)
+        XCTAssertEqual(r.protein, 5.3)
+    }
+
+    func test_ingredientList_isIgnored() {
+        let r = NutritionLabelParser.parse(rows: [
+            "Zutaten: Weizenmehl, Zucker 18%, Palmfett, Salz",
+            "Brennwert 250 kcal", "Kohlenhydrate 30 g", "davon Zucker 12 g", "Salz 0,4 g",
+        ])
+        XCTAssertEqual(r.sugar, 12)
+        XCTAssertEqual(r.salt, 0.4)
+    }
+
+    func test_gramReadAsNine_isRepaired() {
+        let r = NutritionLabelParser.parse(rows: ["Kohlenhydrate 30 g", "davon Zucker 129 3,6 g", "Eiweiß 1,69 0,5 g"])
+        XCTAssertEqual(r.sugar, 12)
+        XCTAssertEqual(r.protein, 1.6)
+    }
+
+    func test_garbledKcalInHundredColumn_fallsBackToKilojoules() {
+        let r = NutritionLabelParser.parse(fragments: table(("pro 100 g", "pro Portion"), [
+            ("Brennwert", "1046 kJ / 250 kcbl", "314 kJ / 75 kcal"),
+        ]))
+        XCTAssertEqual(r.calories, 250)
+    }
+
+    func test_missingKcal_isEstimatedFromMacros_andSugarAboveCarbsDropped() {
+        let r = NutritionLabelParser.parse(rows: ["Fett 10 g", "Kohlenhydrate 20 g", "davon Zucker 25 g", "Eiweiß 5 g"])
+        XCTAssertEqual(r.calories, 190)
+        XCTAssertTrue(r.caloriesEstimated)
+        XCTAssertNil(r.sugar)
+    }
 }

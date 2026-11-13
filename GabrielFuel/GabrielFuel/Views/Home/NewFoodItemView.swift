@@ -230,9 +230,18 @@ struct NewFoodItemView: View {
         if let v = text(scanned.salt) { saltPer100Text = v }
         if scanned.isLiquid { baseUnit = "ml" }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        labelScanMessage = scanned.foundCount == 1
-            ? "1 Wert übernommen, bitte prüfen."
-            : "\(scanned.foundCount) Werte übernommen, bitte prüfen."
+        var message = scanned.foundCount == 1
+            ? "1 Wert übernommen."
+            : "\(scanned.foundCount) Werte übernommen."
+        let missing = scanned.missingNames.filter { !(scanned.caloriesEstimated && $0 == "Kalorien") }
+        if !missing.isEmpty { message += " Nicht erkannt: \(missing.joined(separator: ", "))." }
+        if scanned.caloriesEstimated { message += " Kalorien aus den Makros berechnet." }
+        if scanned.looksInconsistent {
+            message += " Kalorien und Makros passen nicht zusammen, bitte genau prüfen."
+        } else {
+            message += " Bitte kurz prüfen."
+        }
+        labelScanMessage = message
     }
 
     var body: some View {
