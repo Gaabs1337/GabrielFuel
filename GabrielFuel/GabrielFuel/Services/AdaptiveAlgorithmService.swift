@@ -38,10 +38,15 @@ extension AdaptiveAlgorithmService {
     /// Per-day intake totals for days that look completely logged, in no particular
     /// order. The threshold uses at least the global calorie floor so a tiny or
     /// missing target can't make every snack-only day count as complete.
-    static func completeDayIntakes(_ logs: [LogEntry], referenceTarget: Double) -> [Double] {
+    /// Days the user marked as incomplete (`IncompleteDays`) never count.
+    static func completeDayIntakes(
+        _ logs: [LogEntry],
+        referenceTarget: Double,
+        markedIncomplete: Set<String> = IncompleteDays.markedKeys()
+    ) -> [Double] {
         let calendar = Calendar.current
         var perDay: [Date: Double] = [:]
-        for entry in logs {
+        for entry in logs where !markedIncomplete.contains(IncompleteDays.key(for: entry.date, calendar: calendar)) {
             perDay[calendar.startOfDay(for: entry.date), default: 0] += entry.calories
         }
         let threshold = completeDayFraction * max(referenceTarget, minimumCalorieTarget)

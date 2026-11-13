@@ -152,6 +152,8 @@ struct AppBackup: Codable {
     struct Preferences: Codable {
         var dismissedHealthWeights: [String]
         var dismissedRecipeCombos: String?
+        /// Added after format 1 shipped; optional so older backups still decode.
+        var incompleteDays: [String]?
     }
 
     /// Counts shown in the restore preview.
@@ -300,7 +302,8 @@ enum BackupService {
             },
             preferences: AppBackup.Preferences(
                 dismissedHealthWeights: defaults.stringArray(forKey: DismissedHealthWeights.storageKey) ?? [],
-                dismissedRecipeCombos: defaults.string(forKey: dismissedCombosKey)
+                dismissedRecipeCombos: defaults.string(forKey: dismissedCombosKey),
+                incompleteDays: defaults.stringArray(forKey: IncompleteDays.storageKey) ?? []
             )
         )
     }
@@ -524,6 +527,7 @@ enum BackupService {
         } else {
             defaults.removeObject(forKey: dismissedCombosKey)
         }
+        defaults.set(backup.preferences.incompleteDays ?? [], forKey: IncompleteDays.storageKey)
     }
 
     /// Saves a copy of the current data, then restores `backup`. If the safety copy

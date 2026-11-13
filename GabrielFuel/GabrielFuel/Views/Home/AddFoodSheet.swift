@@ -820,7 +820,7 @@ struct AddFoodSheet: View {
             }) {
                 ConfirmSheet(
                     title: "Produkt nicht gefunden",
-                    message: "Dieser Barcode ist nicht in der Datenbank. Möchtest du das Lebensmittel manuell anlegen?",
+                    message: "Dieser Barcode ist nicht in der Datenbank. Leg das Lebensmittel an, die Nährwerte kannst du direkt von der Packung abfotografieren.",
                     actions: [
                         .init(label: "Manuell anlegen", role: .primary) {
                             newFoodInitialName = ""

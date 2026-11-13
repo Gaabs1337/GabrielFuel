@@ -142,6 +142,9 @@
 		EC81193A6FC67B7C51E5527D /* FoodTextNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2A5AED4396A8A8B842470A /* FoodTextNormalizerTests.swift */; };
 		EE09907CAA0243EAA8DF3D0C /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8784592A19DD426CBEDA1663 /* StatsViewModel.swift */; };
 		F06A35B2073642188FDCFF2B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FFE45E916B490488FFC306 /* ContentView.swift */; };
+		AAA330AAAAAAAAAAAAAAAAAAAAA /* IncompleteDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB330BBBBBBBBBBBBBBBBBBBBB /* IncompleteDays.swift */; };
+		AAA331AAAAAAAAAAAAAAAAAAAAA /* NutritionLabelScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB331BBBBBBBBBBBBBBBBBBBBB /* NutritionLabelScanner.swift */; };
+		AAA332AAAAAAAAAAAAAAAAAAAAA /* IncompleteDaysAndLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -322,6 +325,9 @@
 		FCC951E0E5C1469A8BA87E2C /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		FCFB984B9DA5441DB695DFA2 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		FD1264B2CB81F2088B999C18 /* StepMultiplierTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepMultiplierTests.swift; sourceTree = "<group>"; };
+		BBB330BBBBBBBBBBBBBBBBBBBBB /* IncompleteDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncompleteDays.swift; sourceTree = "<group>"; };
+		BBB331BBBBBBBBBBBBBBBBBBBBB /* NutritionLabelScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionLabelScanner.swift; sourceTree = "<group>"; };
+		BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IncompleteDaysAndLabelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -417,6 +423,7 @@
 			isa = PBXGroup;
 			children = (
 				DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */,
+				BBB331BBBBBBBBBBBBBBBBBBBBB /* NutritionLabelScanner.swift */,
 				47CFF60252974DE19A3395DD /* HealthKitService.swift */,
 				16B9207EBE8A443BA9E72454 /* NetworkMonitor.swift */,
 				BBB001BBBBBBBBBBBBBBBBBB /* AdaptiveAlgorithmService.swift */,
@@ -493,6 +500,7 @@
 				BBB210BBBBBBBBBBBBBBBBBB /* WeightEntryStore.swift */,
 				BBB302BBBBBBBBBBBBBBBBBB /* BackupService.swift */,
 				BBB211BBBBBBBBBBBBBBBBBB /* WaterEntryStore.swift */,
+				BBB330BBBBBBBBBBBBBBBBBBBBB /* IncompleteDays.swift */,
 				BBB201BBBBBBBBBBBBBBBBBB /* WeightCardMetrics.swift */,
 				BBB051BBBBBBBBBBBBBBBBBB /* DummyDataSeeder.swift */,
 				BBB101BBBBBBBBBBBBBBBBBB /* PortionSource.swift */,
@@ -537,6 +545,7 @@
 				A5D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift */,
 				BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */,
 				BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */,
+				BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */,
 				BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */,
 				BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */,
 				BBB200BBBBBBBBBBBBBBBBBB /* WeightCardMetricsTests.swift */,
@@ -871,6 +880,7 @@
 				A4D1B2C3D4E5F6A7B8C9D0E1 /* AuditRegressionTests.swift in Sources */,
 				AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */,
 				AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */,
+				AAA332AAAAAAAAAAAAAAAAAAAAA /* IncompleteDaysAndLabelTests.swift in Sources */,
 				AAA301AAAAAAAAAAAAAAAAAA /* AuditFixRegressionTests.swift in Sources */,
 				AAA202AAAAAAAAAAAAAAAAAA /* WorkoutAuthorizationTests.swift in Sources */,
 				AAA200AAAAAAAAAAAAAAAAAA /* WeightCardMetricsTests.swift in Sources */,
@@ -919,6 +929,7 @@
 				EE09907CAA0243EAA8DF3D0C /* StatsViewModel.swift in Sources */,
 				98EC6968041B4289B603FEF3 /* FoodDatabaseViewModel.swift in Sources */,
 				EB6C9AA0B77F48079A5DDF27 /* OpenFoodFactsService.swift in Sources */,
+				AAA331AAAAAAAAAAAAAAAAAAAAA /* NutritionLabelScanner.swift in Sources */,
 				0C82DED8D64D47CC8B3003CE /* HealthKitService.swift in Sources */,
 				0E722CB6B87442C5BAF9AF8C /* NetworkMonitor.swift in Sources */,
 				AAA001AAAAAAAAAAAAAAAAAA /* AdaptiveAlgorithmService.swift in Sources */,
@@ -937,6 +948,7 @@
 				AAA302AAAAAAAAAAAAAAAAAA /* BackupService.swift in Sources */,
 				AAA303AAAAAAAAAAAAAAAAAA /* BackupSettingsSection.swift in Sources */,
 				AAA211AAAAAAAAAAAAAAAAAA /* WaterEntryStore.swift in Sources */,
+				AAA330AAAAAAAAAAAAAAAAAAAAA /* IncompleteDays.swift in Sources */,
 				AAA201AAAAAAAAAAAAAAAAAA /* WeightCardMetrics.swift in Sources */,
 				AAA006AAAAAAAAAAAAAAAAAA /* WeeklyCheckin.swift in Sources */,
 				AAA007AAAAAAAAAAAAAAAAAA /* AdaptiveOnboardingTier1View.swift in Sources */,

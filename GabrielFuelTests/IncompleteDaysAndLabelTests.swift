@@ -1,0 +1,101 @@
+import XCTest
+@testable import GabrielFuel
+
+final class IncompleteDaysTests: XCTestCase {
+    private var defaults: UserDefaults!
+
+    override func setUp() {
+        defaults = UserDefaults(suiteName: "IncompleteDaysTests")
+        defaults.removePersistentDomain(forName: "IncompleteDaysTests")
+    }
+
+    func test_markAndUnmark_roundTrips() {
+        let day = TestDates.dateFor(daysAgo: 2)
+        XCTAssertFalse(IncompleteDays.isMarked(day, defaults: defaults))
+        IncompleteDays.setMarked(true, for: day, defaults: defaults)
+        XCTAssertTrue(IncompleteDays.isMarked(day, defaults: defaults))
+        IncompleteDays.setMarked(false, for: day, defaults: defaults)
+        XCTAssertFalse(IncompleteDays.isMarked(day, defaults: defaults))
+    }
+
+    func test_markedDay_isSkippedEvenWhenAboveCompletenessThreshold() {
+        let full = TestDates.dateFor(daysAgo: 1)
+        let half = TestDates.dateFor(daysAgo: 2)
+        let logs = [
+            LogEntry(foodName: "a", calories: 2000, mealType: .lunch, date: full),
+            LogEntry(foodName: "b", calories: 1100, mealType: .lunch, date: half),
+        ]
+        // 1100 passes the 50 % heuristic on its own …
+        XCTAssertEqual(
+            AdaptiveAlgorithmService.completeDayIntakes(logs, referenceTarget: 2000, markedIncomplete: []).count, 2
+        )
+        // … but a day the user marked never counts.
+        let intakes = AdaptiveAlgorithmService.completeDayIntakes(
+            logs, referenceTarget: 2000, markedIncomplete: [IncompleteDays.key(for: half)]
+        )
+        XCTAssertEqual(intakes, [2000])
+    }
+}
+
+final class NutritionLabelParserTests: XCTestCase {
+    func test_germanTable_perHundredColumnWins() {
+        let rows = [
+            "Nährwerte pro 100 g pro Portion (30 g)",
+            "Brennwert 1046 kJ / 250 kcal 314 kJ / 75 kcal",
+            "Fett 9,5 g 2,9 g",
+            "davon gesättigte Fettsäuren 3,2 g 1,0 g",
+            "Kohlenhydrate 30 g 9,0 g",
+            "davon Zucker 12 g 3,6 g",
+            "Ballaststoffe 2,1 g 0,6 g",
+            "Eiweiß 5,3 g 1,6 g",
+            "Salz 0,4 g 0,12 g",
+        ]
+        let r = NutritionLabelParser.parse(rows: rows)
+        XCTAssertEqual(r.calories, 250)
+        XCTAssertEqual(r.fat, 9.5)
+        XCTAssertEqual(r.carbs, 30)
+        XCTAssertEqual(r.sugar, 12)
+        XCTAssertEqual(r.fiber, 2.1)
+        XCTAssertEqual(r.protein, 5.3)
+        XCTAssertEqual(r.salt, 0.4)
+        XCTAssertFalse(r.isLiquid)
+        XCTAssertEqual(r.foundCount, 7)
+    }
+
+    func test_englishLiquid_kilojoulesOnly_sodiumToSalt() {
+        let rows = [
+            "Nutrition per 100 ml",
+            "Energy 180 kJ",
+            "Fat 0 g",
+            "of which saturates 0 g",
+            "Carbohydrate 10.6 g",
+            "of which sugars 10.6 g",
+            "Protein 0 g",
+            "Sodium 0.02 g",
+        ]
+        let r = NutritionLabelParser.parse(rows: rows)
+        XCTAssertEqual(r.calories, 43)
+        XCTAssertEqual(r.fat, 0)
+        XCTAssertEqual(r.carbs, 10.6)
+        XCTAssertEqual(r.sugar, 10.6)
+        XCTAssertEqual(r.salt, 0.05)
+        XCTAssertTrue(r.isLiquid)
+    }
+
+    func test_cellsOnSameLine_areJoinedIntoRows() {
+        let fragments: [NutritionLabelParser.Fragment] = [
+            .init(text: "9,5 g", midY: 0.701, minX: 0.6, height: 0.03),
+            .init(text: "Fett", midY: 0.70, minX: 0.1, height: 0.03),
+            .init(text: "Eiweiß", midY: 0.60, minX: 0.1, height: 0.03),
+            .init(text: "5,3 g", midY: 0.598, minX: 0.6, height: 0.03),
+        ]
+        XCTAssertEqual(NutritionLabelParser.rows(from: fragments), ["Fett 9,5 g", "Eiweiß 5,3 g"])
+    }
+
+    func test_implausibleValues_areDropped() {
+        let r = NutritionLabelParser.parse(rows: ["Fett 95 g", "Eiweiß 250 g", "Brennwert 2400 kcal"])
+        XCTAssertEqual(r.fat, 95)
+        XCTAssertNil(r.protein)
+        XCTAssertNil(r.calories)
+    }
+}

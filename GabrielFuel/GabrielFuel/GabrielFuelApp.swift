@@ -762,6 +762,7 @@ struct GabrielFuelApp: App {
             for key in [
                 "dismissedRecipeCombos",
                 "hasSeenFirstUseHint",
+                IncompleteDays.storageKey,
                 "statsRange_kalorien",
                 "statsRange_gewicht",
                 "statsRange_makros",

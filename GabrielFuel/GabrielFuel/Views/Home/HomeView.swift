@@ -119,6 +119,47 @@ struct EmptyDayPrompt: View {
     }
 }
 
+// MARK: - Incomplete Day
+
+/// Quiet row under the meals: "not everything logged today". Marked days are
+/// skipped by the adaptive algorithm (see `IncompleteDays`).
+struct IncompleteDayToggle: View {
+    let date: Date
+    @State private var marked = false
+
+    var body: some View {
+        Button {
+            marked.toggle()
+            IncompleteDays.setMarked(marked, for: date)
+            UISelectionFeedbackGenerator().selectionChanged()
+        } label: {
+            HStack(spacing: AppSpacing.xs) {
+                Image(systemName: marked ? "checkmark.circle.fill" : "circle.dashed")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(marked ? Color.seaGlass : Color.textTertiary)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(marked ? "Als unvollständig markiert" : "Nicht alles geloggt?")
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(marked ? Color.textPrimary : Color.textSecondary)
+                    Text(marked
+                         ? "Zählt nicht für deine Bedarfsschätzung"
+                         : "Tag markieren, damit er die Schätzung nicht verfälscht")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.incompleteDay")
+        .accessibilityValue(marked ? "markiert" : "nicht markiert")
+        .task(id: IncompleteDays.key(for: date)) { marked = IncompleteDays.isMarked(date) }
+    }
+}
+
 // MARK: - Undo Toast
 
 struct UndoDeleteToast: View {
@@ -1049,6 +1090,11 @@ struct HomeView: View {
                                     }
                                 }
                             )
+                        }
+
+                        if !dayEntries.isEmpty,
+                           viewModel.selectedDate <= Date() {
+                            IncompleteDayToggle(date: viewModel.selectedDate)
                         }
 
                         // Body-metric cards live *below* the meal slots so the daily

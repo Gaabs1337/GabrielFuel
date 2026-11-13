@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 /// Editable serving-option list shared by NewFoodItemView and FoodItemDetailView.
 /// The base unit (g/ml, gramEquivalent 1) is implicit and not shown here — this
@@ -115,6 +116,10 @@ struct NewFoodItemView: View {
     @State private var servingOptions: [ServingOption] = []
     @State private var defaultNamedIndex: Int? = nil
     @State private var persistenceError: String?
+    @State private var showLabelCamera = false
+    @State private var labelPhotoItem: PhotosPickerItem?
+    @State private var isScanningLabel = false
+    @State private var labelScanMessage: String?
 
     init(
         initialName: String = "",
@@ -154,9 +159,86 @@ struct NewFoodItemView: View {
         return named + 1  // +1 for the auto-prepended base unit
     }
 
+    /// "Nährwerttabelle fotografieren": fills the fields from a photo, on device.
+    private var labelScanSection: some View {
+        Section {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button {
+                    showLabelCamera = true
+                } label: {
+                    Label("Nährwerttabelle fotografieren", systemImage: "camera.viewfinder")
+                }
+                .accessibilityIdentifier("newFood.scanLabel.camera")
+            }
+            PhotosPicker(selection: $labelPhotoItem, matching: .images) {
+                Label("Foto der Tabelle auswählen", systemImage: "photo.on.rectangle")
+            }
+            .accessibilityIdentifier("newFood.scanLabel.photo")
+            if isScanningLabel {
+                HStack(spacing: AppSpacing.xs) {
+                    ProgressView()
+                    Text("Tabelle wird gelesen …").foregroundStyle(Color.textSecondary)
+                }
+            } else if let labelScanMessage {
+                Text(labelScanMessage)
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityIdentifier("newFood.scanLabel.result")
+            }
+        } footer: {
+            Text("Die Werte pro 100 g werden auf dem iPhone erkannt und eingetragen. Bitte kurz prüfen.")
+        }
+        .disabled(isScanningLabel)
+        .fullScreenCover(isPresented: $showLabelCamera) {
+            CameraPhotoPicker { image in
+                Task { await applyLabelScan(image) }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: labelPhotoItem) { _, item in
+            guard let item else { return }
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                labelPhotoItem = nil
+                guard let data, let image = UIImage(data: data) else {
+                    labelScanMessage = "Das Foto konnte nicht geladen werden."
+                    return
+                }
+                await applyLabelScan(image)
+            }
+        }
+    }
+
+    @MainActor
+    private func applyLabelScan(_ image: UIImage) async {
+        isScanningLabel = true
+        let scanned = await NutritionLabelScanner.scan(image)
+        isScanningLabel = false
+        guard scanned.foundCount > 0 else {
+            labelScanMessage = "Keine Nährwerte erkannt. Fotografiere die Tabelle gerade und gut beleuchtet."
+            return
+        }
+        func text(_ value: Double?) -> String? {
+            value.map { $0 == $0.rounded() ? String(Int($0)) : String(format: "%g", $0).replacingOccurrences(of: ".", with: ",") }
+        }
+        if let v = text(scanned.calories) { caloriesPer100Text = v }
+        if let v = text(scanned.protein) { proteinPer100Text = v }
+        if let v = text(scanned.carbs) { carbsPer100Text = v }
+        if let v = text(scanned.fat) { fatPer100Text = v }
+        if let v = text(scanned.sugar) { sugarPer100Text = v }
+        if let v = text(scanned.fiber) { fiberPer100Text = v }
+        if let v = text(scanned.salt) { saltPer100Text = v }
+        if scanned.isLiquid { baseUnit = "ml" }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        labelScanMessage = scanned.foundCount == 1
+            ? "1 Wert übernommen, bitte prüfen."
+            : "\(scanned.foundCount) Werte übernommen, bitte prüfen."
+    }
+
     var body: some View {
         NavigationStack {
             Form {
+                labelScanSection
                 Section("Pflichtangaben") {
                     TextField("Name", text: $name)
                     Picker("Basiseinheit", selection: $baseUnit) {
@@ -250,6 +332,40 @@ struct NewFoodItemView: View {
             } message: {
                 Text(persistenceError ?? "Bitte versuche es erneut.")
             }
+        }
+    }
+}
+
+/// Minimal camera wrapper for a single still photo.
+struct CameraPhotoPicker: UIViewControllerRepresentable {
+    let onImage: (UIImage) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let parent: CameraPhotoPicker
+        init(_ parent: CameraPhotoPicker) { self.parent = parent }
+
+        func imagePickerController(
+            _ picker: UIImagePickerController,
+            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+        ) {
+            if let image = info[.originalImage] as? UIImage { parent.onImage(image) }
+            parent.dismiss()
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            parent.dismiss()
         }
     }
 }

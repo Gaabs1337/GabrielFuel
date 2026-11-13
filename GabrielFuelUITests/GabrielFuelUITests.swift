@@ -375,6 +375,19 @@ final class GabrielFuelUITests: XCTestCase {
     /// Home rows live in a ScrollView, so swiping is custom: a fling deletes right
     /// away (undo toast follows), a short slow drag opens the row on its action
     /// button, and neither may switch the day.
+    func test_homeIncompleteDayToggle_marksAndUnmarks() throws {
+        let app = launchAppOnHome()
+        let toggle = app.buttons["home.incompleteDay"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "incomplete-day row missing on a logged day")
+        centerOnScreen(toggle, in: app)
+        XCTAssertEqual(toggle.value as? String, "nicht markiert")
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "markiert")
+        XCTAssertTrue(app.staticTexts["Zählt nicht für deine Bedarfsschätzung"].exists)
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "nicht markiert")
+    }
+
     func test_homeRowSwipe_deletesWithUndoAndDuplicates() throws {
         let app = launchAppOnHome()
         let row = app.buttons["entry.Frühstück.Haferflocken"]
