@@ -120,6 +120,10 @@ struct NewFoodItemView: View {
     @State private var labelPhotoItem: PhotosPickerItem?
     @State private var isScanningLabel = false
     @State private var labelScanMessage: String?
+    /// Saved with the food so the next scan of this package finds it directly.
+    @State private var barcode: String?
+    @State private var showBarcodeScanner = false
+    @State private var barcodeScannerActive = true
 
     init(
         initialName: String = "",
@@ -129,6 +133,7 @@ struct NewFoodItemView: View {
         self.onCreate = onCreate
         self.initialBarcode = initialBarcode
         self._name = State(initialValue: initialName)
+        self._barcode = State(initialValue: initialBarcode)
     }
 
     /// Parses a decimal-pad string, tolerating the German "," separator. On a
@@ -209,6 +214,49 @@ struct NewFoodItemView: View {
         }
     }
 
+    /// Links the package's barcode, so this food comes up on the next scan instead
+    /// of "Produkt nicht gefunden" — no second photo of the table needed.
+    private var barcodeSection: some View {
+        Section {
+            if let barcode {
+                HStack {
+                    Label(barcode, systemImage: "barcode")
+                        .monospacedDigit()
+                        .accessibilityIdentifier("newFood.barcode.value")
+                    Spacer()
+                    Button("Entfernen", role: .destructive) { self.barcode = nil }
+                        .buttonStyle(.borderless)
+                        .font(.appCaption.weight(.semibold))
+                }
+            } else {
+                Button {
+                    barcodeScannerActive = true
+                    showBarcodeScanner = true
+                } label: {
+                    Label("Barcode der Packung scannen", systemImage: "barcode.viewfinder")
+                }
+                .accessibilityIdentifier("newFood.barcode.scan")
+            }
+        } header: {
+            Text("Barcode")
+        } footer: {
+            Text(barcode == nil
+                 ? "Optional: Mit Barcode findest du das Lebensmittel beim nächsten Scan sofort wieder."
+                 : "Beim nächsten Scan dieser Packung wird das Lebensmittel direkt erkannt.")
+        }
+        .sheet(isPresented: $showBarcodeScanner) {
+            BarcodeScannerView(
+                onScan: { code in
+                    barcode = code
+                    barcodeScannerActive = false
+                    showBarcodeScanner = false
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                },
+                isActive: $barcodeScannerActive
+            )
+        }
+    }
+
     @MainActor
     private func applyLabelScan(_ image: UIImage) async {
         isScanningLabel = true
@@ -248,6 +296,7 @@ struct NewFoodItemView: View {
         NavigationStack {
             Form {
                 labelScanSection
+                barcodeSection
                 Section("Pflichtangaben") {
                     TextField("Name", text: $name)
                     Picker("Basiseinheit", selection: $baseUnit) {
@@ -316,9 +365,17 @@ struct NewFoodItemView: View {
                             saltPer100: parseDecimal(saltPer100Text),
                             servingOptions: servingOptions,   // base unit auto-prepended by FoodItem.init
                             defaultServingIndex: chosenDefaultIndex,
-                            barcode: initialBarcode,
+                            barcode: barcode,
                             source: .manual
                         )
+                        // One barcode, one food: the scan returns the first match, so
+                        // an older food holding this code would keep winning.
+                        if let code = barcode {
+                            let holders = (try? modelContext.fetch(FetchDescriptor<FoodItem>(
+                                predicate: #Predicate { $0.barcode == code }
+                            ))) ?? []
+                            holders.forEach { $0.barcode = nil }
+                        }
                         modelContext.insert(item)
                         do {
                             try modelContext.save()

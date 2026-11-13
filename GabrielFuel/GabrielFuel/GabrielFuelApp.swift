@@ -751,6 +751,11 @@ struct GabrielFuelApp: App {
         let shouldResetForUITests: Bool
 
         #if DEBUG
+        // Unit tests run inside this app; days marked incomplete on the simulator
+        // would otherwise leak into the algorithm tests' expected day counts.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            UserDefaults.standard.removeObject(forKey: IncompleteDays.storageKey)
+        }
         shouldResetForUITests = arguments.contains("-uiTestReset")
             || arguments.contains("-uiTestFreshInstall")
             || arguments.contains("-uiTestTargetReached")

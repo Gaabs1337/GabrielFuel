@@ -180,6 +180,20 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertEqual(app.buttons["onboarding.next"].label, "Los geht's")
     }
 
+    func test_newFoodForm_offersLabelPhotoAndBarcode() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        let field = app.textFields["addfood.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("qxqzz")
+        let create = app.buttons["Neu anlegen: \"qxqzz\""]
+        XCTAssertTrue(create.waitForExistence(timeout: 5), "create button missing for an unknown food")
+        create.tap()
+        XCTAssertTrue(app.buttons["newFood.scanLabel.photo"].waitForExistence(timeout: 5), "label photo option missing")
+        XCTAssertTrue(app.buttons["newFood.barcode.scan"].exists, "barcode option missing")
+    }
+
     func test_addFood_usesThreeModesWithScannerInSearchField() throws {
         let app = launchAppOnHome()
         openAddFoodSheet(app)
