@@ -40,9 +40,9 @@ final class GabrielFuelUITests: XCTestCase {
         let fab = app.buttons["fab.add"]
         XCTAssertTrue(fab.waitForExistence(timeout: 10), "FAB not found", file: file, line: line)
         fab.tap()
-        if !app.staticTexts["Lebensmittel hinzufügen"].waitForExistence(timeout: 5) {
+        if !app.staticTexts["Essen loggen"].waitForExistence(timeout: 5) {
             fab.tap()
-            XCTAssertTrue(app.staticTexts["Lebensmittel hinzufügen"].waitForExistence(timeout: 10),
+            XCTAssertTrue(app.staticTexts["Essen loggen"].waitForExistence(timeout: 10),
                           "AddFoodSheet did not present (even after retry)", file: file, line: line)
         }
     }
@@ -322,7 +322,7 @@ final class GabrielFuelUITests: XCTestCase {
         let app = launchAppOnHome()
         openAddFoodSheet(app)
         // Seeded combos are breakfast combos; the FAB picks the slot by time of day.
-        app.segmentedControls["addfood.mealPicker"].buttons["Frühstück"].tap()
+        app.buttons["Frühstück"].firstMatch.tap()
 
         let combo = app.buttons["history.comboSuggestion"]
         XCTAssertTrue(combo.waitForExistence(timeout: 10), "No seeded combo suggestion in history")
@@ -463,15 +463,14 @@ final class GabrielFuelUITests: XCTestCase {
         openAddFoodSheet(app)
 
         // The meal-slot picker exposes all four segments.
-        let mealPicker = app.segmentedControls["addfood.mealPicker"]
-        XCTAssertTrue(mealPicker.waitForExistence(timeout: 10), "Meal picker not found")
+        XCTAssertTrue(app.buttons["Snacks"].firstMatch.waitForExistence(timeout: 10), "Meal picker not found")
         for slot in ["Frühstück", "Mittag", "Abend", "Snacks"] {
-            XCTAssertTrue(mealPicker.buttons[slot].exists, "Meal picker missing segment \(slot)")
+            XCTAssertTrue(app.buttons[slot].firstMatch.exists, "Meal picker missing chip \(slot)")
         }
         shot(app, "20_MealPicker_segments")
 
         // Select Snacks BEFORE logging.
-        mealPicker.buttons["Snacks"].tap()
+        app.buttons["Snacks"].firstMatch.tap()
 
         // Log a uniquely-named entry via Quick-Add. Quick-Add writes straight to
         // the selected meal type with no portion picker, so it exercises the
@@ -635,6 +634,33 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: 4), "No goal celebration after reaching the calorie goal")
         XCTAssertTrue(banner.label.contains("Kalorienziel"), "Banner names the wrong goal: \(banner.label)")
         shot(app, "32_Goal_celebration")
+    }
+
+    // MARK: - 3c. Portion picker preview
+
+    /// The portion picker previews today's budget and logs from its bottom CTA.
+    func test_portionPicker_previewsDayAndAddsFromBottomButton() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        XCTAssertTrue(app.descendants(matching: .any)["addfood.budget"].waitForExistence(timeout: 5),
+                      "Add sheet shows no day budget")
+        shot(app, "40_AddSheet_premium")
+        typeSearch(app, "Banane")
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND identifier CONTAINS[c] %@", "search.result.", "Banane")
+        ).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "No Banane result")
+        row.tap()
+
+        let impact = app.descendants(matching: .any)["portion.dayImpact"]
+        XCTAssertTrue(impact.waitForExistence(timeout: 8), "Portion picker has no day preview")
+        let add = app.buttons["portion.add"]
+        XCTAssertTrue(add.exists && add.isHittable, "Bottom add button missing")
+        shot(app, "41_PortionPicker_premium")
+        add.tap()
+        XCTAssertTrue(app.staticTexts["Banane hinzugefügt"].waitForExistence(timeout: 5),
+                      "Bottom button did not log the portion")
+        shot(app, "42_AddSheet_toast")
     }
 
     // MARK: - 4. Tab smoke

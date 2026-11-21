@@ -87,6 +87,11 @@ struct AddFoodSheet: View {
     /// rows observed here made every sheet opening and suggestion refresh grow
     /// with the lifetime of the account.
     @Query private var allLogEntries: [LogEntry]
+    /// Entries an undo has not just deleted; a stale @Query array can still
+    /// hold deleted models for a frame, and touching them traps in SwiftData.
+    private var liveLogEntries: [LogEntry] {
+        allLogEntries.filter { !$0.isDeleted && $0.modelContext != nil }
+    }
     @State private var viewModel = FoodDatabaseViewModel()
     @State private var activeTab: AddFoodTab
     @State private var showNewFoodItem = false
@@ -229,9 +234,9 @@ struct AddFoodSheet: View {
         calorieBudget: Double
     ) -> MacroGapRecommendation? {
         let source = PortionSource(foodItem: item)
-        let remembered = allLogEntries.first {
+        let remembered = liveLogEntries.first {
             $0.foodItem?.id == item.id && $0.mealType == selectedMealType
-        } ?? allLogEntries.first { $0.foodItem?.id == item.id }
+        } ?? liveLogEntries.first { $0.foodItem?.id == item.id }
 
         let optionIndex: Int
         let baselineQuantity: Double
@@ -438,7 +443,7 @@ struct AddFoodSheet: View {
     private func refreshRecentScores() {
         let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
         let scores = FoodDatabaseViewModel.recentLogScores(
-            allLogEntries.filter { $0.createdAt >= cutoff },
+            liveLogEntries.filter { $0.createdAt >= cutoff },
             now: Date()
         )
         viewModel.recentItemIds = Set(scores.filter { $0.value > 0 }.keys)
@@ -447,15 +452,15 @@ struct AddFoodSheet: View {
     /// Rebuild the relatively expensive groupings only when the observed history
     /// changes or the user switches meal slots, not on every SwiftUI body update.
     private func refreshHistoryInsights() {
-        let mealAlreadyFilled = allLogEntries.contains {
+        let mealAlreadyFilled = liveLogEntries.contains {
             DateHelper.isSameDay($0.date, date) && $0.mealType == selectedMealType
         }
         let previousMeal = mealAlreadyFilled ? nil : FoodDatabaseViewModel.mostRecentMeal(
             before: date,
             mealType: selectedMealType,
-            from: allLogEntries
+            from: liveLogEntries
         )
-        let suggestedCombo = RecipeSuggestionService.detectCombos(from: allLogEntries, windowDays: 42)
+        let suggestedCombo = RecipeSuggestionService.detectCombos(from: liveLogEntries, windowDays: 42)
             .filter { $0.typicalMeal == selectedMealType }
             .max { lhs, rhs in
                 if lhs.count != rhs.count { return lhs.count < rhs.count }
@@ -464,7 +469,7 @@ struct AddFoodSheet: View {
         let suggestions = FoodDatabaseViewModel.foodSuggestions(
             for: selectedMealType,
             on: date,
-            from: allLogEntries,
+            from: liveLogEntries,
             limit: 3
         )
         historyInsights = CachedHistoryInsights(
@@ -742,7 +747,7 @@ struct AddFoodSheet: View {
                 FoodHistoryView(
                     mealType: selectedMealType,
                     date: date,
-                    logEntries: allLogEntries,
+                    logEntries: liveLogEntries,
                     allFoodItems: allFoodItems,
                     previousMeal: historyInsights.previousMeal,
                     suggestedCombo: historyInsights.suggestedCombo,
@@ -865,12 +870,7 @@ struct AddFoodSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Mahlzeit", selection: $selectedMealType) {
-                    ForEach(MealType.allCases, id: \.self) { m in
-                        Text(Self.shortLabel(m)).tag(m)
-                    }
-                }
-                .pickerStyle(.segmented)
+                MealChipPicker(selection: $selectedMealType)
                 .accessibilityIdentifier("addfood.mealPicker")
                 .padding(.horizontal)
                 .padding(.top, 6)
@@ -906,7 +906,7 @@ struct AddFoodSheet: View {
                     }
                 }
             }
-            .navigationTitle("Lebensmittel hinzufügen")
+            .navigationTitle("Essen loggen")
             .navigationBarTitleDisplayMode(.inline)
             // Switching modes closes the scanner; leaving the scanner abandons any
             // in-flight lookup — its continuation must never fire into another
@@ -952,6 +952,9 @@ struct AddFoodSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Fertig") { dismiss() }
                         .accessibilityIdentifier("addfood.done")
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    SheetBudgetPill(date: date)
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {

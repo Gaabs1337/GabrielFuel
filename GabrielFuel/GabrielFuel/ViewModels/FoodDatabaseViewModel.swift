@@ -73,6 +73,9 @@ class FoodDatabaseViewModel {
         limit: Int = 10
     ) -> [LogEntry] {
         guard limit > 0 else { return [] }
+        // An undo deletes entries while a stale @Query array can still hold them;
+        // reading a property of a deleted model traps in SwiftData.
+        let entries = entries.filter { !$0.isDeleted }
         // Filter BEFORE deduplication. Otherwise a food last eaten at lunch would
         // incorrectly disappear from the breakfast history despite an older,
         // valid breakfast log existing.

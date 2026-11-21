@@ -20,16 +20,22 @@ struct FoodHistoryView: View {
     let onDeleteItem: (FoodItem) -> Void
     @State private var scope: FoodHistoryScope = .meal
 
+    /// An undo can delete entries after the parent built this array; touching a
+    /// deleted (and saved) model traps in SwiftData, so check at read time.
+    private var liveEntries: [LogEntry] {
+        logEntries.filter { !$0.isDeleted && $0.modelContext != nil }
+    }
+
     private var recentEntries: [LogEntry] {
         FoodDatabaseViewModel.recentLoggedEntries(
-            logEntries,
+            liveEntries,
             mealType: scope == .meal ? mealType : nil,
             limit: 50
         )
     }
 
     private var favorites: [FoodItem] {
-        let mealEntries = logEntries.filter { $0.mealType == mealType }
+        let mealEntries = liveEntries.filter { $0.mealType == mealType }
         let latestById = mealEntries.reduce(into: [UUID: Date]()) { latest, entry in
             guard let id = entry.foodItem?.id else { return }
             latest[id] = max(latest[id] ?? .distantPast, entry.date)
