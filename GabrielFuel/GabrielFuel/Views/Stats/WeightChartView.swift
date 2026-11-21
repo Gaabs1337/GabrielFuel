@@ -19,6 +19,10 @@ struct WeightChartView: View {
     /// Presents the full weight history (edit + delete each entry).
     @State private var showHistory = false
     @State private var persistenceError: String?
+    /// The weigh-in pinned by tapping the chart.
+    @State private var pinnedID: UUID?
+    @Environment(\.openStatsDay) private var openStatsDay
+    @Query private var logEntries: [LogEntry]
 
     private var sorted: [WeightEntry] { entries.sorted { $0.date < $1.date } }
 
@@ -80,6 +84,16 @@ struct WeightChartView: View {
                     .padding(.vertical, 24)
             } else {
                 weightChart
+                if let pinned {
+                    pinnedDetail(pinned)
+                        .padding(.top, 12)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                } else if sorted.count > 1 {
+                    Text("Tippe auf einen Punkt für Details")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                        .padding(.top, 8)
+                }
             }
         }
         .padding()
@@ -199,6 +213,24 @@ struct WeightChartView: View {
                 .symbolSize(30)
             }
 
+            if let pinned {
+                RuleMark(x: .value("Datum", pinned.date, unit: .day))
+                    .foregroundStyle(Color.seaGlass.opacity(0.35))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                PointMark(
+                    x: .value("Datum", pinned.date, unit: .day),
+                    y: .value("kg", pinned.weight)
+                )
+                .foregroundStyle(Color.seaGlass)
+                .symbolSize(150)
+                PointMark(
+                    x: .value("Datum", pinned.date, unit: .day),
+                    y: .value("kg", pinned.weight)
+                )
+                .foregroundStyle(Color.bgPrimary)
+                .symbolSize(30)
+            }
+
             // Trend line — brand teal so the smoothed signal pops vs. the
             // raw neutral series.
             ForEach(trendLine, id: \.date) { point in
@@ -218,7 +250,135 @@ struct WeightChartView: View {
             }
         }
         .chartYAxisLabel("kg", position: .trailing)
+        .chartOverlay { proxy in
+            // A plain tap inside a ScrollView: chartXSelection would wait for a
+            // drag and fight the scroll, so the nearest weigh-in is pinned on tap.
+            GeometryReader { geo in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .onTapGesture { location in
+                        guard let plot = proxy.plotFrame else { return }
+                        let x = location.x - geo[plot].origin.x
+                        guard let date: Date = proxy.value(atX: x),
+                              let nearest = nearestEntry(to: date) else { return }
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                            pinnedID = nearest.id == pinnedID ? nil : nearest.id
+                        }
+                    }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: pinnedID)
         .frame(height: 160)
+    }
+
+    // MARK: - Selection
+
+    private var pinned: WeightEntry? {
+        guard let pinnedID else { return nil }
+        return sorted.first { $0.id == pinnedID }
+    }
+
+    private func nearestEntry(to date: Date) -> WeightEntry? {
+        sorted.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+    }
+
+    /// Context for one weigh-in: change since the previous one, the smoothed
+    /// trend that day and what was eaten, so a spike can be read at a glance
+    /// ("salty dinner yesterday") instead of panicking about one number.
+    @ViewBuilder
+    private func pinnedDetail(_ entry: WeightEntry) -> some View {
+        let cal = Calendar.current
+        let index = sorted.firstIndex { $0.id == entry.id }
+        let previous = index.flatMap { $0 > 0 ? sorted[$0 - 1] : nil }
+        let change = previous.map { entry.weight - $0.weight }
+        let trend = trendLine.first { cal.isDate($0.date, inSameDayAs: entry.date) }?.weight
+        let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: entry.date)) ?? entry.date
+        let kcalDayBefore = logEntries
+            .filter { cal.isDate($0.date, inSameDayAs: dayBefore) }
+            .reduce(0) { $0 + $1.calories }
+
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(Color.textSecondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(String(format: "%.1f", entry.weight))
+                            .font(.system(size: 30, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.textPrimary)
+                            .contentTransition(.numericText(value: entry.weight))
+                        Text("kg").font(.appBody).foregroundStyle(Color.textSecondary)
+                    }
+                }
+                Spacer()
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { pinnedID = nil }
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Color.textTertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Auswahl schließen")
+            }
+
+            HStack(spacing: 8) {
+                if let change {
+                    detailChip(
+                        icon: change <= 0 ? "arrow.down.right" : "arrow.up.right",
+                        text: String(format: "%@%.1f kg seit letzter Wiegung", change > 0 ? "+" : "", change),
+                        tint: abs(change) < 0.05 ? Color.textSecondary : (change < 0 ? Color.seaGlass : Color.orange)
+                    )
+                }
+                if let trend {
+                    detailChip(icon: "waveform.path", text: String(format: "Trend %.1f", trend), tint: Color.seaGlass)
+                }
+            }
+
+            if kcalDayBefore > 0 {
+                Text("Am Vortag \(Int(kcalDayBefore.rounded()).formatted()) kcal gegessen")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+            }
+
+            Button {
+                openStatsDay?(entry.date)
+            } label: {
+                HStack {
+                    Text("Tag ansehen").font(.appBody.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                }
+                .foregroundStyle(Color.seaGlass)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 40)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.seaGlass.opacity(0.10)))
+            }
+            .buttonStyle(PremiumPressStyle())
+            .accessibilityIdentifier("weight.openDay")
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.bgTertiary)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.seaGlass.opacity(0.3), lineWidth: 0.75)
+                )
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("weight.pinned")
+    }
+
+    private func detailChip(icon: String, text: String, tint: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 10, weight: .bold))
+            Text(text).font(.appCaption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(tint)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(tint.opacity(0.12)))
     }
 
     /// Days between axis labels. Computed from the actual date span so 90 days

@@ -5,6 +5,7 @@ struct CalorieChartView: View {
     let stats: [DailyStats]
     let goal: Double
     let viewModel: StatsViewModel
+    @Environment(\.openStatsDay) private var openStatsDay
 
     private var average: Double { viewModel.averageCalories(stats: stats) }
     private var deviation: Double {
@@ -65,7 +66,24 @@ struct CalorieChartView: View {
                     }
                 }
             }
+            .chartOverlay { proxy in
+                // Daily bars open that day; weekly buckets stay a summary.
+                GeometryReader { geo in
+                    Rectangle().fill(.clear).contentShape(Rectangle())
+                        .onTapGesture { location in
+                            guard !useWeeklyBuckets, let plot = proxy.plotFrame else { return }
+                            let x = location.x - geo[plot].origin.x
+                            guard let date: Date = proxy.value(atX: x), date <= Date() else { return }
+                            openStatsDay?(date)
+                        }
+                }
+            }
             .frame(height: 180)
+            if !useWeeklyBuckets {
+                Text("Tippe auf einen Balken für den Tag")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textTertiary)
+            }
         }
         .padding()
         .premiumCard()

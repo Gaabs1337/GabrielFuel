@@ -114,6 +114,40 @@ enum FoodEmoji {
         "spice": "🧂", "fat": "🫒", "sauce": "🥫", "supplement": "💊",
     ]
 
+    // MARK: - User overrides
+
+    /// UserDefaults key holding `[normalisedName: emoji]` as JSON. Views read it
+    /// through `@AppStorage` so a change redraws every thumbnail at once.
+    static let overridesKey = "foodEmojiOverrides"
+
+    static func overrideKey(for name: String) -> String {
+        name.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    static func decodeOverrides(_ json: String) -> [String: String] {
+        guard let data = json.data(using: .utf8),
+              let dict = try? JSONDecoder().decode([String: String].self, from: data) else { return [:] }
+        return dict
+    }
+
+    static func currentOverrides(_ defaults: UserDefaults = .standard) -> [String: String] {
+        decodeOverrides(defaults.string(forKey: overridesKey) ?? "")
+    }
+
+    /// Saves (or with nil removes) the user's emoji for a food name.
+    static func setOverride(_ emoji: String?, for name: String, defaults: UserDefaults = .standard) {
+        var dict = currentOverrides(defaults)
+        dict[overrideKey(for: name)] = emoji
+        let json = (try? JSONEncoder().encode(dict)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        defaults.set(json, forKey: overridesKey)
+    }
+
+    /// The user's own pick first, then keyword rules, then the category.
+    static func resolve(name: String, category: String? = nil, overrides: [String: String]) -> String? {
+        if let own = overrides[overrideKey(for: name)], !own.isEmpty { return own }
+        return match(name: name, category: category)
+    }
+
     /// Emoji for a food, or nil when nothing matches (caller decides the fallback).
     static func match(name: String, category: String? = nil) -> String? {
         let lower = name.lowercased()

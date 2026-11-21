@@ -425,6 +425,7 @@ struct HomeView: View {
     @State private var logPulse = 0
     /// The centre "+" composer lives in ContentView, not in Home's own sheet route.
     @Environment(\.globalAddSheetPresented) private var globalAddSheetPresented
+    @Environment(\.homeDateRequest) private var homeDateRequest
     /// Any add-food composer covering Home (its own route or the global one).
     private var addSheetOpen: Bool { foodSheetRoute != nil || globalAddSheetPresented }
     /// Day entry count when the food sheet opened, to pulse once after it closes.
@@ -1283,6 +1284,12 @@ struct HomeView: View {
                 }
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: logPulse)
+            // A day opened from Stats ("Im Tagebuch öffnen").
+            .onChange(of: homeDateRequest.wrappedValue, initial: true) { _, requested in
+                guard let requested else { return }
+                viewModel.selectedDate = Calendar.current.startOfDay(for: requested)
+                homeDateRequest.wrappedValue = nil
+            }
             .onChange(of: entries.count) { _, newCount in
                 // Once the user has actually logged something, retire the hint forever.
                 if newCount > 0 && !hasSeenFirstUseHint {

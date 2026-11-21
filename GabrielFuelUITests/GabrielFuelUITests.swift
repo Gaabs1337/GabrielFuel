@@ -663,6 +663,74 @@ final class GabrielFuelUITests: XCTestCase {
         shot(app, "42_AddSheet_toast")
     }
 
+    // MARK: - 3d. Stats day drill-down and weigh-in details
+
+    func test_statsWeekRing_opensDaySheetAndJumpsToDiary() throws {
+        let app = launchAppOnHome()
+        app.buttons["Stats"].tap()
+        XCTAssertTrue(app.staticTexts["Statistiken"].waitForExistence(timeout: 12))
+
+        let labels = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+        let today = labels[Calendar.current.component(.weekday, from: Date()) - 1]
+        let ring = app.buttons["stats.day.\(today)"]
+        XCTAssertTrue(ring.waitForExistence(timeout: 8), "Week ring for today missing")
+        ring.tap()
+
+        let openDiary = app.buttons["statsDay.openDiary"]
+        XCTAssertTrue(openDiary.waitForExistence(timeout: 6), "Day sheet did not open")
+        shot(app, "45_Stats_day_sheet")
+        openDiary.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["home.calorieRing"].waitForExistence(timeout: 8),
+                      "Diary jump did not land on Home")
+    }
+
+    func test_weightChart_pinsWeighInWithContext() throws {
+        let app = launchAppOnHome()
+        app.buttons["Stats"].tap()
+        let weightTile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "GEWICHT")).firstMatch
+        XCTAssertTrue(weightTile.waitForExistence(timeout: 8))
+        weightTile.tap()
+
+        let hint = app.staticTexts["Tippe auf einen Punkt für Details"]
+        XCTAssertTrue(hint.waitForExistence(timeout: 8), "Weight chart has no tap hint")
+        // The chart sits right above the hint: tap into its right half.
+        let chartPoint = hint.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+            .withOffset(CGVector(dx: 120, dy: -70))
+        chartPoint.tap()
+
+        let pinned = app.descendants(matching: .any)["weight.pinned"]
+        XCTAssertTrue(pinned.waitForExistence(timeout: 5), "Tapping the chart did not pin a weigh-in")
+        shot(app, "46_Weight_pinned")
+        app.buttons["weight.openDay"].tap()
+        XCTAssertTrue(app.buttons["statsDay.openDiary"].waitForExistence(timeout: 6),
+                      "Weigh-in did not open its day")
+    }
+
+    func test_emojiPicker_overridesFoodEmoji() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        typeSearch(app, "Banane")
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND identifier CONTAINS[c] %@", "search.result.", "Banane")
+        ).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        let emoji = app.buttons["portion.emoji"]
+        XCTAssertTrue(emoji.waitForExistence(timeout: 8), "Portion header emoji is not tappable")
+        emoji.tap()
+        let strawberry = app.buttons["🍓"]
+        XCTAssertTrue(strawberry.waitForExistence(timeout: 5), "Emoji picker did not open")
+        shot(app, "47_Emoji_picker")
+        strawberry.tap()
+        XCTAssertFalse(app.buttons["🍓"].waitForExistence(timeout: 1.5), "Picker stayed open after choosing")
+
+        // The choice can be undone with "Automatisch".
+        emoji.tap()
+        let reset = app.buttons["emojiPicker.reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 5), "Chosen emoji has no reset")
+        reset.tap()
+    }
+
     // MARK: - 4. Tab smoke
 
     func test_tabs_load_without_crashing() throws {

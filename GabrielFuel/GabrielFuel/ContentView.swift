@@ -28,6 +28,8 @@ struct ContentView: View {
     /// time-of-day meal default.
     @State private var showGlobalAdd = false
     @State private var globalAddMeal: MealType = .breakfast
+    /// A day the stats sheet asked Home to show; Home clears it once applied.
+    @State private var requestedHomeDate: Date?
 
     private var currentSettings: UserSettings {
         modelContext.ensuredUserSettings(from: settings)
@@ -98,6 +100,12 @@ struct ContentView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Home holds its log moment (ring pop, goal celebration) until this closes.
         .environment(\.globalAddSheetPresented, showGlobalAdd)
+        .environment(\.homeDateRequest, $requestedHomeDate)
+        .onReceive(NotificationCenter.default.publisher(for: .gfOpenDay)) { note in
+            guard let date = note.object as? Date else { return }
+            requestedHomeDate = date
+            selectedTab = 0
+        }
         .sheet(isPresented: $showGlobalAdd) {
             AddFoodSheet(mealType: globalAddMeal, date: Date())
         }

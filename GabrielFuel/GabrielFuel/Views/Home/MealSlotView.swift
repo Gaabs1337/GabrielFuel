@@ -26,6 +26,7 @@ struct MealSlotView: View {
     /// Collapsed cards show only the icon stack, progress and total. Remembered
     /// per slot. UI tests start expanded so every row stays reachable.
     @AppStorage private var isExpanded: Bool
+    @State private var emojiTarget: EmojiPickTarget?
 
     init(
         mealType: MealType,
@@ -200,6 +201,11 @@ struct MealSlotView: View {
                             } label: {
                                 Label("Nochmal loggen", systemImage: "plus.square.on.square")
                             }
+                            Button {
+                                emojiTarget = EmojiPickTarget(name: entry.foodName)
+                            } label: {
+                                Label("Emoji ändern", systemImage: "face.smiling")
+                            }
                             Menu {
                                 ForEach(MealType.allCases, id: \.self) { meal in
                                     if meal != entry.mealType {
@@ -249,6 +255,7 @@ struct MealSlotView: View {
         )
         // Swiped rows reveal square action panes; keep them inside the card corners.
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous))
+        .sheet(item: $emojiTarget) { FoodEmojiPickerSheet(foodName: $0.name) }
         // NOTE: deliberately NO .accessibilityElement(children: .contain) here.
         // The container looked harmless but rerouted synthesized taps away from
         // the row buttons (row taps + long-presses dead under XCUITest). Tests

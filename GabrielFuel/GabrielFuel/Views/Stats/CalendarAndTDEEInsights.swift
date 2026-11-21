@@ -13,6 +13,7 @@ struct HeatmapCalendarCard: View {
     let goal: Double
     let startDate: Date
     let endDate: Date
+    @Environment(\.openStatsDay) private var openStatsDay
 
     /// One cell of the heatmap grid. `kcal == nil` means "outside the selected
     /// range" (leading padding before startDate's weekday). The renderer treats
@@ -114,6 +115,11 @@ struct HeatmapCalendarCard: View {
             RoundedRectangle(cornerRadius: 4, style: .continuous)
                 .fill(cellColor(kcal: cell.kcal))
                 .aspectRatio(1, contentMode: .fit)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if let date = cell.date, date <= Date() { openStatsDay?(date) }
+                }
+                .accessibilityAddTraits(.isButton)
         }
     }
 

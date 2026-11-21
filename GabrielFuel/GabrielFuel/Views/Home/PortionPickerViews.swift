@@ -293,19 +293,31 @@ struct PortionFoodHeader<Details: View>: View {
     var alwaysShowDetails: Bool = false
     @ViewBuilder var details: () -> Details
     @State private var showDetails = false
+    @State private var pickingEmoji = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(Color.seaGlass.opacity(0.12))
-                        .frame(width: 68, height: 68)
-                        .blur(radius: 10)
-                    FoodThumbnail(foodName: name, size: 60, category: category)
-                        .clipShape(Circle())
-                        .overlay(Circle().strokeBorder(Color.themeBorder.opacity(0.35), lineWidth: 0.5))
+                Button { pickingEmoji = true } label: {
+                    ZStack(alignment: .bottomTrailing) {
+                        Circle()
+                            .fill(Color.seaGlass.opacity(0.12))
+                            .frame(width: 68, height: 68)
+                            .blur(radius: 10)
+                        FoodThumbnail(foodName: name, size: 60, category: category)
+                            .clipShape(Circle())
+                            .overlay(Circle().strokeBorder(Color.themeBorder.opacity(0.35), lineWidth: 0.5))
+                        Image(systemName: "pencil")
+                            .font(.system(size: 9, weight: .heavy))
+                            .foregroundStyle(Color.bgPrimary)
+                            .frame(width: 20, height: 20)
+                            .background(Circle().fill(Color.seaGlass))
+                            .offset(x: -2, y: -2)
+                    }
                 }
+                .buttonStyle(PremiumPressStyle())
+                .accessibilityLabel("Emoji ändern")
+                .accessibilityIdentifier("portion.emoji")
                 VStack(alignment: .leading, spacing: 3) {
                     Text(name)
                         .font(.appTitle)
@@ -339,6 +351,7 @@ struct PortionFoodHeader<Details: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .premiumCard()
+        .sheet(isPresented: $pickingEmoji) { FoodEmojiPickerSheet(foodName: name) }
     }
 }
 

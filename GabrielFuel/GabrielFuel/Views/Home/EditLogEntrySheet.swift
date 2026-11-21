@@ -25,12 +25,15 @@ struct EditLogEntrySheet: View {
     @State private var sugar: Double?
     @State private var fiber: Double?
     @State private var salt: Double?
+    @State private var mealType: MealType
+    @State private var pickingEmoji = false
     @State private var showDeleteConfirm = false
     @State private var persistenceError: String?
 
     init(entry: LogEntry) {
         self.entry = entry
         _foodName = State(initialValue: entry.foodName)
+        _mealType = State(initialValue: entry.mealType)
         _servings = State(initialValue: entry.servings)
         _servingLabel = State(initialValue: entry.servingLabel)
         _calories = State(initialValue: entry.calories)
@@ -61,14 +64,24 @@ struct EditLogEntrySheet: View {
                 Section("Lebensmittel") {
                     if hasFoodItem {
                         // Read-only — name is locked when there's a foodItem reference
-                        HStack {
+                        HStack(spacing: 12) {
+                            emojiButton
                             Text(foodName)
                             Spacer()
                             Text("aus Datenbank").font(.appCaption).foregroundStyle(Color.textTertiary)
                         }
                     } else {
-                        TextField("Name", text: $foodName)
+                        HStack(spacing: 12) {
+                            emojiButton
+                            TextField("Name", text: $foodName)
+                        }
                     }
+                }
+
+                Section("Mahlzeit") {
+                    MealChipPicker(selection: $mealType)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8))
+                        .accessibilityIdentifier("editEntry.mealPicker")
                 }
 
                 if hasFoodItem, let foodItem = entry.foodItem {
@@ -182,6 +195,16 @@ struct EditLogEntrySheet: View {
         }
     }
 
+    /// Tap the food picture to choose its emoji.
+    private var emojiButton: some View {
+        Button { pickingEmoji = true } label: {
+            FoodThumbnail(foodName: foodName, mealContext: mealType, size: 38)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Emoji ändern")
+        .sheet(isPresented: $pickingEmoji) { FoodEmojiPickerSheet(foodName: foodName) }
+    }
+
     @ViewBuilder
     private func macroRow(_ macro: Macro, value: Double?) -> some View {
         if let v = value {
@@ -202,6 +225,7 @@ struct EditLogEntrySheet: View {
         let entryDate = entry.date
 
         entry.foodName = foodName
+        entry.mealType = mealType
         entry.servings = servings
         entry.servingLabel = servingLabel
         entry.calories = calories
@@ -280,7 +304,7 @@ struct EditLogEntrySheet: View {
             sugar: sugar,
             fiber: fiber,
             salt: salt,
-            mealType: entry.mealType,
+            mealType: mealType,
             date: Date(),
             context: modelContext,
             healthKit: healthKitService,

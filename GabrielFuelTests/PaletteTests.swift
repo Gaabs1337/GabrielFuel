@@ -175,8 +175,8 @@ final class MealTypeTimeTests: XCTestCase {
         return Calendar.current.date(from: components)!
     }
 
-    func test_breakfast_for_hours_0_through_10() {
-        for h in 0...10 {
+    func test_breakfast_for_hours_5_through_10() {
+        for h in 5...10 {
             XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .breakfast, "hour \(h) should be breakfast")
         }
     }
@@ -193,9 +193,15 @@ final class MealTypeTimeTests: XCTestCase {
         }
     }
 
-    func test_dinner_for_hours_18_through_23() {
-        for h in 18...23 {
+    func test_dinner_for_hours_18_through_21() {
+        for h in 18...21 {
             XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .dinner, "hour \(h) should be dinner")
+        }
+    }
+
+    func test_late_evening_and_night_are_snacks() {
+        for h in [22, 23, 0, 1, 2, 3, 4] {
+            XCTAssertEqual(MealType.suggestedForCurrentTime(date(hour: h)), .snack, "hour \(h) should be snack")
         }
     }
 

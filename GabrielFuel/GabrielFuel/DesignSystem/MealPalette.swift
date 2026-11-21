@@ -17,11 +17,14 @@ extension MealType {
     /// 00–10 = breakfast, 11–14 = lunch, 15–17 = snack, 18+ = dinner.
     static func suggestedForCurrentTime(_ date: Date = .now) -> MealType {
         let hour = Calendar.current.component(.hour, from: date)
+        // Late evening and the night are snacks: a 23:00 bite is not dinner,
+        // and a 2:00 fridge raid is not breakfast.
         switch hour {
-        case 0...10:  return .breakfast
+        case 5...10:  return .breakfast
         case 11...14: return .lunch
         case 15...17: return .snack
-        default:      return .dinner
+        case 18...21: return .dinner
+        default:      return .snack
         }
     }
 

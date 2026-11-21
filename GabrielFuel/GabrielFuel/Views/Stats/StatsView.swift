@@ -21,6 +21,9 @@ struct StatsView: View {
         modelContext.ensuredUserSettings(from: settings)
     }
 
+    /// The day opened from a ring, chart bar, heatmap cell or weigh-in.
+    @State private var dayRoute: StatsDayRoute?
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -62,6 +65,10 @@ struct StatsView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
+        }
+        .environment(\.openStatsDay) { date in dayRoute = StatsDayRoute(date: date) }
+        .sheet(item: $dayRoute) { route in
+            StatsDaySheet(date: route.date)
         }
     }
 }
@@ -199,6 +206,7 @@ struct StatsWeekHero: View {
     let entries: [LogEntry]
     let goal: Double
     let insight: StatsHeroInsight?
+    @Environment(\.openStatsDay) private var openStatsDay
 
     private struct Day: Identifiable {
         let id: Date
@@ -250,6 +258,10 @@ struct StatsWeekHero: View {
 
             HStack(spacing: 0) {
                 ForEach(days) { day in
+                    Button {
+                        guard !day.isFuture else { return }
+                        openStatsDay?(day.id)
+                    } label: {
                     VStack(spacing: 6) {
                         DayRing(
                             fraction: goal > 0 ? (day.kcal ?? 0) / goal : 0,
@@ -262,8 +274,13 @@ struct StatsWeekHero: View {
                             .foregroundStyle(day.isToday ? Color.textPrimary : Color.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
+                    .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PremiumPressStyle())
+                    .disabled(day.isFuture)
                     .accessibilityLabel("\(day.label): \(day.kcal.map { "\(Int($0)) Kilokalorien" } ?? "nichts geloggt")")
+                    .accessibilityHint("Zeigt den Tag")
+                    .accessibilityIdentifier("stats.day.\(day.label)")
                 }
             }
 
@@ -363,5 +380,159 @@ private struct DayRing: View {
                 Circle().strokeBorder(Color.textPrimary.opacity(0.35), lineWidth: 1).padding(-5)
             }
         }
+    }
+}
+
+// MARK: - Day drill-down
+
+extension EnvironmentValues {
+    /// Opens the day sheet for a date; set by StatsView, used by every stats surface.
+    @Entry var openStatsDay: ((Date) -> Void)? = nil
+    /// A day Home should jump to (set from the stats day sheet), consumed by Home.
+    @Entry var homeDateRequest: Binding<Date?> = .constant(nil)
+}
+
+struct StatsDayRoute: Identifiable {
+    let date: Date
+    var id: Date { date }
+}
+
+extension Notification.Name {
+    /// Posted with a `Date` object: switch to Home and show that day.
+    static let gfOpenDay = Notification.Name("gfOpenDay")
+}
+
+/// Compact look at one day: ring, macros, weigh-in and every meal with its
+/// foods, plus a jump into the diary for editing.
+struct StatsDaySheet: View {
+    let date: Date
+    @Environment(\.dismiss) private var dismiss
+    @Query private var settings: [UserSettings]
+    @Query private var entries: [LogEntry]
+    @Query private var weights: [WeightEntry]
+
+    init(date: Date) {
+        let start = Calendar.current.startOfDay(for: date)
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? start
+        self.date = start
+        _entries = Query(filter: #Predicate<LogEntry> { $0.date >= start && $0.date < end },
+                         sort: \LogEntry.createdAt)
+        _weights = Query(filter: #Predicate<WeightEntry> { $0.date >= start && $0.date < end },
+                         sort: \WeightEntry.date)
+    }
+
+    private var goal: Int { Int(settings.first?.dailyCalorieGoal ?? 0) }
+    private func total(_ key: KeyPath<LogEntry, Double?>) -> Int {
+        Int(entries.reduce(0) { $0 + ($1[keyPath: key] ?? 0) }.rounded())
+    }
+    private var kcal: Int { Int(entries.reduce(0) { $0 + $1.calories }.rounded()) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    CalorieRingHero(calories: kcal, goal: goal, size: 164)
+                        .padding(.top, 4)
+
+                    HStack(spacing: 8) {
+                        MacroMiniRing(macro: .protein, grams: total(\.protein), goal: settings.first?.proteinGoal)
+                        MacroMiniRing(macro: .carbs, grams: total(\.carbs), goal: settings.first?.carbsGoal)
+                        MacroMiniRing(macro: .fat, grams: total(\.fat), goal: settings.first?.fatGoal)
+                    }
+
+                    if let weight = weights.last {
+                        HStack(spacing: 10) {
+                            Text("⚖️").font(.system(size: 20))
+                            Text(String(format: "%.1f kg gewogen", weight.weight))
+                                .font(.appBody.weight(.semibold))
+                                .foregroundStyle(Color.textPrimary)
+                            Spacer()
+                        }
+                        .padding(14)
+                        .premiumCard()
+                    }
+
+                    if entries.isEmpty {
+                        VStack(spacing: 6) {
+                            Text("🍽️").font(.system(size: 34))
+                            Text("An diesem Tag nichts geloggt")
+                                .font(.appBody)
+                                .foregroundStyle(Color.textSecondary)
+                        }
+                        .padding(.vertical, 20)
+                    } else {
+                        ForEach(MealType.allCases, id: \.self) { meal in
+                            let mealEntries = entries.filter { $0.mealType == meal }
+                            if !mealEntries.isEmpty {
+                                mealCard(meal, mealEntries)
+                            }
+                        }
+                    }
+                }
+                .padding(16)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Button {
+                    let target = date
+                    dismiss()
+                    NotificationCenter.default.post(name: .gfOpenDay, object: target)
+                } label: {
+                    Label("Im Tagebuch öffnen", systemImage: "book.pages")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.bgPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.seaGlass))
+                        .shadow(color: Color.seaGlass.opacity(0.4), radius: 12, y: 5)
+                }
+                .buttonStyle(PremiumPressStyle())
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.bgPrimary, ignoresSafeAreaEdges: .bottom)
+                .accessibilityIdentifier("statsDay.openDiary")
+            }
+            .navigationTitle(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Fertig") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .accessibilityIdentifier("statsDay.sheet")
+    }
+
+    private func mealCard(_ meal: MealType, _ items: [LogEntry]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(MealChipPicker.emoji(meal)).font(.system(size: 16))
+                Text(meal.rawValue).font(.appHeadline).foregroundStyle(Color.textPrimary)
+                Spacer()
+                Text("\(Int(items.reduce(0) { $0 + $1.calories }.rounded()).formatted()) kcal")
+                    .font(.appNumericSm)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            ForEach(items) { entry in
+                HStack(spacing: 10) {
+                    FoodThumbnail(foodName: entry.foodName, mealContext: meal, size: 32)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(entry.foodName)
+                            .font(.appBody)
+                            .foregroundStyle(Color.textPrimary)
+                            .lineLimit(1)
+                        Text("\(PortionSource.formatQuantity(entry.servings)) \(entry.servingLabel ?? "Portion")")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    Spacer()
+                    Text("\(Int(entry.calories.rounded()))")
+                        .font(.appNumericSm)
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+        }
+        .padding(14)
+        .premiumCard()
     }
 }
