@@ -22,6 +22,12 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
             == NotificationScheduler.loggingCategoryId
         let tappedLogNow = response.actionIdentifier == NotificationScheduler.logNowActionId
             || response.actionIdentifier == UNNotificationDefaultActionIdentifier
+        if response.notification.request.content.categoryIdentifier == WeeklyRecap.categoryId {
+            await MainActor.run {
+                NotificationCenter.default.post(name: .gfOpenStats, object: nil)
+            }
+            return
+        }
         if isLoggingReminder && tappedLogNow {
             await MainActor.run {
                 NotificationCenter.default.post(name: .gfOpenAddSheet, object: nil)

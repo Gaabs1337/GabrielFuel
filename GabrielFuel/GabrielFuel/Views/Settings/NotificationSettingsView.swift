@@ -5,6 +5,7 @@ import UserNotifications
 /// Settings sheet for notification preferences. Toggles + time picker for daily reminder
 /// and Sunday adaptive check-in reminder. Wires through NotificationScheduler on change.
 struct NotificationSettingsView: View {
+    @AppStorage(WeeklyRecap.enabledKey) private var weeklyRecapEnabled = true
     @Environment(\.dismiss) private var dismiss
     @Bindable var settings: UserSettings
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
@@ -98,6 +99,19 @@ struct NotificationSettingsView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                }
+
+                Section {
+                    Toggle("Sonntag 19:00", isOn: $weeklyRecapEnabled)
+                        .font(.appHeadline)
+                        .disabled(notificationStatus != .authorized)
+                        .onChange(of: weeklyRecapEnabled) { _, on in
+                            if !on { Task { await WeeklyRecap.reschedule(content: nil) } }
+                        }
+                } header: {
+                    Text("Wochenrückblick")
+                } footer: {
+                    Text("Tage geloggt, Tage im Ziel, Ø kcal und Gewichtstrend der Woche.")
                 }
 
                 Section("Wöchentlicher Check-in") {

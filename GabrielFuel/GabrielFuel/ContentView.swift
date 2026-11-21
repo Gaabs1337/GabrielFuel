@@ -69,7 +69,9 @@ struct ContentView: View {
             // Re-import on every foreground pass so weights logged on the watch /
             // in Health while the app was backgrounded show up without a relaunch,
             // and widget water taps reconcile into SwiftData.
+            if phase == .background { scheduleWeeklyRecap() }
             if phase == .active {
+                scheduleWeeklyRecap()
                 drainWaterOutbox()
                 if currentSettings.healthKitSyncEnabled { StepWidgetSync.shared.refresh() }
                 Task { await importHealthKitWeights() }
@@ -101,6 +103,9 @@ struct ContentView: View {
         // Home holds its log moment (ring pop, goal celebration) until this closes.
         .environment(\.globalAddSheetPresented, showGlobalAdd)
         .environment(\.homeDateRequest, $requestedHomeDate)
+        .onReceive(NotificationCenter.default.publisher(for: .gfOpenStats)) { _ in
+            selectedTab = 1
+        }
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenDay)) { note in
             guard let date = note.object as? Date else { return }
             requestedHomeDate = date
@@ -172,6 +177,20 @@ struct ContentView: View {
         } else if let remaining = try? JSONEncoder().encode(latest) {
             defaults.set(remaining, forKey: "fuelWaterOutbox")
         }
+    }
+
+    /// Rebuilds the Sunday recap push from this week's data.
+    private func scheduleWeeklyRecap() {
+        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
+        let weighings = (try? modelContext.fetch(FetchDescriptor<WeightEntry>(
+            predicate: #Predicate { $0.date >= cutoff }
+        ))) ?? []
+        let content = WeeklyRecap.make(
+            entries: entries,
+            weighings: weighings,
+            goal: currentSettings.dailyCalorieGoal
+        )
+        Task { await WeeklyRecap.reschedule(content: content) }
     }
 
     private func presentGlobalAdd() {

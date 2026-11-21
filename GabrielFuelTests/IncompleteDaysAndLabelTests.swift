@@ -152,3 +152,31 @@ final class NutritionLabelParserTests: XCTestCase {
         XCTAssertNil(r.sugar)
     }
 }
+
+// MARK: - Weekly recap
+
+final class WeeklyRecapTests: XCTestCase {
+    /// A fixed Sunday so the week is Monday 10. – Sunday 16. November 2025.
+    private let sunday = Calendar.current.date(from: DateComponents(year: 2025, month: 11, day: 16, hour: 12))!
+
+    private func log(_ kcal: Double, daysBefore: Int) -> LogEntry {
+        LogEntry(foodName: "x", calories: kcal, mealType: .lunch,
+                 date: Calendar.current.date(byAdding: .day, value: -daysBefore, to: sunday)!)
+    }
+
+    func test_counts_logged_days_hits_and_average_for_the_week() {
+        let entries = [log(2_000, daysBefore: 0), log(1_950, daysBefore: 1), log(2_050, daysBefore: 2),
+                       log(1_000, daysBefore: 3), log(2_000, daysBefore: 4),
+                       log(9_999, daysBefore: 7)] // previous week, ignored
+        let recap = WeeklyRecap.make(entries: entries, weighings: [], goal: 2_000, now: sunday)
+        XCTAssertNotNil(recap)
+        XCTAssertTrue(recap!.body.contains("5/7 Tage geloggt"), recap!.body)
+        XCTAssertTrue(recap!.body.contains("4 im Ziel"), recap!.body)
+        XCTAssertTrue(recap!.body.contains("Ø 1.800 kcal") || recap!.body.contains("Ø 1,800 kcal"), recap!.body)
+        XCTAssertEqual(recap!.title, "Solide Woche 👍")
+    }
+
+    func test_no_recap_without_logs_this_week() {
+        XCTAssertNil(WeeklyRecap.make(entries: [log(2_000, daysBefore: 8)], weighings: [], goal: 2_000, now: sunday))
+    }
+}
