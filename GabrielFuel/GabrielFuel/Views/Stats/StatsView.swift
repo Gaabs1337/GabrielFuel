@@ -37,14 +37,16 @@ struct StatsView: View {
                     .padding(.top, 10)
                     .padding(.bottom, 2)
 
-                    if let insight = StatsHeroInsight.compute(
+                    StatsWeekHero(
                         entries: entries,
-                        weights: weightEntries,
-                        checkins: checkins,
-                        settings: currentSettings
-                    ) {
-                        StatsHeroInsightCard(insight: insight)
-                    }
+                        goal: currentSettings.dailyCalorieGoal,
+                        insight: StatsHeroInsight.compute(
+                            entries: entries,
+                            weights: weightEntries,
+                            checkins: checkins,
+                            settings: currentSettings
+                        )
+                    )
 
                     StatsTileGrid(
                         entries: entries,
@@ -185,5 +187,181 @@ struct StatsHeroInsightCard: View {
                         .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
                 )
         )
+    }
+}
+
+// MARK: - Week hero
+
+/// Premium header for the Stats tab: this week's seven days as mini rings
+/// (filled by kcal vs goal, ✓ when the day landed in the goal window), the
+/// week's average and the single most notable insight underneath.
+struct StatsWeekHero: View {
+    let entries: [LogEntry]
+    let goal: Double
+    let insight: StatsHeroInsight?
+
+    private struct Day: Identifiable {
+        let id: Date
+        let label: String
+        let kcal: Double?
+        let isToday: Bool
+        let isFuture: Bool
+    }
+
+    private var days: [Day] {
+        var cal = Calendar.current
+        cal.firstWeekday = 2 // Monday
+        let today = cal.startOfDay(for: Date())
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
+        let perDay = Dictionary(grouping: entries) { cal.startOfDay(for: $0.date) }
+        let labels = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+        return (0..<7).compactMap { offset in
+            guard let day = cal.date(byAdding: .day, value: offset, to: weekStart) else { return nil }
+            let kcal = perDay[day].map { $0.reduce(0) { $0 + $1.calories } }
+            return Day(id: day, label: labels[offset], kcal: kcal, isToday: day == today, isFuture: day > today)
+        }
+    }
+
+    private func inGoal(_ kcal: Double) -> Bool {
+        guard goal > 0 else { return false }
+        let f = kcal / goal
+        return f >= 0.9 && f <= 1.05
+    }
+
+    var body: some View {
+        let days = days
+        let logged = days.compactMap(\.kcal)
+        let average = logged.isEmpty ? 0 : logged.reduce(0, +) / Double(logged.count)
+        let hits = logged.filter(inGoal).count
+
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("DIESE WOCHE")
+                    .font(.appPill)
+                    .tracking(1.15)
+                    .foregroundStyle(Color.seaGlass)
+                Spacer()
+                if goal > 0 && !logged.isEmpty {
+                    Text("\(hits)/\(logged.count) im Ziel")
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+
+            HStack(spacing: 0) {
+                ForEach(days) { day in
+                    VStack(spacing: 6) {
+                        DayRing(
+                            fraction: goal > 0 ? (day.kcal ?? 0) / goal : 0,
+                            hit: day.kcal.map(inGoal) ?? false,
+                            isFuture: day.isFuture,
+                            isToday: day.isToday
+                        )
+                        Text(day.label)
+                            .font(.system(size: 11, weight: day.isToday ? .heavy : .semibold, design: .rounded))
+                            .foregroundStyle(day.isToday ? Color.textPrimary : Color.textTertiary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(day.label): \(day.kcal.map { "\(Int($0)) Kilokalorien" } ?? "nichts geloggt")")
+                }
+            }
+
+            if !logged.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(Int(average.rounded()).formatted())
+                        .font(.system(size: 34, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.textPrimary)
+                        .monospacedDigit()
+                    Text("Ø kcal / Tag")
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(Color.textSecondary)
+                    Spacer(minLength: 0)
+                    if goal > 0 {
+                        let diff = Int((average - goal).rounded())
+                        Text(diff <= 0 ? "\((-diff).formatted()) unter Ziel" : "\(diff.formatted()) über Ziel")
+                            .font(.appCaption.weight(.bold))
+                            .foregroundStyle(diff <= 0 ? Color.seaGlass : Color.orange)
+                    }
+                }
+            }
+
+            if let insight {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: insight.icon)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Color.seaGlass)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Color.seaGlass.opacity(0.14)))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(insight.headline)
+                            .font(.appBody.weight(.bold))
+                            .foregroundStyle(Color.textPrimary)
+                        Text(insight.context)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.top, 2)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.themeBorder.opacity(0.25)).frame(height: 0.5).offset(y: -9)
+                }
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+                .fill(RadialGradient(
+                    colors: [Color.seaGlass.opacity(0.12), Color.bgSecondary.opacity(0)],
+                    center: UnitPoint(x: 0.5, y: 0.1), startRadius: 10, endRadius: 260
+                ))
+                .background(RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous).fill(Color.bgSecondary))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+                        .strokeBorder(Color.themeBorder.opacity(0.28), lineWidth: 0.5)
+                )
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stats.weekHero")
+    }
+}
+
+/// One day of the week hero.
+private struct DayRing: View {
+    let fraction: Double
+    let hit: Bool
+    let isFuture: Bool
+    let isToday: Bool
+
+    private var tint: Color { fraction > 1.05 ? .orange : .seaGlass }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.textTertiary.opacity(isFuture ? 0.12 : 0.22), lineWidth: 4)
+            if !isFuture && fraction > 0 {
+                Circle()
+                    .trim(from: 0, to: min(fraction, 1))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .shadow(color: tint.opacity(hit ? 0.7 : 0.3), radius: hit ? 5 : 2)
+            }
+            if hit {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(Color.seaGlass)
+            } else if isToday {
+                Circle().fill(Color.textPrimary).frame(width: 5, height: 5)
+            }
+        }
+        .frame(width: 34, height: 34)
+        .overlay {
+            if isToday {
+                Circle().strokeBorder(Color.textPrimary.opacity(0.35), lineWidth: 1).padding(-5)
+            }
+        }
     }
 }

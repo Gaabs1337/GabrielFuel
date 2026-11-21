@@ -168,8 +168,8 @@ private struct KalorienHeroTile: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
 
-                        Sparkline(values: dailyTotals, tint: TileTint.kalorien.labelColor)
-                            .frame(height: 38)
+                        Sparkline(values: dailyTotals, tint: TileTint.kalorien.labelColor, goal: goal)
+                            .frame(height: 52)
                             .padding(.top, 8)
                     } else {
                         Text("—")
@@ -191,10 +191,12 @@ private struct KalorienHeroTile: View {
 private struct Sparkline: View {
     let values: [Double?]
     let tint: Color
+    /// Optional dashed reference line (e.g. the kcal goal), kept inside the scale.
+    var goal: Double? = nil
 
     var body: some View {
         GeometryReader { geo in
-            let logged = values.compactMap { $0 }
+            let logged = values.compactMap { $0 } + (goal.map { [$0] } ?? [])
             let minV = logged.min() ?? 0
             let maxV = max(logged.max() ?? 1, 1)
             let range = max(maxV - minV, 1)
@@ -218,6 +220,16 @@ private struct Sparkline: View {
                 }
             }
             .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            .shadow(color: tint.opacity(0.55), radius: 4)
+
+            if let goal {
+                let y = geo.size.height - CGFloat((goal - minV) / range) * geo.size.height
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: y))
+                    path.addLine(to: CGPoint(x: geo.size.width, y: y))
+                }
+                .stroke(Color.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+            }
 
             Path { path in
                 var index = 0
@@ -252,9 +264,11 @@ private struct Sparkline: View {
 
             ForEach(Array(values.enumerated()), id: \.offset) { index, value in
                 if let value {
+                    let isLast = index == values.lastIndex(where: { $0 != nil })
                     Circle()
                         .fill(tint)
-                        .frame(width: 3.5, height: 3.5)
+                        .frame(width: isLast ? 7 : 3.5, height: isLast ? 7 : 3.5)
+                        .shadow(color: tint.opacity(isLast ? 0.9 : 0), radius: 5)
                         .position(
                             x: CGFloat(index) * step,
                             y: geo.size.height - CGFloat((value - minV) / range) * geo.size.height
@@ -273,6 +287,13 @@ private struct GewichtTile: View {
 
     private var sorted: [WeightEntry] { weights.sorted { $0.date < $1.date } }
     private var current: Double? { sorted.last?.weight }
+
+    /// Weigh-ins of the last 30 days in order. Consecutive points (no gaps)
+    /// so irregular weighing still reads as one line.
+    private var recentWeights: [Double?] {
+        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
+        return sorted.filter { $0.date >= cutoff }.map { Optional($0.weight) }
+    }
 
     private var delta30d: Double? {
         let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
@@ -318,6 +339,11 @@ private struct GewichtTile: View {
                         Text("aktuell")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
+                    }
+                    if recentWeights.count >= 2 {
+                        Sparkline(values: recentWeights, tint: TileTint.gewicht.labelColor)
+                            .frame(height: 30)
+                            .padding(.top, 6)
                     }
                 } else {
                     Text("—")
@@ -449,13 +475,12 @@ private struct TopFoodTile: View {
                     // chip so the rank-1 badge reads like the FoodThumbnail
                     // letter-tiles elsewhere in the app, not like a stray
                     // emoji glyph.
-                    ZStack {
-                        Circle()
-                            .fill(TileTint.food.labelColor.opacity(0.15))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "trophy.fill")
-                            .font(.system(size: 22, weight: .semibold))
-                            .foregroundStyle(TileTint.food.labelColor)
+                    ZStack(alignment: .bottomTrailing) {
+                        FoodThumbnail(foodName: top.name, size: 46)
+                            .clipShape(Circle())
+                        Text("🏆")
+                            .font(.system(size: 14))
+                            .offset(x: 4, y: 4)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
