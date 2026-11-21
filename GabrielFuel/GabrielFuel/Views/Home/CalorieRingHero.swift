@@ -193,10 +193,7 @@ struct PremiumDayHero: View {
 
     private var metGoals: Set<DayGoal> {
         var met = Set<DayGoal>()
-        if goal > 0 {
-            let fraction = Double(calories) / Double(goal)
-            if fraction >= 0.9 && fraction <= 1.05 { met.insert(.calories) }
-        }
+        if DayGoalWindow.contains(kcal: Double(calories), goal: Double(goal)) { met.insert(.calories) }
         if let proteinGoal, proteinGoal > 0, Double(proteinG) >= proteinGoal { met.insert(.protein) }
         if let carbsGoal, carbsGoal > 0, Double(carbsG) >= carbsGoal { met.insert(.carbs) }
         if let fatGoal, fatGoal > 0, Double(fatG) >= fatGoal { met.insert(.fat) }

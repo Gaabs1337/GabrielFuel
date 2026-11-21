@@ -242,7 +242,9 @@ extension AdaptiveAlgorithmServiceTests {
         )
 
         XCTAssertEqual(result.dataSnapshot.tdeeEstimate ?? 0, 2_200, accuracy: 1)
-        XCTAssertEqual(result.suggestedTarget, 1_950, "+400 wanted, capped at +150")
+        // 35 daily weigh-ins, all days logged and a previous estimate: the data
+        // is high-confidence, so the weekly cap is 300 instead of 150.
+        XCTAssertEqual(result.suggestedTarget, 2_100, "+400 wanted, capped at the confident +300")
         XCTAssertTrue(result.multiWeekConvergence)
     }
 

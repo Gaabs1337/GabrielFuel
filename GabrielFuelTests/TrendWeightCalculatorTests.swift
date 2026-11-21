@@ -94,3 +94,72 @@ final class TrendWeightCalculatorTests: XCTestCase {
         Calendar.current.startOfDay(for: Date().addingTimeInterval(TimeInterval(-daysAgo * 86_400)))
     }
 }
+
+// MARK: - Robust measured rate
+
+final class RobustRateTests: XCTestCase {
+    private func day(_ daysAgo: Int, hour: Int = 7) -> Date {
+        Calendar.current.date(byAdding: .hour, value: hour, to: TestDates.dateFor(daysAgo: daysAgo))!
+    }
+
+    /// Two weeks into a new 0.5 kg/week cut the EWMA reads ~0.25; the measured
+    /// rate must see the real pace.
+    func test_rate_has_no_lag_after_a_new_cut_starts() {
+        var weighings: [WeightEntry] = (15...44).map { WeightEntry(weight: 80, date: day($0)) }
+        weighings += (0...14).map { ago in
+            WeightEntry(weight: 80 - 0.5 / 7 * Double(15 - ago), date: day(ago))
+        }
+        let rate = TrendWeightCalculator.robustRate(weighings: weighings, endingAt: Date())
+        XCTAssertNotNil(rate)
+        // 21-day window still holds 6 flat days, so it is not exactly -0.5,
+        // but far closer than the EWMA's -0.25.
+        XCTAssertLessThan(rate!.kgPerWeek, -0.38)
+
+        let ewma = TrendWeightCalculator.trendChange(
+            overDays: 14, in: TrendWeightCalculator.computeTrend(weighings: weighings)
+        )! / 2
+        XCTAssertGreaterThan(ewma, -0.30, "fixture sanity: the EWMA lags here")
+    }
+
+    func test_single_salty_day_spike_barely_moves_the_rate() {
+        var weighings = (0...20).map { ago in
+            WeightEntry(weight: 82 - 0.5 / 7 * Double(20 - ago), date: day(ago))
+        }
+        weighings[18] = WeightEntry(weight: weighings[18].weight + 1.8, date: weighings[18].date)
+        let rate = TrendWeightCalculator.robustRate(weighings: weighings, endingAt: Date())!
+        XCTAssertEqual(rate.kgPerWeek, -0.5, accuracy: 0.05)
+    }
+
+    func test_needs_enough_weigh_in_days_and_span() {
+        let sparse = (0..<7).map { WeightEntry(weight: 80, date: day($0 * 3)) }
+        XCTAssertNil(TrendWeightCalculator.robustRate(weighings: sparse, endingAt: Date()),
+                     "7 weigh-ins are below the minimum of 8")
+        let short = (0..<10).map { WeightEntry(weight: 80, date: day($0)) }
+        XCTAssertNil(TrendWeightCalculator.robustRate(weighings: short, endingAt: Date()),
+                     "9 days of span are below the minimum of 14")
+    }
+
+    func test_daily_weigh_ins_keep_one_entry_per_day() {
+        let weighings = [
+            WeightEntry(weight: 81.0, date: day(0, hour: 21)),
+            WeightEntry(weight: 80.2, date: day(0, hour: 7)),
+            WeightEntry(weight: 80.5, date: day(1, hour: 8)),
+        ]
+        XCTAssertEqual(TrendWeightCalculator.morningWeighIns(weighings).count, 2)
+    }
+
+    func test_same_day_duplicates_do_not_count_twice_in_trend() {
+        var weighings = (0..<6).map { WeightEntry(weight: 80, date: day(5 - $0)) }
+        weighings.append(WeightEntry(weight: 85, date: day(0, hour: 22)))
+        let trend = TrendWeightCalculator.computeTrend(weighings: weighings)
+        XCTAssertEqual(trend.last!.trend, 80, accuracy: 0.001)
+    }
+
+    func test_goal_window_is_plus_minus_ten_percent() {
+        XCTAssertTrue(DayGoalWindow.contains(kcal: 1_800, goal: 2_000))
+        XCTAssertTrue(DayGoalWindow.contains(kcal: 2_200, goal: 2_000))
+        XCTAssertFalse(DayGoalWindow.contains(kcal: 1_790, goal: 2_000))
+        XCTAssertFalse(DayGoalWindow.contains(kcal: 2_210, goal: 2_000))
+        XCTAssertFalse(DayGoalWindow.contains(kcal: 100, goal: 0))
+    }
+}

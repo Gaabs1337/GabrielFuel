@@ -158,7 +158,7 @@ final class HealthWeightImportTests: XCTestCase {
                       "deleting the day's weight must not resurrect the morning sample in its place")
     }
 
-    func test_import_skipsLocallyCoveredDays_andKeepsNewestPerDay() {
+    func test_import_skipsLocallyCoveredDays_andKeepsMorningPerDay() {
         let dismissed = DismissedHealthWeights(defaults: defaults)
         let cal = Calendar.current
         let health = [HealthWeightSample(weight: 80.0, date: day(-2)),
@@ -167,7 +167,7 @@ final class HealthWeightImportTests: XCTestCase {
         let imports = WeightEntryStore.healthKitImports(
             from: health, localDays: [cal.startOfDay(for: day(-2))], dismissed: dismissed
         )
-        XCTAssertEqual(imports.map(\.weight), [80.6])
+        XCTAssertEqual(imports.map(\.weight), [81.0], "the morning sample is the comparable one")
     }
 
     func test_dismissals_olderThanRetention_arePruned() {

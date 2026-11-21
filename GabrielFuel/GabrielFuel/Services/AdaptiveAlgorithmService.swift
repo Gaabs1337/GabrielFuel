@@ -115,6 +115,9 @@ extension AdaptiveAlgorithmService {
 
 extension AdaptiveAlgorithmService {
     static let maxAdjustmentPerWeek: Double = 150
+    /// Weekly cap when the data is clearly trustworthy (see `isHighConfidence`):
+    /// a target that is 500 kcal off should not need four weeks to converge.
+    static let confidentMaxAdjustmentPerWeek: Double = 300
     static let quantizationStep: Double = 25
     /// Ignore tiny rate differences that are indistinguishable from normal water/
     /// measurement noise even after EWMA smoothing. Used to describe pace.
@@ -142,19 +145,35 @@ extension AdaptiveAlgorithmService {
     static func computeAdjustment(
         currentTarget: Double,
         tdeeEstimate: Double,
-        goalRateKgPerWeek: Double
+        goalRateKgPerWeek: Double,
+        maxStep: Double = maxAdjustmentPerWeek
     ) -> AdjustmentResult {
         let desired = tdeeEstimate + goalRateKgPerWeek * kcalPerKg / 7
         let rawAdjustment = desired - currentTarget
         let step = abs(rawAdjustment) < targetDeadbandKcal ? 0 : rawAdjustment
-        let clamped = max(-maxAdjustmentPerWeek, min(maxAdjustmentPerWeek, step))
+        let clamped = max(-maxStep, min(maxStep, step))
         let newTarget = flooredCalorieTarget(quantizeTo25(currentTarget + clamped))
         return AdjustmentResult(
             newTarget: newTarget,
             adjustment: newTarget - currentTarget,
             rawAdjustment: rawAdjustment,
-            multiWeekConvergence: abs(rawAdjustment) > maxAdjustmentPerWeek
+            multiWeekConvergence: abs(rawAdjustment) > maxStep
         )
+    }
+
+    /// Bigger weekly steps are allowed only when the evidence is strong on every
+    /// axis: dense weigh-ins over three weeks, a tight measured rate (≈ ±130 kcal
+    /// of TDEE), most days fully logged, and an earlier estimate to compare with.
+    static func isHighConfidence(
+        rate: TrendWeightCalculator.RateEstimate?,
+        completeDays14d: Int,
+        previousTDEE: Double?
+    ) -> Bool {
+        guard let rate, let previousTDEE, previousTDEE > 0 else { return false }
+        return rate.weighDays >= 14
+            && rate.spanDays >= 18
+            && rate.standardError <= 0.12
+            && completeDays14d >= 11
     }
 
     /// Blends a fresh estimate into the previous one; the first estimate is used as-is.
@@ -235,7 +254,8 @@ extension AdaptiveAlgorithmService {
         targetWeight: Double?,
         goalRateKgPerWeek: Double,
         latestMeasuredWeight: Double? = nil,
-        evidence: ForecastEvidence = .unknown
+        evidence: ForecastEvidence = .unknown,
+        measuredRateKgPerWeek: Double? = nil
     ) -> Forecast {
         // Reaching the destination is a current-state fact and must not be hidden
         // behind the 14-day-history requirement used only for projecting an ETA.
@@ -248,8 +268,16 @@ extension AdaptiveAlgorithmService {
             }
         }
 
-        guard let trend14dAgo = trend14dAgo else { return .historyTooShort }
-        let effectiveRate = (trendToday - trend14dAgo) / 2.0  // 14d = 2wk
+        // Prefer the measured rate (robust slope of the weigh-ins); the 14-day
+        // EWMA change lags a fresh rate by ~9 days and is only the fallback.
+        let effectiveRate: Double
+        if let measuredRateKgPerWeek {
+            effectiveRate = measuredRateKgPerWeek
+        } else if let trend14dAgo {
+            effectiveRate = (trendToday - trend14dAgo) / 2.0  // 14d = 2wk
+        } else {
+            return .historyTooShort
+        }
 
         if abs(effectiveRate) < 0.05 { return .trendStable }
 
@@ -408,8 +436,11 @@ extension AdaptiveAlgorithmService {
             calendar.startOfDay(for: $0.date) >= cutoff
                 && calendar.startOfDay(for: $0.date) <= referenceDay
         } == true
+        // Measured rate first (no EWMA lag); the 7-day trend change is the
+        // fallback while there are too few weigh-ins for it.
         let observed = latestTrendIsCurrent
-            ? TrendWeightCalculator.trendChange(overDays: 7, in: trend)
+            ? (TrendWeightCalculator.robustRate(weighings: weighings, endingAt: referenceDate)?.kgPerWeek
+                ?? TrendWeightCalculator.trendChange(overDays: 7, in: trend))
             : nil
 
         let pace: WeeklyReviewSummary.Pace = {
@@ -535,7 +566,11 @@ extension AdaptiveAlgorithmService {
         // Compute trend points and the interpolated 14d change
         let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
         let trendToday = trendPoints.last?.trend
-        let trendChange14d = TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints)
+        // Weight change over 14 days, measured directly from the weigh-ins when
+        // there are enough of them; the lagging EWMA change is the fallback.
+        let rate = TrendWeightCalculator.robustRate(weighings: weighings, endingAt: now)
+        let trendChange14d = rate.map { $0.kgPerWeek * 2 }
+            ?? TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints)
         let adherence = adherenceGap(logs7d: logs7d, currentTarget: currentTarget)
 
         func snapshot(tdee: Double?) -> DataSnapshot {
@@ -612,7 +647,12 @@ extension AdaptiveAlgorithmService {
             : computeAdjustment(
                 currentTarget: currentTarget,
                 tdeeEstimate: tdee,
-                goalRateKgPerWeek: goalRateKgPerWeek
+                goalRateKgPerWeek: goalRateKgPerWeek,
+                maxStep: isHighConfidence(
+                    rate: rate,
+                    completeDays14d: completeIntakes14d.count,
+                    previousTDEE: previousTDEE
+                ) ? confidentMaxAdjustmentPerWeek : maxAdjustmentPerWeek
             )
 
         return AdjustmentSuggestion(

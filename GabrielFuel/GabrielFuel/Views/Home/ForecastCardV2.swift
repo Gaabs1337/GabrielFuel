@@ -28,7 +28,8 @@ struct ForecastCardV2: View {
                 weighings: weighings,
                 logs: logs,
                 trendPoints: trendPoints
-            )
+            ),
+            measuredRateKgPerWeek: TrendWeightCalculator.robustRate(weighings: weighings, endingAt: Date())?.kgPerWeek
         )
     }
 

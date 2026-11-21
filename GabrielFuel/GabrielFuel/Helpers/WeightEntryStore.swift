@@ -93,24 +93,32 @@ struct HealthWeightSample: Equatable {
 }
 
 extension WeightEntryStore {
-    /// Health weigh-ins to insert locally: at most one per day (the newest sample
-    /// wins), never on a day that already has a local entry, and never one the user
-    /// deleted in the app.
+    /// Health weigh-ins to insert locally: at most one per day, never on a day
+    /// that already has a local entry, and never one the user deleted in the app.
+    ///
+    /// The first sample of the day wins: the morning weight is the comparable
+    /// one (evening readings run 0.5–1 kg heavier). A deleted sample also
+    /// rejects every earlier sample that day, so deleting the day's weight never
+    /// resurrects another reading in its place; only a measurement taken after
+    /// the deleted one counts as new data.
     static func healthKitImports(
         from healthWeights: [HealthWeightSample],
         localDays: Set<Date>,
         dismissed: DismissedHealthWeights,
         calendar: Calendar = .current
     ) -> [HealthWeightSample] {
-        var coveredDays = localDays
+        let byDay = Dictionary(grouping: healthWeights) { calendar.startOfDay(for: $0.date) }
         var imports: [HealthWeightSample] = []
-        for entry in healthWeights.sorted(by: { $0.date > $1.date }) {
-            let day = calendar.startOfDay(for: entry.date)
-            guard !coveredDays.contains(day) else { continue }
-            coveredDays.insert(day)
-            guard !dismissed.contains(weight: entry.weight, on: entry.date) else { continue }
-            imports.append(entry)
+        for (day, samples) in byDay where !localDays.contains(day) {
+            let lastDismissed = samples
+                .filter { dismissed.contains(weight: $0.weight, on: $0.date) }
+                .map(\.date)
+                .max()
+            let candidates = samples
+                .filter { sample in lastDismissed.map { sample.date > $0 } ?? true }
+                .sorted { $0.date < $1.date }
+            if let morning = candidates.first { imports.append(morning) }
         }
-        return imports
+        return imports.sorted { $0.date > $1.date }
     }
 }

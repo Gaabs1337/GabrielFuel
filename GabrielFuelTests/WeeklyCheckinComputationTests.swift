@@ -80,3 +80,42 @@ final class WeeklyCheckinComputationTests: XCTestCase {
         }
     }
 }
+
+extension WeeklyCheckinComputationTests {
+    /// Clearly wrong target + dense, clean data + a previous estimate → the step
+    /// may exceed 150 (up to 300). The same data without a previous estimate
+    /// stays at the normal cap.
+    func test_confident_data_allows_bigger_step() {
+        // Maintaining weight while eating 2 600 → TDEE ≈ 2 600; target 1 800 for
+        // a -0.5 kg/week cut wants ≈ 2 050.
+        let weighings = makeStableWeighings(startWeight: 80, dailyChange: 0, count: 28)
+        let logs = makeStableLogs(perDay: 2_600, days: 14)
+
+        let confident = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: weighings, logs: logs, currentTarget: 1_600,
+            goalRateKgPerWeek: -0.5, mode: .cut, previousTDEE: 2_600
+        )
+        XCTAssertEqual(confident.kcalDiff, 300)
+
+        let first = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: weighings, logs: logs, currentTarget: 1_600,
+            goalRateKgPerWeek: -0.5, mode: .cut, previousTDEE: nil
+        )
+        XCTAssertEqual(first.kcalDiff, 150)
+    }
+
+    func test_noisy_weigh_ins_keep_the_normal_cap() {
+        // ±0.6 kg day-to-day swings: the measured rate's error is above the
+        // confidence limit, so the step stays at 150 even with a prior.
+        let weighings = makeStableWeighings(startWeight: 80, dailyChange: 0, count: 28)
+            .enumerated().map { i, entry in
+                WeightEntry(weight: entry.weight + (i.isMultiple(of: 2) ? 0.6 : -0.6), date: entry.date)
+            }
+        let logs = makeStableLogs(perDay: 2_600, days: 14)
+        let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
+            weighings: weighings, logs: logs, currentTarget: 1_600,
+            goalRateKgPerWeek: -0.5, mode: .cut, previousTDEE: 2_600
+        )
+        XCTAssertEqual(suggestion.kcalDiff, 150)
+    }
+}

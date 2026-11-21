@@ -594,7 +594,8 @@ private struct AdaptiveTile: View {
                 weighings: weights,
                 logs: entries,
                 trendPoints: trend
-            )
+            ),
+            measuredRateKgPerWeek: TrendWeightCalculator.robustRate(weighings: weights, endingAt: Date())?.kgPerWeek
         )
         switch forecast {
         case let .etaRange(window):

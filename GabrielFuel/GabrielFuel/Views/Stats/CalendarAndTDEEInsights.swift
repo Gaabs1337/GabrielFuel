@@ -131,9 +131,9 @@ struct HeatmapCalendarCard: View {
         guard let k = kcal, k > 0 else { return Color.themeBorder.opacity(0.25) }
         guard goal > 0 else { return Color.seaGlass.opacity(0.45) }
         let ratio = k / goal
-        if ratio > 1.10 {
-            return Color.warningRed.opacity(min(0.45 + (ratio - 1.10) * 0.5, 0.95))
-        } else if ratio >= 0.90 {
+        if ratio > DayGoalWindow.upper {
+            return Color.warningRed.opacity(min(0.45 + (ratio - DayGoalWindow.upper) * 0.5, 0.95))
+        } else if ratio >= DayGoalWindow.lower {
             return Color.seaGlass
         } else {
             // 0..0.9 → 0.2..0.85 opacity ramp so even small logs are visible.

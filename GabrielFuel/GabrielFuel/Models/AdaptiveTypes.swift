@@ -184,3 +184,18 @@ struct GoalTransitionPlan: Equatable {
     let weeklyRateKg: Double
     let targetWeightKg: Double?
 }
+
+
+/// The one definition of a day "in goal": within ±10 % of the calorie target,
+/// matching the adherence tolerance. Used by the heatmap, week rings and the
+/// goal celebration so the same day never reads green in one place and not another.
+enum DayGoalWindow {
+    static let lower = 0.90
+    static let upper = 1.10
+
+    static func contains(kcal: Double, goal: Double) -> Bool {
+        guard goal > 0 else { return false }
+        let ratio = kcal / goal
+        return ratio >= lower && ratio <= upper
+    }
+}

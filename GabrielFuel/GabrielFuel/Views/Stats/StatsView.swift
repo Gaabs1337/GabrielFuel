@@ -231,9 +231,7 @@ struct StatsWeekHero: View {
     }
 
     private func inGoal(_ kcal: Double) -> Bool {
-        guard goal > 0 else { return false }
-        let f = kcal / goal
-        return f >= 0.9 && f <= 1.05
+        DayGoalWindow.contains(kcal: kcal, goal: goal)
     }
 
     var body: some View {
@@ -353,7 +351,7 @@ private struct DayRing: View {
     let isFuture: Bool
     let isToday: Bool
 
-    private var tint: Color { fraction > 1.05 ? .orange : .seaGlass }
+    private var tint: Color { fraction > DayGoalWindow.upper ? .orange : .seaGlass }
 
     var body: some View {
         ZStack {
