@@ -1,9 +1,14 @@
 import SwiftUI
 
+/// Big calorie ring for the Home hero. The centre shows what is left today,
+/// which is the number people act on, with eaten / goal underneath.
 struct CalorieRingHero: View {
     let calories: Int
     let goal: Int
-    var size: CGFloat = 140
+    var size: CGFloat = 200
+    /// Bumped by Home whenever food is logged on the shown day; the ring gives
+    /// a short spring "pop" so the log has a visible moment.
+    var logPulse: Int = 0
 
     /// Drives the ring's first appearance: trim animates 0 → progress with a
     /// spring, so opening the tab "fills" the ring instead of rendering static.
@@ -15,9 +20,10 @@ struct CalorieRingHero: View {
     }
 
     private var isOverGoal: Bool { progress > 1.0 }
+    private var remaining: Int { goal - calories }
 
     private var ringColor: Color {
-        isOverGoal ? Color.warningRed : Color.seaGlass
+        isOverGoal ? Color.warningRed : Color.seaGlassGlow
     }
 
     /// Angular gradient along the stroke — darker tail into a bright head gives
@@ -25,7 +31,7 @@ struct CalorieRingHero: View {
     private var ringGradient: AngularGradient {
         let colors: [Color] = isOverGoal
             ? [Color.orange.opacity(0.85), Color.warningRed]
-            : [Color.seaGlass.opacity(0.45), Color.seaGlass]
+            : [Color.seaGlass.opacity(0.5), Color.seaGlassGlow]
         return AngularGradient(
             gradient: Gradient(colors: colors),
             center: .center,
@@ -34,82 +40,137 @@ struct CalorieRingHero: View {
         )
     }
 
-    private var clampedFraction: CGFloat {
-        CGFloat(min(progress, 1.0))
-    }
-
     private var displayedFraction: CGFloat {
-        appeared ? clampedFraction : 0
-    }
-
-    /// 0…1 ramp starting at 80% progress — the glow builds as the goal nears,
-    /// turning the shadow from ambience into a quiet celebration.
-    private var glowStrength: Double {
-        max(0, min(1, (progress - 0.8) / 0.2))
+        appeared ? CGFloat(min(progress, 1.0)) : 0
     }
 
     var body: some View {
-        let ringWidth = max(9, size * 0.095)
+        let ringWidth = size * 0.075
         ZStack {
+            // Soft halo behind the track: the "glow" without blurring content.
             Circle()
-                .fill(Color.bgPrimary.opacity(0.82))
+                .stroke(ringColor.opacity(0.08 * min(Double(displayedFraction) * 4, 1)), lineWidth: ringWidth * 2.2)
 
             Circle()
-                .stroke(Color.themeBorder.opacity(0.58), lineWidth: ringWidth)
+                .stroke(Color.themeBorder.opacity(0.55), lineWidth: ringWidth)
 
             Circle()
                 .trim(from: 0, to: displayedFraction)
-                .stroke(
-                    ringGradient,
-                    style: StrokeStyle(lineWidth: ringWidth, lineCap: .round)
-                )
+                .stroke(ringGradient, style: StrokeStyle(lineWidth: ringWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .shadow(color: ringColor.opacity(0.55), radius: 10)
 
             // Bright tip cap riding the head of the progress arc.
             if displayedFraction > 0.02 {
                 Circle()
-                    .fill(.white.opacity(0.9))
-                    .frame(width: 5, height: 5)
-                    .offset(y: -(size / 2 - ringWidth / 2))
+                    .fill(.white.opacity(0.92))
+                    .frame(width: ringWidth * 0.4, height: ringWidth * 0.4)
+                    .offset(y: -(size / 2))
                     .rotationEffect(.degrees(Double(displayedFraction) * 360))
-                    .shadow(color: .white.opacity(0.45), radius: 2)
+                    .shadow(color: .white.opacity(0.5), radius: 3)
             }
 
-            Circle()
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
-
-            VStack(spacing: 1) {
-                Text(goal > 0 ? "\(Int((progress * 100).rounded()))%" : "—")
-                    .font(.system(size: size * 0.23, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundStyle(Color.textPrimary)
-                    .contentTransition(.numericText())
+            VStack(spacing: 2) {
                 if goal > 0 {
-                    Text(isOverGoal ? "über Ziel" : "verbraucht")
+                    Text(abs(remaining).formatted())
+                        .font(.system(size: size * 0.22, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.textPrimary)
+                        .contentTransition(.numericText(value: Double(remaining)))
+                    Text(isOverGoal ? "kcal drüber" : "kcal übrig")
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(isOverGoal ? Color.warningRed : Color.textSecondary)
+                    Text("\(calories.formatted()) / \(goal.formatted())")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
-                        // Lives inside a fixed-size ring: grows a little, never wraps.
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .padding(.top, 2)
+                } else {
+                    Text(calories.formatted())
+                        .font(.system(size: size * 0.22, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.textPrimary)
+                        .contentTransition(.numericText(value: Double(calories)))
+                    Text("kcal heute")
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
+            // Lives inside a fixed-size ring: grows a little, never wraps.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, ringWidth * 1.6)
         }
         .frame(width: size, height: size)
-        .shadow(
-            color: ringColor.opacity(0.12 + 0.18 * glowStrength),
-            radius: 8 + 5 * glowStrength, x: 0, y: 3
-        )
-        .animation(.spring(response: 0.65, dampingFraction: 0.82), value: displayedFraction)
+        .keyframeAnimator(initialValue: 1.0, trigger: logPulse) { content, scale in
+            content.scaleEffect(scale)
+        } keyframes: { _ in
+            SpringKeyframe(1.045, duration: 0.18, spring: .snappy)
+            SpringKeyframe(1.0, duration: 0.5, spring: .bouncy)
+        }
+        .animation(.spring(response: 0.7, dampingFraction: 0.78), value: displayedFraction)
+        .animation(.spring(response: 0.5, dampingFraction: 0.85), value: calories)
         .animation(.easeInOut(duration: 0.3), value: isOverGoal)
         .onAppear { appeared = true }
         .onDisappear { appeared = false }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        guard goal > 0 else { return "\(calories) Kilokalorien heute" }
+        return isOverGoal
+            ? "\(abs(remaining)) Kilokalorien über dem Ziel, \(calories) von \(goal)"
+            : "Noch \(remaining) Kilokalorien übrig, \(calories) von \(goal)"
     }
 }
 
-/// Direction "Sculpted Progress": keeps GabrielFuel's recognisable ring but
-/// turns the former ring + separate macro slab into one composed premium object.
-/// The result is calmer, denser, and puts the actionable remaining budget first.
-struct SculptedDailySummary: View {
+/// Small macro ring under the hero: grams eaten, with goal progress as the arc.
+struct MacroMiniRing: View {
+    let macro: Macro
+    let grams: Int
+    let goal: Double?
+
+    private var fraction: Double {
+        guard let goal, goal > 0 else { return 0 }
+        return min(Double(grams) / goal, 1)
+    }
+
+    var body: some View {
+        VStack(spacing: 5) {
+            ZStack {
+                Circle().stroke(macro.pair.bg.opacity(0.16), lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: fraction)
+                    .stroke(macro.pair.bg, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                if let goal, goal > 0, Double(grams) >= goal {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundStyle(macro.pair.bg)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(width: 40, height: 40)
+            .animation(.spring(response: 0.6, dampingFraction: 0.75), value: fraction)
+
+            Text(goal.map { "\(grams)/\(Int($0)) g" } ?? "\(grams) g")
+                .font(.appNumericSm)
+                .foregroundStyle(Color.textPrimary)
+                .contentTransition(.numericText(value: Double(grams)))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(macro.shortLabel)
+                .font(.appCaption)
+                .foregroundStyle(Color.textTertiary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(goal.map { "\(macro.shortLabel) \(grams) von \(Int($0)) Gramm" } ?? "\(macro.shortLabel) \(grams) Gramm")
+    }
+}
+
+/// Home hero: one big glowing ring for the day, macro mini-rings below,
+/// the logging streak, and a single "close the macro gap" action.
+struct PremiumDayHero: View {
     let calories: Int
     let goal: Int
     let proteinG: Int
@@ -118,13 +179,13 @@ struct SculptedDailySummary: View {
     let proteinGoal: Double?
     let carbsGoal: Double?
     let fatGoal: Double?
+    /// Consecutive logged days ending today (or yesterday if today is empty).
+    var streak: Int = 0
+    var logPulse: Int = 0
     var onCloseMacroGap: ((Macro) -> Void)? = nil
 
-    private var remaining: Int { max(0, goal - calories) }
-    private var isOver: Bool { goal > 0 && calories > goal }
-
     /// One action keeps the hero calm. We lead with the least-complete configured
-    /// macro instead of rendering three competing CTAs beside the three bars.
+    /// macro instead of rendering three competing CTAs.
     private var primaryGap: (macro: Macro, grams: Double)? {
         let candidates: [(Macro, Double, Double?)] = [
             (.protein, Double(proteinG), proteinGoal),
@@ -145,33 +206,20 @@ struct SculptedDailySummary: View {
     }
 
     var body: some View {
-        VStack(spacing: 13) {
-            HStack(spacing: AppSpacing.md) {
-                CalorieRingHero(calories: calories, goal: goal, size: 96)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(isOver ? "Über dem Ziel" : "Noch verfügbar")
-                            .font(.appCaption.weight(.semibold))
-                            .foregroundStyle(isOver ? Color.warningRed : Color.seaGlass)
-                        Text(goal > 0 ? "\(isOver ? calories - goal : remaining) kcal" : "Kein Ziel")
-                            .font(.appNumericLg)
-                            .foregroundStyle(Color.textPrimary)
-                            .contentTransition(.numericText())
-                        if goal > 0 {
-                            Text("\(calories.formatted()) von \(goal.formatted()) kcal")
-                                .font(.appCaption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                    }
-
-                    VStack(spacing: 6) {
-                        compactMacro(.protein, value: proteinG, goal: proteinGoal)
-                        compactMacro(.carbs, value: carbsG, goal: carbsGoal)
-                        compactMacro(.fat, value: fatG, goal: fatGoal)
+        VStack(spacing: 18) {
+            CalorieRingHero(calories: calories, goal: goal, size: 196, logPulse: logPulse)
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    if streak >= 2 {
+                        StreakChip(days: streak)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 8) {
+                MacroMiniRing(macro: .protein, grams: proteinG, goal: proteinGoal)
+                MacroMiniRing(macro: .carbs, grams: carbsG, goal: carbsGoal)
+                MacroMiniRing(macro: .fat, grams: fatG, goal: fatGoal)
             }
 
             if let primaryGap, let onCloseMacroGap {
@@ -201,7 +249,6 @@ struct SculptedDailySummary: View {
                     }
                     .foregroundStyle(Color.seaGlass)
                     .padding(.horizontal, 12)
-                    // Grows with large text instead of clipping it.
                     .frame(minHeight: 36)
                     .background(Color.seaGlass.opacity(0.09))
                     .clipShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
@@ -215,47 +262,56 @@ struct SculptedDailySummary: View {
         .padding(AppSpacing.md)
         .background(
             RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
-                .fill(Color.bgSecondary)
+                .fill(
+                    RadialGradient(
+                        colors: [Color.seaGlass.opacity(0.10), Color.bgSecondary.opacity(0)],
+                        center: UnitPoint(x: 0.5, y: 0.32),
+                        startRadius: 10,
+                        endRadius: 220
+                    )
+                )
+                .background(
+                    RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+                        .fill(Color.bgSecondary)
+                )
                 .overlay(
                     RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
                         .strokeBorder(Color.themeBorder.opacity(0.28), lineWidth: 0.5)
                 )
         )
-        .shadow(color: Color.textPrimary.opacity(0.035), radius: 18, y: 8)
         .accessibilityElement(children: .contain)
     }
+}
 
-    private func compactMacro(_ macro: Macro, value: Int, goal: Double?) -> some View {
-        VStack(spacing: 3) {
-            HStack {
-                Text(macro.shortLabel)
-                    .font(.appCaption)
-                    .foregroundStyle(Color.textSecondary)
-                Spacer()
-                Text(goal.map { "\(value) / \(Int($0)) g" } ?? "\(value) g")
-                    .font(.appNumericSm)
-                    .foregroundStyle(macro.pair.fg)
-            }
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(macro.pair.bg.opacity(0.13))
-                    Capsule()
-                        .fill(macro.pair.bg)
-                        .frame(
-                            width: goal.map { max(2, geometry.size.width * min(Double(value) / max($0, 1), 1)) }
-                                ?? max(2, geometry.size.width * min(Double(value) / 150, 1))
-                        )
-                }
-            }
-            .frame(height: 3)
+/// "🔥 12" chip: consecutive logged days.
+struct StreakChip: View {
+    let days: Int
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: 11, weight: .bold))
+                .symbolRenderingMode(.multicolor)
+            Text("\(days)")
+                .font(.appNumericSm)
+                .foregroundStyle(Color.textPrimary)
+                .contentTransition(.numericText(value: Double(days)))
         }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(Color.orange.opacity(0.14)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(days) Tage in Folge geloggt")
     }
 }
 
 #Preview {
-    VStack(spacing: 20) {
-        CalorieRingHero(calories: 1200, goal: 2000)
-        CalorieRingHero(calories: 2100, goal: 2000)
-    }
+    PremiumDayHero(
+        calories: 1561, goal: 2200,
+        proteinG: 139, carbsG: 132, fatG: 53,
+        proteinGoal: 160, carbsGoal: 230, fatGoal: 70,
+        streak: 12,
+        onCloseMacroGap: { _ in }
+    )
     .padding()
 }

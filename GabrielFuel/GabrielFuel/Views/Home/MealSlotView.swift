@@ -20,6 +20,47 @@ struct MealSlotView: View {
     /// Called while a row swipe is in progress, so Home skips its day swipe.
     var onRowSwipe: () -> Void = {}
 
+    /// Calorie budget for this slot (share of the daily goal); nil hides the bar.
+    var mealTarget: Double? = nil
+
+    /// Collapsed cards show only the icon stack, progress and total. Remembered
+    /// per slot. UI tests start expanded so every row stays reachable.
+    @AppStorage private var isExpanded: Bool
+
+    init(
+        mealType: MealType,
+        entries: [LogEntry],
+        useKJ: Bool,
+        mealTarget: Double? = nil,
+        onAdd: @escaping () -> Void,
+        onDelete: @escaping (LogEntry) -> Void,
+        onEdit: @escaping (LogEntry) -> Void,
+        onDuplicate: @escaping (LogEntry) -> Void,
+        onMove: @escaping (LogEntry, MealType) -> Void,
+        onSaveAsMeal: (() -> Void)? = nil,
+        yesterdayHint: String? = nil,
+        onCopyYesterday: (() -> Void)? = nil,
+        openRowID: Binding<UUID?> = .constant(nil),
+        onRowSwipe: @escaping () -> Void = {}
+    ) {
+        self.mealType = mealType
+        self.entries = entries
+        self.useKJ = useKJ
+        self.mealTarget = mealTarget
+        self.onAdd = onAdd
+        self.onDelete = onDelete
+        self.onEdit = onEdit
+        self.onDuplicate = onDuplicate
+        self.onMove = onMove
+        self.onSaveAsMeal = onSaveAsMeal
+        self.yesterdayHint = yesterdayHint
+        self.onCopyYesterday = onCopyYesterday
+        self.openRowID = openRowID
+        self.onRowSwipe = onRowSwipe
+        let startExpanded = ProcessInfo.processInfo.arguments.contains("-uiTestReset")
+        _isExpanded = AppStorage(wrappedValue: startExpanded, "mealSlotExpanded.\(mealType.rawValue)")
+    }
+
     private var totalCalories: Double {
         NutritionCalculator.totalCalories(from: entries)
     }
@@ -32,72 +73,23 @@ struct MealSlotView: View {
         ]
     }
 
+    private var showsRows: Bool { isExpanded && !entries.isEmpty }
+
+    private var progress: Double {
+        guard let mealTarget, mealTarget > 0 else { return 0 }
+        return totalCalories / mealTarget
+    }
+
+    /// Newest first, so a freshly logged food pops in at the front of the stack.
+    private var stackEntries: [LogEntry] {
+        Array(entries.sorted { $0.createdAt > $1.createdAt }.prefix(3))
+    }
+
     var body: some View {
-        let pair = mealType.pair
         VStack(alignment: .leading, spacing: 0) {
-            // Header row
-            HStack(spacing: 10) {
-                MealPill(meal: mealType, compact: true)
+            header
 
-                if !entries.isEmpty {
-                    // The pill and the kcal total never wrap, so this is the header
-                    // row's only flexible element. Fall back to a compact "2×" when
-                    // the long slot names (MITTAGESSEN/ABENDESSEN) leave no room —
-                    // a truncated "2 Eintr…" reads worse than the short form.
-                    ViewThatFits(in: .horizontal) {
-                        Text("\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
-                        Text("\(entries.count)×")
-                    }
-                    .font(.appCaption)
-                    .foregroundStyle(Color.textTertiary)
-                    .lineLimit(1)
-                    .layoutPriority(-1)
-                }
-
-                Spacer()
-
-                if !entries.isEmpty {
-                    Text(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))
-                        .font(.appHeadline)
-                        .foregroundStyle(Color.textPrimary.opacity(0.75))
-                        .contentTransition(.numericText())
-                        .animation(.easeInOut(duration: 0.25), value: totalCalories)
-                        // Keep "422 kcal" on one line — with the pill fixed-size the
-                        // squeeze moved here and wrapped it into "422\nkcal".
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                }
-
-                if !entries.isEmpty, let onSaveAsMeal {
-                    Button(action: onSaveAsMeal) {
-                        Image(systemName: "bookmark")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Color.textSecondary)
-                            .frame(width: 30, height: 30)
-                            .background(Color.bgPrimary.opacity(0.72))
-                            .clipShape(Circle())
-                            .minimumTapArea(visualSize: 30)
-                    }
-                    .buttonStyle(PremiumPressStyle())
-                    .accessibilityLabel("\(mealType.rawValue) als Mahlzeit speichern")
-                }
-
-                Button(action: onAdd) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Color.seaGlass)
-                        .clipShape(Circle())
-                        .minimumTapArea(visualSize: 32)
-                }
-                .buttonStyle(PremiumPressStyle())
-                .accessibilityLabel("\(mealType.rawValue) hinzufügen")
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 13)
-
-            if !entries.isEmpty {
+            if showsRows {
                 HStack(spacing: AppSpacing.sm) {
                     ForEach(mealMacros, id: \.0) { macro, grams in
                         HStack(spacing: AppSpacing.xxs) {
@@ -118,6 +110,7 @@ struct MealSlotView: View {
                 .accessibilityLabel(
                     "Protein \(mealMacros[0].1) Gramm, Kohlenhydrate \(mealMacros[1].1) Gramm, Fett \(mealMacros[2].1) Gramm"
                 )
+                .transition(.opacity)
             }
 
             if entries.isEmpty, let hint = yesterdayHint, let onCopyYesterday {
@@ -147,7 +140,7 @@ struct MealSlotView: View {
                 .accessibilityIdentifier("mealSlot.\(mealType.rawValue).copyYesterday")
             }
 
-            if !entries.isEmpty {
+            if showsRows {
                 Rectangle()
                     .fill(Color.themeBorder)
                     .frame(height: 0.5)
@@ -224,28 +217,186 @@ struct MealSlotView: View {
                         }
                     }
                 }
+
+                if let onSaveAsMeal {
+                    Button(action: onSaveAsMeal) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "bookmark")
+                                .font(.system(size: 12, weight: .bold))
+                            Text("Als Mahlzeit speichern")
+                                .font(.appCaption.weight(.semibold))
+                            Spacer()
+                        }
+                        .foregroundStyle(Color.textSecondary)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(mealType.rawValue) als Mahlzeit speichern")
+                }
             }
         }
+        .animation(.spring(response: 0.42, dampingFraction: 0.86), value: isExpanded)
+        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: entries.count)
         .background(
-            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+            RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
                 .fill(Color.bgSecondary.opacity(0.72))
                 .overlay(
-                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
                         .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
                 )
-                .overlay(alignment: .leading) {
-                    Capsule(style: .continuous)
-                        .fill(pair.bg.opacity(0.72))
-                        .frame(width: 3)
-                        .padding(.vertical, 14)
-                }
         )
         // Swiped rows reveal square action panes; keep them inside the card corners.
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous))
         // NOTE: deliberately NO .accessibilityElement(children: .contain) here.
         // The container looked harmless but rerouted synthesized taps away from
         // the row buttons (row taps + long-presses dead under XCUITest). Tests
         // scope via the per-row ids ("entry.<slot>.<food>") instead.
+    }
+
+    // MARK: - Header
+
+    /// Collapsed summary: icon stack, name, progress toward the slot target,
+    /// total and the add button. Tapping it opens or closes the entry list.
+    private var header: some View {
+        HStack(spacing: 12) {
+            Button {
+                guard !entries.isEmpty else { onAdd(); return }
+                isExpanded.toggle()
+            } label: {
+                HStack(spacing: 12) {
+                    iconStack
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            Text(mealType.rawValue)
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.textPrimary)
+                                .lineLimit(1)
+                            if !entries.isEmpty {
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(Color.textTertiary)
+                                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                            }
+                        }
+                        if mealTarget != nil {
+                            MealProgressBar(progress: progress, tint: mealType.pair.bg)
+                        }
+                    }
+
+                    Spacer(minLength: 8)
+
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))
+                            .font(.appNumericSm)
+                            .foregroundStyle(entries.isEmpty ? Color.textTertiary : Color.textPrimary)
+                            .contentTransition(.numericText(value: totalCalories))
+                        if let mealTarget, mealTarget > 0 {
+                            Text("von \(Int(mealTarget.rounded()).formatted())")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                    }
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(headerAccessibilityLabel)
+            .accessibilityHint(entries.isEmpty ? "Essen hinzufügen" : (isExpanded ? "Einträge ausblenden" : "Einträge anzeigen"))
+            .accessibilityIdentifier("mealSlot.\(mealType.rawValue).toggle")
+
+            Button(action: onAdd) {
+                Image(systemName: "plus")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Color.seaGlass)
+                    .clipShape(Circle())
+                    .minimumTapArea(visualSize: 32)
+            }
+            .buttonStyle(PremiumPressStyle())
+            .accessibilityLabel("\(mealType.rawValue) hinzufügen")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+    }
+
+    private var headerAccessibilityLabel: String {
+        let kcal = Int(totalCalories.rounded())
+        var parts = [mealType.rawValue]
+        if let mealTarget, mealTarget > 0 {
+            parts.append("\(kcal) von \(Int(mealTarget.rounded())) Kilokalorien")
+        } else if !entries.isEmpty {
+            parts.append("\(kcal) Kilokalorien")
+        }
+        parts.append(entries.isEmpty ? "leer" : "\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
+        return parts.joined(separator: ", ")
+    }
+
+    /// Up to three overlapping food tiles (newest in front) plus a "+N" chip,
+    /// or a dashed placeholder when the slot is empty.
+    private var iconStack: some View {
+        let tile: CGFloat = 34
+        return HStack(spacing: -10) {
+            if entries.isEmpty {
+                Image(systemName: "plus")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color.textTertiary)
+                    .frame(width: tile, height: tile)
+                    .background(
+                        RoundedRectangle(cornerRadius: tile * 0.3, style: .continuous)
+                            .strokeBorder(Color.themeBorder, style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
+                    )
+            } else {
+                ForEach(Array(stackEntries.enumerated()), id: \.element.id) { index, entry in
+                    FoodThumbnail(foodName: entry.foodName, mealContext: mealType, size: tile)
+                        .clipShape(Circle())
+                        .background(Circle().fill(Color.bgSecondary))
+                        .overlay(Circle().strokeBorder(Color.bgSecondary, lineWidth: 2.5))
+                        .zIndex(Double(3 - index))
+                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                }
+            }
+        }
+        // "+N" rides on the stack as a badge so it costs no header width.
+        .overlay(alignment: .bottomTrailing) {
+            if entries.count > 3 {
+                Text("+\(entries.count - 3)")
+                    .font(.system(size: 10, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.textPrimary)
+                    .padding(.horizontal, 5)
+                    .frame(minWidth: 20, minHeight: 18)
+                    .background(Capsule().fill(Color.bgTertiary))
+                    .overlay(Capsule().strokeBorder(Color.bgSecondary, lineWidth: 2))
+                    .offset(x: 6, y: 5)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Thin capsule bar toward a slot target. Goes amber past 110 % so an
+/// over-full meal reads differently from a filling one.
+struct MealProgressBar: View {
+    let progress: Double
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.themeBorder.opacity(0.5))
+                Capsule()
+                    .fill(progress > 1.1 ? Color.orange : tint)
+                    .frame(width: max(progress > 0 ? 4 : 0, geo.size.width * min(progress, 1)))
+            }
+        }
+        .frame(height: 4)
+        .animation(.spring(response: 0.6, dampingFraction: 0.75), value: progress)
     }
 }
 

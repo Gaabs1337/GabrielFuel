@@ -87,6 +87,7 @@
 		AAA043AAAAAAAAAAAAAAAAAA /* CalorieRingHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB043BBBBBBBBBBBBBBBBBB /* CalorieRingHero.swift */; };
 		AAA044AAAAAAAAAAAAAAAAAA /* MacroStatStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB044BBBBBBBBBBBBBBBBBB /* MacroStatStrip.swift */; };
 		AAA045AAAAAAAAAAAAAAAAAA /* LetterTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB045BBBBBBBBBBBBBBBBBB /* LetterTile.swift */; };
+		F00DE0A1F00DE0A1F00DE0A1 /* FoodEmoji.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DE0A2F00DE0A2F00DE0A2 /* FoodEmoji.swift */; };
 		AAA046AAAAAAAAAAAAAAAAAA /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB046BBBBBBBBBBBBBBBBBB /* PrimaryButton.swift */; };
 		AAA048AAAAAAAAAAAAAAAAAA /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB048BBBBBBBBBBBBBBBBBB /* CustomTabBar.swift */; };
 		AAA049AAAAAAAAAAAAAAAAAA /* ForecastCardV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB049BBBBBBBBBBBBBBBBBB /* ForecastCardV2.swift */; };
@@ -279,6 +280,7 @@
 		BBB043BBBBBBBBBBBBBBBBBB /* CalorieRingHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieRingHero.swift; sourceTree = "<group>"; };
 		BBB044BBBBBBBBBBBBBBBBBB /* MacroStatStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroStatStrip.swift; sourceTree = "<group>"; };
 		BBB045BBBBBBBBBBBBBBBBBB /* LetterTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterTile.swift; sourceTree = "<group>"; };
+		F00DE0A2F00DE0A2F00DE0A2 /* FoodEmoji.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodEmoji.swift; sourceTree = "<group>"; };
 		BBB046BBBBBBBBBBBBBBBBBB /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
 		BBB048BBBBBBBBBBBBBBBBBB /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
 		BBB049BBBBBBBBBBBBBBBBBB /* ForecastCardV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastCardV2.swift; sourceTree = "<group>"; };
@@ -657,6 +659,7 @@
 				BBB041BBBBBBBBBBBBBBBBBB /* MacroPill.swift */,
 				BBB042BBBBBBBBBBBBBBBBBB /* FoodThumbnail.swift */,
 				BBB045BBBBBBBBBBBBBBBBBB /* LetterTile.swift */,
+				F00DE0A2F00DE0A2F00DE0A2 /* FoodEmoji.swift */,
 				BBB046BBBBBBBBBBBBBBBBBB /* PrimaryButton.swift */,
 			);
 			path = DesignSystem;
@@ -985,6 +988,7 @@
 				AAA043AAAAAAAAAAAAAAAAAA /* CalorieRingHero.swift in Sources */,
 				AAA044AAAAAAAAAAAAAAAAAA /* MacroStatStrip.swift in Sources */,
 				AAA045AAAAAAAAAAAAAAAAAA /* LetterTile.swift in Sources */,
+				F00DE0A1F00DE0A1F00DE0A1 /* FoodEmoji.swift in Sources */,
 				AAA046AAAAAAAAAAAAAAAAAA /* PrimaryButton.swift in Sources */,
 				AAA048AAAAAAAAAAAAAAAAAA /* CustomTabBar.swift in Sources */,
 				AAA051AAAAAAAAAAAAAAAAAA /* DummyDataSeeder.swift in Sources */,

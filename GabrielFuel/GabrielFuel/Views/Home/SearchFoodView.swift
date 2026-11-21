@@ -225,12 +225,9 @@ struct SearchResultRow: View {
     var onQuickAdd: (() -> Void)? = nil
     let onTap: () -> Void
 
-    private var icon: String {
-        switch result {
-        case .generic(let g): return FoodIcon.symbol(category: g.category)
-        case .local:          return FoodIcon.symbol(category: nil)
-        case .off:            return FoodIcon.symbol(category: nil)
-        }
+    private var category: String? {
+        if case .generic(let g) = result { return g.category }
+        return nil
     }
     private var kcalPer100: Int {
         switch result {
@@ -243,11 +240,7 @@ struct SearchResultRow: View {
 
     private var rowContent: some View {
         HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.seaGlass)
-                    .frame(width: 34, height: 34)
-                    .background(Color.seaGlass.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+                FoodThumbnail(foodName: result.displayName, size: 34, category: category)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(result.displayName).font(.appBody)
                     Text("\(kcalPer100.formatted()) kcal / 100 \(result.baseUnit)")

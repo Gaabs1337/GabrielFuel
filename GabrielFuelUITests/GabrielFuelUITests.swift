@@ -102,7 +102,14 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(app.buttons["goalReached.newGoal"].exists)
         shot(app, "05_Target_reached_choices")
 
-        app.buttons["goalReached.newGoal"].tap()
+        // The card can sit low enough that the tab bar covers its last button.
+        let newGoal = app.buttons["goalReached.newGoal"]
+        var attempts = 0
+        while newGoal.frame.maxY > app.frame.maxY - 120 && attempts < 4 {
+            app.swipeUp(velocity: .slow)
+            attempts += 1
+        }
+        newGoal.tap()
         XCTAssertTrue(app.staticTexts["Neues Ziel"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.textFields["newGoal.targetWeight"].exists)
         XCTAssertTrue(app.buttons["newGoal.apply"].isEnabled)

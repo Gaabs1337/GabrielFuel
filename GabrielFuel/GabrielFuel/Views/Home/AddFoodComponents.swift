@@ -102,21 +102,3 @@ struct ScanSuccessToast: View {
         .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
     }
 }
-
-/// Maps a broad food category to one restrained SF Symbol. Generic category
-/// symbols avoid misleading specifics (the former strawberry represented every fruit).
-enum FoodIcon {
-    static func symbol(category: String?) -> String {
-        switch category {
-        case "fruit":     return "leaf.fill"
-        case "vegetable": return "carrot.fill"
-        case "grain":     return "circle.grid.cross.fill"
-        case "dairy":     return "drop.fill"
-        case "fish":      return "fish.fill"
-        case "egg":       return "oval.portrait.fill"
-        case "nuts":      return "leaf.circle.fill"
-        case "drink":     return "cup.and.saucer.fill"
-        default:          return "fork.knife"
-        }
-    }
-}

@@ -421,6 +421,10 @@ struct HomeView: View {
     /// Freshly saved slot-as-meal Recipe — presented in the builder for naming.
     @State private var namingMealRecipe: Recipe? = nil
     @State private var showAdaptiveIntro = false
+    /// Bumped when food lands on the shown day; drives the hero ring pop + haptic.
+    @State private var logPulse = 0
+    /// Day entry count when the food sheet opened, to pulse once after it closes.
+    @State private var countAtSheetOpen: Int?
     @State private var adaptiveIntroContinueRequested = false
     @AppStorage("hasSeenFirstUseHint") private var hasSeenFirstUseHint = false
     /// Shared snooze store with the Rezepte suggestions (RecipeSuggestionsList):
@@ -495,6 +499,51 @@ struct HomeView: View {
             DateHelper.isSameDay($0.date, viewModel.selectedDate)
             && $0.id != pendingDeleteEntry?.id
         }
+    }
+
+    private struct DayLogKey: Equatable {
+        let day: Date
+        let count: Int
+    }
+
+    /// Raw entry count for the shown day. Ignores the pending-delete filter so
+    /// an undo (entry comes back) does not count as a new log.
+    private var dayLogKey: DayLogKey {
+        let day = Calendar.current.startOfDay(for: viewModel.selectedDate)
+        return DayLogKey(day: day, count: entries.filter { DateHelper.isSameDay($0.date, day) }.count)
+    }
+
+    /// Share of the daily goal per slot; nil when no goal is set.
+    private func mealTarget(for meal: MealType) -> Double? {
+        let goal = currentSettings.dailyCalorieGoal
+        guard goal > 0 else { return nil }
+        let share: Double
+        switch meal {
+        case .breakfast: share = 0.25
+        case .lunch:     share = 0.35
+        case .dinner:    share = 0.30
+        case .snack:     share = 0.10
+        }
+        return goal * share
+    }
+
+    /// Consecutive days with at least one entry, ending today. If today has
+    /// nothing yet the streak still counts from yesterday, so it does not
+    /// read as broken first thing in the morning.
+    private var loggingStreak: Int {
+        let calendar = Calendar.current
+        let loggedDays = Set(entries.map { calendar.startOfDay(for: $0.date) })
+        var day = calendar.startOfDay(for: Date())
+        if !loggedDays.contains(day) {
+            day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
+        }
+        var count = 0
+        while loggedDays.contains(day) {
+            count += 1
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = previous
+        }
+        return count
     }
 
     private func macroGapContext(startingWith macro: Macro) -> MacroGapContext {
@@ -917,7 +966,7 @@ struct HomeView: View {
                             onToday: viewModel.goToToday
                         )
 
-                        SculptedDailySummary(
+                        PremiumDayHero(
                             calories: Int(viewModel.totalCalories(from: dayEntries)),
                             goal: Int(currentSettings.dailyCalorieGoal),
                             proteinG: Int(viewModel.totalProtein(from: dayEntries)),
@@ -926,6 +975,8 @@ struct HomeView: View {
                             proteinGoal: currentSettings.proteinGoal,
                             carbsGoal: currentSettings.carbsGoal,
                             fatGoal: currentSettings.fatGoal,
+                            streak: loggingStreak,
+                            logPulse: logPulse,
                             onCloseMacroGap: { macro in
                                 foodSheetRoute = .add(
                                     mealType: MealType.suggestedForCurrentTime(),
@@ -1055,6 +1106,7 @@ struct HomeView: View {
                                 mealType: mealType,
                                 entries: viewModel.entries(for: mealType, from: dayEntries),
                                 useKJ: currentSettings.useKilojoules,
+                                mealTarget: mealTarget(for: mealType),
                                 onAdd: {
                                     foodSheetRoute = .add(
                                         mealType: mealType,
@@ -1118,6 +1170,13 @@ struct HomeView: View {
                     // No additional inner bottom padding needed.
                     .padding(.bottom, 0)
                 }
+            }
+            // Content scrolling under the clock read as a glitch; a solid strip
+            // behind the status bar keeps it clean.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear
+                    .frame(height: 0)
+                    .background(Color.bgPrimary.opacity(0.94), ignoresSafeAreaEdges: .top)
             }
             .navigationTitle("")
             .toolbar(.hidden, for: .navigationBar)
@@ -1200,6 +1259,26 @@ struct HomeView: View {
             }) {
                 AdaptiveModeIntroSheet(continueRequested: $adaptiveIntroContinueRequested)
             }
+            // The log moment: a food added on the shown day pops the ring once.
+            // While the add sheet is open (one-tap logging keeps it up) we wait
+            // and pulse once it closes, so the user actually sees it.
+            .onChange(of: dayLogKey) { old, new in
+                guard old.day == new.day, new.count > old.count, foodSheetRoute == nil else { return }
+                logPulse += 1
+            }
+            .onChange(of: foodSheetRoute == nil) { _, closed in
+                if !closed {
+                    countAtSheetOpen = dayLogKey.count
+                } else if let start = countAtSheetOpen {
+                    countAtSheetOpen = nil
+                    guard dayLogKey.count > start else { return }
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        logPulse += 1
+                    }
+                }
+            }
+            .sensoryFeedback(.impact(weight: .medium), trigger: logPulse)
             .onChange(of: entries.count) { _, newCount in
                 // Once the user has actually logged something, retire the hint forever.
                 if newCount > 0 && !hasSeenFirstUseHint {
