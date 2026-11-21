@@ -304,6 +304,14 @@ enum FoodLogger {
         }
         WidgetSnapshotWriter.refreshToday(context: context, settings: settings)
 
+        // A real meal logged for today ends a running fast (black coffee doesn't).
+        let todayKcal = drafts
+            .filter { Calendar.current.isDateInToday($0.date) }
+            .reduce(0) { $0 + $1.calories }
+        if todayKcal > 0 {
+            FastingStore.shared.noteMealLogged(kcal: todayKcal, loggedFor: Date())
+        }
+
         if settings?.healthKitSyncEnabled == true {
             let payloads = entries.map {
                 (

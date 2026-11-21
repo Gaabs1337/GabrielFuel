@@ -731,6 +731,42 @@ final class GabrielFuelUITests: XCTestCase {
         reset.tap()
     }
 
+    // MARK: - 3e. Fasting
+
+    func test_fasting_startsFromHome_andEndsWithAMeal() throws {
+        let app = launchAppOnHome()
+        let start = app.buttons["fasting.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 8), "No fasting card on Home")
+        start.tap()
+        XCTAssertTrue(app.buttons["fasting.end"].waitForExistence(timeout: 5), "Fast did not start")
+        shot(app, "48_Fasting_home_active")
+
+        app.descendants(matching: .any)["fasting.card"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["fasting.hero"].waitForExistence(timeout: 5),
+                      "Fasting sheet did not open")
+        app.buttons["fasting.plan.18"].tap()
+        shot(app, "49_Fasting_sheet")
+        app.buttons["Fertig"].firstMatch.tap()
+
+        // A real meal ends the fast.
+        openAddFoodSheet(app)
+        let quickAddMode = app.buttons["Kalorien schnell hinzufügen"]
+        XCTAssertTrue(quickAddMode.waitForExistence(timeout: 10))
+        quickAddMode.tap()
+        let kcal = app.textFields["quickadd.kcal"]
+        XCTAssertTrue(kcal.waitForExistence(timeout: 10))
+        kcal.tap(); kcal.typeText("450")
+        app.buttons["Hinzufügen"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5))
+        app.buttons["addfood.done"].tap()
+        // The fast lasted seconds (a mis-tap by the rules): it ends without a
+        // summary and the card is back to "start".
+        XCTAssertTrue(app.buttons["fasting.start"].waitForExistence(timeout: 6),
+                      "Logging a meal did not end the fast")
+        XCTAssertFalse(app.descendants(matching: .any)["fasting.ended"].exists)
+        shot(app, "50_Fasting_ended")
+    }
+
     // MARK: - 4. Tab smoke
 
     func test_tabs_load_without_crashing() throws {

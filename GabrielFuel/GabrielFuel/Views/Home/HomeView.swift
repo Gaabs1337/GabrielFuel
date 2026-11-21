@@ -426,6 +426,16 @@ struct HomeView: View {
     /// The centre "+" composer lives in ContentView, not in Home's own sheet route.
     @Environment(\.globalAddSheetPresented) private var globalAddSheetPresented
     @Environment(\.homeDateRequest) private var homeDateRequest
+    @AppStorage("fastingCardVisible") private var fastingCardVisible = true
+
+    /// When the last real meal (≥ 50 kcal) was logged, within the last day.
+    private var lastMealAt: Date? {
+        let cutoff = Date().addingTimeInterval(-24 * 3600)
+        return entries
+            .filter { $0.calories >= FastingStore.breakingKcal && $0.createdAt >= cutoff }
+            .map(\.createdAt)
+            .max()
+    }
     /// Any add-food composer covering Home (its own route or the global one).
     private var addSheetOpen: Bool { foodSheetRoute != nil || globalAddSheetPresented }
     /// Day entry count when the food sheet opened, to pulse once after it closes.
@@ -998,6 +1008,10 @@ struct HomeView: View {
 
                     // ── Content cards ──
                     VStack(spacing: 12) {
+                        if fastingCardVisible && Calendar.current.isDateInToday(viewModel.selectedDate) {
+                            FastingHomeCard(lastMealAt: lastMealAt)
+                        }
+
                         if !hasGoal {
                             NoGoalBanner {
                                 showSettings = true

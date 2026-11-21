@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct SettingsView: View {
+    @AppStorage("fastingCardVisible") private var fastingCardVisible = true
     @Environment(\.modelContext) private var modelContext
     @Query private var settings: [UserSettings]
     @Query private var allEntries: [LogEntry]
@@ -143,6 +144,15 @@ struct SettingsView: View {
                                 .font(.appCaption).foregroundStyle(Color.textSecondary)
                         }
                     }
+                }
+
+                Section {
+                    Toggle("Fasten-Karte auf Heute", isOn: $fastingCardVisible)
+                        .tint(Color.seaGlass)
+                } header: {
+                    Text("Intervallfasten")
+                } footer: {
+                    Text("Timer mit Körperphasen, Live-Aktivität und Erinnerung, wenn dein Ziel erreicht ist.")
                 }
 
                 Section("Benachrichtigungen") {

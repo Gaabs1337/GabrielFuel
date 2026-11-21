@@ -13,5 +13,7 @@ struct GabrielFuelWidgetBundle: WidgetBundle {
     var body: some Widget {
         GabrielFuelWidget()
         GabrielFuelStepsWidget()
+        GabrielFuelFastingWidget()
+        FastingLiveActivity()
     }
 }

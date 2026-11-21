@@ -180,3 +180,75 @@ final class WeeklyRecapTests: XCTestCase {
         XCTAssertNil(WeeklyRecap.make(entries: [log(2_000, daysBefore: 8)], weighings: [], goal: 2_000, now: sunday))
     }
 }
+
+// MARK: - Fasting
+
+@MainActor
+final class FastingStoreTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private let suite = "FastingStoreTests"
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: suite)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+        super.tearDown()
+    }
+
+    func test_meal_ends_fast_but_black_coffee_does_not() {
+        let store = FastingStore(defaults: defaults)
+        store.start(at: Date().addingTimeInterval(-10 * 3600))
+        store.noteMealLogged(kcal: 4, loggedFor: Date())
+        XCTAssertNotNil(store.active, "black coffee must not break the fast")
+        store.noteMealLogged(kcal: 420, loggedFor: Date())
+        XCTAssertNil(store.active)
+        XCTAssertEqual(store.justEnded?.hours() ?? 0, 10, accuracy: 0.05)
+        XCTAssertEqual(store.history.count, 1)
+    }
+
+    func test_logging_for_another_day_keeps_fast_running() {
+        let store = FastingStore(defaults: defaults)
+        store.start(at: Date().addingTimeInterval(-3 * 3600))
+        store.noteMealLogged(kcal: 600, loggedFor: Date().addingTimeInterval(-86_400 * 2))
+        XCTAssertNotNil(store.active)
+    }
+
+    func test_mis_tap_under_fifteen_minutes_is_not_saved() {
+        let store = FastingStore(defaults: defaults)
+        store.start()
+        store.end()
+        XCTAssertTrue(store.history.isEmpty)
+    }
+
+    func test_state_survives_relaunch_and_goal_follows_plan() {
+        let store = FastingStore(defaults: defaults)
+        store.updateActiveGoal(hours: 18)
+        store.start(at: Date().addingTimeInterval(-3600))
+        let relaunched = FastingStore(defaults: defaults)
+        XCTAssertEqual(relaunched.plan.hours, 18)
+        XCTAssertEqual(relaunched.active?.goalHours, 18)
+        XCTAssertEqual(relaunched.plan.label, "18:6")
+    }
+
+    func test_phases_follow_hours() {
+        XCTAssertEqual(FastingPhase.current(hours: 2).title, "Verdauung")
+        XCTAssertEqual(FastingPhase.current(hours: 13).title, "Fettverbrennung")
+        XCTAssertEqual(FastingPhase.current(hours: 16).title, "Ketose beginnt")
+        XCTAssertEqual(FastingPhase.next(after: 13)?.title, "Ketose beginnt")
+        XCTAssertEqual(FastingPlan(hours: 23).label, "OMAD")
+    }
+}
+
+extension FastingStoreTests {
+    func test_short_fast_ended_by_meal_shows_no_summary() {
+        let store = FastingStore(defaults: defaults)
+        store.start(at: Date().addingTimeInterval(-5 * 60))
+        store.noteMealLogged(kcal: 500, loggedFor: Date())
+        XCTAssertNil(store.active)
+        XCTAssertNil(store.justEnded, "a 5-minute fast is a mis-tap, not something to celebrate")
+    }
+}

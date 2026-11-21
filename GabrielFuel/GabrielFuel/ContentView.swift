@@ -30,6 +30,7 @@ struct ContentView: View {
     @State private var globalAddMeal: MealType = .breakfast
     /// A day the stats sheet asked Home to show; Home clears it once applied.
     @State private var requestedHomeDate: Date?
+    @State private var showFastingSheet = false
 
     private var currentSettings: UserSettings {
         modelContext.ensuredUserSettings(from: settings)
@@ -71,6 +72,7 @@ struct ContentView: View {
             // and widget water taps reconcile into SwiftData.
             if phase == .background { scheduleWeeklyRecap() }
             if phase == .active {
+                FastingStore.shared.syncSideEffects()
                 scheduleWeeklyRecap()
                 drainWaterOutbox()
                 if currentSettings.healthKitSyncEnabled { StepWidgetSync.shared.refresh() }
@@ -111,6 +113,11 @@ struct ContentView: View {
             requestedHomeDate = date
             selectedTab = 0
         }
+        .sheet(isPresented: $showFastingSheet) {
+            FastingSheet(lastMealAt: entries
+                .filter { $0.calories >= FastingStore.breakingKcal && $0.createdAt > Date().addingTimeInterval(-86_400) }
+                .map(\.createdAt).max())
+        }
         .sheet(isPresented: $showGlobalAdd) {
             AddFoodSheet(mealType: globalAddMeal, date: Date())
         }
@@ -132,6 +139,10 @@ struct ContentView: View {
                 selectedTab = 3
             } else if url.host == "home" {
                 selectedTab = 0
+            } else if url.host == "fasting" {
+                // Fasting widget / Live Activity → the fasting timer.
+                selectedTab = 0
+                showFastingSheet = true
             }
         }
     }
