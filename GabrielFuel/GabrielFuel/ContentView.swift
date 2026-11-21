@@ -96,6 +96,8 @@ struct ContentView: View {
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        // Home holds its log moment (ring pop, goal celebration) until this closes.
+        .environment(\.globalAddSheetPresented, showGlobalAdd)
         .sheet(isPresented: $showGlobalAdd) {
             AddFoodSheet(mealType: globalAddMeal, date: Date())
         }

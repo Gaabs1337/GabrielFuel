@@ -113,6 +113,7 @@ struct CalorieRingHero: View {
         .onDisappear { appeared = false }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
+        .accessibilityIdentifier("home.calorieRing")
     }
 
     private var accessibilityText: String {
@@ -184,6 +185,40 @@ struct PremiumDayHero: View {
     var logPulse: Int = 0
     var onCloseMacroGap: ((Macro) -> Void)? = nil
 
+    /// Goals already celebrated (or already met when the view appeared), so a
+    /// burst only fires when a log pushes a goal over the line.
+    @State private var celebratedGoals: Set<DayGoal>? = nil
+    @State private var celebration: DayGoal? = nil
+    @State private var burstTrigger = 0
+
+    private var metGoals: Set<DayGoal> {
+        var met = Set<DayGoal>()
+        if goal > 0 {
+            let fraction = Double(calories) / Double(goal)
+            if fraction >= 0.9 && fraction <= 1.05 { met.insert(.calories) }
+        }
+        if let proteinGoal, proteinGoal > 0, Double(proteinG) >= proteinGoal { met.insert(.protein) }
+        if let carbsGoal, carbsGoal > 0, Double(carbsG) >= carbsGoal { met.insert(.carbs) }
+        if let fatGoal, fatGoal > 0, Double(fatG) >= fatGoal { met.insert(.fat) }
+        return met
+    }
+
+    private func celebrateNewGoals() {
+        let met = metGoals
+        let previous = celebratedGoals ?? met
+        celebratedGoals = met
+        // Calories first: it is the headline goal.
+        guard let newest = DayGoal.allCases.first(where: { met.contains($0) && !previous.contains($0) }) else { return }
+        burstTrigger += 1
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { celebration = newest }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2.6))
+            withAnimation(.easeOut(duration: 0.3)) {
+                if celebration == newest { celebration = nil }
+            }
+        }
+    }
+
     /// One action keeps the hero calm. We lead with the least-complete configured
     /// macro instead of rendering three competing CTAs.
     private var primaryGap: (macro: Macro, grams: Double)? {
@@ -213,6 +248,17 @@ struct PremiumDayHero: View {
                 .overlay(alignment: .topTrailing) {
                     if streak >= 2 {
                         StreakChip(days: streak)
+                    }
+                }
+                .overlay {
+                    CelebrationBurst(trigger: burstTrigger, radius: 128)
+                        .allowsHitTesting(false)
+                }
+                .overlay(alignment: .bottom) {
+                    if let celebration {
+                        GoalReachedBanner(goal: celebration)
+                            .offset(y: 14)
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
                     }
                 }
 
@@ -280,6 +326,117 @@ struct PremiumDayHero: View {
                 )
         )
         .accessibilityElement(children: .contain)
+        .onAppear { if celebratedGoals == nil { celebratedGoals = metGoals } }
+        .onChange(of: logPulse) { celebrateNewGoals() }
+        .onChange(of: metGoals) { _, met in
+            // Undo, delete or a day switch: forget goals that are no longer met,
+            // so reaching them again celebrates again.
+            if let celebrated = celebratedGoals { celebratedGoals = celebrated.intersection(met) }
+        }
+        .sensoryFeedback(.success, trigger: burstTrigger)
+    }
+}
+
+/// A daily goal the hero can celebrate.
+enum DayGoal: CaseIterable, Hashable {
+    case calories, protein, carbs, fat
+
+    var title: String {
+        switch self {
+        case .calories: return "Kalorienziel erreicht"
+        case .protein: return "Proteinziel erreicht"
+        case .carbs: return "Carbs-Ziel erreicht"
+        case .fat: return "Fettziel erreicht"
+        }
+    }
+
+    var emoji: String {
+        switch self {
+        case .calories: return "🎯"
+        case .protein: return "💪"
+        case .carbs: return "⚡️"
+        case .fat: return "🥑"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .calories: return .seaGlass
+        case .protein: return Macro.protein.pair.bg
+        case .carbs: return Macro.carbs.pair.bg
+        case .fat: return Macro.fat.pair.bg
+        }
+    }
+}
+
+/// Glowing pill that pops under the ring when a goal is reached.
+struct GoalReachedBanner: View {
+    let goal: DayGoal
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(goal.emoji)
+            Text(goal.title)
+                .font(.appCaption.weight(.bold))
+                .foregroundStyle(Color.textPrimary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(
+            Capsule().fill(Color.bgTertiary)
+                .overlay(Capsule().strokeBorder(goal.tint.opacity(0.7), lineWidth: 1))
+                .shadow(color: goal.tint.opacity(0.45), radius: 12)
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.goalReached")
+    }
+}
+
+/// Confetti-like burst of dots flying out of the ring centre.
+struct CelebrationBurst: View {
+    let trigger: Int
+    var radius: CGFloat = 120
+
+    @State private var progress: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let colors: [Color] = [
+        .seaGlass, Macro.protein.pair.bg, Macro.carbs.pair.bg, Macro.fat.pair.bg, .white
+    ]
+    private static let count = 22
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<Self.count, id: \.self) { index in
+                let angle = Double(index) / Double(Self.count) * 2 * .pi + Double(index % 3) * 0.17
+                let distance = radius * (0.72 + CGFloat(index % 4) * 0.1)
+                let size: CGFloat = index % 3 == 0 ? 8 : 5
+                Group {
+                    if index % 5 == 0 {
+                        RoundedRectangle(cornerRadius: 1.5).frame(width: size * 1.6, height: size * 0.7)
+                    } else {
+                        Circle().frame(width: size, height: size)
+                    }
+                }
+                .foregroundStyle(Self.colors[index % Self.colors.count])
+                .rotationEffect(.degrees(Double(progress) * 220 * (index.isMultiple(of: 2) ? 1 : -1)))
+                .offset(
+                    x: cos(angle) * distance * progress,
+                    y: sin(angle) * distance * progress + 30 * progress * progress
+                )
+                .scaleEffect(1 - progress * 0.4)
+                .opacity(progress == 0 ? 0 : Double(1 - progress))
+            }
+        }
+        .onChange(of: trigger) {
+            guard !reduceMotion else { return }
+            progress = 0
+            // Reset first, animate on the next run loop so a repeat burst replays.
+            DispatchQueue.main.async {
+                withAnimation(.easeOut(duration: 1.1)) { progress = 1 }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

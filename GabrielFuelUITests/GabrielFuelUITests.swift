@@ -601,6 +601,42 @@ final class GabrielFuelUITests: XCTestCase {
         shot(app, "31_QuickAdd_logged")
     }
 
+    // MARK: - 3b. Goal celebration
+
+    /// Logging the calories that land the day inside the goal window pops a
+    /// "Kalorienziel erreicht" banner on the hero after the composer closes.
+    func test_reachingCalorieGoal_celebratesOnHome() throws {
+        let app = launchAppOnHome()
+
+        // Read "… N von G" from the ring and log exactly what is missing.
+        let ring = app.descendants(matching: .any)["home.calorieRing"]
+        XCTAssertTrue(ring.waitForExistence(timeout: 10), "Calorie ring missing")
+        let numbers = ring.label
+            .replacingOccurrences(of: ".", with: "")
+            .split { !$0.isNumber }
+            .compactMap { Int($0) }
+        let eaten = numbers.dropLast().last ?? 0
+        let goal = numbers.last ?? 0
+        let missing = goal - eaten
+        try XCTSkipIf(goal == 0 || missing <= 0, "Seed day already at or over goal")
+
+        openAddFoodSheet(app)
+        let quickAddMode = app.buttons["Kalorien schnell hinzufügen"]
+        XCTAssertTrue(quickAddMode.waitForExistence(timeout: 10), "Quick-Add mode not found")
+        quickAddMode.tap()
+        let kcal = app.textFields["quickadd.kcal"]
+        XCTAssertTrue(kcal.waitForExistence(timeout: 10), "kcal field missing")
+        kcal.tap(); kcal.typeText(String(missing))
+        app.buttons["Hinzufügen"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5), "Quick-Add did not log")
+        app.buttons["addfood.done"].tap()
+
+        let banner = app.descendants(matching: .any)["home.goalReached"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 4), "No goal celebration after reaching the calorie goal")
+        XCTAssertTrue(banner.label.contains("Kalorienziel"), "Banner names the wrong goal: \(banner.label)")
+        shot(app, "32_Goal_celebration")
+    }
+
     // MARK: - 4. Tab smoke
 
     func test_tabs_load_without_crashing() throws {

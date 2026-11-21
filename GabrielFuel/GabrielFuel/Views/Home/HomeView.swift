@@ -423,6 +423,10 @@ struct HomeView: View {
     @State private var showAdaptiveIntro = false
     /// Bumped when food lands on the shown day; drives the hero ring pop + haptic.
     @State private var logPulse = 0
+    /// The centre "+" composer lives in ContentView, not in Home's own sheet route.
+    @Environment(\.globalAddSheetPresented) private var globalAddSheetPresented
+    /// Any add-food composer covering Home (its own route or the global one).
+    private var addSheetOpen: Bool { foodSheetRoute != nil || globalAddSheetPresented }
     /// Day entry count when the food sheet opened, to pulse once after it closes.
     @State private var countAtSheetOpen: Int?
     @State private var adaptiveIntroContinueRequested = false
@@ -1263,10 +1267,10 @@ struct HomeView: View {
             // While the add sheet is open (one-tap logging keeps it up) we wait
             // and pulse once it closes, so the user actually sees it.
             .onChange(of: dayLogKey) { old, new in
-                guard old.day == new.day, new.count > old.count, foodSheetRoute == nil else { return }
+                guard old.day == new.day, new.count > old.count, !addSheetOpen else { return }
                 logPulse += 1
             }
-            .onChange(of: foodSheetRoute == nil) { _, closed in
+            .onChange(of: !addSheetOpen) { _, closed in
                 if !closed {
                     countAtSheetOpen = dayLogKey.count
                 } else if let start = countAtSheetOpen {
@@ -1378,4 +1382,10 @@ enum WidgetSnapshotWriter {
             waterGoalMl: settings.dailyWaterGoalMl
         )
     }
+}
+
+
+extension EnvironmentValues {
+    /// True while ContentView's global add-food sheet (the tab bar "+") is up.
+    @Entry var globalAddSheetPresented: Bool = false
 }
