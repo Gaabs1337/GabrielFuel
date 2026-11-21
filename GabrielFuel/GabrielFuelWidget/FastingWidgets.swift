@@ -27,8 +27,8 @@ struct FastingActivityAttributes: ActivityAttributes {
     var planLabel: String
 }
 
-private let fastingOrange = Color(red: 1.0, green: 0.62, blue: 0.2)
-private let fastingDone = Color(red: 0.36, green: 0.85, blue: 0.72)
+private let fastingOrange = WidgetPalette.ember
+private let fastingDone = WidgetPalette.seaGlass
 
 private enum FastingWidgetStore {
     static func current() -> FastingWidgetSnapshot? {
@@ -58,10 +58,18 @@ struct FastingProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<FastingEntry>) -> Void) {
         let snapshot = FastingWidgetStore.current()
-        var entries = [FastingEntry(date: .now, snapshot: snapshot)]
-        // One extra entry at the goal so the "reached" state flips on time.
-        if let goalEnd = snapshot?.goalEnd, goalEnd > .now {
-            entries.append(FastingEntry(date: goalEnd, snapshot: snapshot))
+        let now = Date()
+        var entries = [FastingEntry(date: now, snapshot: snapshot)]
+        // The glowing ring is drawn from the entry date, so precompute an entry
+        // every 10 minutes until 2 h past the goal (plus one exactly at the goal).
+        if snapshot?.start != nil, let goalEnd = snapshot?.goalEnd {
+            var date = now.addingTimeInterval(600)
+            while date < goalEnd.addingTimeInterval(2 * 3600) && entries.count < 150 {
+                entries.append(FastingEntry(date: date, snapshot: snapshot))
+                date = date.addingTimeInterval(600)
+            }
+            if goalEnd > now { entries.append(FastingEntry(date: goalEnd, snapshot: snapshot)) }
+            entries.sort { $0.date < $1.date }
         }
         completion(Timeline(entries: entries, policy: .never))
     }
@@ -77,6 +85,10 @@ struct FastingWidgetView: View {
         } else {
             idle
         }
+    }
+
+    private func data(start: Date, goalEnd: Date) -> FastingWidgetData {
+        FastingWidgetData(start: start, goalEnd: goalEnd, planLabel: entry.snapshot?.planLabel ?? "", now: entry.date)
     }
 
     private func active(start: Date, goalEnd: Date) -> some View {
@@ -104,28 +116,10 @@ struct FastingWidgetView: View {
                 }
             case .accessoryInline:
                 Text("⏱ \(start, style: .timer)")
+            case .systemMedium:
+                FastingMediumContent(data: data(start: start, goalEnd: goalEnd))
             default:
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("⏱").font(.system(size: 16))
-                        Text(entry.snapshot?.planLabel ?? "")
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Text(reached ? "Ziel erreicht 🎉" : "Gefastet")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(tint)
-                    Text(start, style: .timer)
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .monospacedDigit()
-                        .minimumScaleFactor(0.7)
-                    ProgressView(timerInterval: start...goalEnd, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                        .tint(tint)
-                    Text("Ziel \(goalEnd.formatted(date: .omitted, time: .shortened))")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                }
+                FastingSmallContent(data: data(start: start, goalEnd: goalEnd))
             }
         }
         .widgetURL(URL(string: "gabrielfuel://fasting"))
@@ -146,13 +140,12 @@ struct FastingWidgetView: View {
             }
         case .accessoryInline:
             Text("⏱ Fasten starten")
+        case .systemMedium:
+            FastingIdleContent(wide: true)
+                .widgetURL(URL(string: "gabrielfuel://fasting"))
         default:
-            VStack(alignment: .leading, spacing: 6) {
-                Text("⏱").font(.system(size: 24))
-                Spacer(minLength: 0)
-                Text("Intervallfasten").font(.system(size: 15, weight: .heavy, design: .rounded))
-                Text("Tippen zum Starten").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-            }
+            FastingIdleContent()
+                .widgetURL(URL(string: "gabrielfuel://fasting"))
         }
     }
 }
@@ -163,11 +156,14 @@ struct GabrielFuelFastingWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: FastingProvider()) { entry in
             FastingWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) {
+                    let reached = entry.snapshot?.goalEnd.map { entry.date >= $0 } ?? false
+                    PremiumWidgetBackground(mood: reached ? .sea : .ember, glowCenter: UnitPoint(x: 0.3, y: 0.5))
+                }
         }
         .configurationDisplayName("Intervallfasten")
         .description("Dein laufendes Fasten mit Timer und Ziel.")
-        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -177,7 +173,7 @@ struct FastingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FastingActivityAttributes.self) { context in
             lockScreen(context)
-                .activityBackgroundTint(Color.black.opacity(0.75))
+                .activityBackgroundTint(WidgetPalette.hex(0x0B0705))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let start = context.state.start
@@ -236,35 +232,12 @@ struct FastingLiveActivity: Widget {
     }
 
     private func lockScreen(_ context: ActivityViewContext<FastingActivityAttributes>) -> some View {
-        let start = context.state.start
-        let goalEnd = context.state.goalEnd
-        return HStack(spacing: 14) {
-            ProgressView(timerInterval: start...goalEnd, countsDown: false) {
-                EmptyView()
-            } currentValueLabel: {
-                Text("⏱").font(.system(size: 18))
-            }
-            .progressViewStyle(.circular)
-            .tint(fastingOrange)
-            .frame(width: 52, height: 52)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Intervallfasten · \(context.attributes.planLabel)")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.7))
-                Text(start, style: .timer)
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("Ziel").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
-                Text(goalEnd.formatted(date: .omitted, time: .shortened))
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundStyle(fastingOrange)
-            }
-        }
-        .padding(16)
+        FastingActivityContent(data: FastingWidgetData(
+            start: context.state.start,
+            goalEnd: context.state.goalEnd,
+            planLabel: context.attributes.planLabel,
+            now: Date()
+        ))
+        .background(PremiumWidgetBackground(mood: .ember, glowCenter: UnitPoint(x: 0.1, y: 0.3)))
     }
 }

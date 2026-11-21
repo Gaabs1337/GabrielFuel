@@ -732,7 +732,10 @@ struct HomeView: View {
             carbs: NutritionCalculator.totalCarbs(from: today),
             fat: NutritionCalculator.totalFat(from: today),
             waterMl: todayWaterMl,
-            waterGoalMl: currentSettings.dailyWaterGoalMl
+            waterGoalMl: currentSettings.dailyWaterGoalMl,
+            proteinGoal: currentSettings.proteinGoal,
+            carbsGoal: currentSettings.carbsGoal,
+            fatGoal: currentSettings.fatGoal
         )
     }
 
@@ -1348,6 +1351,10 @@ struct FuelWidgetSnapshot: Codable {
     // Optional so snapshots written by pre-water builds still decode.
     var waterMl: Int? = nil
     var waterGoalMl: Int? = nil
+    // Optional macro goals so the widget can draw progress bars.
+    var proteinGoal: Double? = nil
+    var carbsGoal: Double? = nil
+    var fatGoal: Double? = nil
 }
 
 /// Writes the snapshot to the shared App Group and asks WidgetKit to refresh.
@@ -1358,7 +1365,8 @@ enum WidgetSnapshotWriter {
     @MainActor
     static func write(
         consumed: Double, goal: Double, protein: Double, carbs: Double, fat: Double,
-        waterMl: Int, waterGoalMl: Int
+        waterMl: Int, waterGoalMl: Int,
+        proteinGoal: Double? = nil, carbsGoal: Double? = nil, fatGoal: Double? = nil
     ) {
         guard let defaults = UserDefaults(suiteName: appGroup) else { return }
         let snapshot = FuelWidgetSnapshot(
@@ -1369,7 +1377,10 @@ enum WidgetSnapshotWriter {
             carbs: carbs,
             fat: fat,
             waterMl: waterMl,
-            waterGoalMl: waterGoalMl
+            waterGoalMl: waterGoalMl,
+            proteinGoal: proteinGoal,
+            carbsGoal: carbsGoal,
+            fatGoal: fatGoal
         )
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: key)
@@ -1400,7 +1411,10 @@ enum WidgetSnapshotWriter {
             carbs: NutritionCalculator.totalCarbs(from: todayLogs),
             fat: NutritionCalculator.totalFat(from: todayLogs),
             waterMl: todayWater.reduce(0) { $0 + $1.amountMl },
-            waterGoalMl: settings.dailyWaterGoalMl
+            waterGoalMl: settings.dailyWaterGoalMl,
+            proteinGoal: settings.proteinGoal,
+            carbsGoal: settings.carbsGoal,
+            fatGoal: settings.fatGoal
         )
     }
 }
