@@ -18,6 +18,7 @@
 		1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		2B3706623AE14E70839B2046 /* GabrielFuelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5695973055F4296B591AAF3 /* GabrielFuelApp.swift */; };
+		2BEFF18E05740C614C92C73D /* OFFProductsDACH.json in Resources */ = {isa = PBXBuildFile; fileRef = 002F718F3FC38EDE01681448 /* OFFProductsDACH.json */; };
 		3021C66CDF233455553F8676 /* MifflinStJeorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDF17DB62609AF7FE69A421 /* MifflinStJeorTests.swift */; };
 		33E876E98F030F7B21E94746 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7848BA46121310DB62600962 /* Foundation.framework */; };
 		3536E18CBC8A4FECB49D487A /* MacroTrendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F87A9913FECE418D89DA9724 /* MacroTrendView.swift */; };
@@ -133,6 +134,7 @@
 		B5C1B6B6F45F052C1D45A609 /* OFFSearchParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */; };
 		B90D9CE75AF645B4E688F61F /* TrendWeightCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */; };
 		BEFB7344BFD44BD7BB82EB1E /* CalorieChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5022E5EA2143E0916D9420 /* CalorieChartView.swift */; };
+		C09DA8491142183312CC57D4 /* OfflineProductPackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02E317EDEBE45568AD491B76 /* OfflineProductPackTests.swift */; };
 		C0FFEE01D17A001E5F607182 /* WeightHistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE02D17A001F71984832 /* WeightHistorySheet.swift */; };
 		C1A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */; };
 		C54DED0AAD86C45403690128 /* GabrielFuelUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0277D1689EF3AD5E6FFEBE04 /* GabrielFuelUITests.swift */; };
@@ -191,7 +193,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		002F718F3FC38EDE01681448 /* OFFProductsDACH.json */ = {isa = PBXFileReference; includeInIndex = 1; path = OFFProductsDACH.json; sourceTree = "<group>"; };
 		0277D1689EF3AD5E6FFEBE04 /* GabrielFuelUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GabrielFuelUITests.swift; sourceTree = "<group>"; };
+		02E317EDEBE45568AD491B76 /* OfflineProductPackTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfflineProductPackTests.swift; sourceTree = "<group>"; };
 		0BA359BE71984832B6A621B4 /* WeightChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightChartView.swift; sourceTree = "<group>"; };
 		0BF97AA82FC46E3200E24FCE /* GabrielFuelWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GabrielFuelWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0BF97AA92FC46E3200E24FCE /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -494,6 +498,7 @@
 			isa = PBXGroup;
 			children = (
 				83EFB2C24151B5074541ADAB /* GenericFoods.json */,
+				002F718F3FC38EDE01681448 /* OFFProductsDACH.json */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -577,6 +582,7 @@
 				2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */,
 				EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */,
 				D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */,
+				02E317EDEBE45568AD491B76 /* OfflineProductPackTests.swift */,
 			);
 			name = GabrielFuelTests;
 			path = ../GabrielFuelTests;
@@ -872,6 +878,7 @@
 				2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */,
 				AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */,
 				5A884C71B8A5AE24582DD5F8 /* GenericFoods.json in Resources */,
+				2BEFF18E05740C614C92C73D /* OFFProductsDACH.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -914,6 +921,7 @@
 				53A12FB8526520A5E03922C6 /* GenericFoodCatalogTests.swift in Sources */,
 				AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */,
 				B5C1B6B6F45F052C1D45A609 /* OFFSearchParsingTests.swift in Sources */,
+				C09DA8491142183312CC57D4 /* OfflineProductPackTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -20,6 +20,8 @@ import argparse, datetime, json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/OFFProductsDACH.json")
 CATALOG = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/GenericFoods.json")
+# GS1 company prefixes: Germany 400-440, Austria 900-919, Switzerland 760-769.
+DACH_PREFIXES = tuple(str(p) for p in list(range(400, 441)) + list(range(900, 920)) + list(range(760, 770)))
 
 
 def norm(s):
@@ -76,12 +78,12 @@ def main():
         SELECT code, name, brands, kcal, protein, carbs, fat, sugar, fiber, salt,
                serving_quantity, coalesce(unique_scans_n, 0) AS scans,
                coalesce(completeness, 0) AS completeness,
-               list_contains(countries_tags, 'en:austria') AS at
+               list_contains(countries_tags, 'en:austria') AS at, lang
         FROM read_parquet('{a.parquet}')
         WHERE name IS NOT NULL AND code IS NOT NULL
     """).fetchall()
     cols = ["code", "name", "brands", "kcal", "protein", "carbs", "fat", "sugar", "fiber", "salt",
-            "serving_quantity", "scans", "completeness", "at"]
+            "serving_quantity", "scans", "completeness", "at", "lang"]
     with open(CATALOG, encoding="utf-8") as f:
         catalog_codes = {food["barcode"] for food in json.load(f) if food.get("barcode")}
 
@@ -92,6 +94,11 @@ def main():
         code = str(r["code"]).strip()
         if not re.fullmatch(r"\d{8,14}", code) or code in catalog_codes:
             stats["badcode"] += 1
+            continue
+        # Products merely also-sold in DACH (French/Italian labels) clutter a
+        # German search: keep German-language products or DACH GS1 prefixes.
+        if not (r["lang"] == "de" or r["at"] or code.startswith(DACH_PREFIXES)):
+            stats["foreign"] = stats.get("foreign", 0) + 1
             continue
         if not plausible(r):
             stats["implausible"] += 1
