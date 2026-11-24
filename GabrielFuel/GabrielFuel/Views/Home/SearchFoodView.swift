@@ -9,6 +9,9 @@ struct SearchFoodView: View {
     /// One seamless ranked list routes every source through here.
     let onSelectResult: (SearchResult) -> Void
     let onCreateNew: () -> Void
+    /// "Nicht dabei?" shortcuts: scan the package barcode or photograph its label.
+    var onScanBarcode: () -> Void = {}
+    var onScanLabel: () -> Void = {}
     /// One-tap log of a saved food's remembered serving (the trailing "+").
     let onQuickLog: (FoodItem) -> Void
     /// One-tap log of a catalog food's default serving.
@@ -69,31 +72,28 @@ struct SearchFoodView: View {
                                 .foregroundStyle(Color.warningRed)
                                 .font(.appCaption)
                         } else {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Keine Treffer")
-                                    .font(.appBody)
-                                    .foregroundStyle(Color.textPrimary)
-                                Text("Prüfe die Schreibweise oder lege das Lebensmittel selbst an.")
-                                    .font(.appCaption)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                            .padding(.vertical, 4)
+                            Text("Keine Treffer für „\(viewModel.searchText)“")
+                                .font(.appBody)
+                                .foregroundStyle(Color.textPrimary)
+                                .padding(.vertical, 4)
+                                .accessibilityIdentifier("search.noResults")
                         }
                     }
                 }
 
-                // "Neu anlegen" CTA — always visible (replaces the deleted
-                // Lebensmittel tab's toolbar "+" + empty-state button).
+                // Always visible below the results: the three ways to get a
+                // missing food in, fastest first.
                 Section {
-                    Button(action: onCreateNew) {
-                        Label(
-                            viewModel.searchText.isEmpty
-                                ? "Neu anlegen"
-                                : "Neu anlegen: \"\(viewModel.searchText)\"",
-                            systemImage: "plus.circle"
-                        )
-                        .foregroundStyle(Color.seaGlass)
-                    }
+                    NotFoundActions(
+                        query: viewModel.searchText,
+                        prominent: viewModel.results.isEmpty && !viewModel.isSearchingOFF,
+                        onScanBarcode: onScanBarcode,
+                        onScanLabel: onScanLabel,
+                        onCreateNew: onCreateNew
+                    )
+                    .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+                } header: {
+                    Text("Nicht dabei?")
                 }
             }
         }
@@ -303,5 +303,57 @@ struct OFFSkeletonRow: View {
         .onAppear { pulsing = !reduceMotion }
         .onDisappear { pulsing = false }
         .accessibilityHidden(true)
+    }
+}
+
+/// Barcode, label photo or manual entry, so a missing food never dead-ends.
+/// `prominent` (no results) shows big tiles; otherwise a compact row.
+struct NotFoundActions: View {
+    let query: String
+    let prominent: Bool
+    let onScanBarcode: () -> Void
+    let onScanLabel: () -> Void
+    let onCreateNew: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if prominent {
+                Text("In 10 Sekunden drin: scanne den Barcode oder fotografiere die Nährwerttabelle.")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            HStack(spacing: 8) {
+                tile("Barcode", icon: "barcode.viewfinder", id: "search.notFound.barcode", action: onScanBarcode)
+                tile("Etikett", icon: "camera.viewfinder", id: "search.notFound.label", action: onScanLabel)
+                tile("Selbst", icon: "square.and.pencil", id: "search.notFound.manual", action: onCreateNew)
+            }
+        }
+    }
+
+    private func tile(_ title: String, icon: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: prominent ? 8 : 4) {
+                Image(systemName: icon)
+                    .font(.system(size: prominent ? 22 : 16, weight: .semibold))
+                Text(title)
+                    .font(.appCaption.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(Color.seaGlass)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, prominent ? 16 : 10)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.seaGlass.opacity(prominent ? 0.14 : 0.09))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.seaGlass.opacity(0.25), lineWidth: 0.5)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+        .accessibilityLabel(title == "Selbst" ? "Selbst anlegen: \(query)" : "\(title) scannen")
     }
 }

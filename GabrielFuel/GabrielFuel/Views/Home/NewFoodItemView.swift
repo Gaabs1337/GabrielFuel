@@ -125,12 +125,19 @@ struct NewFoodItemView: View {
     @State private var showBarcodeScanner = false
     @State private var barcodeScannerActive = true
 
+    /// Opens the label camera (or photo picker) right away.
+    private let startWithLabelScan: Bool
+    @State private var didAutoStartLabelScan = false
+    @State private var showLabelPhotoPicker = false
+
     init(
         initialName: String = "",
         initialBarcode: String? = nil,
+        startWithLabelScan: Bool = false,
         onCreate: @escaping (FoodItem) -> Void
     ) {
         self.onCreate = onCreate
+        self.startWithLabelScan = startWithLabelScan
         self.initialBarcode = initialBarcode
         self._name = State(initialValue: initialName)
         self._barcode = State(initialValue: initialBarcode)
@@ -194,6 +201,16 @@ struct NewFoodItemView: View {
             Text("Die Werte pro 100 g werden auf dem iPhone erkannt und eingetragen. Bitte kurz prüfen.")
         }
         .disabled(isScanningLabel)
+        .photosPicker(isPresented: $showLabelPhotoPicker, selection: $labelPhotoItem, matching: .images)
+        .onAppear {
+            guard startWithLabelScan, !didAutoStartLabelScan else { return }
+            didAutoStartLabelScan = true
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                showLabelCamera = true
+            } else {
+                showLabelPhotoPicker = true   // simulator / no camera
+            }
+        }
         .fullScreenCover(isPresented: $showLabelCamera) {
             CameraPhotoPicker { image in
                 Task { await applyLabelScan(image) }
@@ -227,6 +244,14 @@ struct NewFoodItemView: View {
                     Button("Entfernen", role: .destructive) { self.barcode = nil }
                         .buttonStyle(.borderless)
                         .font(.appCaption.weight(.semibold))
+                }
+                // A scanned code OFF didn't know: one tap to add it for everyone,
+                // so the next scan (by anyone) finds it.
+                if let url = URL(string: "https://world.openfoodfacts.org/cgi/product.pl?type=add&code=\(barcode)") {
+                    Link(destination: url) {
+                        Label("Bei OpenFoodFacts für alle ergänzen", systemImage: "globe.europe.africa")
+                    }
+                    .accessibilityIdentifier("newFood.barcode.contribute")
                 }
             } else {
                 Button {

@@ -97,6 +97,8 @@ struct AddFoodSheet: View {
     @State private var showNewFoodItem = false
     @State private var newFoodInitialName = ""
     @State private var newFoodBarcode: String?
+    /// The "Etikett" shortcut opens the form straight into the label camera.
+    @State private var newFoodStartsWithLabel = false
     /// A single route carries both the presentation flag and its payload. The old
     /// three-state setup could render an empty sheet for one frame because SwiftUI
     /// observed `showPortionPicker` before the selected item/product update.
@@ -778,6 +780,14 @@ struct AddFoodSheet: View {
                     onCreateNew: {
                         newFoodInitialName = viewModel.searchText
                         newFoodBarcode = nil
+                        newFoodStartsWithLabel = false
+                        showNewFoodItem = true
+                    },
+                    onScanBarcode: { isScanning = true },
+                    onScanLabel: {
+                        newFoodInitialName = viewModel.searchText
+                        newFoodBarcode = nil
+                        newFoodStartsWithLabel = true
                         showNewFoodItem = true
                     },
                     onQuickLog: { item in quickLog(item) },
@@ -971,7 +981,8 @@ struct AddFoodSheet: View {
                     portionPickerRoute = pending
                 }
             }) {
-                NewFoodItemView(initialName: newFoodInitialName, initialBarcode: newFoodBarcode) { item in
+                NewFoodItemView(initialName: newFoodInitialName, initialBarcode: newFoodBarcode,
+                                startWithLabelScan: newFoodStartsWithLabel) { item in
                     pendingPortionRoute = .food(item)
                 }
             }

@@ -95,6 +95,32 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertLessThan(water.frame.maxY, fab.frame.minY, "Water card is hidden behind the tab bar")
     }
 
+    /// A search with no hits offers barcode, label photo and manual entry; the
+    /// label shortcut opens the new-food form with the query as its name.
+    func test_searchWithoutHits_offersScanLabelAndManual() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        typeSearch(app, "Xqzvbnw")
+        XCTAssertTrue(app.staticTexts["search.noResults"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["search.notFound.barcode"].exists)
+        XCTAssertTrue(app.buttons["search.notFound.manual"].exists)
+        let label = app.buttons["search.notFound.label"]
+        XCTAssertTrue(label.exists)
+        shot(app, "notFound")
+        label.tap()
+        XCTAssertTrue(app.textFields["Xqzvbnw"].waitForExistence(timeout: 10)
+                      || app.textFields.containing(NSPredicate(format: "value == %@", "Xqzvbnw")).firstMatch.waitForExistence(timeout: 5),
+                      "New-food form did not open with the query as its name")
+    }
+
+    /// Typos still find the staple.
+    func test_searchTypo_findsBanane() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        typeSearch(app, "Bananne")
+        XCTAssertTrue(firstElement(in: app, labelContains: "Banane").waitForExistence(timeout: 10))
+    }
+
     func test_launch_lands_on_home() throws {
         let app = launchAppOnHome()
         shot(app, "01_Home")
