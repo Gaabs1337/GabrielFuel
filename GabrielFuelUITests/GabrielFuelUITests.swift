@@ -121,6 +121,29 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(firstElement(in: app, labelContains: "Banane").waitForExistence(timeout: 10))
     }
 
+    /// Saving a suggested combo shows the premium meal card; its pill logs it.
+    func test_mealsTab_savesSuggestionAndLogsFromCard() throws {
+        let app = launchAppOnHome()
+        app.buttons["Mahlzeiten"].tap()
+        shot(app, "mealsTab")
+        let save = app.buttons["Als Mahlzeit speichern"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "No combo suggestion seeded")
+        save.tap()
+        let name = app.textFields["z.B. Mein Frühstück"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        if (name.value as? String ?? "").isEmpty || name.value as? String == "z.B. Mein Frühstück" {
+            name.typeText("Mein Frühstück")
+        }
+        app.navigationBars.buttons["Speichern"].tap()
+        let log = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'meals.log.'")).firstMatch
+        XCTAssertTrue(log.waitForExistence(timeout: 10), "Meal card not shown")
+        shot(app, "mealCard")
+        log.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'hinzugefügt'")).firstMatch
+            .waitForExistence(timeout: 5), "Logging from the card showed no confirmation")
+    }
+
     func test_launch_lands_on_home() throws {
         let app = launchAppOnHome()
         shot(app, "01_Home")

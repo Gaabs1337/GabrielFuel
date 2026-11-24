@@ -145,7 +145,7 @@ struct RecipeListView: View {
     /// second `List` inside it causes competing gestures and a visually unrelated
     /// system surface, so saved meals use compact native-feeling cards here.
     private var embeddedRecipes: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Deine Mahlzeiten")
                     .font(.appHeadline)
@@ -165,97 +165,22 @@ struct RecipeListView: View {
     }
 
     private func embeddedRecipeRow(_ recipe: Recipe) -> some View {
-        HStack(spacing: 10) {
-            Button(action: { tap(recipe) }) {
-                HStack(spacing: 12) {
-                    FoodThumbnail(foodName: recipe.name, mealContext: nil, size: 44)
-                    recipeSummary(recipe)
-                    Spacer(minLength: 4)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                quickLog(recipe)
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Color.seaGlass)
-                    .frame(width: 34, height: 34)
-                    .background(Color.seaGlass.opacity(0.14))
-                    .clipShape(Circle())
-            }
-            .buttonStyle(PremiumPressStyle())
-            .accessibilityLabel("\(recipe.name) sofort loggen")
-
-            Menu {
-                Button {
-                    recipe.isFavorite.toggle()
-                } label: {
-                    Label(recipe.isFavorite ? "Aus Favoriten entfernen" : "Als Favorit markieren",
-                          systemImage: recipe.isFavorite ? "star.slash" : "star")
-                }
-                Button {
-                    editingRecipe = recipe
-                } label: {
-                    Label("Bearbeiten", systemImage: "pencil")
-                }
-                Button(role: .destructive) {
-                    modelContext.delete(recipe)
-                } label: {
-                    Label("Löschen", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.textSecondary)
-                    .frame(width: 30, height: 34)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Aktionen für \(recipe.name)")
-        }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.bgSecondary.opacity(0.72))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
-                }
+        MealTemplateCard(
+            recipe: recipe,
+            onOpen: { tap(recipe) },
+            onLog: { quickLog(recipe) },
+            onToggleFavorite: { recipe.isFavorite.toggle() },
+            onEdit: { editingRecipe = recipe },
+            onDelete: { modelContext.delete(recipe) }
         )
     }
 
     @ViewBuilder
     private var emptyState: some View {
         if emptyStateStyle == .compact {
-            Button(action: { showBuilder = true }) {
-                HStack(spacing: 12) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color.seaGlass)
-                        .frame(width: 38, height: 38)
-                        .background(Color.seaGlass.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Eigene Mahlzeit anlegen")
-                            .font(.appHeadline)
-                            .foregroundStyle(Color.textPrimary)
-                        Text("Einmal speichern, danach mit einem Tap loggen")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.textSecondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.appCaption.weight(.bold))
-                        .foregroundStyle(Color.textTertiary)
-                }
-                .padding(14)
-                .premiumCard()
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 16)
-            .padding(.top, 4)
+            MealsEmptyHero { showBuilder = true }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
         } else {
             VStack(spacing: 14) {
                 Image(systemName: "book.closed")

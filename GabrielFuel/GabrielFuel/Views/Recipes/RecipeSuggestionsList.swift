@@ -51,20 +51,21 @@ struct RecipeSuggestionsList: View {
 
     private func comboCard(_ combo: SuggestedCombo) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(titleFor(combo))
-                    .font(.appBody.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
-                Spacer()
-                Text("\(combo.count)×")
-                    .font(.appNumericSm)
-                    .foregroundStyle(Color.seaGlass)
+            // The foods are the identity of a combo; two "Dein Abendessen"
+            // cards side by side were indistinguishable.
+            HStack(alignment: .center, spacing: 12) {
+                IngredientStack(names: combo.foodNames, fallback: titleFor(combo))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(combo.foodNames.joined(separator: " + "))
+                        .font(.appBody.weight(.semibold))
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(2)
+                    Text("\(titleFor(combo)) · \(combo.count)× in 2 Wochen")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textSecondary)
+                }
+                Spacer(minLength: 0)
             }
-
-            Text(combo.foodNames.joined(separator: " · "))
-                .font(.appCaption)
-                .foregroundStyle(Color.textSecondary)
-                .lineLimit(2)
 
             HStack(spacing: 8) {
                 Button {
