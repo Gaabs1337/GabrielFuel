@@ -57,6 +57,7 @@ struct ContentView: View {
             }
         }
         .task {
+            OfflineProductPack.shared.warmUp()   // decodes off the main thread
             dedupeSettingsIfNeeded()
             // Upgrade path: existing data means the user already knows the app.
             if !entries.isEmpty && !currentSettings.hasSeenOnboarding {
@@ -113,6 +114,10 @@ struct ContentView: View {
         .environment(\.homeDateRequest, $requestedHomeDate)
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenStats)) { _ in
             selectedTab = 1
+        }
+        // Siri / Shortcuts.
+        .onReceive(NotificationCenter.default.publisher(for: .gfDrainWaterOutbox)) { _ in
+            drainWaterOutbox()
         }
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenDay)) { note in
             guard let date = note.object as? Date else { return }

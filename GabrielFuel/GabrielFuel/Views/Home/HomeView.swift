@@ -825,7 +825,31 @@ struct HomeView: View {
         copyEntries(toCopy)
     }
 
-    private func copyEntries(_ source: [LogEntry], mealType: MealType? = nil) {
+    /// Today's meal slots that already hold an entry (pending deletes included,
+    /// same reason as `filledSlotsOnSelectedDay`).
+    private func filledSlotsToday() -> Set<MealType> {
+        Set(entries.filter { Calendar.current.isDateInToday($0.date) }.map(\.mealType))
+    }
+
+    /// True when the selected past day would add at least one meal slot to today.
+    private var repeatDayTodayAvailable: Bool {
+        let cal = Calendar.current
+        guard cal.startOfDay(for: viewModel.selectedDate) < cal.startOfDay(for: Date()),
+              !dayEntries.isEmpty else { return false }
+        let filled = filledSlotsToday()
+        return dayEntries.contains { !filled.contains($0.mealType) }
+    }
+
+    /// "Heute nochmal essen": copies the viewed day into today's still-empty
+    /// slots, then shows today so the result is visible.
+    private func repeatSelectedDayToday() {
+        let filled = filledSlotsToday()
+        let toCopy = dayEntries.filter { !filled.contains($0.mealType) }
+        copyEntries(toCopy, to: Date())
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { viewModel.goToToday() }
+    }
+
+    private func copyEntries(_ source: [LogEntry], mealType: MealType? = nil, to targetDate: Date? = nil) {
         guard !source.isEmpty else { return }
         let drafts = source.map { entry in
             FoodLogDraft(
@@ -841,7 +865,7 @@ struct HomeView: View {
                 fiber: entry.fiber,
                 salt: entry.salt,
                 mealType: mealType ?? entry.mealType,
-                date: viewModel.selectedDate
+                date: targetDate ?? viewModel.selectedDate
             )
         }
         guard FoodLogger.logBatch(
@@ -854,6 +878,31 @@ struct HomeView: View {
             return
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    private var repeatDayTodayButton: some View {
+        Button(action: repeatSelectedDayToday) {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.uturn.forward.circle.fill")
+                    .font(.appBody.weight(.semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Heute nochmal essen")
+                        .font(.appBody.weight(.semibold))
+                    Text("Übernimmt diesen Tag in die noch leeren Mahlzeiten von heute")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.seaGlass.opacity(0.12))
+            .foregroundStyle(Color.seaGlass)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(PremiumPressStyle())
+        .accessibilityIdentifier("home.repeatDayToday")
     }
 
     @ViewBuilder
@@ -1093,6 +1142,11 @@ struct HomeView: View {
                            let source = mostRecentPriorLoggedDay,
                            copyDayWouldAdd(from: source) {
                             copyDayPrompt(source: source)
+                                .transition(.opacity)
+                        }
+
+                        if repeatDayTodayAvailable {
+                            repeatDayTodayButton
                                 .transition(.opacity)
                         }
 

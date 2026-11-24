@@ -323,7 +323,10 @@ class FoodDatabaseViewModel {
         guard !query.isEmpty else { results = []; return }
         let generic = catalog.search(query)
         let local = matchingLocalItems(query: query, from: localItems)
-        results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: [], recentIds: recentItemIds)
+        // Bundled DACH products answer instantly and offline; live OFF results
+        // merge in later and dedup by barcode.
+        let offline = OfflineProductPack.shared.search(query)
+        results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: offline, recentIds: recentItemIds)
     }
 
     /// Debounced (350ms) local-first + remote merge. Cancels the previous in-flight task
@@ -359,8 +362,9 @@ class FoodDatabaseViewModel {
                         if case .local(let item) = result { return item }
                         return nil
                     }
-                    self.results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: off,
-                                                       recentIds: self.recentItemIds)
+                    let offline = OfflineProductPack.shared.search(query)
+                    self.results = Self.mergeRankDedup(query: query, generic: generic, local: local,
+                                                       off: offline + off, recentIds: self.recentItemIds)
                     self.offError = nil
                     self.isSearchingOFF = false
                 }

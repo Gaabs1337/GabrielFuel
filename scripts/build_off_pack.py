@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Build OFFProductsDACH.json, the bundled offline product pack.
+
+Input: a parquet extract of DACH products from the Open Food Facts dump
+(https://huggingface.co/datasets/openfoodfacts/product-database, ODbL 1.0),
+produced by scripts/extract_off_dach.py. Requires duckdb.
+
+    python3 scripts/build_off_pack.py /path/to/dach.parquet [--max 60000]
+
+Keeps products with plausible, complete per-100 g nutrition, dedups by
+barcode and by brand+name, prefers Austrian products and popular scans, and
+writes compact rows: [code, name, brand, kcal, protein, carbs, fat, sugar,
+fiber, salt, servingGrams, uniqueScans].
+
+Licence: the data file is ODbL (share-alike applies to the data, not the app).
+Attribution "Daten: Open Food Facts (ODbL)" is shown in Settings.
+"""
+import argparse, datetime, json, os, re, sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/OFFProductsDACH.json")
+CATALOG = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/GenericFoods.json")
+
+
+def norm(s):
+    s = (s or "").lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+    return " ".join("".join(c if c.isalnum() else " " for c in s).split())
+
+
+def clean_name(name, brand):
+    name = re.sub(r"\s+", " ", name or "").strip(" -,")
+    brand = (brand or "").split(",")[0].strip()
+    return name, (brand or None)
+
+
+def plausible(r):
+    kcal, p, c, f = r["kcal"], r["protein"], r["carbs"], r["fat"]
+    if None in (kcal, p, c, f):
+        return False
+    if not (0 < kcal <= 900):
+        return False
+    vals = [p, c, f] + [r[k] for k in ("sugar", "fiber", "salt") if r[k] is not None]
+    if any(v < 0 or v > 100 for v in vals):
+        return False
+    if p + c + f > 101:
+        return False
+    if r["sugar"] is not None and r["sugar"] > c + 0.5:
+        return False
+    atwater = 4 * p + 4 * c + 9 * f
+    # Alcohol and fibre/polyols explain gaps; only reject clear data-entry errors.
+    if kcal >= 40 and not (0.6 * kcal <= atwater <= 1.35 * kcal):
+        return False
+    return True
+
+
+def serving_grams(r):
+    try:
+        g = float(str(r["serving_quantity"]).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return round(g, 1) if 1 <= g <= 1000 else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("parquet")
+    ap.add_argument("--max", type=int, default=60000)
+    a = ap.parse_args()
+    try:
+        import duckdb
+    except ImportError:
+        sys.exit("duckdb required: pip install duckdb")
+
+    con = duckdb.connect()
+    rows = con.sql(f"""
+        SELECT code, name, brands, kcal, protein, carbs, fat, sugar, fiber, salt,
+               serving_quantity, coalesce(unique_scans_n, 0) AS scans,
+               coalesce(completeness, 0) AS completeness,
+               list_contains(countries_tags, 'en:austria') AS at
+        FROM read_parquet('{a.parquet}')
+        WHERE name IS NOT NULL AND code IS NOT NULL
+    """).fetchall()
+    cols = ["code", "name", "brands", "kcal", "protein", "carbs", "fat", "sugar", "fiber", "salt",
+            "serving_quantity", "scans", "completeness", "at"]
+    with open(CATALOG, encoding="utf-8") as f:
+        catalog_codes = {food["barcode"] for food in json.load(f) if food.get("barcode")}
+
+    kept, seen_codes, seen_names = [], set(), {}
+    stats = {"total": len(rows), "implausible": 0, "badcode": 0, "dup": 0}
+    for raw in rows:
+        r = dict(zip(cols, raw))
+        code = str(r["code"]).strip()
+        if not re.fullmatch(r"\d{8,14}", code) or code in catalog_codes:
+            stats["badcode"] += 1
+            continue
+        if not plausible(r):
+            stats["implausible"] += 1
+            continue
+        name, brand = clean_name(r["name"], r["brands"])
+        if not (2 <= len(name) <= 90):
+            stats["implausible"] += 1
+            continue
+        if code in seen_codes:
+            stats["dup"] += 1
+            continue
+        seen_codes.add(code)
+        # Popularity: scans dominate, completeness and Austria break ties.
+        score = r["scans"] * 10 + r["completeness"] * 5 + (8 if r["at"] else 0)
+        key = norm(f"{brand or ''} {name}")
+        row = [code, name, brand, round(r["kcal"], 1), round(r["protein"], 1), round(r["carbs"], 1),
+               round(r["fat"], 1),
+               None if r["sugar"] is None else round(r["sugar"], 1),
+               None if r["fiber"] is None else round(r["fiber"], 1),
+               None if r["salt"] is None else round(r["salt"], 2),
+               serving_grams(r), int(r["scans"])]
+        prev = seen_names.get(key)
+        if prev is not None:
+            stats["dup"] += 1
+            if score > kept[prev][0]:
+                kept[prev] = (score, row)
+            continue
+        seen_names[key] = len(kept)
+        kept.append((score, row))
+
+    kept.sort(key=lambda t: -t[0])
+    out_rows = [row for _, row in kept[: a.max]]
+    doc = {
+        "version": 1,
+        "source": "Open Food Facts (ODbL 1.0), openfoodfacts.org",
+        "built": datetime.date.today().isoformat(),
+        "rows": out_rows,
+    }
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"stats: {stats}; kept {len(kept)} plausible unique, wrote {len(out_rows)} "
+          f"({os.path.getsize(OUT) / 1e6:.1f} MB) -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

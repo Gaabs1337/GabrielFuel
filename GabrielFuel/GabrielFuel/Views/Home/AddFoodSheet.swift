@@ -509,6 +509,11 @@ struct AddFoodSheet: View {
             portionPickerRoute = .catalog(catalogFood)
             return
         }
+        // Bundled DACH products resolve instantly, even offline.
+        if let packed = OfflineProductPack.shared.lookup(barcode: barcode) {
+            portionPickerRoute = .product(packed)
+            return
+        }
         guard networkMonitor.isConnected else {
             scanErrorMessage = "Du bist offline. Barcode-Suche braucht eine Internetverbindung."
             return

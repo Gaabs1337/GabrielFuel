@@ -154,6 +154,10 @@ struct AppBackup: Codable {
         var dismissedRecipeCombos: String?
         /// Added after format 1 shipped; optional so older backups still decode.
         var incompleteDays: [String]?
+        /// Fasting history + plan (App Group JSON) and food-emoji overrides.
+        /// Optional: older backups simply leave both untouched on restore.
+        var fastingState: Data?
+        var foodEmojiOverrides: String?
     }
 
     /// Counts shown in the restore preview.
@@ -214,6 +218,7 @@ enum BackupService {
     static func makeBackup(
         context: ModelContext,
         defaults: UserDefaults = .standard,
+        sharedDefaults: UserDefaults? = UserDefaults(suiteName: FastingStore.appGroup),
         now: Date = Date()
     ) throws -> AppBackup {
         // Sorted by id so exporting the same data twice gives the same file.
@@ -303,7 +308,9 @@ enum BackupService {
             preferences: AppBackup.Preferences(
                 dismissedHealthWeights: defaults.stringArray(forKey: DismissedHealthWeights.storageKey) ?? [],
                 dismissedRecipeCombos: defaults.string(forKey: dismissedCombosKey),
-                incompleteDays: defaults.stringArray(forKey: IncompleteDays.storageKey) ?? []
+                incompleteDays: defaults.stringArray(forKey: IncompleteDays.storageKey) ?? [],
+                fastingState: sharedDefaults?.data(forKey: FastingStore.stateKey),
+                foodEmojiOverrides: defaults.string(forKey: FoodEmoji.overridesKey)
             )
         )
     }
@@ -376,7 +383,9 @@ enum BackupService {
     static func restore(
         _ backup: AppBackup,
         into context: ModelContext,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        sharedDefaults: UserDefaults? = UserDefaults(suiteName: FastingStore.appGroup),
+        reloadFasting: Bool = true
     ) throws {
         do {
             // Fetch everything before deleting so no row is deleted twice via the recipe cascade.
@@ -528,6 +537,13 @@ enum BackupService {
             defaults.removeObject(forKey: dismissedCombosKey)
         }
         defaults.set(backup.preferences.incompleteDays ?? [], forKey: IncompleteDays.storageKey)
+        if let emoji = backup.preferences.foodEmojiOverrides {
+            defaults.set(emoji, forKey: FoodEmoji.overridesKey)
+        }
+        if let fasting = backup.preferences.fastingState {
+            sharedDefaults?.set(fasting, forKey: FastingStore.stateKey)
+            if reloadFasting { Task { @MainActor in FastingStore.shared.reloadFromStorage() } }
+        }
     }
 
     /// Saves a copy of the current data, then restores `backup`. If the safety copy

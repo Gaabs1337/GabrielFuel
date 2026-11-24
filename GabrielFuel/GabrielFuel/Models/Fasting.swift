@@ -105,8 +105,8 @@ struct FastingActivityAttributes: ActivityAttributes {
 final class FastingStore {
     static let shared = FastingStore()
 
-    static let appGroup = "group.com.gabrielfuel.app"
-    static let stateKey = "fastingState"
+    nonisolated static let appGroup = "group.com.gabrielfuel.app"
+    nonisolated static let stateKey = "fastingState"
     static let widgetKey = "fastingWidgetSnapshot"
     static let goalNotificationId = "GabrielFuel.fastingGoal"
     static let almostNotificationId = "GabrielFuel.fastingAlmost"
@@ -136,12 +136,23 @@ final class FastingStore {
             self.defaults.removeObject(forKey: Self.widgetKey)
         }
         #endif
-        if let data = self.defaults.data(forKey: Self.stateKey),
+        readState()
+    }
+
+    private func readState() {
+        if let data = defaults.data(forKey: Self.stateKey),
            let state = try? JSONDecoder().decode(State.self, from: data) {
             active = state.active
             history = state.history
             plan = FastingPlan(hours: state.planHours)
         }
+    }
+
+    /// After a backup restore rewrote the stored JSON.
+    func reloadFromStorage() {
+        readState()
+        justEnded = nil
+        syncSideEffects()
     }
 
     // MARK: Actions

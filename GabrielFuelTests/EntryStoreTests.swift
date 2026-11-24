@@ -429,6 +429,30 @@ final class BackupServiceTests: XCTestCase {
                        "rotation of automatic copies never touches safety copies")
     }
 
+    func test_backup_carriesFastingHistoryAndEmojiOverrides() throws {
+        let source = try makeContext()
+        _ = try seedFullData(into: source)
+        let shared = UserDefaults(suiteName: suiteName + "-shared")!
+        let targetShared = UserDefaults(suiteName: suiteName + "-shared-target")!
+        let targetDefaults = UserDefaults(suiteName: suiteName + "-target2")!
+        defer {
+            for name in ["-shared", "-shared-target", "-target2"] {
+                UserDefaults().removePersistentDomain(forName: suiteName + name)
+            }
+        }
+        let fasting = Data(#"{"history":[],"planHours":18}"#.utf8)
+        shared.set(fasting, forKey: FastingStore.stateKey)
+        defaults.set(#"{"banane":"🍌"}"#, forKey: FoodEmoji.overridesKey)
+
+        let data = try BackupService.encode(BackupService.makeBackup(context: source, defaults: defaults,
+                                                                      sharedDefaults: shared))
+        try BackupService.restore(BackupService.decode(data), into: try makeContext(), defaults: targetDefaults,
+                                  sharedDefaults: targetShared, reloadFasting: false)
+
+        XCTAssertEqual(targetShared.data(forKey: FastingStore.stateKey), fasting)
+        XCTAssertEqual(targetDefaults.string(forKey: FoodEmoji.overridesKey), #"{"banane":"🍌"}"#)
+    }
+
     func test_automaticBackup_runsWeeklyAndSkipsEmptyStore() throws {
         let context = try makeContext()
         let start = Date(timeIntervalSince1970: 1_790_000_000)
