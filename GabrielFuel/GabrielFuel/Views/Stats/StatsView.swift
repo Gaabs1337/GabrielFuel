@@ -58,7 +58,8 @@ struct StatsView: View {
                     )
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 0)
+                // The scroll view ends at the tab bar; clear the FAB above it.
+                .padding(.bottom, 28)
             }
             .navigationDestination(for: StatsTileRoute.self) { route in
                 StatsDetailRouter(route: route)

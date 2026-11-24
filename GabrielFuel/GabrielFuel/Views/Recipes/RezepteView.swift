@@ -101,10 +101,8 @@ struct RezepteView: View {
                         undoQuickLog()
                     }
                     .padding(.horizontal, 16)
-                    // The tab bar is rendered above this tab's NavigationStack.
-                    // Keep the undo surface inside the visible content viewport
-                    // instead of letting it sit underneath the system tab bar.
-                    .padding(.bottom, 84)
+                    // The tab ends at the tab bar; clear the FAB above it.
+                    .padding(.bottom, 24)
                     .zIndex(10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }

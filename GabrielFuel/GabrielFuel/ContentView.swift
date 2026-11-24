@@ -82,24 +82,30 @@ struct ContentView: View {
     }
 
     private var mainApp: some View {
-        Group {
-            switch selectedTab {
-            case 0: HomeView()
-            case 1: StatsView()
-            case 2: RezepteView()
-            case 3: SettingsView()
-            default: HomeView()
+        // A plain VStack, not an overlay or safeAreaInset. An overlay let rows
+        // scroll BEHIND the bar, and the band above it swallowed taps ("entries
+        // don't react" TestFlight feedback). safeAreaInset never reached the
+        // tabs' scroll views: the NavigationStack in each tab swallowed it, so
+        // the last ~70 pt of every tab (Home's water card) sat unreachable
+        // under the bar. Stacked, each tab simply ends where the bar begins.
+        VStack(spacing: 0) {
+            Group {
+                switch selectedTab {
+                case 0: HomeView()
+                case 1: StatsView()
+                case 2: RezepteView()
+                case 3: SettingsView()
+                default: HomeView()
+                }
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // safeAreaInset instead of the old ZStack + .padding(.bottom, 70):
-        // the overlay approach let list rows scroll BEHIND the bar, and the
-        // band above it dropped row taps and long-presses (the "entries don't
-        // react" TestFlight feedback) — scroll content now ends at the bar.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The FAB rises above the bar, so it draws over the tab content.
+            .zIndex(0)
+
             CustomTabBar(selectedTab: $selectedTab) {
                 presentGlobalAdd()
             }
+            .zIndex(1)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Home holds its log moment (ring pop, goal celebration) until this closes.

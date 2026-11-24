@@ -1187,10 +1187,9 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
-                    // Outer ContentView already reserves tab-bar clearance
-                    // plus ScrollView's implicit safe-area inset adds more.
-                    // No additional inner bottom padding needed.
-                    .padding(.bottom, 0)
+                    // The scroll view ends at the tab bar; this clears the
+                    // FAB that rises 14 pt above it, plus breathing room.
+                    .padding(.bottom, 28)
                 }
             }
             // Content scrolling under the clock read as a glitch; a solid strip
@@ -1229,7 +1228,7 @@ struct HomeView: View {
                     UndoDeleteToast(name: entry.foodName) {
                         undoDelete()
                     }
-                    .padding(.bottom, 90)
+                    .padding(.bottom, 24)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }

@@ -85,6 +85,16 @@ final class GabrielFuelUITests: XCTestCase {
 
     // MARK: - 0. Launch
 
+    /// The last Home card (water) must scroll fully clear of the tab bar and FAB.
+    func test_homeBottom_waterCardScrollsAboveTabBar() throws {
+        let app = launchAppOnHome()
+        for _ in 0..<6 { app.swipeUp() }
+        let water = app.buttons["Wasser hinzufügen"]
+        XCTAssertTrue(water.waitForExistence(timeout: 5), "Water card not found")
+        let fab = app.buttons["fab.add"]
+        XCTAssertLessThan(water.frame.maxY, fab.frame.minY, "Water card is hidden behind the tab bar")
+    }
+
     func test_launch_lands_on_home() throws {
         let app = launchAppOnHome()
         shot(app, "01_Home")

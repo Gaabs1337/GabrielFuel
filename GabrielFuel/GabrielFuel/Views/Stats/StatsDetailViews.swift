@@ -59,10 +59,8 @@ private struct DetailScaffold<Content: View>: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
-                // 78pt for pushed destinations (parity with the 70pt outer
-                // + the small inherited ScrollView safe-area inset on root
-                // tabs).
-                .padding(.bottom, 78)
+                // The view ends at the tab bar; clear the FAB above it.
+                .padding(.bottom, 28)
             }
         }
         .navigationTitle("")
