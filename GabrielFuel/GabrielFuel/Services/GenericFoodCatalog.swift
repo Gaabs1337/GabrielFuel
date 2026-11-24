@@ -21,9 +21,12 @@ final class GenericFoodCatalog {
             if let barcode = food.barcode { index[barcode] = food }
         }
         keys = loaded.map { food in
-            (FoodTextNormalizer.matchKey(food.name),
-             FoodTextNormalizer.normalize(food.name),
-             FoodTextNormalizer.tokens(food.name))
+            // Shortened display names keep their official long name as an
+            // alias, so its words stay searchable ("hirtenkaese", "sahnepulver").
+            let searchable = ([food.name] + (food.searchAliases ?? [])).joined(separator: " ")
+            return (FoodTextNormalizer.matchKey(food.name),
+                    FoodTextNormalizer.normalize(searchable),
+                    Array(Set(FoodTextNormalizer.tokens(searchable))))
         }
         #if DEBUG
         assert(Set(keys.map(\.matchKey)).count == keys.count,
@@ -64,6 +67,16 @@ final class GenericFoodCatalog {
                 hits.append(all[i])
             }
         }
+        // Typo fallback ("bananne", "joghurd"): only when exact matching came up
+        // nearly empty, so correct spellings never pick up fuzzy noise.
+        if hits.count < 3, qTokens.contains(where: { $0.count >= 4 }) {
+            let already = Set(hits.map(\.id))
+            for (i, k) in keys.enumerated() where !already.contains(all[i].id) {
+                if qTokens.allSatisfy({ qt in k.tokens.contains(where: { FuzzyMatch.isClose(qt, $0) }) }) {
+                    hits.append(all[i])
+                }
+            }
+        }
         let ranked = FoodSearchRanker.rank(
             query: query,
             items: hits,
@@ -82,5 +95,51 @@ final class GenericFoodCatalog {
             }
         )
         return Array(ranked.prefix(max(0, limit)))
+    }
+}
+
+/// Small edit-distance helper for the catalog's typo fallback.
+enum FuzzyMatch {
+    /// True when `query` is within one edit (two for long words) of `token` or
+    /// of a same-length prefix of it, so "joghurd" finds "joghurt" and "bananne"
+    /// finds "banane"/"bananenchips". Short words (< 4) never match fuzzily.
+    static func isClose(_ query: String, _ token: String) -> Bool {
+        guard query.count >= 4, token.count >= 4 else { return query == token }
+        let allowed = query.count >= 8 ? 2 : 1
+        if abs(token.count - query.count) <= allowed,
+           distance(query, token, limit: allowed) <= allowed { return true }
+        // Prefix typos: compare against the token's start of similar length.
+        if token.count > query.count + allowed {
+            let prefix = String(token.prefix(query.count))
+            return distance(query, prefix, limit: allowed) <= allowed
+        }
+        return false
+    }
+
+    /// Damerau–Levenshtein (adjacent transpositions) with an early exit once
+    /// every cell in a row exceeds `limit`.
+    static func distance(_ a: String, _ b: String, limit: Int) -> Int {
+        let a = Array(a), b = Array(b)
+        if a.isEmpty { return b.count }
+        if b.isEmpty { return a.count }
+        var prevPrev = [Int](repeating: 0, count: b.count + 1)
+        var prev = Array(0...b.count)
+        var cur = [Int](repeating: 0, count: b.count + 1)
+        for i in 1...a.count {
+            cur[0] = i
+            var rowMin = cur[0]
+            for j in 1...b.count {
+                let cost = a[i - 1] == b[j - 1] ? 0 : 1
+                var v = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+                if i > 1, j > 1, a[i - 1] == b[j - 2], a[i - 2] == b[j - 1] {
+                    v = min(v, prevPrev[j - 2] + 1)
+                }
+                cur[j] = v
+                rowMin = min(rowMin, v)
+            }
+            if rowMin > limit { return limit + 1 }
+            (prevPrev, prev, cur) = (prev, cur, prevPrev)
+        }
+        return prev[b.count]
     }
 }

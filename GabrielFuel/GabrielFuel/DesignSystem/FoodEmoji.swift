@@ -111,7 +111,7 @@ enum FoodEmoji {
         "fruit": "🍎", "vegetable": "🥦", "grain": "🌾", "bread": "🍞", "cereal": "🥣",
         "pasta": "🍝", "meat": "🥩", "fish": "🐟", "dairy": "🥛", "cheese": "🧀",
         "egg": "🥚", "sweets": "🍬", "drink": "🥤", "legume": "🫘", "nuts": "🥜",
-        "spice": "🧂", "fat": "🫒", "sauce": "🥫", "supplement": "💊",
+        "spice": "🧂", "fat": "🫒", "sauce": "🥫", "supplement": "💊", "dish": "🍽️",
     ]
 
     // MARK: - User overrides

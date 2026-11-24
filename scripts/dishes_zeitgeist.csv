@@ -218,3 +218,19 @@ dish-chillisincarne,Chili sin Carne,100,5,14,2,3,5,0.7,g,,Portion,400
 dish-shakshukabrot,Shakshuka mit Brot,130,6,12,6,3,2,0.9,g,,Portion,400
 dish-proteinriegelschoko,Schoko-Proteinriegel,360,32,28,11,2,7,0.6,g,sweets,Riegel,60
 dish-haferflockenpfannkuchen,Haferflocken-Pfannkuchen,180,9,22,6,4,3,0.4,g,,Portion,200
+dish-germknoedel,Germknödel mit Mohn und Butter,270,7,38,10,14,2,0.3,g,dish,Stück,220
+dish-kaiserschmarrn,Kaiserschmarrn,221,7,28,9,13,1,0.3,g,dish,Portion,300
+dish-palatschinken,Palatschinken mit Marmelade,207,6,30,7,14,1,0.2,g,dish,Stück,120
+dish-eiernockerl,Eiernockerl,189,9,18,9,1.5,1,0.6,g,dish,Portion,350
+dish-kasnocken,Kasnocken,258,11,22,14,1.5,1.2,0.9,g,dish,Portion,350
+dish-kasnudeln,Kärntner Kasnudeln,220,9,28,8,1.5,1.5,0.7,g,dish,Portion,300
+dish-tafelspitz,Tafelspitz,170,28,0,6.5,0,0,0.5,g,meat,Portion,200
+dish-schweinsbraten,Schweinsbraten,230,25,1,14,0.5,0,1.0,g,meat,Portion,200
+dish-backhendl,Backhendl,245,20,12,13,0.5,0.6,0.8,g,dish,Portion,300
+dish-frittatensuppe,Frittatensuppe,46,2,5,2,0.5,0.2,0.9,g,dish,Teller,300
+dish-griessnockerlsuppe,Grießnockerlsuppe,50,2,6,2,0.4,0.2,0.9,g,dish,Teller,300
+dish-krautfleckerl,Krautfleckerl,158,4,22,6,3,2,0.7,g,dish,Portion,350
+dish-schinkenfleckerl,Schinkenfleckerl,192,10,20,8,1.5,1,0.9,g,dish,Portion,350
+dish-grammelschmalz,Grammelschmalz,754,8,0.5,80,0,0,0.6,g,fat,Portion,20
+dish-marillenknoedel,Marillenknödel,198,6,30,6,10,1.5,0.2,g,dish,Stück,90
+dish-brettljause,Brettljause,300,15,15,20,1.5,1.5,2.0,g,dish,Portion,300

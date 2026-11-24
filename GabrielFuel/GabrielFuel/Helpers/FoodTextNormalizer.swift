@@ -76,6 +76,24 @@ enum FoodTextNormalizer {
         "semmel": "broetchen",
         "semmeln": "broetchen",
         "staubzucker": "puderzucker",
-        "germ": "hefe"
+        "germ": "hefe",
+        "fisolen": "bohne",
+        "fisole": "bohne",
+        "schwammerl": "champignon",
+        "schwammerln": "champignon",
+        "eierschwammerl": "pfifferling",
+        "eierschwammerln": "pfifferling",
+        "vogerlsalat": "feldsalat",
+        "kren": "meerrettich",
+        "zwetschke": "zwetschge",
+        "zwetschken": "zwetschge",
+        "ribisl": "johannisbeere",
+        "powidl": "pflaumenmus",
+        "eierspeis": "ruehrei",
+        "eierspeise": "ruehrei",
+        "topfenstrudel": "quarkstrudel",
+        "topfenknoedel": "quarkknoedel",
+        "hendl": "haehnchen",
+        "hendln": "haehnchen"
     ]
 }

@@ -22,6 +22,7 @@ Attribution required by CC BY 4.0:
     – Deutsche Nährstoffdatenbank. Karlsruhe.
 """
 import argparse, csv, json, os, sys
+from catalog_polish import polish
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "GabrielFuel/GabrielFuel/Resources/GenericFoods.json")
@@ -380,6 +381,7 @@ def refresh_curated():
         refreshed.append(food)
         added += 1
     refreshed = attach_verified_barcodes(refreshed, manifest)
+    refreshed = polish(refreshed, match_key)
     errors = validate(refreshed)
     if errors:
         sys.exit("VALIDATION FAILED:\n" + "\n".join(errors[:25]))
@@ -415,6 +417,7 @@ def main():
     with open(manifest_path, encoding="utf-8") as f:
         manifest = json.load(f)
         foods = attach_verified_barcodes([food for food in foods if include_in_bundle(food, manifest)], manifest)
+    foods = polish(foods, match_key)
     errors = validate(foods)
     if errors:
         sys.exit("VALIDATION FAILED:\n" + "\n".join(errors[:25]))

@@ -23,6 +23,9 @@ struct GenericFood: Decodable, Identifiable, Equatable, Sendable {
     var sourceName: String? = nil
     var sourceURL: String? = nil
     var dataNote: String? = nil
+    /// The full official name when `name` was shortened for display, so long
+    /// BLS wording ("Salzlakenkäse … Hirtenkäse …") still matches a search.
+    var searchAliases: [String]? = nil
 
     /// Only BLS/core rows are known generic staples. Curated dishes, restaurant
     /// items and packaged brands have no audited NOVA value, so do not invent one.

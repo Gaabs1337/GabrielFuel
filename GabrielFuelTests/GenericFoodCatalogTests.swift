@@ -4,7 +4,7 @@ import XCTest
 final class GenericFoodCatalogTests: XCTestCase {
     func test_bundled_catalog_loads_and_is_valid() {
         let all = GenericFoodCatalog.shared.all
-        XCTAssertEqual(all.count, 5_647)
+        XCTAssertEqual(all.count, 5_663)
         XCTAssertEqual(Set(all.map(\.id)).count, all.count, "catalog IDs must be unique")
         XCTAssertEqual(
             Set(all.map { FoodTextNormalizer.matchKey($0.name) }).count,
@@ -46,7 +46,7 @@ final class GenericFoodCatalogTests: XCTestCase {
 
     func test_verified_product_barcode_resolves_offline() {
         let food = GenericFoodCatalog.shared.lookup(barcode: "4066447657715")
-        XCTAssertEqual(food?.name, "Sportness Proteingetränk Clear Whey Drink Wildberry, 500 ml")
+        XCTAssertEqual(food?.name, "Sportness Proteingetränk Clear Whey Drink Wildberry")
         XCTAssertEqual(food?.kcal, 17)
         XCTAssertNil(GenericFoodCatalog.shared.lookup(barcode: "0000000000000"))
     }
@@ -104,5 +104,49 @@ final class GenericFoodCatalogTests: XCTestCase {
         // Exercises the multi-word token-prefix fix (B1): partial words across tokens.
         XCTAssertTrue(GenericFoodCatalog.shared.search("matcha lat", limit: 200).contains { $0.name == "Matcha Latte" })
         XCTAssertTrue(GenericFoodCatalog.shared.search("big m", limit: 200).contains { $0.name.contains("Big Mac") })
+    }
+
+    func test_typo_fallback_finds_staples() {
+        let catalog = GenericFoodCatalog.shared
+        XCTAssertTrue(catalog.search("Bananne").contains { $0.name == "Banane" })
+        XCTAssertTrue(catalog.search("joghurd").contains { $0.name.lowercased().contains("joghurt") })
+        XCTAssertTrue(catalog.search("Haferflockn").contains { $0.name.lowercased().contains("haferflocken") })
+        // A correct spelling never pulls in fuzzy neighbours.
+        XCTAssertFalse(catalog.search("Banane").contains { $0.name.lowercased().hasPrefix("bohne") })
+    }
+
+    func test_shortened_names_stay_searchable_by_their_official_wording() {
+        let catalog = GenericFoodCatalog.shared
+        let shortened = catalog.all.filter { !($0.searchAliases ?? []).isEmpty }
+        XCTAssertGreaterThan(shortened.count, 500)
+        XCTAssertTrue(catalog.search("Sahnepulver").contains { $0.name.hasPrefix("Milchpulver") })
+        XCTAssertTrue(catalog.search("gebraten ohne Fett").count > 20)
+        for food in shortened { XCTAssertLessThan(food.name.count, food.searchAliases![0].count) }
+    }
+
+    func test_austrian_terms_find_their_german_rows() {
+        let catalog = GenericFoodCatalog.shared
+        XCTAssertTrue(catalog.search("Fisolen").contains { $0.name.hasPrefix("Bohne grün") })
+        XCTAssertTrue(catalog.search("Eierschwammerl").contains { $0.name.hasPrefix("Pfifferling") })
+        XCTAssertTrue(catalog.search("Vogerlsalat").contains { $0.name.hasPrefix("Feldsalat") })
+        XCTAssertTrue(catalog.search("Kren").contains { $0.name.hasPrefix("Meerrettich") })
+        XCTAssertTrue(catalog.search("Germknödel").contains { $0.id == "dish-germknoedel" })
+        XCTAssertTrue(catalog.search("Topfenstrudel").contains { $0.name.hasPrefix("Quarkstrudel") })
+    }
+
+    func test_curated_rows_get_a_category_and_trace_macros_are_filled() {
+        let all = GenericFoodCatalog.shared.all
+        XCTAssertLessThan(all.filter { $0.category == nil }.count, 60)
+        XCTAssertEqual(all.first { $0.id == "dish-doener" }?.category, "dish")
+        let juice = all.first { $0.name == "Orangensaft" }
+        XCTAssertNotNil(juice?.fat)
+    }
+
+    func test_fuzzy_distance() {
+        XCTAssertEqual(FuzzyMatch.distance("joghurd", "joghurt", limit: 2), 1)
+        XCTAssertEqual(FuzzyMatch.distance("bnaane", "banane", limit: 2), 1) // transposition
+        XCTAssertTrue(FuzzyMatch.isClose("bananne", "banane"))
+        XCTAssertFalse(FuzzyMatch.isClose("reis", "eis"))   // < 4 letters on one side stays exact-ish
+        XCTAssertFalse(FuzzyMatch.isClose("milch", "kirsch"))
     }
 }
