@@ -88,10 +88,15 @@ final class GabrielFuelUITests: XCTestCase {
     /// The last Home card (water) must scroll fully clear of the tab bar and FAB.
     func test_homeBottom_waterCardScrollsAboveTabBar() throws {
         let app = launchAppOnHome()
-        for _ in 0..<6 { app.swipeUp() }
         let water = app.buttons["Wasser hinzufügen"]
         XCTAssertTrue(water.waitForExistence(timeout: 5), "Water card not found")
         let fab = app.buttons["fab.add"]
+        // Scroll to the very end: swipes until the card stops moving.
+        var lastY = CGFloat.infinity
+        for _ in 0..<12 where abs(water.frame.minY - lastY) > 1 {
+            lastY = water.frame.minY
+            app.swipeUp()
+        }
         XCTAssertLessThan(water.frame.maxY, fab.frame.minY, "Water card is hidden behind the tab bar")
     }
 
@@ -253,7 +258,7 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("qxqzz")
-        let create = app.buttons["Neu anlegen: \"qxqzz\""]
+        let create = app.buttons["search.notFound.manual"]
         XCTAssertTrue(create.waitForExistence(timeout: 5), "create button missing for an unknown food")
         create.tap()
         XCTAssertTrue(app.buttons["newFood.scanLabel.photo"].waitForExistence(timeout: 5), "label photo option missing")
