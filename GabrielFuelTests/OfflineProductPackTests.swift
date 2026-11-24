@@ -38,4 +38,22 @@ final class OfflineProductPackTests: XCTestCase {
             XCTAssertLessThanOrEqual(p.caloriesPer100g, 900)
         }
     }
+
+    /// The pre-selected portion must never be a whole 1 l carton or a 375 g box.
+    func test_default_portions_are_realistic_and_drinks_use_ml() {
+        let products = ["milch", "cola", "skyr", "schoko", "saft", "chips"].flatMap { Self.pack.search($0, limit: 100) }
+        for p in products {
+            let parsed = PortionSource.parseServing(p.servingSize)
+            if let amount = parsed.grams {
+                XCTAssertLessThanOrEqual(amount, 500, "\(p.displayName): \(p.servingSize ?? "")")
+            }
+        }
+        XCTAssertTrue(Self.pack.search("cola", limit: 100).contains { PortionSource.parseServing($0.servingSize).baseUnit == "ml" })
+    }
+
+    func test_names_carry_no_shelf_label_junk() {
+        for p in ["aldi", "alpro", "zitronen", "rama"].flatMap({ Self.pack.search($0, limit: 100) }) {
+            XCTAssertFalse(p.name.contains("€") || p.name.contains("®") || p.name.contains("\\"), p.name)
+        }
+    }
 }

@@ -139,6 +139,12 @@ final class FastingStore {
         readState()
     }
 
+    /// True when `data` is a fasting state this build can read. A backup file
+    /// is user-supplied: garbage must never replace the stored state.
+    nonisolated static func isValidState(_ data: Data) -> Bool {
+        (try? JSONDecoder().decode(State.self, from: data)) != nil
+    }
+
     private func readState() {
         if let data = defaults.data(forKey: Self.stateKey),
            let state = try? JSONDecoder().decode(State.self, from: data) {

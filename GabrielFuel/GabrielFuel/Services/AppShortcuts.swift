@@ -64,8 +64,12 @@ struct LogFoodShortcut: AppIntent {
     static var description = IntentDescription("Öffnet GabrielFuel direkt in der Essens-Suche.")
     static var openAppWhenRun = true
 
+    /// Set before the app's UI exists (Siri cold launch); ContentView consumes it.
+    nonisolated static let pendingKey = "gfPendingOpenAddSheet"
+
     @MainActor
     func perform() async throws -> some IntentResult {
+        UserDefaults.standard.set(true, forKey: Self.pendingKey)
         NotificationCenter.default.post(name: .gfOpenAddSheet, object: nil)
         return .result()
     }
@@ -123,8 +127,13 @@ enum WaterShortcutOutbox {
 
     static func append(ml: Int, at date: Date = Date()) {
         guard let defaults = UserDefaults(suiteName: WidgetSnapshotWriter.appGroup) else { return }
-        var pending = (defaults.data(forKey: "fuelWaterOutbox"))
-            .flatMap { try? JSONDecoder().decode([PendingWaterLog].self, from: $0) } ?? []
+        var pending: [PendingWaterLog] = []
+        if let data = defaults.data(forKey: "fuelWaterOutbox") {
+            // Unreadable data may still hold water the app has not filed yet:
+            // dropping this one log beats silently wiping all of them.
+            guard let decoded = try? JSONDecoder().decode([PendingWaterLog].self, from: data) else { return }
+            pending = decoded
+        }
         pending.append(PendingWaterLog(timestamp: date.timeIntervalSince1970, ml: ml))
         if let data = try? JSONEncoder().encode(pending) {
             defaults.set(data, forKey: "fuelWaterOutbox")

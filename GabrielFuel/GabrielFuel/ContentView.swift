@@ -64,6 +64,7 @@ struct ContentView: View {
                 currentSettings.hasSeenOnboarding = true
             }
             drainWaterOutbox()
+            consumePendingOpenAdd()
             BackupService.runAutomaticBackupIfDue(context: modelContext)
             await importHealthKitWeights()
         }
@@ -76,6 +77,7 @@ struct ContentView: View {
                 FastingStore.shared.syncSideEffects()
                 scheduleWeeklyRecap()
                 drainWaterOutbox()
+                consumePendingOpenAdd()
                 if currentSettings.healthKitSyncEnabled { StepWidgetSync.shared.refresh() }
                 Task { await importHealthKitWeights() }
             }
@@ -134,6 +136,7 @@ struct ContentView: View {
         }
         // Daily-reminder tap or its "Jetzt loggen" action → straight to logging.
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenAddSheet)) { _ in
+            UserDefaults.standard.removeObject(forKey: LogFoodShortcut.pendingKey)
             selectedTab = 0
             presentGlobalAdd()
         }
@@ -213,6 +216,16 @@ struct ContentView: View {
             goal: currentSettings.dailyCalorieGoal
         )
         Task { await WeeklyRecap.reschedule(content: content) }
+    }
+
+    /// "Essen loggen" via Siri on a cold launch posts before anyone listens;
+    /// the intent leaves a flag behind that opens the sheet here instead.
+    private func consumePendingOpenAdd() {
+        guard UserDefaults.standard.bool(forKey: LogFoodShortcut.pendingKey) else { return }
+        UserDefaults.standard.removeObject(forKey: LogFoodShortcut.pendingKey)
+        guard !shouldShowOnboarding, !showGlobalAdd else { return }
+        selectedTab = 0
+        presentGlobalAdd()
     }
 
     private func presentGlobalAdd() {

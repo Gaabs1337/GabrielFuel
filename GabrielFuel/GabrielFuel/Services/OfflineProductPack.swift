@@ -6,7 +6,7 @@ import OSLog
 /// offline; live OFF search still runs afterwards and dedups by barcode.
 ///
 /// File: `OFFProductsDACH.json` = `{"rows": [[code, name, brand, kcal,
-/// protein, carbs, fat, sugar, fiber, salt, servingGrams, uniqueScans], …]}`,
+/// protein, carbs, fat, sugar, fiber, salt, servingAmount, uniqueScans(, "ml")], …]}`,
 /// built by `scripts/build_off_pack.py`.
 final class OfflineProductPack: @unchecked Sendable {
     static let shared = OfflineProductPack()
@@ -26,11 +26,10 @@ final class OfflineProductPack: @unchecked Sendable {
 
     init(bundle: Bundle = .main) { self.bundle = bundle }
 
-    var isLoaded: Bool { lock.withLock { !entries.isEmpty } }
     var count: Int { lock.withLock { entries.count } }
 
     /// Decodes the pack off the main thread once. Searches before it finishes
-    /// simply return nothing (the catalog and live search still answer).
+    /// return nothing; `.gfOfflinePackLoaded` then lets an open search re-run.
     func warmUp() {
         let shouldLoad = lock.withLock { () -> Bool in
             guard !loadStarted else { return false }
@@ -39,26 +38,26 @@ final class OfflineProductPack: @unchecked Sendable {
         }
         guard shouldLoad else { return }
         DispatchQueue.global(qos: .userInitiated).async { [self] in
-            let loaded = Self.load(from: bundle)
-            var index: [String: Int] = [:]
-            for (i, entry) in loaded.enumerated() {
-                if let code = entry.product.barcode { index[code] = i }
-            }
-            lock.withLock {
-                entries = loaded
-                byBarcode = index
+            install(Self.load(from: bundle))
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: .gfOfflinePackLoaded, object: nil)
             }
         }
     }
 
     /// Synchronous load, for tests.
     func loadNow() {
-        let loaded = Self.load(from: bundle)
+        lock.withLock { loadStarted = true }
+        install(Self.load(from: bundle))
+    }
+
+    private func install(_ loaded: [Entry]) {
+        // Rows are sorted by popularity: on a duplicate barcode the first wins.
+        let index = Dictionary(loaded.enumerated().compactMap { i, e in e.product.barcode.map { ($0, i) } },
+                               uniquingKeysWith: { first, _ in first })
         lock.withLock {
-            loadStarted = true
             entries = loaded
-            byBarcode = Dictionary(loaded.enumerated().compactMap { i, e in e.product.barcode.map { ($0, i) } },
-                                   uniquingKeysWith: { first, _ in first })
+            byBarcode = index
         }
     }
 
@@ -114,7 +113,9 @@ final class OfflineProductPack: @unchecked Sendable {
                       let kcal = (row[3] as? NSNumber)?.doubleValue else { continue }
                 let brand = row[2] as? String
                 func num(_ i: Int) -> Double? { (row[i] as? NSNumber)?.doubleValue }
-                let servingGrams = num(10)
+                let servingAmount = num(10)
+                // Drinks carry a trailing "ml" so their portion reads "330 ml".
+                let servingUnit = row.count > 12 ? (row[12] as? String ?? "g") : "g"
                 let product = OFFProduct(
                     name: name,
                     caloriesPer100g: kcal,
@@ -124,7 +125,7 @@ final class OfflineProductPack: @unchecked Sendable {
                     sugarPer100g: num(7),
                     fiberPer100g: num(8),
                     saltPer100g: num(9),
-                    servingSize: servingGrams.map { "\(PortionSource.formatQuantity($0)) g" },
+                    servingSize: servingAmount.map { "\(PortionSource.formatQuantity($0)) \(servingUnit)" },
                     imageURL: nil,
                     barcode: code,
                     offId: code,
@@ -133,6 +134,7 @@ final class OfflineProductPack: @unchecked Sendable {
                 )
                 var p = product
                 p.uniqueScansN = (row[11] as? NSNumber)?.intValue
+                p.isBundled = true
                 let text = [brand, name].compactMap { $0 }.joined(separator: " ")
                 out.append(Entry(product: p,
                                  normalized: FoodTextNormalizer.normalize(text),
@@ -144,4 +146,8 @@ final class OfflineProductPack: @unchecked Sendable {
             return []
         }
     }
+}
+
+extension Notification.Name {
+    static let gfOfflinePackLoaded = Notification.Name("gfOfflinePackLoaded")
 }

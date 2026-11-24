@@ -39,6 +39,25 @@ struct SearchFoodView: View {
         }
     }
 
+    private var noHits: Bool {
+        viewModel.results.isEmpty && !viewModel.isSearchingOFF && viewModel.offError == nil
+    }
+
+    private func notFoundSection<Header: View>(prominent: Bool, @ViewBuilder header: () -> Header) -> some View {
+        Section {
+            NotFoundActions(
+                query: viewModel.searchText,
+                prominent: prominent,
+                onScanBarcode: onScanBarcode,
+                onScanLabel: onScanLabel,
+                onCreateNew: onCreateNew
+            )
+            .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+        } header: {
+            header()
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             List {
@@ -49,51 +68,43 @@ struct SearchFoodView: View {
                         .listRowBackground(Color.seaGlassDim)
                 }
 
-                Section("Treffer") {
-                    ForEach(viewModel.results) { result in
-                        SearchResultRow(
-                            result: result,
-                            isJustLogged: isJustLogged(result),
-                            onQuickAdd: quickAdd(for: result)
-                        ) { onSelectResult(result) }
+                if noHits {
+                    // Nothing found: the ways in go straight under the search
+                    // field, where they stay visible above the keyboard.
+                    notFoundSection(prominent: true) {
+                        Text("Keine Treffer für „\(viewModel.searchText)“")
+                            .accessibilityIdentifier("search.noResults")
                     }
-                    if viewModel.isSearchingOFF {
-                        // Labelled loading so the wait reads as activity, not a freeze.
-                        HStack(spacing: 8) {
-                            ProgressView().controlSize(.small)
-                            Text("Suche läuft…")
-                                .font(.appCaption)
-                                .foregroundStyle(Color.textSecondary)
+                } else {
+                    Section("Treffer") {
+                        ForEach(viewModel.results) { result in
+                            SearchResultRow(
+                                result: result,
+                                isJustLogged: isJustLogged(result),
+                                onQuickAdd: quickAdd(for: result)
+                            ) { onSelectResult(result) }
                         }
-                        OFFSkeletonRow()   // appended BELOW the instant local-first rows
-                    } else if viewModel.results.isEmpty {
-                        if let err = viewModel.offError {
+                        if viewModel.isSearchingOFF {
+                            // Labelled loading so the wait reads as activity, not a freeze.
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Suche läuft…")
+                                    .font(.appCaption)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                            OFFSkeletonRow()   // appended BELOW the instant local-first rows
+                        } else if viewModel.results.isEmpty, let err = viewModel.offError {
                             Label(err, systemImage: "exclamationmark.triangle")
                                 .foregroundStyle(Color.warningRed)
                                 .font(.appCaption)
-                        } else {
-                            Text("Keine Treffer für „\(viewModel.searchText)“")
-                                .font(.appBody)
-                                .foregroundStyle(Color.textPrimary)
-                                .padding(.vertical, 4)
-                                .accessibilityIdentifier("search.noResults")
                         }
                     }
-                }
 
-                // Always visible below the results: the three ways to get a
-                // missing food in, fastest first.
-                Section {
-                    NotFoundActions(
-                        query: viewModel.searchText,
-                        prominent: viewModel.results.isEmpty && !viewModel.isSearchingOFF,
-                        onScanBarcode: onScanBarcode,
-                        onScanLabel: onScanLabel,
-                        onCreateNew: onCreateNew
-                    )
-                    .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
-                } header: {
-                    Text("Nicht dabei?")
+                    // Always visible below the results: the three ways to get a
+                    // missing food in, fastest first.
+                    notFoundSection(prominent: viewModel.results.isEmpty && !viewModel.isSearchingOFF) {
+                        Text("Nicht dabei?")
+                    }
                 }
             }
         }

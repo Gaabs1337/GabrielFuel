@@ -10,7 +10,7 @@ produced by scripts/extract_off_dach.py. Requires duckdb.
 Keeps products with plausible, complete per-100 g nutrition, dedups by
 barcode and by brand+name, prefers Austrian products and popular scans, and
 writes compact rows: [code, name, brand, kcal, protein, carbs, fat, sugar,
-fiber, salt, servingGrams, uniqueScans].
+fiber, salt, servingAmount, uniqueScans(, "ml" for drinks)].
 
 Licence: the data file is ODbL (share-alike applies to the data, not the app).
 Attribution "Daten: Open Food Facts (ODbL)" is shown in Settings.
@@ -29,9 +29,31 @@ def norm(s):
     return " ".join("".join(c if c.isalnum() else " " for c in s).split())
 
 
+JUNK_NAME = re.compile(r"[€$\\|]|[\U0001F000-\U0001FFFF\u2600-\u27BF]|\d+\s*x\s+\w+.*\d+\s*x\s")
+PACK_SIZE = re.compile(r"[,\s]+(?:\d+\s*x\s*)?\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l|cl)\b\.?$", re.I)
+
+
+def tidy_case(name):
+    """'PROTEIN BAR' -> 'Protein Bar'; leaves mixed-case names alone."""
+    letters = [c for c in name if c.isalpha()]
+    if len(letters) < 6 or not all(c.isupper() for c in letters):
+        return name
+    return " ".join(w if len(w) <= 3 else w[:1] + w[1:].lower() for w in name.split(" "))
+
+
 def clean_name(name, brand):
+    """Returns (name, brand), or (None, brand) for shelf-label junk
+    ("1.29€ 500-g-Netz 1kg = 2.58€", "Lätta \\\\ 🔺 3x Rama")."""
     name = re.sub(r"\s+", " ", name or "").strip(" -,")
     brand = (brand or "").split(",")[0].strip()
+    if JUNK_NAME.search(name):
+        return None, (brand or None)
+    name = re.sub(r"[®™©]", "", name).replace(" · ", " ").replace("·", " ")
+    for _ in range(2):  # "Mandeldrink, 1 L" / "Joghurt 400g"
+        shorter = PACK_SIZE.sub("", name).strip(" -,")
+        if len(shorter) >= 3:
+            name = shorter
+    name = tidy_case(re.sub(r"\s+", " ", name).strip())
     return name, (brand or None)
 
 
@@ -55,12 +77,24 @@ def plausible(r):
     return True
 
 
-def serving_grams(r):
+LIQUID = re.compile(r"\d\s*(?:ml|cl|l)\b|liter|litre", re.I)
+
+
+def serving(r):
+    """(amount, unit) of one realistic portion, or (None, None).
+
+    OFF often records the whole package as the serving (milk 1000 g, a 375 g
+    praline box). The app pre-selects that serving, so a single tap would log
+    the entire pack: keep drinks up to a 0.5 l bottle, solids up to 350 g.
+    """
     try:
-        g = float(str(r["serving_quantity"]).replace(",", "."))
+        amount = float(str(r["serving_quantity"]).replace(",", "."))
     except (TypeError, ValueError):
-        return None
-    return round(g, 1) if 1 <= g <= 1000 else None
+        return None, None
+    liquid = bool(LIQUID.search(f"{r['serving_size'] or ''} {r['quantity'] or ''}"))
+    if not (1 <= amount <= (500 if liquid else 350)):
+        return None, None
+    return round(amount, 1), ("ml" if liquid else "g")
 
 
 def main():
@@ -76,14 +110,14 @@ def main():
     con = duckdb.connect()
     rows = con.sql(f"""
         SELECT code, name, brands, kcal, protein, carbs, fat, sugar, fiber, salt,
-               serving_quantity, coalesce(unique_scans_n, 0) AS scans,
+               serving_quantity, serving_size, quantity, coalesce(unique_scans_n, 0) AS scans,
                coalesce(completeness, 0) AS completeness,
                list_contains(countries_tags, 'en:austria') AS at, lang
         FROM read_parquet('{a.parquet}')
         WHERE name IS NOT NULL AND code IS NOT NULL
     """).fetchall()
     cols = ["code", "name", "brands", "kcal", "protein", "carbs", "fat", "sugar", "fiber", "salt",
-            "serving_quantity", "scans", "completeness", "at", "lang"]
+            "serving_quantity", "serving_size", "quantity", "scans", "completeness", "at", "lang"]
     with open(CATALOG, encoding="utf-8") as f:
         catalog_codes = {food["barcode"] for food in json.load(f) if food.get("barcode")}
 
@@ -104,7 +138,7 @@ def main():
             stats["implausible"] += 1
             continue
         name, brand = clean_name(r["name"], r["brands"])
-        if not (2 <= len(name) <= 90):
+        if not name or not (2 <= len(name) <= 90):
             stats["implausible"] += 1
             continue
         if code in seen_codes:
@@ -114,12 +148,15 @@ def main():
         # Popularity: scans dominate, completeness and Austria break ties.
         score = r["scans"] * 10 + r["completeness"] * 5 + (8 if r["at"] else 0)
         key = norm(f"{brand or ''} {name}")
+        amount, unit = serving(r)
         row = [code, name, brand, round(r["kcal"], 1), round(r["protein"], 1), round(r["carbs"], 1),
                round(r["fat"], 1),
                None if r["sugar"] is None else round(r["sugar"], 1),
                None if r["fiber"] is None else round(r["fiber"], 1),
                None if r["salt"] is None else round(r["salt"], 2),
-               serving_grams(r), int(r["scans"])]
+               amount, int(r["scans"])]
+        if unit == "ml":
+            row.append("ml")
         prev = seen_names.get(key)
         if prev is not None:
             stats["dup"] += 1

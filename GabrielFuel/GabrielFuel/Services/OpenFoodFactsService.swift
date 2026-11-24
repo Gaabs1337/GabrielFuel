@@ -26,6 +26,8 @@ struct OFFProduct {
     /// rest of the world (many Austrian products are missing a country tag).
     var countriesTags: [String] = []
     var brand: String? = nil
+    /// From the bundled offline pack (OFFProductsDACH.json), not a live request.
+    var isBundled = false
 
     /// Preserve the recognizable brand in search/history when OFF stores it in
     /// a separate field ("Milfina" + "Protein Coffee").

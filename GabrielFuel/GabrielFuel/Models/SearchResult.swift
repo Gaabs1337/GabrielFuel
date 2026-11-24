@@ -113,11 +113,11 @@ struct FoodDataInfo {
 
     init(product: OFFProduct) {
         label = "Open Food Facts"
-        detail = "Community-Daten · online geladen"
+        detail = product.isBundled ? "Community-Daten · in der App gespeichert" : "Community-Daten · online geladen"
         note = "Einträge können unvollständig oder veraltet sein."
         sourceURL = (product.offId ?? product.barcode).flatMap { URL(string: "https://world.openfoodfacts.org/product/\($0)") }
         missingNutrients = Self.missing(protein: product.proteinPer100g, carbs: product.carbsPer100g, fat: product.fatPer100g, sugar: product.sugarPer100g, fiber: product.fiberPer100g, salt: product.saltPer100g)
-        availableOffline = false
+        availableOffline = product.isBundled
     }
 
     private static func missing(protein: Double?, carbs: Double?, fat: Double?, sugar: Double?, fiber: Double?, salt: Double?) -> String? {

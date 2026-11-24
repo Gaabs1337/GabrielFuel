@@ -540,7 +540,7 @@ enum BackupService {
         if let emoji = backup.preferences.foodEmojiOverrides {
             defaults.set(emoji, forKey: FoodEmoji.overridesKey)
         }
-        if let fasting = backup.preferences.fastingState {
+        if let fasting = backup.preferences.fastingState, FastingStore.isValidState(fasting) {
             sharedDefaults?.set(fasting, forKey: FastingStore.stateKey)
             if reloadFasting { Task { @MainActor in FastingStore.shared.reloadFromStorage() } }
         }

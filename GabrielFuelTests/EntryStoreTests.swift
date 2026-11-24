@@ -453,6 +453,29 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertEqual(targetDefaults.string(forKey: FoodEmoji.overridesKey), #"{"banane":"🍌"}"#)
     }
 
+    func test_restore_ignoresUnreadableFastingState() throws {
+        let source = try makeContext()
+        _ = try seedFullData(into: source)
+        let shared = UserDefaults(suiteName: suiteName + "-shared-bad")!
+        let targetShared = UserDefaults(suiteName: suiteName + "-shared-bad-target")!
+        defer {
+            for name in ["-shared-bad", "-shared-bad-target"] {
+                UserDefaults().removePersistentDomain(forName: suiteName + name)
+            }
+        }
+        shared.set(Data("not a fasting state".utf8), forKey: FastingStore.stateKey)
+        let good = Data(#"{"history":[],"planHours":16}"#.utf8)
+        targetShared.set(good, forKey: FastingStore.stateKey)
+
+        let data = try BackupService.encode(BackupService.makeBackup(context: source, defaults: defaults,
+                                                                      sharedDefaults: shared))
+        try BackupService.restore(BackupService.decode(data), into: try makeContext(), defaults: defaults,
+                                  sharedDefaults: targetShared, reloadFasting: false)
+
+        XCTAssertEqual(targetShared.data(forKey: FastingStore.stateKey), good,
+                       "garbage from a backup file must not replace a readable fasting state")
+    }
+
     func test_automaticBackup_runsWeeklyAndSkipsEmptyStore() throws {
         let context = try makeContext()
         let start = Date(timeIntervalSince1970: 1_790_000_000)

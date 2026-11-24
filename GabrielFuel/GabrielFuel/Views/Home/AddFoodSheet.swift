@@ -1037,6 +1037,11 @@ struct AddFoodSheet: View {
             .onChange(of: networkMonitor.isConnected) {
                 viewModel.triggerOFFSearch(isConnected: networkMonitor.isConnected, localItems: allFoodItems)
             }
+            // A query typed during the first second after launch ran before the
+            // bundled product pack finished decoding: fill those results in now.
+            .onReceive(NotificationCenter.default.publisher(for: .gfOfflinePackLoaded)) { _ in
+                viewModel.recomputeLocalFirst(localItems: allFoodItems)
+            }
             .sheet(item: $editingItem) { item in
                 FoodItemDetailView(item: item)
             }
