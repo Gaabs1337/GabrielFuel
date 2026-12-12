@@ -50,26 +50,28 @@ struct TargetReachedCard: View {
             .primaryCTAStyle()
             .accessibilityIdentifier("goalReached.maintain")
 
-            Button {
-                showNewGoal = true
-            } label: {
-                HStack {
-                    Text("Neues Ziel setzen")
-                        .font(.appBody)
-                    Spacer()
-                    Image(systemName: "arrow.right")
-                        .font(.appCaption)
+            if currentWeight != nil {
+                Button {
+                    showNewGoal = true
+                } label: {
+                    HStack {
+                        Text("Neues Ziel setzen")
+                            .font(.appBody)
+                        Spacer()
+                        Image(systemName: "arrow.right")
+                            .font(.appCaption)
+                    }
+                    .foregroundStyle(Color.textPrimary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.bgTertiary)
+                    )
                 }
-                .foregroundStyle(Color.textPrimary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.bgTertiary)
-                )
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("goalReached.newGoal")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("goalReached.newGoal")
         }
         .padding(18)
         .premiumCard()
@@ -94,8 +96,24 @@ struct TargetReachedCard: View {
         settings.weeklyRateKg = plan.weeklyRateKg
         settings.targetWeightKg = plan.targetWeightKg
         settings.adaptiveModeEnabled = true
+        // Immediately align the daily calorie target with the new goal rate instead of
+        // keeping the user stuck in their previous deficit/surplus for weeks.
+        var checkinDescriptor = FetchDescriptor<WeeklyCheckin>(
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        checkinDescriptor.fetchLimit = 20
+        let recentCheckins = (try? modelContext.fetch(checkinDescriptor)) ?? []
+        if let latestTDEE = recentCheckins.first(where: { $0.tdeeEstimate != nil })?.tdeeEstimate
+            ?? settings.initialTDEE {
+            settings.dailyCalorieGoal = AdaptiveAlgorithmService.initialTarget(
+                tdee: latestTDEE,
+                goalRateKgPerWeek: plan.weeklyRateKg
+            )
+            settings.tdeeLastRecalibratedAt = Date()
+        }
         do {
             try modelContext.save()
+            WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
             return true
         } catch {
             modelContext.rollback()

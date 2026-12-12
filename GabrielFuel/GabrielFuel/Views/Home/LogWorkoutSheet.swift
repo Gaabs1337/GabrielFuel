@@ -158,22 +158,38 @@ struct LogWorkoutSheet: View {
                     merged.hour = time.hour; merged.minute = time.minute
                     base = cal.date(from: merged) ?? date
                 }
-                startTime = base.addingTimeInterval(-Double(durationMinutes * 60))
-                manualKcal = estimatedKcal
+                let dayStart = cal.startOfDay(for: date)
+                startTime = max(dayStart, base.addingTimeInterval(-Double(durationMinutes * 60)))
+                manualKcal = estimatedKcal.rounded()
             }
             .onChange(of: selectedTypeIndex) { _, _ in
-                if !useManualKcal { manualKcal = estimatedKcal }
+                if !useManualKcal { manualKcal = estimatedKcal.rounded() }
             }
             .onChange(of: durationMinutes) { _, _ in
-                if !useManualKcal { manualKcal = estimatedKcal }
+                if !useManualKcal { manualKcal = estimatedKcal.rounded() }
             }
         }
+    }
+
+    /// Combines the viewed calendar `date` with the user-chosen hour/minute so a
+    /// workout started shortly after midnight can never slip onto the previous day.
+    private var anchoredStartTime: Date {
+        let cal = Calendar.current
+        let day = cal.dateComponents([.year, .month, .day], from: date)
+        let time = cal.dateComponents([.hour, .minute], from: startTime)
+        var merged = DateComponents()
+        merged.year = day.year
+        merged.month = day.month
+        merged.day = day.day
+        merged.hour = time.hour
+        merged.minute = time.minute
+        return cal.date(from: merged) ?? startTime
     }
 
     private func attemptSave() async {
         isSaving = true
         let conflict = await workoutService.hasOverlappingWorkout(
-            start: startTime, durationMinutes: durationMinutes
+            start: anchoredStartTime, durationMinutes: durationMinutes
         )
         if conflict {
             isSaving = false
@@ -189,7 +205,7 @@ struct LogWorkoutSheet: View {
         do {
             try await workoutService.saveManualWorkout(
                 activityType: activityType,
-                start: startTime,
+                start: anchoredStartTime,
                 durationMinutes: durationMinutes,
                 kcal: finalKcal
             )

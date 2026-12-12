@@ -51,12 +51,31 @@ enum NutritionCalculator {
         kcal * 4.184
     }
 
+    /// Rounded display integer in the user's preferred energy unit.
+    static func displayEnergy(_ kcal: Double, useKJ: Bool) -> Int {
+        guard kcal.isFinite else { return 0 }
+        let raw = useKJ ? toKilojoules(kcal) : kcal
+        return Int(raw.rounded())
+    }
+
+    /// Unit suffix for the user's preferred energy unit.
+    static func energyUnit(useKJ: Bool) -> String {
+        useKJ ? "kJ" : "kcal"
+    }
+
+    /// Spoken unit name for VoiceOver in German.
+    static func spokenEnergyUnit(useKJ: Bool) -> String {
+        useKJ ? "Kilojoule" : "Kilokalorien"
+    }
+
     /// Returns a localised display string in the user's preferred energy unit.
     static func formatCalories(_ value: Double, useKJ: Bool) -> String {
-        if useKJ {
-            return "\(Int(toKilojoules(value).rounded())) kJ"
-        }
-        return "\(Int(value.rounded())) kcal"
+        "\(displayEnergy(value, useKJ: useKJ)) \(energyUnit(useKJ: useKJ))"
+    }
+
+    /// Returns a grouped localised display string (e.g. "1.800 kcal" / "7.531 kJ").
+    static func formatGroupedCalories(_ value: Double, useKJ: Bool) -> String {
+        "\(displayEnergy(value, useKJ: useKJ).formatted()) \(energyUnit(useKJ: useKJ))"
     }
 
     /// Macro share as a percentage (0–100) of total calories. Returns 0 if no calories logged.

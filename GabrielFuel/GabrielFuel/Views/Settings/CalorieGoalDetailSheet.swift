@@ -6,6 +6,7 @@ import SwiftData
 /// audit-trail link, and re-setup access.
 struct CalorieGoalDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @Bindable var settings: UserSettings
     @Query private var weighings: [WeightEntry]
     @Query private var logs: [LogEntry]
@@ -16,15 +17,24 @@ struct CalorieGoalDetailSheet: View {
     @State private var introContinueRequested = false
     @State private var showAdjustmentHistory = false
 
-    /// Tier 1 (≥7 log days in the last 14d + ≥5 weighings) → single-sheet onboarding;
-    /// otherwise → multi-step. The 7-day threshold means "at least half-active user" —
-    /// strict enough that initial TDEE estimate is reasonable, lax enough that real users
-    /// who skip a few days don't get bumped to demographics-asking flow.
+    /// Tier 1 requires that `AdaptiveOnboardingTier1View` can actually compute a
+    /// real 14-day user-data TDEE (14-day weight trend + ≥8 complete log days).
+    /// Otherwise route straight to Tier 2 (HealthKit / Steps / Mifflin) so
+    /// `initialTDEE` is never left `nil`.
     private var useTier1Onboarding: Bool {
-        let cutoff14d = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let cutoff14d = cal.date(byAdding: .day, value: -13, to: today) ?? today
         let logsIn14d = logs.filter { $0.date >= cutoff14d }
-        let logDays = AdaptiveAlgorithmService.uniqueLogDays(logsIn14d)
-        return logDays >= 7 && weighings.count >= 5
+        let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
+        guard let change14d = TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints) else {
+            return false
+        }
+        return AdaptiveAlgorithmService.tdeeFromUserData(
+            logs14d: logsIn14d,
+            trendChange14d: change14d,
+            referenceTarget: settings.dailyCalorieGoal
+        ) != nil
     }
 
     /// True when the user has previously completed onboarding — used to skip re-onboarding
@@ -63,7 +73,7 @@ struct CalorieGoalDetailSheet: View {
                                 // If goal already configured (user just toggled off and back on),
                                 // re-enable without forcing them through onboarding again.
                                 if hasAdaptiveConfig {
-                                    settings.adaptiveModeEnabled = true
+                                    reactivateAdaptive()
                                 } else {
                                     // First-time activation: show intro/explainer FIRST,
                                     // then onboarding. Avoids dropping user into Setup blind.
@@ -128,11 +138,14 @@ struct CalorieGoalDetailSheet: View {
                     get: { settings.dailyCalorieGoal },
                     // Value-format fields commit on submit, so flooring here
                     // doesn't fight the user mid-typing.
-                    set: { settings.dailyCalorieGoal = AdaptiveAlgorithmService.flooredManualTarget($0) }
+                    set: {
+                        settings.dailyCalorieGoal = AdaptiveAlgorithmService.flooredManualTarget($0)
+                        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
+                    }
                 ), format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
-                .frame(width: 80)
+                .frame(minWidth: 80)
                 Text("kcal")
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)
@@ -147,7 +160,7 @@ struct CalorieGoalDetailSheet: View {
     @ViewBuilder
     private var adaptiveSection: some View {
         Section {
-            row("Aktuelles Ziel", "\(Int(settings.dailyCalorieGoal)) kcal")
+            row("Aktuelles Ziel", NutritionCalculator.formatGroupedCalories(settings.dailyCalorieGoal, useKJ: settings.useKilojoules))
             row("Modus", settings.goalMode?.displayName ?? "—")
             row("Rate", String(format: "%.2f kg/Woche", settings.weeklyRateKg ?? 0))
             row("Zielgewicht", settings.targetWeightKg.map { String(format: "%.1f kg", $0) } ?? "—")
@@ -204,6 +217,30 @@ struct CalorieGoalDetailSheet: View {
         return "vor \(days) Tagen"
     }
 
+    private func reactivateAdaptive() {
+        settings.adaptiveModeEnabled = true
+        if let tdee = checkins.first(where: { $0.tdeeEstimate != nil })?.tdeeEstimate ?? settings.initialTDEE,
+           let rate = settings.weeklyRateKg {
+            settings.dailyCalorieGoal = AdaptiveAlgorithmService.initialTarget(
+                tdee: tdee,
+                goalRateKgPerWeek: rate
+            )
+        }
+        settings.tdeeLastRecalibratedAt = Date()
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
+        let wantsLogging = settings.wantsLoggingReminder
+        let loggingHour = settings.loggingReminderHour
+        let wantsCheckin = settings.wantsCheckinReminder
+        Task {
+            await NotificationScheduler.applyCurrentSettings(
+                wantsLoggingReminder: wantsLogging,
+                loggingHour: loggingHour,
+                wantsCheckinReminder: wantsCheckin,
+                adaptiveModeEnabled: true
+            )
+        }
+    }
+
     private func deactivateAdaptive() {
         settings.adaptiveModeEnabled = false
         // Restore last static goal if we have it; otherwise keep current adaptive value as static
@@ -212,6 +249,7 @@ struct CalorieGoalDetailSheet: View {
         }
         // Clear adaptive state to avoid stale data when re-activating later
         settings.tdeeLastRecalibratedAt = nil
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
         // Re-apply the notification schedule: the repeating Sunday check-in is
         // gated on adaptiveModeEnabled, but only at (re)scheduling time — without
         // this it keeps firing until the next cold launch rebuilds the schedule.

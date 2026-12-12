@@ -46,18 +46,21 @@ struct WeeklyCheckinCardV2: View {
                 .foregroundStyle(Color.textPrimary)
 
             if let suggested = suggestion.suggestedTarget {
+                let useKJ = settings.useKilojoules
+                let unit = NutritionCalculator.energyUnit(useKJ: useKJ)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(Int(suggested).formatted())")
+                    Text("\(NutritionCalculator.displayEnergy(suggested, useKJ: useKJ).formatted())")
                         .font(.appNumericLg)
                         .foregroundStyle(Color.textPrimary)
                         .contentTransition(.numericText())
-                    Text("kcal / Tag")
+                    Text("\(unit) / Tag")
                         .font(.appBody)
                         .foregroundStyle(Color.textSecondary)
                 }
 
                 if let diff = suggestion.kcalDiff, diff != 0 {
-                    Text(diff >= 0 ? "+\(Int(diff)) kcal" : "\(Int(diff)) kcal")
+                    let displayDiff = NutritionCalculator.displayEnergy(diff, useKJ: useKJ)
+                    Text(displayDiff >= 0 ? "+\(displayDiff) \(unit)" : "\(displayDiff) \(unit)")
                         .font(.appPill).tracking(0.4)
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(
@@ -68,8 +71,9 @@ struct WeeklyCheckinCardV2: View {
                         .foregroundStyle(diff >= 0 ? Color.seaGlass : Color.warningRed)
                 }
 
-                if suggestion.multiWeekConvergence, let diff = suggestion.kcalDiff {
-                    Text("Zum Schutz vor Ausreißern auf \(Int(abs(diff))) kcal begrenzt.")
+                if suggestion.multiWeekConvergence, let diff = suggestion.kcalDiff, abs(diff) >= 1 {
+                    let absDisplay = NutritionCalculator.displayEnergy(abs(diff), useKJ: useKJ)
+                    Text("Zum Schutz vor Ausreißern auf \(absDisplay) \(unit) begrenzt.")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -89,7 +93,9 @@ struct WeeklyCheckinCardV2: View {
 
                 if let average = suggestion.dataSnapshot.avgCaloriesLogged14d,
                    let tdee = suggestion.dataSnapshot.tdeeEstimate {
-                    Text("Basis: Ø \(Int(average).formatted()) kcal an vollständigen Tagen · TDEE ≈ \(Int(tdee).formatted()) kcal")
+                    let avgText = NutritionCalculator.formatGroupedCalories(average, useKJ: useKJ)
+                    let tdeeText = NutritionCalculator.formatGroupedCalories(tdee, useKJ: useKJ)
+                    Text("Basis: Ø \(avgText) an vollständigen Tagen · TDEE ≈ \(tdeeText)")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -173,10 +179,20 @@ struct WeeklyCheckinCardV2: View {
         switch code {
         case .trendOnTrack: return "Du bist im Plan. Keine Anpassung nötig."
         case .trendLag:
+            if (suggestion.kcalDiff ?? 0) == 0 {
+                return settings.goalMode == .bulk
+                    ? "Zunahme etwas langsamer als geplant — aktuelles Ziel bleibt stabil."
+                    : "Abnahme etwas langsamer als geplant — aktuelles Ziel bleibt stabil."
+            }
             return settings.goalMode == .bulk
                 ? "Zunahme langsamer als geplant — kleine Erhöhung empfohlen."
                 : "Abnahme langsamer als geplant — kleine Reduktion empfohlen."
         case .trendOverpace:
+            if (suggestion.kcalDiff ?? 0) == 0 {
+                return settings.goalMode == .bulk
+                    ? "Zunahme etwas schneller als geplant — aktuelles Ziel bleibt stabil."
+                    : "Abnahme etwas schneller als geplant — aktuelles Ziel bleibt stabil."
+            }
             return settings.goalMode == .bulk
                 ? "Zunahme schneller als geplant — kleine Reduktion empfohlen."
                 : "Abnahme schneller als geplant — etwas mehr Energie empfohlen."
@@ -185,13 +201,17 @@ struct WeeklyCheckinCardV2: View {
                 ? "Gewicht driftet aus dem Haltebereich — vorsichtige Korrektur empfohlen."
                 : "Trend läuft aktuell gegen dein Ziel — vorsichtige Korrektur empfohlen."
         case .adherenceGap:
-            let gap = Int(abs(suggestion.dataSnapshot.adherenceGap7d ?? 0).rounded())
+            let gap = abs(suggestion.dataSnapshot.adherenceGap7d ?? 0)
+            let gapText = NutritionCalculator.formatCalories(gap, useKJ: settings.useKilojoules)
             let under = (suggestion.dataSnapshot.adherenceGap7d ?? 0) < 0
-            let intake = "Du hast im Schnitt \(gap) kcal \(under ? "unter" : "über") deinem Ziel gegessen"
-            // Only claim an effect on the trend when the pace visibly deviates.
+            let intake = "Du hast im Schnitt \(gapText) \(under ? "unter" : "über") deinem Ziel gegessen"
+            // Only claim a causal effect when the observed trend actually deviates in the matching direction.
             let observed = (suggestion.dataSnapshot.trendChange14d ?? 0) / 2
             let goal = settings.weeklyRateKg ?? 0
-            guard abs(observed - goal) > AdaptiveAlgorithmService.rateDeadbandKgPerWeek else {
+            let delta = observed - goal
+            let matchesDirection = (under && delta < -AdaptiveAlgorithmService.rateDeadbandKgPerWeek)
+                || (!under && delta > AdaptiveAlgorithmService.rateDeadbandKgPerWeek)
+            guard matchesDirection else {
                 return "\(intake). Dein Ziel wird an deinen tatsächlichen Verbrauch angepasst."
             }
             let effect: String
@@ -256,5 +276,7 @@ struct WeeklyCheckinCardV2: View {
             trendStddev7d: snap.trendStddev7d
         )
         modelContext.insert(checkin)
+        try? modelContext.save()
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
     }
 }

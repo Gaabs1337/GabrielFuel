@@ -249,6 +249,12 @@ struct AdaptiveOnboardingTier2View: View {
     private func connectHealthKit() async {
         do {
             try await healthKitService.requestAuthorization()
+            await MainActor.run {
+                if healthKitService.isAvailable && !healthKitService.dietaryWriteDenied {
+                    settings.healthKitSyncEnabled = true
+                    StepWidgetSync.shared.start()
+                }
+            }
         } catch {
             // Permission denied is fine — Tier 4 fallback still works
         }
@@ -288,13 +294,15 @@ struct AdaptiveOnboardingTier2View: View {
         }
 
         await MainActor.run {
+            let safeHeight = min(max(heightCm, 100), 250)
+            let effectiveRate = mode == .maintain ? 0 : rate
             settings.adaptiveModeEnabled = true
             settings.sex = sex
             settings.birthYear = birthYear
-            settings.heightCm = heightCm
+            settings.heightCm = safeHeight
             settings.goalMode = mode
-            settings.weeklyRateKg = rate
-            settings.targetWeightKg = hasTargetWeight ? targetWeight : nil
+            settings.weeklyRateKg = effectiveRate
+            settings.targetWeightKg = (mode != .maintain && hasTargetWeight && targetWeight >= 30 && targetWeight <= 300) ? targetWeight : nil
             settings.lastStaticGoal = settings.dailyCalorieGoal
             settings.initialTDEE = tdee
             settings.tdeeSource = tdeeSource
@@ -303,8 +311,20 @@ struct AdaptiveOnboardingTier2View: View {
             // Same floor the weekly check-in enforces, so no tier can seed an
             // unsafe or negative goal.
             settings.dailyCalorieGoal = AdaptiveAlgorithmService.initialTarget(
-                tdee: tdee, goalRateKgPerWeek: rate
+                tdee: tdee, goalRateKgPerWeek: effectiveRate
             )
+
+            let wantsLogging = settings.wantsLoggingReminder
+            let loggingHour = settings.loggingReminderHour
+            let wantsCheckin = settings.wantsCheckinReminder
+            Task {
+                await NotificationScheduler.applyCurrentSettings(
+                    wantsLoggingReminder: wantsLogging,
+                    loggingHour: loggingHour,
+                    wantsCheckinReminder: wantsCheckin,
+                    adaptiveModeEnabled: true
+                )
+            }
 
             dismiss()
         }

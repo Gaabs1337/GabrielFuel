@@ -158,6 +158,8 @@ struct AppBackup: Codable {
         /// Optional: older backups simply leave both untouched on restore.
         var fastingState: Data?
         var foodEmojiOverrides: String?
+        var fastingCardVisible: Bool?
+        var weeklyRecapEnabled: Bool?
     }
 
     /// Counts shown in the restore preview.
@@ -310,25 +312,29 @@ enum BackupService {
                 dismissedRecipeCombos: defaults.string(forKey: dismissedCombosKey),
                 incompleteDays: defaults.stringArray(forKey: IncompleteDays.storageKey) ?? [],
                 fastingState: sharedDefaults?.data(forKey: FastingStore.stateKey),
-                foodEmojiOverrides: defaults.string(forKey: FoodEmoji.overridesKey)
+                foodEmojiOverrides: defaults.string(forKey: FoodEmoji.overridesKey),
+                fastingCardVisible: defaults.object(forKey: "fastingCardVisible") as? Bool,
+                weeklyRecapEnabled: defaults.object(forKey: WeeklyRecap.enabledKey) as? Bool
             )
         )
     }
 
     // MARK: Encoding
 
-    private static let dateFormatter: ISO8601DateFormatter = {
+    private nonisolated static func makeISOFormatter(fractionalSeconds: Bool) -> ISO8601DateFormatter {
         let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        f.formatOptions = fractionalSeconds
+            ? [.withInternetDateTime, .withFractionalSeconds]
+            : [.withInternetDateTime]
         return f
-    }()
+    }
 
     static func encode(_ backup: AppBackup) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
-            try container.encode(dateFormatter.string(from: date))
+            try container.encode(makeISOFormatter(fractionalSeconds: true).string(from: date))
         }
         return try encoder.encode(backup)
     }
@@ -340,6 +346,9 @@ enum BackupService {
         guard let header = try? JSONDecoder().decode(Header.self, from: data) else {
             throw BackupError.unreadable
         }
+        guard header.formatVersion >= 1 else {
+            throw BackupError.unreadable
+        }
         guard header.formatVersion <= AppBackup.currentFormatVersion else {
             throw BackupError.newerFormat(header.formatVersion)
         }
@@ -347,10 +356,11 @@ enum BackupService {
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
             let string = try container.decode(String.self)
-            guard let date = dateFormatter.date(from: string) else {
-                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid date \(string)")
+            if let date = makeISOFormatter(fractionalSeconds: true).date(from: string)
+                ?? makeISOFormatter(fractionalSeconds: false).date(from: string) {
+                return date
             }
-            return date
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid date \(string)")
         }
         do {
             return try decoder.decode(AppBackup.self, from: data)
@@ -539,10 +549,20 @@ enum BackupService {
         defaults.set(backup.preferences.incompleteDays ?? [], forKey: IncompleteDays.storageKey)
         if let emoji = backup.preferences.foodEmojiOverrides {
             defaults.set(emoji, forKey: FoodEmoji.overridesKey)
+        } else {
+            defaults.removeObject(forKey: FoodEmoji.overridesKey)
         }
+        if let fastingCardVisible = backup.preferences.fastingCardVisible {
+            defaults.set(fastingCardVisible, forKey: "fastingCardVisible")
+        }
+        if let weeklyRecapEnabled = backup.preferences.weeklyRecapEnabled {
+            defaults.set(weeklyRecapEnabled, forKey: WeeklyRecap.enabledKey)
+        }
+        // Drop any pre-restore widget water outbox taps so old taps don't leak into restored data.
+        WaterOutboxStore(directoryURL: reloadFasting ? AppGroupConfig.waterOutboxDirectory : nil, defaults: sharedDefaults).clearAll()
         if let fasting = backup.preferences.fastingState, FastingStore.isValidState(fasting) {
             sharedDefaults?.set(fasting, forKey: FastingStore.stateKey)
-            if reloadFasting { Task { @MainActor in FastingStore.shared.reloadFromStorage() } }
+            if reloadFasting { FastingStore.shared.reloadFromStorage() }
         }
     }
 

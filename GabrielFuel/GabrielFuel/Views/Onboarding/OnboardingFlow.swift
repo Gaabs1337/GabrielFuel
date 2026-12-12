@@ -465,11 +465,16 @@ struct OnboardingFlow: View {
 
     private func requestHealthKit() async {
         hkRequested = true
+        guard healthKitService.isAvailable else { return }
         do {
             try await healthKitService.requestAuthorization()
             await MainActor.run {
-                hkGranted = true
-                settings.healthKitSyncEnabled = true
+                let authorized = !healthKitService.dietaryWriteDenied
+                hkGranted = authorized
+                settings.healthKitSyncEnabled = authorized
+                if authorized {
+                    StepWidgetSync.shared.start()
+                }
             }
         } catch {
             // Permission denied — user can opt in later in Settings
@@ -516,8 +521,17 @@ struct OnboardingFlow: View {
         // with a baseline. Only inserts when the user actually provided a value —
         // `weightEdited` (not `> 0`, which the 75-kg default always satisfied, so a
         // skipped onboarding fabricated a phantom 75-kg baseline weigh-in).
-        if weightEdited && currentWeightKg > 0 {
-            modelContext.insert(WeightEntry(weight: currentWeightKg, date: Date()))
+        if weightEdited && currentWeightKg >= 30 && currentWeightKg <= 300 {
+            let entry = WeightEntry(weight: currentWeightKg, date: Date())
+            modelContext.insert(entry)
+            if settings.healthKitSyncEnabled {
+                let weight = entry.weight
+                let date = entry.date
+                let id = entry.id
+                Task {
+                    _ = await healthKitService.mirrorWeight(weight, date: date, externalId: id)
+                }
+            }
         }
 
         settings.hasSeenOnboarding = true

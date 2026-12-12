@@ -98,7 +98,7 @@ class WorkoutService: ObservableObject {
             return DailyWorkoutSummary(totalKcal: 0, workouts: [])
         }
 
-        let predicate = HKQuery.predicateForSamples(withStart: dayStart, end: dayEnd)
+        let predicate = HKQuery.predicateForSamples(withStart: dayStart, end: dayEnd, options: .strictStartDate)
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
@@ -131,7 +131,7 @@ class WorkoutService: ObservableObject {
         if let cached = cachedPeriodSummary(for: key) { return cached }
         guard await workoutReadRequestIsResolved() else { return empty }
 
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: endExclusive)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: endExclusive, options: .strictStartDate)
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
@@ -201,7 +201,7 @@ class WorkoutService: ObservableObject {
         cacheLock.unlock()
     }
 
-    private func invalidateSummaryCache() {
+    func invalidateSummaryCache() {
         cacheLock.lock()
         summaryCache.removeAll()
         periodSummaryCache.removeAll()
@@ -318,10 +318,8 @@ class WorkoutService: ObservableObject {
     func hasOverlappingWorkout(start: Date, durationMinutes: Int) async -> Bool {
         guard isAvailable else { return false }
         let proposedEnd = Calendar.current.date(byAdding: .minute, value: durationMinutes, to: start) ?? start
-        let dayStart = Calendar.current.startOfDay(for: start)
-        guard let dayEnd = Calendar.current.date(byAdding: .day, value: 1, to: dayStart) else { return false }
 
-        let predicate = HKQuery.predicateForSamples(withStart: dayStart, end: dayEnd)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: proposedEnd)
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
@@ -427,21 +425,21 @@ class WorkoutService: ObservableObject {
 
     /// All activity types we expose in the manual-entry picker.
     static var manualEntryTypes: [(HKWorkoutActivityType, String, Double)] {
-        // (activityType, displayName, default kcal/min for 75kg person)
-        // MET-based: kcal/min = MET × 75 × 0.0175
+        // (activityType, displayName, NET active kcal/min for 75kg person)
+        // Net MET-based: kcal/min = (MET - 1.0) × 75 × 0.0175 so BMR isn't double-counted in activeEnergyBurned.
         return [
-            (.walking, "Gehen", 4.5 * 75 * 0.0175),       // 5.9
-            (.running, "Laufen", 9.5 * 75 * 0.0175),      // 12.5
-            (.cycling, "Radfahren", 7.5 * 75 * 0.0175),   // 9.8
-            (.traditionalStrengthTraining, "Krafttraining", 5.5 * 75 * 0.0175), // 7.2
-            (.yoga, "Yoga", 2.5 * 75 * 0.0175),           // 3.3
-            (.highIntensityIntervalTraining, "HIIT", 8.0 * 75 * 0.0175), // 10.5
-            (.swimming, "Schwimmen", 7.0 * 75 * 0.0175),  // 9.2
-            (.hiking, "Wandern", 6.0 * 75 * 0.0175),      // 7.9
-            (.rowing, "Rudern", 7.0 * 75 * 0.0175),       // 9.2
-            (.cardioDance, "Tanzen", 5.0 * 75 * 0.0175),  // 6.6
-            (.pilates, "Pilates", 3.5 * 75 * 0.0175),     // 4.6
-            (.other, "Anderes Workout", 5.0 * 75 * 0.0175) // 6.6 default
+            (.walking, "Gehen", (4.5 - 1.0) * 75 * 0.0175),
+            (.running, "Laufen", (9.5 - 1.0) * 75 * 0.0175),
+            (.cycling, "Radfahren", (7.5 - 1.0) * 75 * 0.0175),
+            (.traditionalStrengthTraining, "Krafttraining", (5.5 - 1.0) * 75 * 0.0175),
+            (.yoga, "Yoga", (2.5 - 1.0) * 75 * 0.0175),
+            (.highIntensityIntervalTraining, "HIIT", (8.0 - 1.0) * 75 * 0.0175),
+            (.swimming, "Schwimmen", (7.0 - 1.0) * 75 * 0.0175),
+            (.hiking, "Wandern", (6.0 - 1.0) * 75 * 0.0175),
+            (.rowing, "Rudern", (7.0 - 1.0) * 75 * 0.0175),
+            (.cardioDance, "Tanzen", (5.0 - 1.0) * 75 * 0.0175),
+            (.pilates, "Pilates", (3.5 - 1.0) * 75 * 0.0175),
+            (.other, "Anderes Workout", (5.0 - 1.0) * 75 * 0.0175)
         ]
     }
 }

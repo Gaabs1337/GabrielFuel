@@ -6,157 +6,168 @@ import UserNotifications
 /// and Sunday adaptive check-in reminder. Wires through NotificationScheduler on change.
 struct NotificationSettingsView: View {
     @AppStorage(WeeklyRecap.enabledKey) private var weeklyRecapEnabled = true
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Bindable var settings: UserSettings
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
-    @State private var showPermissionPrompt: Bool = false
     @State private var showHourPicker: Bool = false
 
     var body: some View {
-        NavigationStack {
-            Form {
-                // Hero header
+        Form {
+            // Hero header
+            Section {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Erinnerungen")
+                        .font(.appHero)
+                        .foregroundStyle(Color.textPrimary)
+                    Text("Wann GabrielFuel dich unterstützen darf")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 16)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+
+            if notificationStatus == .denied {
                 Section {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Erinnerungen")
-                            .font(.appHero)
-                            .foregroundStyle(Color.textPrimary)
-                        Text("Wann GabrielFuel dich unterstützen darf")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Benachrichtigungen blockiert", systemImage: "bell.slash.fill")
+                            .font(.appHeadline)
+                            .foregroundStyle(Color.warningRed)
+                        Text("Du hast die Berechtigung in den iOS-Einstellungen abgelehnt. Aktiviere sie dort um Erinnerungen zu erhalten.")
                             .font(.appCaption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 16)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-
-                if notificationStatus == .denied {
-                    Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("Benachrichtigungen blockiert", systemImage: "bell.slash.fill")
-                                .font(.appHeadline)
-                                .foregroundStyle(Color.warningRed)
-                            Text("Du hast die Berechtigung in den iOS-Einstellungen abgelehnt. Aktiviere sie dort um Erinnerungen zu erhalten.")
-                                .font(.appCaption)
-                                .foregroundStyle(Color.textSecondary)
-                            Button("iOS-Einstellungen öffnen") {
-                                if let url = URL(string: UIApplication.openSettingsURLString) {
-                                    UIApplication.shared.open(url)
-                                }
+                            .foregroundStyle(Color.textSecondary)
+                        Button("iOS-Einstellungen öffnen") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
                             }
-                            .font(.appCaption)
-                            .foregroundStyle(Color.seaGlass)
                         }
-                    }
-                } else if notificationStatus == .notDetermined {
-                    Section {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Wir senden dir nur zwei Erinnerungen: einen täglichen Log-Reminder und (optional) den Sonntag-Check-in. Keine Werbung, keine Push-Spam.")
-                                .font(.appBody)
-                                .foregroundStyle(Color.textSecondary)
-                            Button {
-                                Task { await requestPermission() }
-                            } label: {
-                                Text("Benachrichtigungen erlauben")
-                                    .primaryCTAStyle()
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .padding(.vertical, 4)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.seaGlass)
                     }
                 }
-
-                Section("Tägliche Erinnerung") {
-                    Toggle("Aktiviert", isOn: Binding(
-                        get: { settings.wantsLoggingReminder },
-                        set: { newValue in
-                            settings.wantsLoggingReminder = newValue
-                            applySchedule()
-                        }
-                    ))
-                    .font(.appHeadline)
-                    .disabled(notificationStatus != .authorized)
-
-                    if settings.wantsLoggingReminder {
+            } else if notificationStatus == .notDetermined {
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("GabrielFuel sendet dir nur die Erinnerungen, die du hier aktivierst – z. B. Log-Reminder, Wochenrückblick oder Check-in. Keine Werbung, kein Spam.")
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
                         Button {
-                            showHourPicker = true
+                            Task { await requestPermission() }
                         } label: {
-                            HStack {
-                                Text("Uhrzeit")
-                                    .font(.appHeadline)
-                                    .foregroundStyle(Color.textPrimary)
-                                Spacer()
-                                Text(String(format: "%02d:00", settings.loggingReminderHour ?? 19))
-                                    .font(.appBody)
-                                    .foregroundStyle(Color.textSecondary)
-                                    .monospacedDigit()
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(Color.textTertiary)
-                            }
+                            Text("Benachrichtigungen erlauben")
+                                .primaryCTAStyle()
                         }
                         .buttonStyle(.plain)
                     }
+                    .padding(.vertical, 4)
                 }
+            }
 
-                Section {
-                    Toggle("Sonntag 19:00", isOn: $weeklyRecapEnabled)
-                        .font(.appHeadline)
-                        .disabled(notificationStatus != .authorized)
-                        .onChange(of: weeklyRecapEnabled) { _, on in
-                            if !on { Task { await WeeklyRecap.reschedule(content: nil) } }
+            Section("Tägliche Erinnerung") {
+                Toggle("Aktiviert", isOn: Binding(
+                    get: { settings.wantsLoggingReminder },
+                    set: { newValue in
+                        settings.wantsLoggingReminder = newValue
+                        if newValue && settings.loggingReminderHour == nil {
+                            settings.loggingReminderHour = 19
                         }
-                } header: {
-                    Text("Wochenrückblick")
-                } footer: {
-                    Text("Tage geloggt, Tage im Ziel, Ø kcal und Gewichtstrend der Woche.")
+                        applySchedule()
+                    }
+                ))
+                .font(.appHeadline)
+                .disabled(notificationStatus != .authorized)
+
+                if settings.wantsLoggingReminder {
+                    Button {
+                        showHourPicker = true
+                    } label: {
+                        HStack {
+                            Text("Uhrzeit")
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.textPrimary)
+                            Spacer()
+                            Text(String(format: "%02d:00", settings.loggingReminderHour ?? 19))
+                                .font(.appBody)
+                                .foregroundStyle(Color.textSecondary)
+                                .monospacedDigit()
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(notificationStatus != .authorized)
                 }
+            }
 
-                Section("Wöchentlicher Check-in") {
-                    Toggle("Sonntag 10:00 erinnern", isOn: Binding(
-                        get: { settings.wantsCheckinReminder },
-                        set: { newValue in
-                            settings.wantsCheckinReminder = newValue
-                            applySchedule()
-                        }
-                    ))
+            Section {
+                Toggle("Sonntag 19:00", isOn: $weeklyRecapEnabled)
                     .font(.appHeadline)
-                    .disabled(notificationStatus != .authorized || !settings.adaptiveModeEnabled)
+                    .disabled(notificationStatus != .authorized)
+                    .onChange(of: weeklyRecapEnabled) { _, on in
+                        if on {
+                            NotificationCenter.default.post(name: .gfRefreshWeeklyRecap, object: nil)
+                        } else {
+                            Task { await WeeklyRecap.reschedule(content: nil) }
+                        }
+                    }
+            } header: {
+                Text("Wochenrückblick")
+            } footer: {
+                Text("Tage geloggt, Tage im Ziel, Ø Kalorien und Gewichtstrend der Woche.")
+            }
 
-                    if !settings.adaptiveModeEnabled {
-                        Text("Nur verfügbar wenn der adaptive Modus aktiv ist.")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.textTertiary)
+            Section("Wöchentlicher Check-in") {
+                Toggle("Sonntag 10:00 erinnern", isOn: Binding(
+                    get: { settings.wantsCheckinReminder },
+                    set: { newValue in
+                        settings.wantsCheckinReminder = newValue
+                        applySchedule()
+                    }
+                ))
+                .font(.appHeadline)
+                .disabled(notificationStatus != .authorized || !settings.adaptiveModeEnabled)
+
+                if !settings.adaptiveModeEnabled {
+                    Text("Nur verfügbar wenn der adaptive Modus aktiv ist.")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.textTertiary)
+                }
+            }
+        }
+        .tint(Color.seaGlass)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await refreshStatus() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task {
+                    await refreshStatus()
+                    if notificationStatus == .authorized {
+                        applySchedule()
+                        NotificationCenter.default.post(name: .gfRefreshWeeklyRecap, object: nil)
                     }
                 }
             }
-            .tint(Color.seaGlass)
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
-                }
-            }
-            .task { await refreshStatus() }
-            .sheet(isPresented: $showHourPicker) {
-                SelectionSheet(
-                    overline: "ERINNERUNG",
-                    title: "Uhrzeit",
-                    options: (6...23).map { h in (h, String(format: "%02d:00", h)) },
-                    selected: Binding(
-                        get: { settings.loggingReminderHour ?? 19 },
-                        set: { newValue in
-                            settings.loggingReminderHour = newValue
-                            applySchedule()
-                        }
-                    )
+        }
+        .sheet(isPresented: $showHourPicker) {
+            SelectionSheet(
+                overline: "ERINNERUNG",
+                title: "Uhrzeit",
+                options: (6...23).map { h in (h, String(format: "%02d:00", h)) },
+                selected: Binding(
+                    get: { settings.loggingReminderHour ?? 19 },
+                    set: { newValue in
+                        settings.loggingReminderHour = newValue
+                        applySchedule()
+                    }
                 )
-                .presentationDetents([.large])
-                .presentationDragIndicator(.hidden)
-            }
+            )
+            .presentationDetents([.large])
+            .presentationDragIndicator(.hidden)
         }
     }
 
@@ -174,8 +185,9 @@ struct NotificationSettingsView: View {
             let granted = try await center.requestAuthorization(options: [.alert, .badge, .sound])
             await MainActor.run {
                 notificationStatus = granted ? .authorized : .denied
-                if granted && settings.wantsLoggingReminder {
+                if granted {
                     applySchedule()
+                    NotificationCenter.default.post(name: .gfRefreshWeeklyRecap, object: nil)
                 }
             }
         } catch {

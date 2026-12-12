@@ -155,6 +155,12 @@ struct BackupSettingsSection: View {
         let settings = (try? modelContext.fetch(FetchDescriptor<UserSettings>()))?.first
         WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
         if let settings {
+            if settings.healthKitSyncEnabled {
+                StepWidgetSync.shared.start()
+            } else {
+                StepWidgetSync.shared.stop()
+            }
+            NotificationCenter.default.post(name: .gfRefreshWeeklyRecap, object: nil)
             let wantsLogging = settings.wantsLoggingReminder
             let hour = settings.loggingReminderHour
             let wantsCheckin = settings.wantsCheckinReminder

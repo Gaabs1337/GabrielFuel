@@ -51,10 +51,11 @@ struct WeightTrackingCard: View {
 
     private var lastWeighedText: String {
         guard let latest else { return "Noch nicht gewogen" }
-        if Calendar.current.isDateInToday(latest.date) { return "Heute gewogen" }
-        if Calendar.current.isDateInYesterday(latest.date) { return "Gestern gewogen" }
-        let days = Calendar.current.dateComponents([.day], from: latest.date, to: Date()).day ?? 0
-        return "Vor \(days) Tagen gewogen"
+        let cal = Calendar.current
+        if cal.isDateInToday(latest.date) { return "Heute gewogen" }
+        if cal.isDateInYesterday(latest.date) { return "Gestern gewogen" }
+        let days = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: latest.date), to: cal.startOfDay(for: Date())).day ?? 1)
+        return days == 1 ? "Vor 1 Tag gewogen" : "Vor \(days) Tagen gewogen"
     }
 
     /// Earliest lifetime weigh-in — the reference point for goal progress.
@@ -345,12 +346,14 @@ struct WeightTrackingCard: View {
             persistenceError = error.localizedDescription
             return
         }
-        if settings.healthKitSyncEnabled {
-            Task {
-                let ok = await healthKitService.mirrorWeight(value, date: entryDate, externalId: entryId)
-                if ok {
-                    await MainActor.run { settings.healthKitLastSync = Date() }
-                }
+        let shouldWrite = settings.healthKitSyncEnabled
+        Task {
+            // Replace any prior HealthKit sample for this entry UUID so debounced stepper edits never duplicate.
+            await healthKitService.deleteWeightSamples(externalId: entryId)
+            guard shouldWrite else { return }
+            let ok = await healthKitService.mirrorWeight(value, date: entryDate, externalId: entryId)
+            if ok {
+                await MainActor.run { settings.healthKitLastSync = Date() }
             }
         }
         localWeight = nil

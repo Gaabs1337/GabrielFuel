@@ -2,13 +2,22 @@ import SwiftUI
 
 /// Home screen card showing today's deduped workout calories. Tap opens detail.
 struct WorkoutSummaryCard: View {
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var workoutService: WorkoutService
     let date: Date
     let healthSyncEnabled: Bool
+    var useKJ: Bool = false
     @State private var summary: DailyWorkoutSummary = .init(totalKcal: 0, workouts: [])
     @State private var showDetail = false
     @State private var showLogManual = false
     @State private var loaded = false
+
+    private var titleText: String {
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return "Heute trainiert" }
+        if cal.isDateInYesterday(date) { return "Gestern trainiert" }
+        return "Training am \(DateHelper.shortFormatted(date))"
+    }
 
     var body: some View {
         Button(action: { showDetail = true }) {
@@ -17,13 +26,13 @@ struct WorkoutSummaryCard: View {
                     .font(.appTitle)
                     .foregroundStyle(.green)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Heute trainiert").font(.appHeadline)
+                    Text(titleText).font(.appHeadline)
                     Text(loaded ? statusText : "Lade...")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }
                 Spacer()
-                Text("\(Int(summary.totalKcal).formatted()) kcal")
+                Text(NutritionCalculator.formatGroupedCalories(summary.totalKcal, useKJ: useKJ))
                     .font(.appHeadline)
                     .foregroundStyle(Color.textSecondary)
                     .monospacedDigit()
@@ -45,6 +54,11 @@ struct WorkoutSummaryCard: View {
         .task(id: date) { await refresh() }
         .onChange(of: healthSyncEnabled) { _, _ in
             Task { await refresh() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await refresh() }
+            }
         }
         // Audit fix M-8: chain sheets via `.sheet(onDismiss:)` instead of a 0.4s sleep.
         // The old approach worked but was fragile to iOS dismiss-timing changes.
@@ -78,7 +92,8 @@ struct WorkoutSummaryCard: View {
         if !healthSyncEnabled { return "Apple Health nicht verbunden" }
         if summary.workouts.isEmpty { return "Noch keine Workouts erfasst" }
         if summary.duplicateCount > 0 {
-            return "\(summary.keptCount) Workout\(summary.keptCount == 1 ? "" : "s") · \(summary.duplicateCount) Duplikat zusammengeführt"
+            let dupWord = summary.duplicateCount == 1 ? "Duplikat" : "Duplikate"
+            return "\(summary.keptCount) Workout\(summary.keptCount == 1 ? "" : "s") · \(summary.duplicateCount) \(dupWord) zusammengeführt"
         }
         return "\(summary.keptCount) Workout\(summary.keptCount == 1 ? "" : "s")"
     }

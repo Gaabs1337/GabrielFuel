@@ -130,8 +130,8 @@ struct AdaptiveOnboardingTier1View: View {
 
         settings.adaptiveModeEnabled = true
         settings.goalMode = mode
-        settings.weeklyRateKg = rate
-        settings.targetWeightKg = hasTargetWeight ? targetWeight : nil
+        settings.weeklyRateKg = mode == .maintain ? 0 : rate
+        settings.targetWeightKg = (mode != .maintain && hasTargetWeight && targetWeight >= 30 && targetWeight <= 300) ? targetWeight : nil
         settings.lastStaticGoal = settings.dailyCalorieGoal
         settings.initialTDEE = tdee
         settings.tdeeSource = .userData
@@ -140,7 +140,19 @@ struct AdaptiveOnboardingTier1View: View {
         // Initial daily target = TDEE adjusted for goal rate
         if let tdee = tdee {
             settings.dailyCalorieGoal = AdaptiveAlgorithmService.initialTarget(
-                tdee: tdee, goalRateKgPerWeek: rate
+                tdee: tdee, goalRateKgPerWeek: mode == .maintain ? 0 : rate
+            )
+        }
+
+        let wantsLogging = settings.wantsLoggingReminder
+        let loggingHour = settings.loggingReminderHour
+        let wantsCheckin = settings.wantsCheckinReminder
+        Task {
+            await NotificationScheduler.applyCurrentSettings(
+                wantsLoggingReminder: wantsLogging,
+                loggingHour: loggingHour,
+                wantsCheckinReminder: wantsCheckin,
+                adaptiveModeEnabled: true
             )
         }
     }

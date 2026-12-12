@@ -195,12 +195,14 @@ class HealthKitService: ObservableObject {
     func deleteAllAppSamples() async {
         guard isAvailable else { return }
         let predicate = HKQuery.predicateForObjects(from: HKSource.default())
-        let types: [HKQuantityType] = [
+        let types: [HKSampleType] = [
             HKQuantityType(.dietaryEnergyConsumed),
             HKQuantityType(.dietaryProtein),
             HKQuantityType(.dietaryCarbohydrates),
             HKQuantityType(.dietaryFatTotal),
             HKQuantityType(.bodyMass),
+            HKQuantityType(.activeEnergyBurned),
+            HKObjectType.workoutType(),
         ]
         for type in types {
             _ = try? await store.deleteObjects(of: type, predicate: predicate)
@@ -227,7 +229,8 @@ class HealthKitService: ObservableObject {
     func fetchRecentWeights(days: Int = 7) async -> [HealthWeightSample] {
         guard isAvailable else { return [] }
         let type = HKQuantityType(.bodyMass)
-        let startDate = Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()
+        let cal = Calendar.current
+        let startDate = cal.date(byAdding: .day, value: -days, to: cal.startOfDay(for: Date())) ?? Date()
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: Date())
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: type, predicate: predicate)],
@@ -333,23 +336,28 @@ final class StepWidgetSync {
 
     private let store = HKHealthStore()
     private let stepType = HKQuantityType(.stepCount)
+    private let lock = NSLock()
     private var observer: HKObserverQuery?
-    private let appGroup = "group.com.gabrielfuel.app"
-    private let snapshotKey = "fuelStepsSnapshot"
-    private let enabledKey = "fuelStepsEnabled"
+    private let appGroup = AppGroupConfig.identifier
+    private let snapshotKey = AppGroupConfig.stepsSnapshotKey
+    private let enabledKey = AppGroupConfig.stepsEnabledKey
 
     private init() {}
 
     func start() {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         UserDefaults(suiteName: appGroup)?.set(true, forKey: enabledKey)
-        if observer == nil {
+        let queryToExecute: HKObserverQuery? = lock.withLock {
+            guard observer == nil else { return nil }
             let query = HKObserverQuery(sampleType: stepType, predicate: nil) { [weak self] _, completion, _ in
                 guard let self else { completion(); return }
                 self.refresh { completion() }
             }
             observer = query
-            store.execute(query)
+            return query
+        }
+        if let queryToExecute {
+            store.execute(queryToExecute)
             // Step-count background delivery is capped by iOS (at most hourly).
             store.enableBackgroundDelivery(for: stepType, frequency: .hourly) { _, _ in }
         }
@@ -358,9 +366,13 @@ final class StepWidgetSync {
 
     func stop() {
         UserDefaults(suiteName: appGroup)?.set(false, forKey: enabledKey)
-        if let observer {
-            store.stop(observer)
-            self.observer = nil
+        let existing: HKObserverQuery? = lock.withLock {
+            let current = observer
+            observer = nil
+            return current
+        }
+        if let existing {
+            store.stop(existing)
         }
         store.disableBackgroundDelivery(for: stepType) { _, _ in }
         UserDefaults(suiteName: appGroup)?.removeObject(forKey: snapshotKey)
@@ -382,21 +394,22 @@ final class StepWidgetSync {
             // A query begun before midnight must never publish yesterday's count.
             guard Calendar.current.isDate(dayStart, inSameDayAs: Date()) else { return }
             let count = max(0, Int((statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0).rounded()))
-            let snapshot = StepsWidgetSnapshot(dayStart: dayStart.timeIntervalSince1970,
-                                               count: count, updatedAt: Date().timeIntervalSince1970)
-            guard let data = try? JSONEncoder().encode(snapshot) else { return }
             guard let defaults = UserDefaults(suiteName: self.appGroup),
                   defaults.bool(forKey: self.enabledKey) else { return }
+            let dayStartEpoch = dayStart.timeIntervalSince1970
+            if let existingData = defaults.data(forKey: self.snapshotKey),
+               let existing = try? JSONDecoder().decode(StepsWidgetSnapshot.self, from: existingData),
+               existing.dayStart == dayStartEpoch && existing.count == count {
+                // Unchanged step count: skip WidgetKit reload to preserve daily budget.
+                return
+            }
+            let snapshot = StepsWidgetSnapshot(dayStart: dayStartEpoch,
+                                               count: count, updatedAt: Date().timeIntervalSince1970)
+            guard let data = try? JSONEncoder().encode(snapshot) else { return }
             defaults.set(data, forKey: self.snapshotKey)
             WidgetCenter.shared.reloadTimelines(ofKind: "GabrielFuelStepsWidget")
         }
         store.execute(query)
     }
 }
-
-/// KEEP IN SYNC with the widget extension's StepsWidgetSnapshot.
-private struct StepsWidgetSnapshot: Codable {
-    let dayStart: Double
-    let count: Int
-    let updatedAt: Double
-}
+// `StepsWidgetSnapshot` lives in `SharedContracts.swift` (shared with widget extension).
