@@ -9,8 +9,19 @@ struct ForecastCardV2: View {
     @Query private var logs: [LogEntry]
     let settings: UserSettings
 
-    private var forecast: AdaptiveAlgorithmService.Forecast {
-        let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
+    init(settings: UserSettings) {
+        self.settings = settings
+        // forecastEvidence only inspects the last 14 days of logs; 30-day buffer
+        // avoids scanning multi-year history while staying safe across midnight.
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -30,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _logs = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
+
+    private func computeForecast(trendPoints: [TrendWeightCalculator.TrendPoint]) -> AdaptiveAlgorithmService.Forecast {
         let trendToday = trendPoints.last?.trend
         let trend14dAgo = TrendWeightCalculator.trendValue(daysAgo: 14, in: trendPoints)
 
@@ -33,11 +44,9 @@ struct ForecastCardV2: View {
         )
     }
 
-    private var trendPoints: [TrendWeightCalculator.TrendPoint] {
-        TrendWeightCalculator.computeTrend(weighings: weighings)
-    }
-
     var body: some View {
+        let trendPoints = TrendWeightCalculator.computeTrend(weighings: weighings)
+        let forecast = computeForecast(trendPoints: trendPoints)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
                 Text("PROGNOSE")
@@ -49,14 +58,17 @@ struct ForecastCardV2: View {
                 }
             }
 
-            content
+            content(forecast: forecast, trendPoints: trendPoints)
         }
         .padding(16)
         .premiumCard()
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(
+        forecast: AdaptiveAlgorithmService.Forecast,
+        trendPoints: [TrendWeightCalculator.TrendPoint]
+    ) -> some View {
         switch forecast {
         case .historyTooShort:
             quietState(message: "Prognose verfügbar nach 14 Tagen Trend-Daten.")
@@ -67,9 +79,9 @@ struct ForecastCardV2: View {
         case .trendOpposed:
             warningState(message: "Trend gegenläufig — Anpassung beim nächsten Check-in.")
         case .rateOnly(let kgPerWeek):
-            rateOnlyState(kgPerWeek: kgPerWeek)
+            rateOnlyState(kgPerWeek: kgPerWeek, trendPoints: trendPoints)
         case .etaRange(let window):
-            etaState(window: window)
+            etaState(window: window, trendPoints: trendPoints)
         }
     }
 
@@ -107,7 +119,7 @@ struct ForecastCardV2: View {
         }
     }
 
-    private func rateOnlyState(kgPerWeek: Double) -> some View {
+    private func rateOnlyState(kgPerWeek: Double, trendPoints: [TrendWeightCalculator.TrendPoint]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(formatRate(kgPerWeek))
@@ -117,11 +129,11 @@ struct ForecastCardV2: View {
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)
             }
-            sparkline
+            sparkline(trendPoints: trendPoints)
         }
     }
 
-    private func etaState(window: ForecastWindow) -> some View {
+    private func etaState(window: ForecastWindow, trendPoints: [TrendWeightCalculator.TrendPoint]) -> some View {
         let earliest = max(1, Int(floor(window.earliestWeeks)))
         let latest = max(earliest, Int(ceil(window.latestWeeks)))
         return VStack(alignment: .leading, spacing: 10) {
@@ -139,7 +151,7 @@ struct ForecastCardV2: View {
                         .foregroundStyle(Color.textSecondary)
                 }
             }
-            sparkline
+            sparkline(trendPoints: trendPoints)
 
             HStack(spacing: 0) {
                 evidenceMetric("Wiegungen", "\(window.evidence.weighInDays14)/14")
@@ -192,7 +204,7 @@ struct ForecastCardV2: View {
     }
 
     @ViewBuilder
-    private var sparkline: some View {
+    private func sparkline(trendPoints: [TrendWeightCalculator.TrendPoint]) -> some View {
         if trendPoints.count >= 2 {
             Chart {
                 ForEach(trendPoints, id: \.date) { p in

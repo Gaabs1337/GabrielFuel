@@ -14,6 +14,16 @@ struct AdaptiveOnboardingTier1View: View {
     @State private var hasTargetWeight: Bool = false
     @State private var targetWeight: Double = 75
 
+    init(settings: UserSettings) {
+        self.settings = settings
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -30,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _logs = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
+
     var rateRange: ClosedRange<Double> {
         switch mode {
         case .cut: return -1.0 ... -0.1

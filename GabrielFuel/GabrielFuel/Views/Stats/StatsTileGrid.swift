@@ -68,7 +68,7 @@ struct StatsTileGrid: View {
 
             if settings.adaptiveModeEnabled {
                 NavigationLink(value: StatsTileRoute.adaptive) {
-                    AdaptiveTile(weights: weights, settings: settings)
+                    AdaptiveTile(entries: entries, weights: weights, settings: settings)
                 }
                 .buttonStyle(.plain)
             }
@@ -558,10 +558,10 @@ private struct AdhärenzTile: View {
 }
 
 private struct AdaptiveTile: View {
+    let entries: [LogEntry]
     let weights: [WeightEntry]
     let settings: UserSettings
 
-    @Query private var entries: [LogEntry]
     @Query(sort: \WeeklyCheckin.date, order: .reverse)
     private var checkins: [WeeklyCheckin]
 

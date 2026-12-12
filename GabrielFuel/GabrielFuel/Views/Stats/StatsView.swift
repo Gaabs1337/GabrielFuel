@@ -152,11 +152,11 @@ struct StatsHeroInsight: Equatable {
         let avg = NutritionCalculator.totalCalories(from: recent) / Double(daysWithData)
         let goal = settings.dailyCalorieGoal
         let context = goal > 0
-            ? "Ziel: \(Int(goal)) kcal — Ø über \(daysWithData) geloggte Tage."
+            ? "Ziel: \(NutritionCalculator.formatGroupedCalories(goal, useKJ: useKJ)) — Ø über \(daysWithData) geloggte Tage."
             : "Ø über \(daysWithData) geloggte Tage."
         return StatsHeroInsight(
             icon: "gauge.with.needle",
-            headline: "Ø \(Int(avg.rounded())) kcal pro Tag",
+            headline: "Ø \(NutritionCalculator.formatGroupedCalories(avg, useKJ: useKJ)) pro Tag",
             context: context
         )
     }

@@ -22,7 +22,6 @@ struct WeightChartView: View {
     /// The weigh-in pinned by tapping the chart.
     @State private var pinnedID: UUID?
     @Environment(\.openStatsDay) private var openStatsDay
-    @Query private var logEntries: [LogEntry]
 
     private var sorted: [WeightEntry] { entries.sorted { $0.date < $1.date } }
 
@@ -292,9 +291,11 @@ struct WeightChartView: View {
         let change = previous.map { entry.weight - $0.weight }
         let trend = trendLine.first { cal.isDate($0.date, inSameDayAs: entry.date) }?.weight
         let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: entry.date)) ?? entry.date
-        let kcalDayBefore = logEntries
-            .filter { cal.isDate($0.date, inSameDayAs: dayBefore) }
-            .reduce(0) { $0 + $1.calories }
+        let dayBeforeEnd = cal.date(byAdding: .day, value: 1, to: dayBefore) ?? dayBefore.addingTimeInterval(86_400)
+        let dayBeforeEntries = (try? modelContext.fetch(FetchDescriptor<LogEntry>(
+            predicate: #Predicate<LogEntry> { $0.date >= dayBefore && $0.date < dayBeforeEnd }
+        ))) ?? []
+        let kcalDayBefore = dayBeforeEntries.reduce(0) { $0 + $1.calories }
 
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {

@@ -8,11 +8,21 @@ import SwiftData
 struct AddWaterSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \WaterEntry.createdAt, order: .reverse) private var allWater: [WaterEntry]
+    @Query private var allWater: [WaterEntry]
     let date: Date
 
     @State private var customMl: Int = 250
     @State private var persistenceError: String?
+
+    init(date: Date) {
+        self.date = date
+        let dayStart = Calendar.current.startOfDay(for: date)
+        let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        _allWater = Query(
+            filter: #Predicate<WaterEntry> { $0.date >= dayStart && $0.date < nextDay },
+            sort: [SortDescriptor(\WaterEntry.createdAt, order: .reverse)]
+        )
+    }
 
     private var todaysEntries: [WaterEntry] {
         WaterEntryStore.entries(on: date, in: allWater)

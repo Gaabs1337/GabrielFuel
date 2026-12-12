@@ -8,12 +8,14 @@ struct WaterCard: View {
     let date: Date
     @State private var showAdd = false
 
-    private var dayEntries: [WaterEntry] {
-        let day = Calendar.current.startOfDay(for: date)
-        return entries.filter { Calendar.current.startOfDay(for: $0.date) == day }
+    init(date: Date) {
+        self.date = date
+        let dayStart = Calendar.current.startOfDay(for: date)
+        let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        _entries = Query(filter: #Predicate<WaterEntry> { $0.date >= dayStart && $0.date < nextDay })
     }
 
-    private var todayMl: Int { dayEntries.reduce(0) { $0 + $1.amountMl } }
+    private var todayMl: Int { entries.reduce(0) { $0 + $1.amountMl } }
     private var goalMl: Int { settings.first?.dailyWaterGoalMl ?? 2000 }
     private var progress: Double {
         guard goalMl > 0 else { return 0 }

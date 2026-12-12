@@ -34,6 +34,17 @@ struct RezepteView: View {
     @State private var undoTask: Task<Void, Never>?
     @State private var persistenceError: String?
 
+    init() {
+        // RecipeSuggestionsList scans a 14-day window; keep a 30-day buffer so
+        // multi-year logs never load on the Rezepte tab even if left open across days.
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -30,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _entries = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
+
     private var currentSettings: UserSettings {
         modelContext.ensuredUserSettings(from: settings)
     }

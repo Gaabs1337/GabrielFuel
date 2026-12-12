@@ -433,6 +433,15 @@ struct HomeView: View {
     @Environment(\.homeDateRequest) private var homeDateRequest
     @AppStorage("fastingCardVisible") private var fastingCardVisible = true
 
+    init() {
+        let waterCutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -7,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _allWaterEntries = Query(filter: #Predicate<WaterEntry> { $0.date >= waterCutoff })
+    }
+
     /// When the last real meal (≥ 50 kcal) was logged for today/yesterday, within the last day.
     private var lastMealAt: Date? {
         let now = Date()
@@ -688,7 +697,10 @@ struct HomeView: View {
                 calories: e.calories,
                 protein: e.protein,
                 carbs: e.carbs,
-                fat: e.fat
+                fat: e.fat,
+                sugar: e.sugar,
+                fiber: e.fiber,
+                salt: e.salt
             )
             ingredient.recipe = recipe
             modelContext.insert(ingredient)

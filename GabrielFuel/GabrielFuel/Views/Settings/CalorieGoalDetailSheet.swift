@@ -17,6 +17,16 @@ struct CalorieGoalDetailSheet: View {
     @State private var introContinueRequested = false
     @State private var showAdjustmentHistory = false
 
+    init(settings: UserSettings) {
+        self.settings = settings
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -30,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _logs = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
+
     /// Tier 1 requires that `AdaptiveOnboardingTier1View` can actually compute a
     /// real 14-day user-data TDEE (14-day weight trend + ≥8 complete log days).
     /// Otherwise route straight to Tier 2 (HealthKit / Steps / Mifflin) so

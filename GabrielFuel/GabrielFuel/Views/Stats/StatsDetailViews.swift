@@ -212,6 +212,16 @@ private struct MakrosDetailView: View {
     @Query private var settings: [UserSettings]
     @AppStorage("statsRange_makros") private var rangeRaw: String = TimeRange.month.rawValue
 
+    init() {
+        // TimeRange picker caps at 1 year (365 days); 370-day buffer keeps multi-year stores fast.
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -370,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _entries = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
+
     private var range: Binding<TimeRange> {
         Binding(
             get: { TimeRange(rawValue: rangeRaw) ?? .month },
@@ -256,6 +266,16 @@ private struct MakrosDetailView: View {
 private struct LebensmittelDetailView: View {
     @Query private var entries: [LogEntry]
     @AppStorage("statsRange_lebensmittel") private var rangeRaw: String = TimeRange.month.rawValue
+
+    init() {
+        // TimeRange picker caps at 1 year (365 days); 370-day buffer keeps multi-year stores fast.
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -370,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _entries = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
 
     private var range: Binding<TimeRange> {
         Binding(
@@ -341,6 +361,16 @@ private struct AdaptiveDetailView: View {
     @Query private var entries: [LogEntry]
     @Query private var weights: [WeightEntry]
     @AppStorage("statsRange_adaptive") private var rangeRaw: String = TimeRange.quarter.rawValue
+
+    init() {
+        // computeWeeklyReview only inspects the last 14 days of logs; 30-day buffer avoids full-table scans.
+        let cutoff = Calendar.current.date(
+            byAdding: .day,
+            value: -30,
+            to: Calendar.current.startOfDay(for: Date())
+        ) ?? .distantPast
+        _entries = Query(filter: #Predicate<LogEntry> { $0.date >= cutoff })
+    }
 
     private var range: Binding<TimeRange> {
         Binding(
