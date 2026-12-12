@@ -3,12 +3,14 @@ import AVFoundation
 import UIKit
 
 class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
-    let onScan: (String) -> Void
+    var onScan: (String) -> Void
+    private let sessionQueue = DispatchQueue(label: "com.gabrielfuel.scanner.session", qos: .userInitiated)
     private var captureSession: AVCaptureSession?
     private var previewLayer: AVCaptureVideoPreviewLayer?
     /// Kept so the session can be configured lazily once camera permission arrives
     /// (setup runs in makeUIView, which can precede the user's permission answer).
     private weak var hostView: UIView?
+    private var isConfiguring = false
 
     init(onScan: @escaping (String) -> Void) {
         self.onScan = onScan
@@ -24,41 +26,55 @@ class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
     /// `setupSession` skipped and starts it.
     func startAfterPermissionGranted() {
         configureSession()
-        startSession()
     }
 
     private func configureSession() {
-        guard captureSession == nil, let view = hostView else { return }
+        guard captureSession == nil, !isConfiguring, let view = hostView else { return }
+        isConfiguring = true
         let session = AVCaptureSession()
 
-        guard let device = AVCaptureDevice.default(for: .video),
-              let input = try? AVCaptureDeviceInput(device: device),
-              session.canAddInput(input) else { return }
-        session.addInput(input)
+        sessionQueue.async { [weak self, weak view] in
+            guard let self else { return }
+            session.beginConfiguration()
+            guard let device = AVCaptureDevice.default(for: .video),
+                  let input = try? AVCaptureDeviceInput(device: device),
+                  session.canAddInput(input) else {
+                session.commitConfiguration()
+                DispatchQueue.main.async { self.isConfiguring = false }
+                return
+            }
+            session.addInput(input)
 
-        let output = AVCaptureMetadataOutput()
-        guard session.canAddOutput(output) else { return }
-        session.addOutput(output)
-        output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
-        output.metadataObjectTypes = [.ean8, .ean13, .upce, .code128]
+            let output = AVCaptureMetadataOutput()
+            guard session.canAddOutput(output) else {
+                session.commitConfiguration()
+                DispatchQueue.main.async { self.isConfiguring = false }
+                return
+            }
+            session.addOutput(output)
+            output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
+            let supported = output.availableMetadataObjectTypes
+            let desired: [AVMetadataObject.ObjectType] = [.ean8, .ean13, .upce, .code128]
+            output.metadataObjectTypes = desired.filter { supported.contains($0) }
+            session.commitConfiguration()
 
-        let layer = AVCaptureVideoPreviewLayer(session: session)
-        layer.videoGravity = .resizeAspectFill
-        layer.frame = view.bounds
-        view.layer.addSublayer(layer)
-        previewLayer = layer
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, let view else {
+                    session.stopRunning()
+                    return
+                }
+                let layer = AVCaptureVideoPreviewLayer(session: session)
+                layer.videoGravity = .resizeAspectFill
+                layer.frame = view.bounds
+                view.layer.addSublayer(layer)
+                self.previewLayer = layer
+                if let container = view as? ScannerContainerView {
+                    container.previewLayer = layer
+                }
+                self.captureSession = session
+                self.isConfiguring = false
+            }
 
-        // If the host view is our ScannerContainerView, give it a reference so
-        // layoutSubviews can keep the frame current across rotations.
-        if let container = view as? ScannerContainerView {
-            container.previewLayer = layer
-        }
-
-        // Only publish a fully-configured session — a half-built one (input guard
-        // failed) used to leave `captureSession` non-nil and start an empty feed.
-        captureSession = session
-
-        DispatchQueue.global(qos: .userInitiated).async {
             session.startRunning()
         }
     }
@@ -66,17 +82,19 @@ class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
     /// Pauses the capture session — used after a successful scan so the live preview
     /// freezes while the portion-picker sheet is presented. Safe to call from main.
     func stopSession() {
-        guard let session = captureSession, session.isRunning else { return }
-        DispatchQueue.global(qos: .userInitiated).async {
-            session.stopRunning()
+        let session = captureSession
+        sessionQueue.async { [weak self] in
+            guard let active = session ?? self?.captureSession, active.isRunning else { return }
+            active.stopRunning()
         }
     }
 
     /// Resumes the capture session after a sheet dismissal. No-op if already running.
     func startSession() {
-        guard let session = captureSession, !session.isRunning else { return }
-        DispatchQueue.global(qos: .userInitiated).async {
-            session.startRunning()
+        let session = captureSession
+        sessionQueue.async { [weak self] in
+            guard let active = session ?? self?.captureSession, !active.isRunning else { return }
+            active.startRunning()
         }
     }
 
@@ -91,6 +109,12 @@ class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
     }
 
     deinit {
-        captureSession?.stopRunning()
+        let session = captureSession
+        let queue = sessionQueue
+        queue.async {
+            if session?.isRunning == true {
+                session?.stopRunning()
+            }
+        }
     }
 }

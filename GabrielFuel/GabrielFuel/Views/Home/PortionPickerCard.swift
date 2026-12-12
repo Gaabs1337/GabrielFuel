@@ -62,8 +62,6 @@ struct PortionPickerCard: View {
         }
         .onChange(of: quantityText) { _, _ in selection.quantity = quantity }
         .onChange(of: quantityFocused) { _, focused in
-            // Leaving the field (Fertig / tap-away) ends typing and, in wheel mode, snaps the
-            // typed value onto the wheel grid so the drums and readout always agree.
             if !focused { editing = false; commitTypedValue() }
         }
         .onAppear(perform: initialize)
@@ -82,6 +80,7 @@ struct PortionPickerCard: View {
         WheelPicker(
             wheelSet: source.wheelSet(forOptionAt: selection.optionIndex),
             value: quantityBinding,
+            isExternalEditing: editing,
             onInteract: { if quantityFocused { quantityFocused = false } }
         )
         // A unit switch flips the column set (e.g. 3 gram digits ⟷ whole+fraction). Tying the
@@ -252,7 +251,7 @@ struct PortionPickerCard: View {
         if let glyph = PortionSource.fractionGlyph(frac) {
             return whole == 0 ? glyph : "\(whole)\(glyph)"
         }
-        return (whole == 0 && frac > 1e-9) ? formatAmount(v) : "\(whole)"
+        return frac > 1e-9 ? formatAmount(v) : "\(whole)"
     }
 
     // MARK: - Totals
@@ -261,7 +260,7 @@ struct PortionPickerCard: View {
         let t = totals
         return VStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text("\(Int(t.kcal).formatted())")
+                Text("\(Int(t.kcal.rounded()).formatted())")
                     .font(.appNumericLg).foregroundStyle(Color.textPrimary)
                     .contentTransition(.numericText()).animation(.easeInOut(duration: 0.2), value: t.kcal)
                 Text("kcal")
@@ -311,7 +310,18 @@ struct PortionPickerCard: View {
     /// 20 Stück → 600 g. Converting up-front removes that race entirely.
     private func switchUnit(to newIndex: Int) {
         guard didInit, newIndex != selection.optionIndex else { return }
-        let converted = source.convertedQuantity(quantity, fromOptionAt: selection.optionIndex, toOptionAt: newIndex)
+        let priorGrams = quantity * source.option(at: selection.optionIndex).gramEquivalent
+        let toEquiv = source.option(at: newIndex).gramEquivalent
+        let converted: Double
+        if toEquiv > 0 {
+            let raw = priorGrams / toEquiv
+            let ws = source.wheelSet(forOptionAt: newIndex)
+            let snapped = ws.value(forIndices: ws.indices(for: raw))
+            // Keep values above the wheel ceiling (e.g. 1500 ml) instead of clamping them down.
+            converted = raw > ws.maxValue ? raw : snapped
+        } else {
+            converted = quantity
+        }
         quantityText = formatAmount(converted)
         withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
             selection.optionIndex = newIndex
@@ -337,11 +347,11 @@ struct PortionPickerCard: View {
         DispatchQueue.main.async { quantityFocused = true }
     }
 
-    /// On finishing typing, snap the value onto the wheel grid so the drums and the readout stay
-    /// consistent (e.g. "137.6" → 138 g, "1.4 Stück" → 1½).
+    /// Preserve the user's exact typed value (including >999 g or decimals like 1.4)
+    /// while normalizing invalid/empty input back to a valid positive quantity.
     private func commitTypedValue() {
-        let ws = source.wheelSet(forOptionAt: selection.optionIndex)
-        quantityText = formatAmount(ws.value(forIndices: ws.indices(for: quantity)))
+        let clamped = max(0.01, min(quantity, 10_000))
+        quantityText = formatAmount(clamped)
     }
 
     private static func formatAmountString(_ v: Double) -> String {
@@ -359,23 +369,35 @@ struct PortionPickerCard: View {
 private struct WheelPicker: View {
     let wheelSet: WheelSet
     @Binding var value: Double
+    /// True while the parent's keyboard field owns the quantity; prevents programmatic
+    /// drum recentering from dismissing the keyboard or clamping values > 999 / off-grid.
+    var isExternalEditing: Bool = false
     /// Fired when the user scrolls a drum (used by the parent to dismiss the keyboard).
     var onInteract: () -> Void = {}
 
     /// Per-column centred index (Int? to satisfy `scrollPosition`). Seeded from `value` at init so
     /// the drums open already centred on the right rows (no first-frame jump).
     @State private var selected: [Int?]
+    @State private var lastSyncedSelected: [Int?]
 
     private let itemHeight: CGFloat = 44
     private let visibleRows = 5
     private var viewportHeight: CGFloat { itemHeight * CGFloat(visibleRows) }
     private var verticalInset: CGFloat { (viewportHeight - itemHeight) / 2 }
 
-    init(wheelSet: WheelSet, value: Binding<Double>, onInteract: @escaping () -> Void = {}) {
+    init(
+        wheelSet: WheelSet,
+        value: Binding<Double>,
+        isExternalEditing: Bool = false,
+        onInteract: @escaping () -> Void = {}
+    ) {
         self.wheelSet = wheelSet
         self._value = value
+        self.isExternalEditing = isExternalEditing
         self.onInteract = onInteract
-        _selected = State(initialValue: wheelSet.indices(for: value.wrappedValue).map { Optional($0) })
+        let initial = wheelSet.indices(for: value.wrappedValue).map { Optional($0) }
+        _selected = State(initialValue: initial)
+        _lastSyncedSelected = State(initialValue: initial)
     }
 
     var body: some View {
@@ -396,20 +418,30 @@ private struct WheelPicker: View {
         .padding(6)
         .background(outerShell)
         .onChange(of: selected) { _, new in
+            // Ignore programmatic drum updates triggered by typing or unit switching.
+            if new == lastSyncedSelected { return }
+            lastSyncedSelected = new
             let composed = wheelSet.value(forIndices: new.map { $0 ?? 0 })
-            if abs(composed - value) > 1e-6 { onInteract(); value = composed }
+            if abs(composed - value) > 1e-6 {
+                onInteract()
+                value = composed
+            }
         }
         .onChange(of: value) { _, newValue in
             // Pull-down: re-centre the drums when the value changes from elsewhere (typing, unit
-            // switch). Guard prevents a feedback loop with the push-up above.
-            let composed = wheelSet.value(forIndices: selected.map { $0 ?? 0 })
-            if abs(composed - newValue) > 1e-6 {
-                selected = wheelSet.indices(for: newValue).map { Optional($0) }
+            // switch). Record `lastSyncedSelected` first so `.onChange(of: selected)` knows
+            // this change was programmatic and never overwrites free-typed values (>999 or decimals).
+            let target = wheelSet.indices(for: newValue).map { Optional($0) }
+            if target != selected {
+                lastSyncedSelected = target
+                selected = target
             }
         }
         .onChange(of: wheelSet) { _, newSet in
             // Unit switch changed the column set (grams ⟷ whole/fraction): rebuild from the value.
-            selected = newSet.indices(for: value).map { Optional($0) }
+            let target = newSet.indices(for: value).map { Optional($0) }
+            lastSyncedSelected = target
+            selected = target
         }
         .sensoryFeedback(.selection, trigger: selected)
     }

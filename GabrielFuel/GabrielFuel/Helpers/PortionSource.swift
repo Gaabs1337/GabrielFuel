@@ -118,28 +118,43 @@ extension PortionSource {
         servingOptions = opts
     }
 
-    /// Parses an OFF serving string into a gram amount + base unit + optional named-unit label.
+    /// Parses an OFF serving string into a gram/ml amount + base unit + optional named-unit label.
     /// "30g" → (30, "g", nil); "1 biscuit (30g)" → (30, "g", "Portion"); "250 ml" → (250, "ml", nil);
+    /// "0,5 l" → (500, "ml", nil); "33 cl" → (330, "ml", nil); "2 dl" → (200, "ml", nil);
     /// nil/unparseable → (nil, "g", nil).
     static func parseServing(_ s: String?) -> (grams: Double?, baseUnit: String, unitLabel: String?) {
         guard let s = s, !s.isEmpty else { return (nil, "g", nil) }
         let lower = s.lowercased()
-        let isMl = lower.contains("ml") || lower.contains("milliliter") || lower.contains("millilitre")
-        let baseUnit = isMl ? "ml" : "g"
-        // Prefer the number directly preceding the chosen unit token ("g" or "ml"),
-        // so "100g (3.5oz)" → 100 (not 3.5) and "1 portion" → nil (no g/ml token).
-        let grams: Double?
-        if isMl {
-            grams = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*ml\b/)
-                .flatMap { Double($0.output.1.replacingOccurrences(of: ",", with: ".")) }
-        } else {
-            grams = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*g\b/)
-                .flatMap { Double($0.output.1.replacingOccurrences(of: ",", with: ".")) }
-        }
-        // A parenthetical (e.g. "1 biscuit (30g)") signals a named portion.
         let hasNamedUnit = s.contains("(")
         let unitLabel: String? = hasNamedUnit ? "Portion" : nil
-        return (grams, baseUnit, unitLabel)
+
+        func parseNumber(_ sub: Substring) -> Double? {
+            Double(sub.replacingOccurrences(of: ",", with: "."))
+        }
+
+        // Liquid volume tokens: ml / milliliter / cl / dl / l / liter
+        if let m = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*(?:ml|millilit(?:er|re))\b/),
+           let v = parseNumber(m.output.1) {
+            return (v, "ml", unitLabel)
+        }
+        if let m = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*cl\b/),
+           let v = parseNumber(m.output.1) {
+            return (v * 10, "ml", unitLabel)
+        }
+        if let m = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*dl\b/),
+           let v = parseNumber(m.output.1) {
+            return (v * 100, "ml", unitLabel)
+        }
+        if let m = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*(?:l|liter|litre)\b/),
+           let v = parseNumber(m.output.1) {
+            return (v * 1000, "ml", unitLabel)
+        }
+        if lower.contains("ml") || lower.contains("milliliter") || lower.contains("millilitre") {
+            return (nil, "ml", unitLabel)
+        }
+        let grams = lower.firstMatch(of: /([0-9]+(?:[.,][0-9]+)?)\s*g\b/)
+            .flatMap { parseNumber($0.output.1) }
+        return (grams, "g", unitLabel)
     }
 }
 
@@ -262,6 +277,11 @@ struct WheelSet: Equatable {
             sum += col[min(max(raw, 0), col.count - 1)]
         }
         return sum
+    }
+
+    /// Largest quantity directly composable on the drums.
+    var maxValue: Double {
+        columns.reduce(0) { $0 + ($1.last ?? 0) }
     }
 }
 

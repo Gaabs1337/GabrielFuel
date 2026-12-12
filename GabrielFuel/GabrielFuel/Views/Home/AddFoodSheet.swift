@@ -825,7 +825,15 @@ struct AddFoodSheet: View {
             BarcodeScannerView(
                 onScan: { barcode in handleBarcodeScan(barcode) },
                 isActive: Binding(
-                    get: { isScanning && portionPickerRoute == nil && !showScanNotFound && !showNewFoodItem && scanErrorMessage == nil },
+                    get: {
+                        isScanning
+                            && portionPickerRoute == nil
+                            && pendingPortionRoute == nil
+                            && !showScanNotFound
+                            && !presentManualFoodAfterScanNotFound
+                            && !showNewFoodItem
+                            && scanErrorMessage == nil
+                    },
                     set: { _ in }
                 ),
                 onCancelLookup: {
@@ -951,7 +959,12 @@ struct AddFoodSheet: View {
                 refreshMacroGapRecommendations()
             }
             .onChange(of: selectedGapMacro) { _, _ in refreshMacroGapRecommendations() }
-            .onChange(of: allFoodItems.count) { _, _ in refreshMacroGapRecommendations() }
+            .onChange(of: allFoodItems.count) { _, _ in
+                refreshMacroGapRecommendations()
+                if !viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    viewModel.recomputeLocalFirst(localItems: allFoodItems)
+                }
+            }
             .onChange(of: allLogEntries.count) { _, _ in
                 // While the undo toast shows, keep the suggestion rows where they
                 // are: a just-logged food would otherwise vanish from "Oft zum …"
@@ -1052,6 +1065,10 @@ struct AddFoodSheet: View {
                     actions: [
                         .init(label: "Löschen", role: .destructive) {
                             modelContext.delete(item)
+                            try? modelContext.save()
+                            if !viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                viewModel.recomputeLocalFirst(localItems: allFoodItems.filter { $0.id != item.id })
+                            }
                         },
                         .init(label: "Abbrechen", role: .neutral) {}
                     ]

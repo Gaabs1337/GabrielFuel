@@ -19,5 +19,9 @@ struct ServingOption: Codable, Hashable, Identifiable {
 
 extension ServingOption {
     /// The g/ml base unit is the option where one unit equals one gram/ml.
-    var isBaseUnit: Bool { gramEquivalent == 1 }
+    /// Checking the unit name prevents named 1g servings (e.g. "Tablette = 1 g")
+    /// from being misclassified as the raw weight base unit (opening at 100×).
+    var isBaseUnit: Bool {
+        gramEquivalent == 1 && (name == "g" || name == "ml")
+    }
 }

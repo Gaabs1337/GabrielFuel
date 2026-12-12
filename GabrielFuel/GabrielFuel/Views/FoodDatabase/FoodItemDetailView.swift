@@ -58,11 +58,14 @@ struct FoodItemDetailView: View {
     private var isValid: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && invalidOptionalFields.isEmpty
-            && caloriesPer100.isFinite && caloriesPer100 > 0
+            && caloriesPer100.isFinite && caloriesPer100 >= 0
             && [proteinPer100, carbsPer100, fatPer100, sugarPer100, fiberPer100, saltPer100]
                 .compactMap { $0 }.allSatisfy { $0.isFinite && $0 >= 0 && $0 <= 100 }
             && (sugarPer100.map { sugar in carbsPer100.map { sugar <= $0 } ?? true } ?? true)
-            && namedServings.allSatisfy { $0.gramEquivalent.isFinite && $0.gramEquivalent > 0 }
+            && namedServings.allSatisfy {
+                !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && $0.gramEquivalent.isFinite && $0.gramEquivalent > 0
+            }
     }
 
     var body: some View {
@@ -213,6 +216,17 @@ struct FoodItemDetailView: View {
     /// Rebuilds `item.servingOptions` from the editor state (base unit first) and
     /// recomputes the default index, then stamps `updatedAt`.
     private func save() -> Bool {
+        let nutritionEdited = item.caloriesPer100 != caloriesPer100
+            || item.proteinPer100 != proteinPer100
+            || item.carbsPer100 != carbsPer100
+            || item.fatPer100 != fatPer100
+            || item.sugarPer100 != sugarPer100
+            || item.fiberPer100 != fiberPer100
+            || item.saltPer100 != saltPer100
+        if nutritionEdited && item.source == .openFoodFacts {
+            // Protect user-verified nutrition edits from being overwritten by future OFF syncs.
+            item.source = .manual
+        }
         item.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         item.baseUnit = baseUnit
         item.caloriesPer100 = caloriesPer100

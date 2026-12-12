@@ -126,6 +126,8 @@ struct RezepteView: View {
             }
             .onDisappear {
                 undoTask?.cancel()
+                undoTask = nil
+                quickLogNotice = nil
             }
         }
     }

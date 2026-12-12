@@ -256,6 +256,10 @@ struct EditLogEntrySheet: View {
             abs((fat     ?? 0) - (oldFat     ?? 0)) > 0.1
         let kcalChanged = abs(calories - oldCalories) > 0.5
 
+        let sampleDate = HealthKitService.sampleDate(forDay: entryDate, loggedAt: entry.createdAt)
+        let rootedSettings = modelContext.ensuredUserSettings(from: settings)
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: rootedSettings)
+
         if kcalChanged || macrosChanged {
             let entryId = entry.id
             let newKcal = calories
@@ -263,8 +267,6 @@ struct EditLogEntrySheet: View {
             let newCarbs = carbs
             let newFat = fat
             let syncEnabled = self.syncEnabled
-            let sampleDate = HealthKitService.sampleDate(forDay: entryDate)
-            let rootedSettings = modelContext.ensuredUserSettings(from: settings)
             Task {
                 // Step 1 runs even with sync OFF: an entry mirrored while sync was
                 // ON would otherwise keep its now-wrong values in Health forever
@@ -334,6 +336,7 @@ struct EditLogEntrySheet: View {
         // was ON must be cleaned up even after the user toggles sync OFF — Health
         // would otherwise keep a phantom meal forever. Best-effort no-op when the
         // entry was never mirrored.
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings.first)
         Task {
             await healthKitService.deleteLogEntrySamples(externalId: entryId)
         }

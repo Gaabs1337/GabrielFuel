@@ -109,11 +109,13 @@ struct BarcodeScannerView: View {
                 lastScanned = nil
                 isProcessing = false
             } else {
+                setTorch(false)
                 coordinator?.stopSession()
             }
         }
         .onAppear { checkCameraAuthorization() }
         .onDisappear {
+            setTorch(false)
             coordinator?.stopSession()
         }
     }
@@ -156,17 +158,25 @@ struct BarcodeScannerView: View {
     }
 
     private func toggleTorch() {
+        setTorch(!torchOn)
+    }
+
+    private func setTorch(_ on: Bool) {
         guard let device = AVCaptureDevice.default(for: .video),
-              device.hasTorch else { return }
-        // Only mutate torch state if the lock actually succeeded — calling
-        // unlockForConfiguration() without a matching successful lock throws an
-        // NSException (hard crash). `try?` swallowed the lock error but still ran
-        // the toggle + unlock, so a failed lock would crash the scanner.
+              device.hasTorch else {
+            torchOn = false
+            return
+        }
+        let targetMode: AVCaptureDevice.TorchMode = on ? .on : .off
+        guard device.isTorchModeSupported(targetMode) else {
+            torchOn = false
+            return
+        }
         do {
             try device.lockForConfiguration()
             defer { device.unlockForConfiguration() }
-            torchOn.toggle()
-            device.torchMode = torchOn ? .on : .off
+            device.torchMode = targetMode
+            torchOn = on
         } catch {
             // Device busy / lock unavailable — leave the torch state unchanged.
         }

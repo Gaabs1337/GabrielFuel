@@ -235,8 +235,8 @@ enum FoodLogger {
             carbs: carbs, fat: fat, sugar: sugar, fiber: fiber, salt: salt,
             mealType: mealType, date: date
         )
-        return persist([draft], context: context, healthKit: healthKit, settings: settings,
-                       healthKitDelay: healthKitDelay).first
+        return logBatch([draft], context: context, healthKit: healthKit, settings: settings,
+                        healthKitDelay: healthKitDelay).first
     }
 
     /// Writes a staged selection as one local transaction: one save and one widget
@@ -313,45 +313,43 @@ enum FoodLogger {
         }
 
         if settings?.healthKitSyncEnabled == true {
-            let payloads = entries.map {
-                (
-                    id: $0.id,
-                    calories: $0.calories,
-                    protein: $0.protein,
-                    carbs: $0.carbs,
-                    fat: $0.fat,
-                    sampleDate: HealthKitService.sampleDate(forDay: $0.date, loggedAt: $0.createdAt)
-                )
-            }
+            let entryIds = entries.map(\.id)
             Task {
                 if let healthKitDelay {
                     try? await Task.sleep(for: healthKitDelay)
                 }
                 var allSucceeded = true
                 var mirroredAny = false
-                for payload in payloads {
-                    // Undoable one-tap logs delay their mirror. If the user undid
-                    // the action during that window, skip the now-deleted entry and
-                    // avoid the write/delete race that produced phantom Health data.
-                    let entryId = payload.id
+                for entryId in entryIds {
+                    // Re-fetch live entry after delay: if undone, skip; if edited
+                    // during the delay, mirror the latest values after clearing any
+                    // prior samples so HealthKit never double-counts stale values.
                     var descriptor = FetchDescriptor<LogEntry>(
                         predicate: #Predicate { $0.id == entryId }
                     )
                     descriptor.fetchLimit = 1
-                    guard (try? context.fetch(descriptor))?.isEmpty == false else { continue }
+                    guard let live = (try? context.fetch(descriptor))?.first else { continue }
+                    let calories = live.calories
+                    let protein = live.protein
+                    let carbs = live.carbs
+                    let fat = live.fat
+                    let sampleDate = HealthKitService.sampleDate(forDay: live.date, loggedAt: live.createdAt)
+                    if healthKitDelay != nil {
+                        await healthKit.deleteLogEntrySamples(externalId: entryId)
+                    }
                     let ok = await healthKit.mirrorDietary(
-                        calories: payload.calories,
-                        protein: payload.protein,
-                        carbs: payload.carbs,
-                        fat: payload.fat,
-                        date: payload.sampleDate,
-                        externalId: payload.id
+                        calories: calories,
+                        protein: protein,
+                        carbs: carbs,
+                        fat: fat,
+                        date: sampleDate,
+                        externalId: entryId
                     )
                     // Undo can delete the local entry while HealthKit is saving.
                     // A post-write check closes that race: the undo-side delete
                     // may have run before these samples became visible in Health.
                     guard (try? context.fetch(descriptor))?.isEmpty == false else {
-                        await healthKit.deleteLogEntrySamples(externalId: payload.id)
+                        await healthKit.deleteLogEntrySamples(externalId: entryId)
                         continue
                     }
                     mirroredAny = true

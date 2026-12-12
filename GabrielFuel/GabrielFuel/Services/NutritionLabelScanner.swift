@@ -215,7 +215,7 @@ enum NutritionLabelParser {
         for keyPath in [\ScannedNutrition.protein, \.carbs, \.fat, \.sugar, \.fiber, \.salt] {
             if let value = result[keyPath: keyPath], value > 100 { result[keyPath: keyPath] = nil }
         }
-        if let kcal = result.calories, kcal > 950 || kcal <= 0 { result.calories = nil }
+        if let kcal = result.calories, kcal > 950 || kcal < 0 { result.calories = nil }
         // Sugar is part of the carbs; more sugar than carbs means one was misread,
         // and the form would refuse to save.
         if let sugar = result.sugar, let carbs = result.carbs, sugar > carbs { result.sugar = nil }
@@ -289,12 +289,22 @@ enum NutritionLabelParser {
                 }
                 var digits = ns.substring(with: match.range(at: 1))
                 // OCR often reads the "g" of "12 g" / "1,6 g" as a 9 ("129", "1,69").
-                // A bare number ending in 9 in a row whose other values carry "g"
-                // is treated as that misread.
-                if unit.isEmpty, digits.count >= 2, digits.hasSuffix("9"), rowHasGramUnit {
-                    digits.removeLast()
-                    if digits.hasSuffix(",") || digits.hasSuffix(".") { digits.removeLast() }
-                    unit = "g"
+                // Restrict to implausible per-100g integers (>100 like "129") or
+                // 2-decimal readings ending in 9 ("1,69") so legitimate values like
+                // "49", "19", or "1,9" are never truncated.
+                if unit.isEmpty, digits.count >= 3, digits.hasSuffix("9"), rowHasGramUnit {
+                    let normalizedDigits = digits.replacingOccurrences(of: ",", with: ".")
+                    let isOverHundredInt = !normalizedDigits.contains(".")
+                        && (Double(normalizedDigits) ?? 0) > 100
+                    let hasTwoDecimalPlaces: Bool = {
+                        guard let dot = normalizedDigits.firstIndex(of: ".") else { return false }
+                        return normalizedDigits.distance(from: normalizedDigits.index(after: dot), to: normalizedDigits.endIndex) >= 2
+                    }()
+                    if isOverHundredInt || hasTwoDecimalPlaces {
+                        digits.removeLast()
+                        if digits.hasSuffix(",") || digits.hasSuffix(".") { digits.removeLast() }
+                        unit = "g"
+                    }
                 }
                 guard let value = Double(digits.replacingOccurrences(of: ",", with: "."))
                 else { continue }

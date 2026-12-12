@@ -29,26 +29,21 @@ struct ServingOptionEditor: View {
                 }
             }
 
-            ForEach(servingOptions.indices, id: \.self) { i in
+            ForEach($servingOptions) { $option in
+                let index = servingOptions.firstIndex(where: { $0.id == option.id })
                 HStack {
-                    TextField("Einheit", text: Binding(
-                        get: { servingOptions[i].name },
-                        set: { servingOptions[i].name = $0 }
-                    ))
-                    .font(.appBody).foregroundStyle(Color.textPrimary)
+                    TextField("Einheit", text: $option.name)
+                        .font(.appBody).foregroundStyle(Color.textPrimary)
                     Spacer()
-                    TextField("Gramm", value: Binding(
-                        get: { servingOptions[i].gramEquivalent },
-                        set: { servingOptions[i].gramEquivalent = $0 }
-                    ), format: .number)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 70)
-                    .font(.appNumericSm).foregroundStyle(Color.textPrimary)
+                    TextField("Gramm", value: $option.gramEquivalent, format: .number)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(minWidth: 70)
+                        .font(.appNumericSm).foregroundStyle(Color.textPrimary)
                     Text(baseUnit)
                         .font(.appCaption).foregroundStyle(Color.textSecondary)
-                    defaultMarker(isDefault: defaultNamedIndex == i) {
-                        defaultNamedIndex = i
+                    defaultMarker(isDefault: index != nil && defaultNamedIndex == index) {
+                        defaultNamedIndex = index
                     }
                 }
             }
@@ -157,12 +152,15 @@ struct NewFoodItemView: View {
         let sugar = parseDecimal(sugarPer100Text)
         let carbs = parseDecimal(carbsPer100Text)
         return !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && calories.isFinite && calories > 0
+            && calories.isFinite && calories >= 0
             && optionalTexts.allSatisfy { text in
                 text.isEmpty || parseDecimal(text).map { $0.isFinite && $0 >= 0 && $0 <= 100 } == true
             }
             && (sugar.map { value in carbs.map { value <= $0 } ?? true } ?? true)
-            && servingOptions.allSatisfy { $0.gramEquivalent.isFinite && $0.gramEquivalent > 0 }
+            && servingOptions.allSatisfy {
+                !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && $0.gramEquivalent.isFinite && $0.gramEquivalent > 0
+            }
     }
 
     /// Index into the final `servingOptions` (base auto-prepended at 0) to mark default.

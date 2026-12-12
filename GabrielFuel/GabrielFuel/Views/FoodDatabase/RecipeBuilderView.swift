@@ -20,8 +20,7 @@ struct RecipeBuilderView: View {
     @State private var servingsYield: Double = 1
     @State private var ingredients: [RecipeIngredient] = []
     @State private var showFoodPicker: Bool = false
-    @State private var pendingFoodItem: FoodItem? = nil
-    @State private var pendingServings: Double = 1.0
+    @State private var editingIngredient: RecipeIngredient? = nil
     @State private var initialized: Bool = false
     @State private var persistenceError: String?
 
@@ -71,20 +70,29 @@ struct RecipeBuilderView: View {
                             .font(.appBody)
                     } else {
                         ForEach(ingredients, id: \.id) { ing in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(ing.foodName)
-                                        .font(.appBody)
-                                        .foregroundStyle(Color.textPrimary)
-                                    Text(String(format: "%.1f Portion%@ · %d kcal",
-                                                ing.servings,
-                                                ing.servings == 1.0 ? "" : "en",
-                                                Int(ing.calories)))
-                                        .font(.appCaption)
-                                        .foregroundStyle(Color.textSecondary)
+                            Button {
+                                if ing.foodItem != nil {
+                                    editingIngredient = ing
                                 }
-                                Spacer()
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(ing.foodName)
+                                            .font(.appBody)
+                                            .foregroundStyle(Color.textPrimary)
+                                        Text("\(ingredientAmountLabel(for: ing)) · \(Int(ing.calories.rounded())) kcal")
+                                            .font(.appCaption)
+                                            .foregroundStyle(Color.textSecondary)
+                                    }
+                                    Spacer()
+                                    if ing.foodItem != nil {
+                                        Image(systemName: "chevron.right")
+                                            .font(.appCaption)
+                                            .foregroundStyle(Color.textTertiary)
+                                    }
+                                }
                             }
+                            .buttonStyle(.plain)
                         }
                         .onDelete(perform: deleteIngredients)
                     }
@@ -143,6 +151,17 @@ struct RecipeBuilderView: View {
                     addIngredient(foodItem: foodItem, servings: servings)
                 }
             }
+            .sheet(item: $editingIngredient) { ing in
+                if let item = ing.foodItem {
+                    RecipeIngredientPortionSheet(
+                        item: item,
+                        initialDefaultServings: ing.servings,
+                        buttonTitle: "Menge aktualisieren"
+                    ) { newServings in
+                        updateIngredient(ing, servings: newServings)
+                    }
+                }
+            }
             .alert("Mahlzeit konnte nicht gespeichert werden", isPresented: Binding(
                 get: { persistenceError != nil },
                 set: { if !$0 { persistenceError = nil } }
@@ -160,17 +179,47 @@ struct RecipeBuilderView: View {
                     servingsYield = r.servingsYield
                     ingredients = r.ingredients
                 } else if !seedFoodItems.isEmpty {
-                    // Smart-suggest path: pre-populate one ingredient per seed
-                    // FoodItem at 1 serving. The user can adjust portions or
-                    // remove ingredients before saving. Name stays empty so they
-                    // have to title it consciously — auto-naming "Frühstück 17.5."
-                    // would just rot.
+                    // Smart-suggest path: pre-populate using the user's most recently
+                    // logged portion for each food (or a realistic 100g / 1-unit default),
+                    // never a 1-gram stub for g/ml-default foods.
                     for item in seedFoodItems {
-                        addIngredient(foodItem: item, servings: 1.0)
+                        let initialServings = defaultSeedServings(for: item)
+                        addIngredient(foodItem: item, servings: initialServings)
                     }
                 }
             }
         }
+    }
+
+    private func defaultSeedServings(for item: FoodItem) -> Double {
+        let defaultGrams = max(item.defaultServing.gramEquivalent, 1e-9)
+        if let recent = FoodLogger.mostRecentEntry(for: item, in: modelContext) {
+            let source = PortionSource(foodItem: item)
+            let sel = source.selection(forLastServings: recent.servings, label: recent.servingLabel)
+            let totalGrams = sel.quantity * source.option(at: sel.optionIndex).gramEquivalent
+            let inDefaultUnits = totalGrams / defaultGrams
+            if inDefaultUnits.isFinite && inDefaultUnits > 0 {
+                return inDefaultUnits
+            }
+        }
+        return item.defaultServing.isBaseUnit ? 100.0 : 1.0
+    }
+
+    private func ingredientAmountLabel(for ing: RecipeIngredient) -> String {
+        let qty = PortionSource.formatQuantity(ing.servings)
+        if let unit = ing.foodItem?.servingUnit {
+            return "\(qty) \(unit)"
+        }
+        return "\(qty) Portion\(ing.servings == 1.0 ? "" : "en")"
+    }
+
+    private func updateIngredient(_ ing: RecipeIngredient, servings: Double) {
+        guard let item = ing.foodItem else { return }
+        ing.servings = servings
+        ing.calories = item.caloriesPerServing * servings
+        ing.protein = item.proteinPerServing.map { $0 * servings }
+        ing.carbs = item.carbsPerServing.map { $0 * servings }
+        ing.fat = item.fatPerServing.map { $0 * servings }
     }
 
     private func addIngredient(foodItem: FoodItem, servings: Double) {
@@ -252,74 +301,46 @@ struct RecipeBuilderView: View {
     }
 }
 
-/// Modal that lets user pick a FoodItem and specify servings to add as a recipe ingredient.
+/// Modal that lets user pick a FoodItem and specify an exact portion (using
+/// `PortionPickerCard`, supporting full g/ml amounts and named servings without
+/// a 20 g stepper cap).
 struct RecipeIngredientPicker: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \FoodItem.updatedAt, order: .reverse) private var allFoodItems: [FoodItem]
     @State private var searchText: String = ""
     @State private var selectedFoodItem: FoodItem? = nil
-    @State private var servings: Double = 1.0
 
     let onAdd: (FoodItem, Double) -> Void
 
     private var filtered: [FoodItem] {
-        if searchText.isEmpty { return allFoodItems }
-        return allFoodItems.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.isEmpty { return allFoodItems }
+        return allFoodItems.filter { $0.name.localizedCaseInsensitiveContains(q) }
+    }
+
+    private func subtitle(for item: FoodItem) -> String {
+        if item.defaultServing.isBaseUnit {
+            return "\(Int(item.caloriesPer100.rounded()).formatted()) kcal / 100 \(item.baseUnit)"
+        }
+        return "\(Int(item.caloriesPerServing.rounded()).formatted()) kcal / \(item.servingUnit)"
     }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 if let item = selectedFoodItem {
-                    Form {
-                        Section("Ausgewählt") {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(item.name)
-                                    .font(.appHeadline)
-                                    .foregroundStyle(Color.textPrimary)
-                                Text("\(Int(item.caloriesPerServing).formatted()) kcal / \(item.servingUnit)")
-                                    .font(.appCaption)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
+                    RecipeIngredientPortionEditor(
+                        item: item,
+                        initialDefaultServings: nil,
+                        buttonTitle: "Zur Zutaten-Liste hinzufügen",
+                        onConfirm: { defaultServings in
+                            onAdd(item, defaultServings)
+                            dismiss()
+                        },
+                        onChangeFood: {
+                            selectedFoodItem = nil
                         }
-                        Section("Portionen") {
-                            Stepper(value: $servings, in: 0.1...20, step: 0.1) {
-                                Text(String(format: "%.1f Portionen", servings))
-                                    .font(.appNumericSm)
-                                    .foregroundStyle(Color.textPrimary)
-                            }
-                            HStack {
-                                Text("Kalorien")
-                                    .font(.appBody)
-                                    .foregroundStyle(Color.textPrimary)
-                                Spacer()
-                                Text("\(Int(item.caloriesPerServing * servings).formatted()) kcal")
-                                    .font(.appNumericSm)
-                                    .foregroundStyle(Color.textSecondary)
-                                    .monospacedDigit()
-                            }
-                        }
-                        Section {
-                            Button(action: {
-                                onAdd(item, servings)
-                                dismiss()
-                            }) {
-                                Text("Zur Zutaten-Liste hinzufügen")
-                                    .font(.appHeadline)
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(Color.seaGlass)
-
-                            Button("Anderes auswählen") {
-                                selectedFoodItem = nil
-                                servings = 1.0
-                            }
-                            .font(.appBody)
-                            .foregroundStyle(Color.textSecondary)
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
+                    )
                 } else {
                     VStack(spacing: 0) {
                         SearchField(text: $searchText, placeholder: "Lebensmittel suchen")
@@ -336,7 +357,7 @@ struct RecipeIngredientPicker: View {
                                             Text(item.name)
                                                 .font(.appBody)
                                                 .foregroundStyle(Color.textPrimary)
-                                            Text("\(Int(item.caloriesPerServing).formatted()) kcal / \(item.servingUnit)")
+                                            Text(subtitle(for: item))
                                                 .font(.appCaption)
                                                 .foregroundStyle(Color.textSecondary)
                                         }
@@ -360,5 +381,110 @@ struct RecipeIngredientPicker: View {
                 }
             }
         }
+    }
+}
+
+private struct RecipeIngredientPortionSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let item: FoodItem
+    let initialDefaultServings: Double
+    let buttonTitle: String
+    let onConfirm: (Double) -> Void
+
+    var body: some View {
+        NavigationStack {
+            RecipeIngredientPortionEditor(
+                item: item,
+                initialDefaultServings: initialDefaultServings,
+                buttonTitle: buttonTitle,
+                onConfirm: { servings in
+                    onConfirm(servings)
+                    dismiss()
+                },
+                onChangeFood: nil
+            )
+            .navigationTitle("Menge bearbeiten")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Abbrechen") { dismiss() }
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+private struct RecipeIngredientPortionEditor: View {
+    let item: FoodItem
+    let buttonTitle: String
+    let onConfirm: (Double) -> Void
+    let onChangeFood: (() -> Void)?
+
+    private let source: PortionSource
+    @State private var selection: PortionSelection
+
+    init(
+        item: FoodItem,
+        initialDefaultServings: Double?,
+        buttonTitle: String,
+        onConfirm: @escaping (Double) -> Void,
+        onChangeFood: (() -> Void)?
+    ) {
+        self.item = item
+        self.buttonTitle = buttonTitle
+        self.onConfirm = onConfirm
+        self.onChangeFood = onChangeFood
+        let src = PortionSource(foodItem: item)
+        self.source = src
+        if let initial = initialDefaultServings, initial > 0 {
+            let idx = min(max(src.defaultServingIndex, 0), max(src.servingOptions.count - 1, 0))
+            _selection = State(initialValue: PortionSelection(optionIndex: idx, quantity: initial))
+        } else {
+            _selection = State(initialValue: PortionSelection(
+                optionIndex: src.defaultServingIndex,
+                quantity: src.defaultQuantity
+            ))
+        }
+    }
+
+    /// Converts the chosen unit + quantity back into multiples of `item.defaultServing`
+    /// so `RecipeIngredient.servings * item.caloriesPerServing` stays exact with no schema change.
+    private var defaultServingMultiple: Double {
+        let chosenGrams = selection.quantity * source.option(at: selection.optionIndex).gramEquivalent
+        let baseGrams = max(item.defaultServing.gramEquivalent, 1e-9)
+        return chosenGrams / baseGrams
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                Text(item.name)
+                    .font(.appTitle)
+                    .foregroundStyle(Color.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 8)
+
+                PortionPickerCard(source: source, selection: $selection)
+
+                Button {
+                    guard defaultServingMultiple > 0 else { return }
+                    onConfirm(defaultServingMultiple)
+                } label: {
+                    Text(buttonTitle)
+                        .primaryCTAStyle()
+                }
+                .buttonStyle(.plain)
+                .disabled(defaultServingMultiple <= 0)
+
+                if let onChangeFood {
+                    Button("Anderes auswählen", action: onChangeFood)
+                        .font(.appBody)
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+            .padding(20)
+        }
+        .background(Color.bgPrimary)
     }
 }

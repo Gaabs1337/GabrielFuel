@@ -83,6 +83,34 @@ struct SearchFoodView: View {
                                 isJustLogged: isJustLogged(result),
                                 onQuickAdd: quickAdd(for: result)
                             ) { onSelectResult(result) }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if case .local(let item) = result {
+                                    Button(role: .destructive) {
+                                        onDeleteItem(item)
+                                    } label: {
+                                        Label("Löschen", systemImage: "trash")
+                                    }
+                                    Button {
+                                        onEditItem(item)
+                                    } label: {
+                                        Label("Bearbeiten", systemImage: "pencil")
+                                    }
+                                    .tint(Color.seaGlass)
+                                }
+                            }
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                if case .local(let item) = result {
+                                    Button {
+                                        item.isFavorite.toggle()
+                                    } label: {
+                                        Label(
+                                            item.isFavorite ? "Kein Favorit" : "Favorit",
+                                            systemImage: item.isFavorite ? "star.slash" : "star.fill"
+                                        )
+                                    }
+                                    .tint(.yellow)
+                                }
+                            }
                         }
                         if viewModel.isSearchingOFF {
                             // Labelled loading so the wait reads as activity, not a freeze.

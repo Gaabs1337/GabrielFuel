@@ -296,7 +296,7 @@ struct RecipeListView: View {
             context: modelContext,
             healthKit: healthKitService,
             settings: modelContext.ensuredUserSettings(from: settings),
-            healthKitDelay: onQuickLogged == nil ? nil : .seconds(4)
+            healthKitDelay: onQuickLogged == nil ? nil : .seconds(4.25)
         ).first else {
             saveError = true
             return

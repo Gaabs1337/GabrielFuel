@@ -29,7 +29,8 @@ struct RecipeSuggestionsList: View {
     }
 
     var body: some View {
-        if !visibleCombos.isEmpty {
+        let combos = visibleCombos
+        if !combos.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Vorschläge")
@@ -40,7 +41,7 @@ struct RecipeSuggestionsList: View {
                         .foregroundStyle(Color.textTertiary)
                 }
 
-                ForEach(visibleCombos) { combo in
+                ForEach(combos, id: \.fingerprint) { combo in
                     comboCard(combo)
                 }
             }
