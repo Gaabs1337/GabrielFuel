@@ -213,7 +213,7 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
             throw XCTSkip("App Group \(Self.appGroupID) unavailable in this test host")
         }
 
-        let schema = Schema(versionedSchema: SchemaV2.self)
+        let schema = Schema(versionedSchema: SchemaV3.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         XCTAssertTrue(
@@ -288,7 +288,7 @@ final class SwiftDataStoreRecoveryTests: XCTestCase {
         let storeURL = dir.appendingPathComponent("default.store")
         try Data("definitely not a sqlite database".utf8).write(to: storeURL)
 
-        let schema = Schema(versionedSchema: SchemaV2.self)
+        let schema = Schema(versionedSchema: SchemaV3.self)
         let config = ModelConfiguration(schema: schema, url: storeURL)
 
         // 1) Corrupt store → first open fails (the trigger the app's catch handles).
@@ -337,11 +337,11 @@ final class SchemaMigrationTests: XCTestCase {
     /// (e.g. `stages = []`, swapped from/toVersion). Without this, today's V1≡V2 makes the
     /// reopen succeed even with no stage at all, so the data-loss test below would still pass.
     func test_appMigrationPlan_declaresExpectedShape() {
-        XCTAssertEqual(AppMigrationPlan.schemas.count, 2, "plan must register both V1 and V2")
-        XCTAssertEqual(AppMigrationPlan.stages.count, 1, "plan must declare exactly one V1→V2 stage")
+        XCTAssertEqual(AppMigrationPlan.schemas.count, 3, "plan must register V1, V2, and V3")
+        XCTAssertEqual(AppMigrationPlan.stages.count, 2, "plan must declare V1→V2 and V2→V3 stages")
     }
 
-    func test_v1Store_migratesToV2_withoutDataLoss() throws {
+    func test_v1Store_migratesToV3_withoutDataLoss() throws {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -414,11 +414,11 @@ final class SchemaMigrationTests: XCTestCase {
             try ctx.save()
         }
 
-        // 2) Reopen the SAME store through the migration plan, targeting the live V2 shape.
-        let v2Schema = Schema(versionedSchema: SchemaV2.self)
-        let v2Config = ModelConfiguration(schema: v2Schema, url: storeURL)
+        // 2) Reopen the SAME store through the migration plan, targeting the live V3 shape.
+        let v3Schema = Schema(versionedSchema: SchemaV3.self)
+        let v3Config = ModelConfiguration(schema: v3Schema, url: storeURL)
         let migrated = try ModelContainer(
-            for: v2Schema, migrationPlan: AppMigrationPlan.self, configurations: [v2Config]
+            for: v3Schema, migrationPlan: AppMigrationPlan.self, configurations: [v3Config]
         )
         let ctx = ModelContext(migrated)
 
@@ -480,6 +480,150 @@ final class SchemaMigrationTests: XCTestCase {
         let ingredients = try ctx.fetch(FetchDescriptor<RecipeIngredient>())
         XCTAssertEqual(ingredients.count, 1)
         XCTAssertEqual(ingredients.first?.recipe?.id, recipeID, "inverse relationship must survive")
+    }
+
+    /// Proves a real on-disk V2 store (with `FoodItem.catalogId`, secondary nutrients on
+    /// `FoodItem`/`LogEntry`, and pre-micros `Recipe`/`RecipeIngredient`) migrates cleanly
+    /// through `AppMigrationPlan` to `SchemaV3`, preserves every V2 field, and transparently
+    /// derives secondary nutrients for legacy recipes while keeping V3 snapshots intact.
+    func test_v2Store_migratesToV3_withoutDataLoss_andDerivesLegacyRecipeMicros() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("migration_v2_to_v3.store")
+
+        let foodID = UUID()
+        let logID = UUID()
+        let recipeID = UUID()
+        let ingredientID = UUID()
+        let day = Calendar.current.startOfDay(for: Date())
+
+        // 1) Write a pure V2 store using frozen SchemaV2 types.
+        try autoreleasepool {
+            let v2Schema = Schema(versionedSchema: SchemaV2.self)
+            let config = ModelConfiguration(schema: v2Schema, url: storeURL)
+            let container = try ModelContainer(for: v2Schema, configurations: [config])
+            let ctx = ModelContext(container)
+
+            let food = SchemaV2.FoodItem(
+                id: foodID,
+                name: "Haferflocken",
+                caloriesPer100: 370,
+                proteinPer100: 13.5,
+                carbsPer100: 58.7,
+                fatPer100: 7.0,
+                sugarPer100: 1.2,
+                fiberPer100: 10.0,
+                saltPer100: 0.02,
+                baseUnit: "g",
+                servingOptions: [
+                    ServingOption(name: "g", gramEquivalent: 1),
+                    ServingOption(name: "Portion", gramEquivalent: 50)
+                ],
+                defaultServingIndex: 1,
+                catalogId: "C123456",
+                source: .generic
+            )
+            ctx.insert(food)
+
+            let log = SchemaV2.LogEntry(
+                id: logID,
+                foodItem: food,
+                foodName: "Haferflocken",
+                servings: 2,
+                calories: 370,
+                protein: 13.5,
+                carbs: 58.7,
+                fat: 7.0,
+                sugar: 1.2,
+                fiber: 10.0,
+                salt: 0.02,
+                mealType: .breakfast,
+                servingLabel: "Portion",
+                date: day
+            )
+            ctx.insert(log)
+
+            let recipe = SchemaV2.Recipe(
+                id: recipeID,
+                name: "Porridge",
+                servingsYield: 2,
+                totalCalories: 370,
+                totalProtein: 13.5,
+                totalCarbs: 58.7,
+                totalFat: 7.0
+            )
+            let ingredient = SchemaV2.RecipeIngredient(
+                id: ingredientID,
+                foodItem: food,
+                foodName: "Haferflocken",
+                servings: 2, // 2 × 50g = 100g
+                calories: 370,
+                protein: 13.5,
+                carbs: 58.7,
+                fat: 7.0
+            )
+            ingredient.recipe = recipe
+            recipe.ingredients = [ingredient]
+            ctx.insert(recipe)
+            ctx.insert(ingredient)
+
+            try ctx.save()
+        }
+
+        // 2) Reopen through AppMigrationPlan targeting live SchemaV3.
+        let v3Schema = Schema(versionedSchema: SchemaV3.self)
+        let v3Config = ModelConfiguration(schema: v3Schema, url: storeURL)
+        let migrated = try ModelContainer(
+            for: v3Schema, migrationPlan: AppMigrationPlan.self, configurations: [v3Config]
+        )
+        let ctx = ModelContext(migrated)
+
+        let food = try XCTUnwrap(try ctx.fetch(FetchDescriptor<FoodItem>()).first)
+        XCTAssertEqual(food.id, foodID)
+        XCTAssertEqual(food.catalogId, "C123456")
+        XCTAssertEqual(food.sugarPer100 ?? -1, 1.2, accuracy: 0.001)
+        XCTAssertEqual(food.fiberPer100 ?? -1, 10.0, accuracy: 0.001)
+        XCTAssertEqual(food.saltPer100 ?? -1, 0.02, accuracy: 0.001)
+
+        let log = try XCTUnwrap(try ctx.fetch(FetchDescriptor<LogEntry>()).first)
+        XCTAssertEqual(log.id, logID)
+        XCTAssertEqual(log.sugar ?? -1, 1.2, accuracy: 0.001)
+        XCTAssertEqual(log.fiber ?? -1, 10.0, accuracy: 0.001)
+        XCTAssertEqual(log.salt ?? -1, 0.02, accuracy: 0.001)
+
+        let recipe = try XCTUnwrap(try ctx.fetch(FetchDescriptor<Recipe>()).first)
+        XCTAssertEqual(recipe.id, recipeID)
+        XCTAssertNil(recipe.totalSugar, "V2 recipes start with nil stored totalSugar")
+        // Legacy fallback derives per-serving micros from linked FoodItem (100g total / 2 yield = 50g per serving).
+        XCTAssertEqual(recipe.sugarPerServing ?? -1, 0.6, accuracy: 0.001)
+        XCTAssertEqual(recipe.fiberPerServing ?? -1, 5.0, accuracy: 0.001)
+        XCTAssertEqual(recipe.saltPerServing ?? -1, 0.01, accuracy: 0.001)
+
+        // Backfilling via recomputeTotals() persists the snapshots on Recipe.
+        recipe.recomputeTotals()
+        XCTAssertEqual(recipe.totalSugar ?? -1, 1.2, accuracy: 0.001)
+        XCTAssertEqual(recipe.totalFiber ?? -1, 10.0, accuracy: 0.001)
+        XCTAssertEqual(recipe.totalSalt ?? -1, 0.02, accuracy: 0.001)
+
+        // Even after the linked FoodItem is detached, V3 snapshots remain intact.
+        let snapshotIng = RecipeIngredient(
+            foodItem: nil,
+            foodName: "Beeren",
+            servings: 1,
+            calories: 50,
+            sugar: 6.4,
+            fiber: 4.2,
+            salt: 0.0
+        )
+        let standalone = Recipe(name: "Beeren-Mix", servingsYield: 2)
+        snapshotIng.recipe = standalone
+        standalone.ingredients = [snapshotIng]
+        standalone.recomputeTotals()
+        XCTAssertEqual(standalone.sugarPerServing ?? -1, 3.2, accuracy: 0.001)
+        XCTAssertEqual(standalone.fiberPerServing ?? -1, 2.1, accuracy: 0.001)
+        XCTAssertEqual(standalone.saltPerServing ?? -1, 0.0, accuracy: 0.001)
     }
 }
 

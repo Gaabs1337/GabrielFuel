@@ -6,7 +6,6 @@ import SwiftData
 struct RecipeBuilderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Query private var allFoodItems: [FoodItem]
 
     /// nil = creating new; non-nil = editing
     let existingRecipe: Recipe?
@@ -215,14 +214,19 @@ struct RecipeBuilderView: View {
 
     private func updateIngredient(_ ing: RecipeIngredient, servings: Double) {
         guard let item = ing.foodItem else { return }
+        let m = item.micros(grams: item.servingSize * servings)
         ing.servings = servings
         ing.calories = item.caloriesPerServing * servings
         ing.protein = item.proteinPerServing.map { $0 * servings }
         ing.carbs = item.carbsPerServing.map { $0 * servings }
         ing.fat = item.fatPerServing.map { $0 * servings }
+        ing.sugar = m.sugar
+        ing.fiber = m.fiber
+        ing.salt = m.salt
     }
 
     private func addIngredient(foodItem: FoodItem, servings: Double) {
+        let m = foodItem.micros(grams: foodItem.servingSize * servings)
         let newIng = RecipeIngredient(
             foodItem: foodItem,
             foodName: foodItem.name,
@@ -230,7 +234,10 @@ struct RecipeBuilderView: View {
             calories: foodItem.caloriesPerServing * servings,
             protein: foodItem.proteinPerServing.map { $0 * servings },
             carbs: foodItem.carbsPerServing.map { $0 * servings },
-            fat: foodItem.fatPerServing.map { $0 * servings }
+            fat: foodItem.fatPerServing.map { $0 * servings },
+            sugar: m.sugar,
+            fiber: m.fiber,
+            salt: m.salt
         )
         ingredients.append(newIng)
     }
@@ -261,7 +268,10 @@ struct RecipeBuilderView: View {
                     calories: src.calories,
                     protein: src.protein,
                     carbs: src.carbs,
-                    fat: src.fat
+                    fat: src.fat,
+                    sugar: src.effectiveSugar,
+                    fiber: src.effectiveFiber,
+                    salt: src.effectiveSalt
                 )
             }
             r.name = trimmedName

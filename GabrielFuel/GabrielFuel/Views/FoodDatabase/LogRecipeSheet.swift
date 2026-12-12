@@ -25,6 +25,10 @@ struct LogRecipeSheet: View {
     private var loggedProtein: Double? { recipe.proteinPerServing.map { $0 * portion } }
     private var loggedCarbs: Double? { recipe.carbsPerServing.map { $0 * portion } }
     private var loggedFat: Double? { recipe.fatPerServing.map { $0 * portion } }
+    private var loggedSugar: Double? { recipe.sugarPerServing.map { $0 * portion } }
+    private var loggedFiber: Double? { recipe.fiberPerServing.map { $0 * portion } }
+    private var loggedSalt: Double? { recipe.saltPerServing.map { $0 * portion } }
+    private var useKJ: Bool { settings.first?.useKilojoules ?? false }
 
     /// Human-readable explanation of the recipe yield, formatted in clean German.
     private var yieldExplanation: String {
@@ -81,11 +85,11 @@ struct LogRecipeSheet: View {
                             .foregroundStyle(Color.textSecondary)
                     }
                     HStack {
-                        Text("Kalorien")
+                        Text("Energie")
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int(loggedKcal).formatted()) kcal")
+                        Text(NutritionCalculator.formatGroupedCalories(loggedKcal, useKJ: useKJ))
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
@@ -98,6 +102,15 @@ struct LogRecipeSheet: View {
                     }
                     if let f = loggedFat {
                         macroRow(.fat, value: f)
+                    }
+                    if let s = loggedSugar {
+                        microRow("Zucker", value: s)
+                    }
+                    if let fi = loggedFiber {
+                        microRow("Ballaststoffe", value: fi)
+                    }
+                    if let sa = loggedSalt {
+                        microRow("Salz", value: sa)
                     }
                 }
             }
@@ -137,6 +150,20 @@ struct LogRecipeSheet: View {
         }
     }
 
+    @ViewBuilder
+    private func microRow(_ label: String, value: Double) -> some View {
+        HStack {
+            Text(label)
+                .font(.appBody)
+                .foregroundStyle(Color.textSecondary)
+            Spacer()
+            Text(String(format: "%.1f g", value))
+                .font(.appNumericSm)
+                .foregroundStyle(Color.textSecondary)
+                .monospacedDigit()
+        }
+    }
+
     private func log() {
         let draft = FoodLogDraft(
             recipe: recipe,
@@ -147,6 +174,9 @@ struct LogRecipeSheet: View {
             protein: loggedProtein,
             carbs: loggedCarbs,
             fat: loggedFat,
+            sugar: loggedSugar,
+            fiber: loggedFiber,
+            salt: loggedSalt,
             mealType: mealType,
             date: date
         )

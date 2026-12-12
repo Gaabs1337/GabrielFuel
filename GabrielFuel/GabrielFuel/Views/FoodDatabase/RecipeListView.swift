@@ -242,7 +242,7 @@ struct RecipeListView: View {
                     .lineLimit(1)
             }
             HStack(spacing: 6) {
-                Text("\(Int(recipe.caloriesPerServing.rounded()).formatted()) kcal")
+                Text(NutritionCalculator.formatGroupedCalories(recipe.caloriesPerServing, useKJ: settings.first?.useKilojoules ?? false))
                     .font(.appNumericSm)
                     .foregroundStyle(Color.textSecondary)
                 if recipe.servingsYield != 1 {
@@ -283,6 +283,9 @@ struct RecipeListView: View {
             protein: recipe.proteinPerServing,
             carbs: recipe.carbsPerServing,
             fat: recipe.fatPerServing,
+            sugar: recipe.sugarPerServing,
+            fiber: recipe.fiberPerServing,
+            salt: recipe.saltPerServing,
             mealType: meal,
             date: date
         )

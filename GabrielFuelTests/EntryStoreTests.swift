@@ -275,8 +275,9 @@ final class BackupServiceTests: XCTestCase {
         let recipe = Recipe(name: "Frühstück", notes: "nach dem Training", servingsYield: 2, isFavorite: true)
         context.insert(recipe)
         let linked = RecipeIngredient(foodItem: food, foodName: "Haferflocken", servings: 1,
-                                      calories: 185, protein: 6.5, carbs: 29.5, fat: 3.5)
-        let loose = RecipeIngredient(foodName: "Milch", servings: 1, calories: 130)
+                                      calories: 185, protein: 6.5, carbs: 29.5, fat: 3.5,
+                                      sugar: 0.5, fiber: 5.0, salt: 0.01)
+        let loose = RecipeIngredient(foodName: "Milch", servings: 1, calories: 130, sugar: 4.8)
         for ingredient in [linked, loose] {
             context.insert(ingredient)
             ingredient.recipe = recipe
@@ -346,8 +347,13 @@ final class BackupServiceTests: XCTestCase {
 
         let recipe = try XCTUnwrap(try target.fetch(FetchDescriptor<Recipe>()).first)
         XCTAssertEqual(recipe.ingredients.count, 2)
-        XCTAssertEqual(recipe.ingredients.first { $0.foodName == "Haferflocken" }?.foodItem?.id, food.id)
+        let restoredLinked = try XCTUnwrap(recipe.ingredients.first { $0.foodName == "Haferflocken" })
+        XCTAssertEqual(restoredLinked.foodItem?.id, food.id)
+        XCTAssertEqual(restoredLinked.fiber ?? -1, 5.0, accuracy: 0.001)
         XCTAssertEqual(recipe.totalCalories, 315)
+        XCTAssertEqual(recipe.totalSugar ?? -1, 5.3, accuracy: 0.001)
+        XCTAssertEqual(recipe.totalFiber ?? -1, 5.0, accuracy: 0.001)
+        XCTAssertEqual(recipe.totalSalt ?? -1, 0.01, accuracy: 0.001)
 
         let weights = try target.fetch(FetchDescriptor<WeightEntry>())
         XCTAssertEqual(weights.map(\.weight), [81.4])

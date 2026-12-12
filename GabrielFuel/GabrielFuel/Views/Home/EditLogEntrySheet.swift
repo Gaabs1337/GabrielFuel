@@ -26,6 +26,7 @@ struct EditLogEntrySheet: View {
     @State private var fiber: Double?
     @State private var salt: Double?
     @State private var mealType: MealType
+    @State private var date: Date
     @State private var pickingEmoji = false
     @State private var showDeleteConfirm = false
     @State private var persistenceError: String?
@@ -34,6 +35,7 @@ struct EditLogEntrySheet: View {
         self.entry = entry
         _foodName = State(initialValue: entry.foodName)
         _mealType = State(initialValue: entry.mealType)
+        _date = State(initialValue: entry.date)
         _servings = State(initialValue: entry.servings)
         _servingLabel = State(initialValue: entry.servingLabel)
         _calories = State(initialValue: entry.calories)
@@ -78,10 +80,17 @@ struct EditLogEntrySheet: View {
                     }
                 }
 
-                Section("Mahlzeit") {
+                Section("Mahlzeit & Datum") {
                     MealChipPicker(selection: $mealType)
                         .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8))
                         .accessibilityIdentifier("editEntry.mealPicker")
+                    DatePicker(
+                        "Datum",
+                        selection: $date,
+                        in: ...max(Date(), entry.date),
+                        displayedComponents: .date
+                    )
+                    .accessibilityIdentifier("editEntry.datePicker")
                 }
 
                 if hasFoodItem, let foodItem = entry.foodItem {
@@ -137,7 +146,7 @@ struct EditLogEntrySheet: View {
                                 .font(.appHeadline)
                                 .foregroundStyle(Color.seaGlass)
                         }
-                        .disabled(calories <= 0 || foodName.isEmpty)
+                        .disabled(calories < 0 || foodName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     } footer: {
                         Text("Du kannst die Menge oben vorher anpassen. Der alte Eintrag bleibt unverändert.")
                     }
@@ -169,7 +178,7 @@ struct EditLogEntrySheet: View {
                     Button("Speichern") {
                         if save() { dismiss() }
                     }
-                    .disabled(calories <= 0 || foodName.isEmpty)
+                    .disabled(calories < 0 || foodName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .confirmationDialog(
@@ -222,10 +231,12 @@ struct EditLogEntrySheet: View {
         let oldProtein = entry.protein
         let oldCarbs = entry.carbs
         let oldFat = entry.fat
-        let entryDate = entry.date
+        let oldDate = entry.date
+        let newDay = Calendar.current.startOfDay(for: date)
 
-        entry.foodName = foodName
+        entry.foodName = foodName.trimmingCharacters(in: .whitespacesAndNewlines)
         entry.mealType = mealType
+        entry.date = newDay
         entry.servings = servings
         entry.servingLabel = servingLabel
         entry.calories = calories
@@ -255,12 +266,13 @@ struct EditLogEntrySheet: View {
             abs((carbs   ?? 0) - (oldCarbs   ?? 0)) > 0.1 ||
             abs((fat     ?? 0) - (oldFat     ?? 0)) > 0.1
         let kcalChanged = abs(calories - oldCalories) > 0.5
+        let dateChanged = !Calendar.current.isDate(newDay, inSameDayAs: oldDate)
 
-        let sampleDate = HealthKitService.sampleDate(forDay: entryDate, loggedAt: entry.createdAt)
+        let sampleDate = HealthKitService.sampleDate(forDay: newDay, loggedAt: entry.createdAt)
         let rootedSettings = modelContext.ensuredUserSettings(from: settings)
         WidgetSnapshotWriter.refreshToday(context: modelContext, settings: rootedSettings)
 
-        if kcalChanged || macrosChanged {
+        if kcalChanged || macrosChanged || dateChanged {
             let entryId = entry.id
             let newKcal = calories
             let newProtein = protein

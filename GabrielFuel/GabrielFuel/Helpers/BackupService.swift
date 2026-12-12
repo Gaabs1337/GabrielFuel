@@ -86,6 +86,9 @@ struct AppBackup: Codable {
         var totalProtein: Double?
         var totalCarbs: Double?
         var totalFat: Double?
+        var totalSugar: Double?
+        var totalFiber: Double?
+        var totalSalt: Double?
         var createdAt: Date
         var lastUsedAt: Date?
         var ingredients: [Ingredient]
@@ -100,6 +103,9 @@ struct AppBackup: Codable {
         var protein: Double?
         var carbs: Double?
         var fat: Double?
+        var sugar: Double?
+        var fiber: Double?
+        var salt: Double?
         var createdAt: Date
     }
 
@@ -265,6 +271,7 @@ enum BackupService {
                     id: r.id, name: r.name, notes: r.notes, servingsYield: r.servingsYield,
                     isFavorite: r.isFavorite, totalCalories: r.totalCalories,
                     totalProtein: r.totalProtein, totalCarbs: r.totalCarbs, totalFat: r.totalFat,
+                    totalSugar: r.totalSugar, totalFiber: r.totalFiber, totalSalt: r.totalSalt,
                     createdAt: r.createdAt, lastUsedAt: r.lastUsedAt,
                     ingredients: r.ingredients
                         .sorted { $0.id.uuidString < $1.id.uuidString }
@@ -273,6 +280,7 @@ enum BackupService {
                                 id: i.id, foodItemId: i.foodItem?.id, foodName: i.foodName,
                                 servings: i.servings, calories: i.calories,
                                 protein: i.protein, carbs: i.carbs, fat: i.fat,
+                                sugar: i.sugar, fiber: i.fiber, salt: i.salt,
                                 createdAt: i.createdAt
                             )
                         }
@@ -462,7 +470,8 @@ enum BackupService {
                 let recipe = Recipe(
                     id: r.id, name: r.name, notes: r.notes, servingsYield: r.servingsYield,
                     isFavorite: r.isFavorite, totalCalories: r.totalCalories,
-                    totalProtein: r.totalProtein, totalCarbs: r.totalCarbs, totalFat: r.totalFat
+                    totalProtein: r.totalProtein, totalCarbs: r.totalCarbs, totalFat: r.totalFat,
+                    totalSugar: r.totalSugar, totalFiber: r.totalFiber, totalSalt: r.totalSalt
                 )
                 recipe.createdAt = r.createdAt
                 recipe.lastUsedAt = r.lastUsedAt
@@ -471,7 +480,8 @@ enum BackupService {
                     let ingredient = RecipeIngredient(
                         id: i.id, foodItem: i.foodItemId.flatMap { foodsById[$0] }, foodName: i.foodName,
                         servings: i.servings, calories: i.calories,
-                        protein: i.protein, carbs: i.carbs, fat: i.fat
+                        protein: i.protein, carbs: i.carbs, fat: i.fat,
+                        sugar: i.sugar, fiber: i.fiber, salt: i.salt
                     )
                     ingredient.createdAt = i.createdAt
                     context.insert(ingredient)

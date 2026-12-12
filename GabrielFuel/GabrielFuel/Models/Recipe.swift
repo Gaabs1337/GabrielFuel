@@ -20,6 +20,10 @@ class Recipe {
     var totalProtein: Double?
     var totalCarbs: Double?
     var totalFat: Double?
+    // Secondary nutrient totals (added in SchemaV3 — optional for lightweight migration).
+    var totalSugar: Double?
+    var totalFiber: Double?
+    var totalSalt: Double?
 
     @Relationship(deleteRule: .cascade, inverse: \RecipeIngredient.recipe)
     var ingredients: [RecipeIngredient] = []
@@ -36,7 +40,10 @@ class Recipe {
         totalCalories: Double = 0,
         totalProtein: Double? = nil,
         totalCarbs: Double? = nil,
-        totalFat: Double? = nil
+        totalFat: Double? = nil,
+        totalSugar: Double? = nil,
+        totalFiber: Double? = nil,
+        totalSalt: Double? = nil
     ) {
         self.id = id
         self.name = name
@@ -47,6 +54,9 @@ class Recipe {
         self.totalProtein = totalProtein
         self.totalCarbs = totalCarbs
         self.totalFat = totalFat
+        self.totalSugar = totalSugar
+        self.totalFiber = totalFiber
+        self.totalSalt = totalSalt
         self.createdAt = Date()
     }
 
@@ -59,6 +69,31 @@ class Recipe {
         totalProtein = ingredients.contains(where: { $0.protein != nil }) ? p : nil
         totalCarbs = ingredients.contains(where: { $0.carbs != nil }) ? c : nil
         totalFat = ingredients.contains(where: { $0.fat != nil }) ? f : nil
+
+        let sugars = ingredients.compactMap(\.effectiveSugar)
+        let fibers = ingredients.compactMap(\.effectiveFiber)
+        let salts = ingredients.compactMap(\.effectiveSalt)
+        totalSugar = sugars.isEmpty ? nil : sugars.reduce(0, +)
+        totalFiber = fibers.isEmpty ? nil : fibers.reduce(0, +)
+        totalSalt = salts.isEmpty ? nil : salts.reduce(0, +)
+    }
+
+    /// Effective total secondary nutrients: prefers the stored V3 snapshot and falls
+    /// back to linked ingredient `FoodItem`s for legacy V1/V2 recipes before re-save.
+    var effectiveTotalSugar: Double? {
+        if let totalSugar { return totalSugar }
+        let values = ingredients.compactMap(\.effectiveSugar)
+        return values.isEmpty ? nil : values.reduce(0, +)
+    }
+    var effectiveTotalFiber: Double? {
+        if let totalFiber { return totalFiber }
+        let values = ingredients.compactMap(\.effectiveFiber)
+        return values.isEmpty ? nil : values.reduce(0, +)
+    }
+    var effectiveTotalSalt: Double? {
+        if let totalSalt { return totalSalt }
+        let values = ingredients.compactMap(\.effectiveSalt)
+        return values.isEmpty ? nil : values.reduce(0, +)
     }
 
     /// Per-serving calories — what a single "1.0 portion" of the recipe contributes.
@@ -66,6 +101,9 @@ class Recipe {
     var proteinPerServing: Double? { totalProtein.map { $0 / max(servingsYield, 0.01) } }
     var carbsPerServing: Double? { totalCarbs.map { $0 / max(servingsYield, 0.01) } }
     var fatPerServing: Double? { totalFat.map { $0 / max(servingsYield, 0.01) } }
+    var sugarPerServing: Double? { effectiveTotalSugar.map { $0 / max(servingsYield, 0.01) } }
+    var fiberPerServing: Double? { effectiveTotalFiber.map { $0 / max(servingsYield, 0.01) } }
+    var saltPerServing: Double? { effectiveTotalSalt.map { $0 / max(servingsYield, 0.01) } }
 }
 
 /// One ingredient within a Recipe. Snapshot of FoodItem nutrition at the time of adding —
@@ -85,6 +123,10 @@ class RecipeIngredient {
     var protein: Double?
     var carbs: Double?
     var fat: Double?
+    // Secondary nutrient snapshots (added in SchemaV3 — optional for lightweight migration).
+    var sugar: Double?
+    var fiber: Double?
+    var salt: Double?
     var createdAt: Date
 
     init(
@@ -95,7 +137,10 @@ class RecipeIngredient {
         calories: Double,
         protein: Double? = nil,
         carbs: Double? = nil,
-        fat: Double? = nil
+        fat: Double? = nil,
+        sugar: Double? = nil,
+        fiber: Double? = nil,
+        salt: Double? = nil
     ) {
         self.id = id
         self.foodItem = foodItem
@@ -105,6 +150,21 @@ class RecipeIngredient {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.sugar = sugar
+        self.fiber = fiber
+        self.salt = salt
         self.createdAt = Date()
+    }
+
+    /// Stored snapshot if present, otherwise derived from the linked `FoodItem` for
+    /// legacy V1/V2 migrated ingredients whose secondary nutrient fields start as `nil`.
+    var effectiveSugar: Double? {
+        sugar ?? foodItem.flatMap { $0.micros(grams: $0.servingSize * servings).sugar }
+    }
+    var effectiveFiber: Double? {
+        fiber ?? foodItem.flatMap { $0.micros(grams: $0.servingSize * servings).fiber }
+    }
+    var effectiveSalt: Double? {
+        salt ?? foodItem.flatMap { $0.micros(grams: $0.servingSize * servings).salt }
     }
 }
