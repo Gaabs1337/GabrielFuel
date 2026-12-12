@@ -67,7 +67,7 @@ struct StatsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
         }
-        .environment(\.openStatsDay) { date in dayRoute = StatsDayRoute(date: date) }
+        .environment(\.openStatsDay, OpenStatsDayAction { date in dayRoute = StatsDayRoute(date: date) })
         .sheet(item: $dayRoute) { route in
             StatsDaySheet(date: route.date)
         }
@@ -92,36 +92,36 @@ struct StatsHeroInsight: Equatable {
     ) -> StatsHeroInsight? {
         let cal = Calendar.current
 
+        let useKJ = settings.useKilojoules
+        let unit = NutritionCalculator.energyUnit(useKJ: useKJ)
+
         // 1. Fresh adaptive adjustment (applied/edited within the last 8 days).
         if settings.adaptiveModeEnabled,
            let latest = checkins.first(where: { $0.status == .applied || $0.status == .edited }),
            let applied = latest.appliedTarget,
            cal.dateComponents([.day], from: latest.date, to: Date()).day ?? 99 <= 8 {
-            let delta = Int((applied - latest.oldTarget).rounded())
+            let delta = NutritionCalculator.displayEnergy(applied - latest.oldTarget, useKJ: useKJ)
             if delta != 0 {
                 return StatsHeroInsight(
                     icon: delta > 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill",
-                    headline: "Ziel angepasst: \(delta > 0 ? "+" : "")\(delta) kcal",
-                    context: "Adaptiver Check-in — neues Tagesziel \(Int(applied)) kcal."
+                    headline: "Ziel angepasst: \(delta > 0 ? "+" : "")\(delta) \(unit)",
+                    context: "Adaptiver Check-in — neues Tagesziel \(NutritionCalculator.formatGroupedCalories(applied, useKJ: useKJ))."
                 )
             }
         }
 
-        // 2. Trend-weight movement over the last week (needs ≥5 weighings).
+        // 2. Recent trend-weight movement over the last 7 days (needs ≥5 weighings and a recent weigh-in).
         let trend = TrendWeightCalculator.computeTrend(weighings: weights)
         if let last = trend.last,
-           let weekAgo = trend.last(where: {
-               cal.dateComponents([.day], from: $0.date, to: last.date).day ?? 0 >= 6
-           }) {
-            let change = last.trend - weekAgo.trend
-            if abs(change) >= 0.1 {
-                let formatted = String(format: "%+.1f kg", change).replacingOccurrences(of: ".", with: ",")
-                return StatsHeroInsight(
-                    icon: "chart.line.uptrend.xyaxis",
-                    headline: "Trendgewicht \(formatted)",
-                    context: "Veränderung der letzten 7 Tage — Tagesschwankungen geglättet."
-                )
-            }
+           (cal.dateComponents([.day], from: cal.startOfDay(for: last.date), to: cal.startOfDay(for: Date())).day ?? 99) <= 7,
+           let change = TrendWeightCalculator.trendChange(overDays: 7, in: trend),
+           abs(change) >= 0.1 {
+            let formatted = String(format: "%+.1f kg", change).replacingOccurrences(of: ".", with: ",")
+            return StatsHeroInsight(
+                icon: "chart.line.uptrend.xyaxis",
+                headline: "Trendgewicht \(formatted)",
+                context: "Veränderung der letzten 7 Tage — Tagesschwankungen geglättet."
+            )
         }
 
         // 3. Logging streak (≥3 consecutive days incl. today or yesterday).
@@ -384,9 +384,25 @@ private struct DayRing: View {
 
 // MARK: - Day drill-down
 
+/// Equatable action wrapper for opening the Stats day sheet via Environment
+/// without triggering SwiftUI's non-comparable closure `@Entry` invalidation warning.
+struct OpenStatsDayAction: Equatable {
+    private let handler: (Date) -> Void
+
+    init(_ handler: @escaping (Date) -> Void) {
+        self.handler = handler
+    }
+
+    func callAsFunction(_ date: Date) {
+        handler(date)
+    }
+
+    static func == (lhs: OpenStatsDayAction, rhs: OpenStatsDayAction) -> Bool { true }
+}
+
 extension EnvironmentValues {
     /// Opens the day sheet for a date; set by StatsView, used by every stats surface.
-    @Entry var openStatsDay: ((Date) -> Void)? = nil
+    @Entry var openStatsDay: OpenStatsDayAction? = nil
     /// A day Home should jump to (set from the stats day sheet), consumed by Home.
     @Entry var homeDateRequest: Binding<Date?> = .constant(nil)
 }

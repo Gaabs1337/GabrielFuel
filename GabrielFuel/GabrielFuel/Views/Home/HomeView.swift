@@ -23,6 +23,7 @@ struct DateNavigationRow: View {
                     .minimumTapArea(visualSize: 36)
             }
             .buttonStyle(PremiumPressStyle())
+            .accessibilityLabel("Vorheriger Tag")
             .accessibilityIdentifier("home.previousDay")
 
             Spacer()
@@ -38,6 +39,8 @@ struct DateNavigationRow: View {
                 }
             }
             .buttonStyle(PremiumPressStyle())
+            .disabled(isToday)
+            .accessibilityHint(isToday ? "" : "Zurück zu heute")
 
             Spacer()
 
@@ -52,6 +55,7 @@ struct DateNavigationRow: View {
             }
             .buttonStyle(PremiumPressStyle())
             .disabled(isToday)
+            .accessibilityLabel("Nächster Tag")
             .accessibilityIdentifier("home.nextDay")
         }
     }
@@ -125,12 +129,14 @@ struct EmptyDayPrompt: View {
 /// skipped by the adaptive algorithm (see `IncompleteDays`).
 struct IncompleteDayToggle: View {
     let date: Date
+    var onChanged: () -> Void = {}
     @State private var marked = false
 
     var body: some View {
         Button {
             marked.toggle()
             IncompleteDays.setMarked(marked, for: date)
+            onChanged()
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
             HStack(spacing: AppSpacing.xs) {
@@ -413,9 +419,8 @@ struct HomeView: View {
     @State private var pendingDeleteEntry: LogEntry? = nil
     /// The meal row currently swiped open (one at a time across all slots).
     @State private var openSwipeRowID: UUID? = nil
-    /// Last moment a meal row was being swiped; the day swipe ignores that drag.
-    @State private var lastRowSwipeAt: Date = .distantPast
     @State private var deleteTask: Task<Void, Never>? = nil
+    @State private var incompleteRevision = 0
     @State private var persistenceError: String?
     @State private var showSettings = false
     /// Freshly saved slot-as-meal Recipe — presented in the builder for naming.
@@ -428,11 +433,14 @@ struct HomeView: View {
     @Environment(\.homeDateRequest) private var homeDateRequest
     @AppStorage("fastingCardVisible") private var fastingCardVisible = true
 
-    /// When the last real meal (≥ 50 kcal) was logged, within the last day.
+    /// When the last real meal (≥ 50 kcal) was logged for today/yesterday, within the last day.
     private var lastMealAt: Date? {
-        let cutoff = Date().addingTimeInterval(-24 * 3600)
+        let now = Date()
+        let cal = Calendar.current
+        let cutoff = now.addingTimeInterval(-24 * 3600)
+        let yesterdayStart = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: now)) ?? cutoff
         return entries
-            .filter { $0.calories >= FastingStore.breakingKcal && $0.createdAt >= cutoff }
+            .filter { $0.date >= yesterdayStart && $0.calories >= FastingStore.breakingKcal && $0.createdAt >= cutoff }
             .map(\.createdAt)
             .max()
     }
@@ -484,13 +492,19 @@ struct HomeView: View {
     private var shouldShowCheckinCard: Bool {
         guard currentSettings.adaptiveModeEnabled else { return false }
         let sundayDay = DateHelper.mostRecentSundayStart()
-        return !allCheckins.contains { $0.date == sundayDay }
+        // If adaptive mode was just set up or recalibrated since this Sunday, wait until next week.
+        if let recalibrated = currentSettings.tdeeLastRecalibratedAt, recalibrated >= sundayDay {
+            return false
+        }
+        return !allCheckins.contains { Calendar.current.isDate($0.date, inSameDayAs: sundayDay) }
     }
 
     private var targetReached: Bool {
         guard currentSettings.adaptiveModeEnabled,
+              currentSettings.goalMode != .maintain,
               let target = currentSettings.targetWeightKg,
               let goalRate = currentSettings.weeklyRateKg,
+              goalRate != 0,
               // Require an actual trend value — without ≥5 weighings TrendWeightCalculator
               // returns empty and we'd otherwise default to 0 and fire a false positive.
               let trend = TrendWeightCalculator.computeTrend(weighings: allWeighings).last?.trend
@@ -603,25 +617,24 @@ struct HomeView: View {
         }
     }
 
-    /// Removes the entry from SwiftData and the matching HealthKit samples.
+    /// Removes the entry from SwiftData, updates the widget, and deletes HealthKit samples.
     private func commitDelete(_ entry: LogEntry) {
-        let entryId = entry.id
-        modelContext.delete(entry)
-        // Persist immediately: the HK sample delete below fires right away, and an
-        // app kill before autosave would resurrect the entry while HK lost its samples.
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            persistenceError = error.localizedDescription
-            return
+        if !FoodLogger.delete(
+            [entry],
+            context: modelContext,
+            healthKit: healthKitService,
+            settings: settings.first
+        ) {
+            persistenceError = "Der Eintrag konnte nicht gelöscht werden."
         }
-        // Unconditional (not gated on healthKitSyncEnabled): an entry mirrored while
-        // sync was ON must still be cleaned up after the user toggles sync OFF —
-        // otherwise Health keeps a phantom meal forever. Best-effort no-op when the
-        // entry was never mirrored, and HK only deletes this app's own writes.
-        Task {
-            await healthKitService.deleteLogEntrySamples(externalId: entryId)
+    }
+
+    private func flushPendingDelete() {
+        deleteTask?.cancel()
+        deleteTask = nil
+        if let pending = pendingDeleteEntry {
+            pendingDeleteEntry = nil
+            commitDelete(pending)
         }
     }
 
@@ -1033,15 +1046,17 @@ struct HomeView: View {
                             onToday: viewModel.goToToday
                         )
 
+                        let currentDayEntries = dayEntries
                         PremiumDayHero(
-                            calories: Int(viewModel.totalCalories(from: dayEntries)),
-                            goal: Int(currentSettings.dailyCalorieGoal),
-                            proteinG: Int(viewModel.totalProtein(from: dayEntries)),
-                            carbsG:   Int(viewModel.totalCarbs(from: dayEntries)),
-                            fatG:     Int(viewModel.totalFat(from: dayEntries)),
+                            calories: Int(viewModel.totalCalories(from: currentDayEntries).rounded()),
+                            goal: Int(currentSettings.dailyCalorieGoal.rounded()),
+                            proteinG: Int(viewModel.totalProtein(from: currentDayEntries).rounded()),
+                            carbsG:   Int(viewModel.totalCarbs(from: currentDayEntries).rounded()),
+                            fatG:     Int(viewModel.totalFat(from: currentDayEntries).rounded()),
                             proteinGoal: currentSettings.proteinGoal,
                             carbsGoal: currentSettings.carbsGoal,
                             fatGoal: currentSettings.fatGoal,
+                            useKJ: currentSettings.useKilojoules,
                             streak: loggingStreak,
                             logPulse: logPulse,
                             onCloseMacroGap: { macro in
@@ -1099,6 +1114,7 @@ struct HomeView: View {
                         // the user to adjust a plan they have already completed.
                         if currentSettings.adaptiveModeEnabled && !targetReached {
                             if shouldShowCheckinCard {
+                                let _ = incompleteRevision
                                 let suggestion = AdaptiveAlgorithmService.computeWeeklyCheckin(
                                     weighings: allWeighings,
                                     logs: entries,
@@ -1212,17 +1228,16 @@ struct HomeView: View {
                                 onCopyYesterday: { copySlotFromYesterday(mealType) },
                                 openRowID: $openSwipeRowID,
                                 onRowSwipe: {
-                                    // Only write when stale: this fires on every drag change.
-                                    if Date().timeIntervalSince(lastRowSwipeAt) > 0.2 {
-                                        lastRowSwipeAt = Date()
-                                    }
+                                    viewModel.lastRowSwipeAt = Date()
                                 }
                             )
                         }
 
                         if !dayEntries.isEmpty,
                            viewModel.selectedDate <= Date() {
-                            IncompleteDayToggle(date: viewModel.selectedDate)
+                            IncompleteDayToggle(date: viewModel.selectedDate) {
+                                incompleteRevision += 1
+                            }
                         }
 
                         // Body-metric cards live *below* the meal slots so the daily
@@ -1234,7 +1249,8 @@ struct HomeView: View {
 
                         WorkoutSummaryCard(
                             date: viewModel.selectedDate,
-                            healthSyncEnabled: currentSettings.healthKitSyncEnabled
+                            healthSyncEnabled: currentSettings.healthKitSyncEnabled,
+                            useKJ: currentSettings.useKilojoules
                         )
 
                         WaterCard(date: viewModel.selectedDate)
@@ -1269,7 +1285,7 @@ struct HomeView: View {
                         // a few points of sideways drift silently switched the day.
                         guard abs(h) > 60, abs(h) > abs(v) * 1.5 else { return }
                         // The same drag swiped a meal row open — not a day change.
-                        guard Date().timeIntervalSince(lastRowSwipeAt) > 0.5 else { return }
+                        guard Date().timeIntervalSince(viewModel.lastRowSwipeAt) > 0.5 else { return }
                         if h < 0 && !viewModel.isToday() {
                             viewModel.nextDay()
                         } else if h > 0 {
@@ -1375,7 +1391,11 @@ struct HomeView: View {
                 viewModel.syncWithCurrentDay()
                 updateWidgetSnapshot()
             }
+            .onDisappear {
+                flushPendingDelete()
+            }
             .onChange(of: scenePhase) { _, phase in
+                if phase == .background { flushPendingDelete() }
                 if phase == .active { viewModel.syncWithCurrentDay() }
             }
             // Fires at midnight while the app stays in the foreground.
@@ -1387,33 +1407,12 @@ struct HomeView: View {
 }
 
 // MARK: - Widget data bridge
-
-/// Snapshot of today's nutrition written to the shared App Group container and
-/// read by the home-screen widget.
-///
-/// KEEP IN SYNC with the identical struct in GabrielFuelWidget.swift — it lives
-/// in a separate target, so the type can't be shared without extra build-
-/// membership wiring. The field set is a stable contract; change both together.
-struct FuelWidgetSnapshot: Codable {
-    var dayStart: Double   // startOfDay(today) as timeIntervalSince1970
-    var consumed: Double   // kcal consumed today
-    var goal: Double       // daily kcal goal
-    var protein: Double
-    var carbs: Double
-    var fat: Double
-    // Optional so snapshots written by pre-water builds still decode.
-    var waterMl: Int? = nil
-    var waterGoalMl: Int? = nil
-    // Optional macro goals so the widget can draw progress bars.
-    var proteinGoal: Double? = nil
-    var carbsGoal: Double? = nil
-    var fatGoal: Double? = nil
-}
+// `FuelWidgetSnapshot` and App Group keys live in `SharedContracts.swift` (shared by app + widget).
 
 /// Writes the snapshot to the shared App Group and asks WidgetKit to refresh.
 enum WidgetSnapshotWriter {
-    static let appGroup = "group.com.gabrielfuel.app"
-    static let key = "fuelWidgetSnapshot"
+    static let appGroup = AppGroupConfig.identifier
+    static let key = AppGroupConfig.fuelSnapshotKey
 
     @MainActor
     static func write(
@@ -1436,6 +1435,7 @@ enum WidgetSnapshotWriter {
             fatGoal: fatGoal
         )
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        if defaults.data(forKey: key) == data { return }
         defaults.set(data, forKey: key)
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -1448,14 +1448,15 @@ enum WidgetSnapshotWriter {
     @MainActor
     static func refreshToday(context: ModelContext, settings: UserSettings?) {
         guard let settings else { return }
-        // LogEntry.date and WaterEntry.date are both normalised to startOfDay,
-        // so today's rows match the day-start timestamp exactly.
-        let dayStart = Calendar.current.startOfDay(for: Date())
+        let cal = Calendar.current
+        let dayStart = cal.startOfDay(for: Date())
+        let nextDay = cal.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        // Half-open range stays accurate across timezone shifts and restored backups.
         let todayLogs = (try? context.fetch(FetchDescriptor<LogEntry>(
-            predicate: #Predicate { $0.date == dayStart }
+            predicate: #Predicate { $0.date >= dayStart && $0.date < nextDay }
         ))) ?? []
         let todayWater = (try? context.fetch(FetchDescriptor<WaterEntry>(
-            predicate: #Predicate { $0.date == dayStart }
+            predicate: #Predicate { $0.date >= dayStart && $0.date < nextDay }
         ))) ?? []
         write(
             consumed: NutritionCalculator.totalCalories(from: todayLogs),

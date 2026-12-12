@@ -124,9 +124,22 @@ enum FoodEmoji {
         name.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
+    private static let cacheLock = NSLock()
+    private static var cachedOverridesJSON: String = ""
+    private static var cachedOverridesDict: [String: String] = [:]
+    private static var cachedMatches: [String: String?] = [:]
+
     static func decodeOverrides(_ json: String) -> [String: String] {
+        guard !json.isEmpty else { return [:] }
+        if let hit = cacheLock.withLock({ cachedOverridesJSON == json ? cachedOverridesDict : nil }) {
+            return hit
+        }
         guard let data = json.data(using: .utf8),
               let dict = try? JSONDecoder().decode([String: String].self, from: data) else { return [:] }
+        cacheLock.withLock {
+            cachedOverridesJSON = json
+            cachedOverridesDict = dict
+        }
         return dict
     }
 
@@ -150,20 +163,35 @@ enum FoodEmoji {
 
     /// Emoji for a food, or nil when nothing matches (caller decides the fallback).
     static func match(name: String, category: String? = nil) -> String? {
+        let cacheKey = "\(name)|\(category ?? "")"
+        if let cached = cacheLock.withLock({ cachedMatches[cacheKey] }) {
+            return cached
+        }
         let lower = name.lowercased()
         let words = lower.split { !$0.isLetter }.map(String.init)
-        for rule in rules {
+        var resolved: String?
+        outer: for rule in rules {
             for keyword in rule.keywords {
                 if keyword.hasPrefix("^") {
                     let stem = String(keyword.dropFirst())
-                    if words.contains(where: { $0.hasPrefix(stem) }) { return rule.emoji }
+                    if words.contains(where: { $0.hasPrefix(stem) }) {
+                        resolved = rule.emoji
+                        break outer
+                    }
                 } else if lower.contains(keyword) {
-                    return rule.emoji
+                    resolved = rule.emoji
+                    break outer
                 }
             }
         }
-        if let category, let emoji = categoryEmoji[category] { return emoji }
-        return nil
+        if resolved == nil, let category, let emoji = categoryEmoji[category] {
+            resolved = emoji
+        }
+        cacheLock.withLock {
+            if cachedMatches.count > 1000 { cachedMatches.removeAll(keepingCapacity: true) }
+            cachedMatches[cacheKey] = resolved
+        }
+        return resolved
     }
 
     /// Emoji for a food, falling back to a plate.

@@ -51,10 +51,11 @@ struct HeatmapCalendarCard: View {
         for i in 0..<leadingPad {
             result.append(Cell(id: -(i + 1), date: nil, kcal: nil))
         }
+        let totals = dailyTotals
         var cursor = s
         var idx = 0
         while cursor <= e {
-            let kcal = dailyTotals[cursor]
+            let kcal = totals[cursor]
             result.append(Cell(id: idx, date: cursor, kcal: kcal))
             guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next

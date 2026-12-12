@@ -20,7 +20,12 @@ struct MacroTrendView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let hasMacroData = stats.contains { $0.protein > 0 || $0.carbs > 0 || $0.fat > 0 }
+        let pMA = hasMacroData ? proteinMA : []
+        let cMA = hasMacroData ? carbsMA : []
+        let fMA = hasMacroData ? fatMA : []
+
+        return VStack(alignment: .leading, spacing: 8) {
             Text("Makro-Trends").font(.appHeadline).foregroundStyle(Color.textPrimary)
             HStack(spacing: 12) {
                 macroLegend(Macro.protein.label, color: Macro.protein.pair.fg)
@@ -28,73 +33,80 @@ struct MacroTrendView: View {
                 macroLegend(Macro.fat.label, color: Macro.fat.pair.fg)
             }
 
-            if let sel = selectedStats {
-                HStack(spacing: 16) {
-                    Text(DateHelper.shortFormatted(sel.date))
-                        .font(.appCaption).foregroundStyle(Color.textSecondary)
-                    Text("P: \(Int(sel.protein))g")
-                        .font(.appCaption).foregroundStyle(Macro.protein.pair.fg)
-                    Text("KH: \(Int(sel.carbs))g")
-                        .font(.appCaption).foregroundStyle(Macro.carbs.pair.fg)
-                    Text("F: \(Int(sel.fat))g")
-                        .font(.appCaption).foregroundStyle(Macro.fat.pair.fg)
-                    Spacer()
-                    Button { selectedDate = nil } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(Color.textSecondary)
+            if !hasMacroData {
+                Text("Noch keine Makros in diesem Zeitraum geloggt.")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
+            } else {
+                if let sel = selectedStats {
+                    HStack(spacing: 16) {
+                        Text(DateHelper.shortFormatted(sel.date))
+                            .font(.appCaption).foregroundStyle(Color.textSecondary)
+                        Text("P: \(Int(sel.protein))g")
+                            .font(.appCaption).foregroundStyle(Macro.protein.pair.fg)
+                        Text("KH: \(Int(sel.carbs))g")
+                            .font(.appCaption).foregroundStyle(Macro.carbs.pair.fg)
+                        Text("F: \(Int(sel.fat))g")
+                            .font(.appCaption).foregroundStyle(Macro.fat.pair.fg)
+                        Spacer()
+                        Button { selectedDate = nil } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    .padding(8)
+                    .background(Color.bgTertiary)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+
+                Chart {
+                    ForEach(Array(stats.enumerated()), id: \.offset) { i, day in
+                        LineMark(
+                            x: .value("Tag", day.date, unit: .day),
+                            y: .value("g", pMA[i]),
+                            series: .value("Serie", "Protein")
+                        )
+                        .foregroundStyle(Macro.protein.pair.fg)
+
+                        LineMark(
+                            x: .value("Tag", day.date, unit: .day),
+                            y: .value("g", cMA[i]),
+                            series: .value("Serie", "Kohlenhydrate")
+                        )
+                        .foregroundStyle(Macro.carbs.pair.fg)
+
+                        LineMark(
+                            x: .value("Tag", day.date, unit: .day),
+                            y: .value("g", fMA[i]),
+                            series: .value("Serie", "Fett")
+                        )
+                        .foregroundStyle(Macro.fat.pair.fg)
+                    }
+                    if let pg = proteinGoal {
+                        RuleMark(y: .value("Protein-Ziel", pg))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
+                            .foregroundStyle(Macro.protein.pair.fg.opacity(0.5))
+                    }
+                    if let cg = carbsGoal {
+                        RuleMark(y: .value("Carbs-Ziel", cg))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
+                            .foregroundStyle(Macro.carbs.pair.fg.opacity(0.5))
+                    }
+                    if let fg = fatGoal {
+                        RuleMark(y: .value("Fett-Ziel", fg))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
+                            .foregroundStyle(Macro.fat.pair.fg.opacity(0.5))
+                    }
+                    if let d = selectedDate {
+                        RuleMark(x: .value("Tag", d, unit: .day))
+                            .foregroundStyle(Color.textSecondary.opacity(0.4))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
                     }
                 }
-                .padding(8)
-                .background(Color.bgTertiary)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .chartXSelection(value: $selectedDate)
+                .chartYAxisLabel("Gramm")
+                .frame(height: 200)
             }
-
-            Chart {
-                ForEach(Array(stats.enumerated()), id: \.offset) { i, day in
-                    LineMark(
-                        x: .value("Tag", day.date, unit: .day),
-                        y: .value("g", proteinMA[i]),
-                        series: .value("Serie", "Protein")
-                    )
-                    .foregroundStyle(Macro.protein.pair.fg)
-
-                    LineMark(
-                        x: .value("Tag", day.date, unit: .day),
-                        y: .value("g", carbsMA[i]),
-                        series: .value("Serie", "Kohlenhydrate")
-                    )
-                    .foregroundStyle(Macro.carbs.pair.fg)
-
-                    LineMark(
-                        x: .value("Tag", day.date, unit: .day),
-                        y: .value("g", fatMA[i]),
-                        series: .value("Serie", "Fett")
-                    )
-                    .foregroundStyle(Macro.fat.pair.fg)
-                }
-                if let pg = proteinGoal {
-                    RuleMark(y: .value("Protein-Ziel", pg))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                        .foregroundStyle(Macro.protein.pair.fg.opacity(0.5))
-                }
-                if let cg = carbsGoal {
-                    RuleMark(y: .value("Carbs-Ziel", cg))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                        .foregroundStyle(Macro.carbs.pair.fg.opacity(0.5))
-                }
-                if let fg = fatGoal {
-                    RuleMark(y: .value("Fett-Ziel", fg))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                        .foregroundStyle(Macro.fat.pair.fg.opacity(0.5))
-                }
-                if let d = selectedDate {
-                    RuleMark(x: .value("Tag", d, unit: .day))
-                        .foregroundStyle(Color.textSecondary.opacity(0.4))
-                        .lineStyle(StrokeStyle(lineWidth: 1))
-                }
-            }
-            .chartXSelection(value: $selectedDate)
-            .chartYAxisLabel("Gramm")
-            .frame(height: 200)
         }
         .padding()
         .premiumCard()

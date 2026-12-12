@@ -63,12 +63,12 @@ struct SwipeableRow<Content: View>: View {
         })
         .clipped()
         .onChange(of: openRowID) { _, newID in
-            if newID != id, restingOffset != 0 { close() }
+            if newID != id && (restingOffset != 0 || offset != 0) { close() }
         }
     }
 
     private func actionButton(_ action: RowSwipeAction, alignment: Alignment) -> some View {
-        let past = abs(offset) > rowWidth * fullSwipeFraction
+        let past = rowWidth > 0 && abs(offset) > rowWidth * fullSwipeFraction
         // The tint fills the row, but the button itself covers only the uncovered
         // strip — a full-width button would sit under the row and steal its taps.
         let button = Button {
@@ -122,10 +122,11 @@ struct SwipeableRow<Content: View>: View {
                 let final = restingOffset + value.translation.width
                 // A fling counts like a long pull.
                 let projected = restingOffset + value.predictedEndTranslation.width
-                let full = rowWidth * fullSwipeFraction
-                if final > full || (final > revealWidth && projected > rowWidth) {
+                let full = rowWidth > 0 ? rowWidth * fullSwipeFraction : CGFloat.greatestFiniteMagnitude
+                let flingLimit = rowWidth > 0 ? rowWidth : CGFloat.greatestFiniteMagnitude
+                if final > full || (final > revealWidth && projected > flingLimit) {
                     run(leading)
-                } else if final < -full || (final < -revealWidth && projected < -rowWidth) {
+                } else if final < -full || (final < -revealWidth && projected < -flingLimit) {
                     run(trailing)
                 } else if final > revealWidth * 0.6 {
                     settle(at: revealWidth)

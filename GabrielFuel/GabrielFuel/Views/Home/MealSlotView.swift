@@ -301,7 +301,7 @@ struct MealSlotView: View {
                             .foregroundStyle(entries.isEmpty ? Color.textTertiary : Color.textPrimary)
                             .contentTransition(.numericText(value: totalCalories))
                         if let mealTarget, mealTarget > 0 {
-                            Text("von \(Int(mealTarget.rounded()).formatted())")
+                            Text("von \(NutritionCalculator.displayEnergy(mealTarget, useKJ: useKJ).formatted())")
                                 .font(.appCaption)
                                 .foregroundStyle(Color.textTertiary)
                         }
@@ -334,12 +334,14 @@ struct MealSlotView: View {
     }
 
     private var headerAccessibilityLabel: String {
-        let kcal = Int(totalCalories.rounded())
+        let displayed = NutritionCalculator.displayEnergy(totalCalories, useKJ: useKJ)
+        let spoken = NutritionCalculator.spokenEnergyUnit(useKJ: useKJ)
         var parts = [mealType.rawValue]
         if let mealTarget, mealTarget > 0 {
-            parts.append("\(kcal) von \(Int(mealTarget.rounded())) Kilokalorien")
+            let targetDisplayed = NutritionCalculator.displayEnergy(mealTarget, useKJ: useKJ)
+            parts.append("\(displayed) von \(targetDisplayed) \(spoken)")
         } else if !entries.isEmpty {
-            parts.append("\(kcal) Kilokalorien")
+            parts.append("\(displayed) \(spoken)")
         }
         parts.append(entries.isEmpty ? "leer" : "\(entries.count) Eintr\(entries.count == 1 ? "ag" : "äge")")
         return parts.joined(separator: ", ")

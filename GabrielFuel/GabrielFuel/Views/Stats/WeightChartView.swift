@@ -450,20 +450,20 @@ struct WeightChartView: View {
                 .filter { $0.date >= firstDate && $0.date <= lastDate }
                 .map { (date: $0.date, weight: $0.trend) }
         } else {
-            // Original linear regression.
-            guard sorted.count >= 2 else { return [] }
-            let xs = sorted.enumerated().map { Double($0.offset) }
+            // Linear regression over actual elapsed calendar days so irregular weigh-in gaps don't skew the slope.
+            guard sorted.count >= 2, let origin = sorted.first?.date else { return [] }
+            let xs = sorted.map { $0.date.timeIntervalSince(origin) / 86_400.0 }
             let ys = sorted.map { $0.weight }
             let n = Double(xs.count)
             let sumX = xs.reduce(0, +), sumY = ys.reduce(0, +)
             let sumXY = zip(xs, ys).reduce(0.0) { $0 + $1.0 * $1.1 }
             let sumX2 = xs.reduce(0.0) { $0 + $1 * $1 }
             let denom = n * sumX2 - sumX * sumX
-            guard denom != 0 else { return [] }
+            guard denom > 1e-9 else { return [] }
             let slope = (n * sumXY - sumX * sumY) / denom
             let intercept = (sumY - slope * sumX) / n
-            return sorted.enumerated().map { i, e in
-                (date: e.date, weight: slope * Double(i) + intercept)
+            return zip(sorted, xs).map { e, x in
+                (date: e.date, weight: slope * x + intercept)
             }
         }
     }
@@ -499,6 +499,8 @@ struct WeightChartView: View {
                 persistenceError = error.localizedDescription
                 return
             }
+            // Remove prior HK sample for this entry UUID first so updates don't append duplicates.
+            await healthKitService.deleteWeightSamples(externalId: entryId)
             guard syncEnabled else { return }
             let ok = await healthKitService.mirrorWeight(newWeight, date: entryDate, externalId: entryId)
             if ok { rootedSettings?.healthKitLastSync = Date() }

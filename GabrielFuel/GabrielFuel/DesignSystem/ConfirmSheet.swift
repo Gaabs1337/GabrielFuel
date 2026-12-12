@@ -40,32 +40,37 @@ struct ConfirmSheet: View {
                 .frame(width: 36, height: 4)
                 .padding(.top, 10)
 
-            VStack(spacing: 6) {
-                Text(title)
-                    .font(.appTitle)
-                    .foregroundStyle(Color.textPrimary)
-                    .multilineTextAlignment(.center)
-                if let message {
-                    Text(message)
-                        .font(.appBody)
-                        .foregroundStyle(Color.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(2)
-                        .padding(.horizontal, 16)
-                }
-            }
-            .padding(.top, 4)
+            ScrollView {
+                VStack(spacing: 18) {
+                    VStack(spacing: 6) {
+                        Text(title)
+                            .font(.appTitle)
+                            .foregroundStyle(Color.textPrimary)
+                            .multilineTextAlignment(.center)
+                        if let message {
+                            Text(message)
+                                .font(.appBody)
+                                .foregroundStyle(Color.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .lineSpacing(2)
+                                .padding(.horizontal, 16)
+                        }
+                    }
+                    .padding(.top, 4)
 
-            VStack(spacing: 10) {
-                ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
-                    actionButton(action)
+                    VStack(spacing: 10) {
+                        ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+                            actionButton(action)
+                        }
+                    }
+                    .padding(.horizontal, 16)
                 }
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 16)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(.bottom, 24)
         .background(Color.bgPrimary)
-        .presentationDetents([.height(estimatedHeight)])
+        .presentationDetents([.height(estimatedHeight), .medium])
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(24)
     }
@@ -102,7 +107,7 @@ struct ConfirmSheet: View {
         switch role {
         case .primary:     return Color.bgPrimary
         case .neutral:     return Color.textPrimary
-        case .destructive: return Color(hex: "FF453A")
+        case .destructive: return Color.warningRed
         }
     }
 
@@ -110,15 +115,15 @@ struct ConfirmSheet: View {
         switch role {
         case .primary:     return Color.seaGlass
         case .neutral:     return Color.bgSecondary
-        case .destructive: return Color(hex: "FF453A").opacity(0.10)
+        case .destructive: return Color.warningRed.opacity(0.10)
         }
     }
 
     private func stroke(for role: ActionRole) -> Color {
         switch role {
         case .primary:     return Color.white.opacity(0.18)
-        case .neutral:     return Color.white.opacity(0.06)
-        case .destructive: return Color(hex: "FF453A").opacity(0.30)
+        case .neutral:     return Color.themeBorder.opacity(0.6)
+        case .destructive: return Color.warningRed.opacity(0.30)
         }
     }
 }

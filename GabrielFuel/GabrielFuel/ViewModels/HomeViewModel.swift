@@ -11,6 +11,9 @@ class HomeViewModel {
     var selectedDate: Date
     /// The calendar day that counted as "today" when the view model last checked.
     private var knownToday: Date
+    /// Last moment a meal row was swiped; non-observed so 5Hz gesture updates don't
+    /// trigger full-screen SwiftUI body invalidations while dragging.
+    @ObservationIgnored var lastRowSwipeAt: Date = .distantPast
 
     init(now: Date = Date()) {
         let today = Calendar.current.startOfDay(for: now)
@@ -45,7 +48,7 @@ class HomeViewModel {
     }
 
     func isToday() -> Bool {
-        Calendar.current.isDateInToday(selectedDate)
+        Calendar.current.startOfDay(for: selectedDate) >= Calendar.current.startOfDay(for: Date())
     }
 
     /// Filters a flat list of entries down to those matching `mealType` on `selectedDate`.

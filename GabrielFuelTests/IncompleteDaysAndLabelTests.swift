@@ -172,7 +172,7 @@ final class WeeklyRecapTests: XCTestCase {
         XCTAssertNotNil(recap)
         XCTAssertTrue(recap!.body.contains("5/7 Tage geloggt"), recap!.body)
         XCTAssertTrue(recap!.body.contains("4 im Ziel"), recap!.body)
-        XCTAssertTrue(recap!.body.contains("Ø 1.800 kcal") || recap!.body.contains("Ø 1,800 kcal"), recap!.body)
+        XCTAssertTrue(recap!.body.contains("Ø \(1_800.formatted()) kcal"), recap!.body)
         XCTAssertEqual(recap!.title, "Solide Woche 👍")
     }
 
@@ -250,5 +250,180 @@ extension FastingStoreTests {
         store.noteMealLogged(kcal: 500, loggedFor: Date())
         XCTAssertNil(store.active)
         XCTAssertNil(store.justEnded, "a 5-minute fast is a mis-tap, not something to celebrate")
+    }
+
+    func test_updateActiveGoal_persistsPlanSelectionWhenIdle() {
+        let store = FastingStore(defaults: defaults)
+        store.updateActiveGoal(hours: 20)
+        let relaunched = FastingStore(defaults: defaults)
+        XCTAssertEqual(relaunched.plan.hours, 20)
+        XCTAssertEqual(relaunched.plan.label, "20:4")
+    }
+
+    func test_isValidState_rejectsNonPositiveGoalHours() {
+        let invalid = Data(#"{"active":{"id":"00000000-0000-0000-0000-000000000001","start":0,"goalHours":0},"history":[],"planHours":16}"#.utf8)
+        XCTAssertFalse(FastingStore.isValidState(invalid))
+        let invalidPlan = Data(#"{"history":[],"planHours":0}"#.utf8)
+        XCTAssertFalse(FastingStore.isValidState(invalidPlan))
+    }
+
+    func test_resetAll_wipesActiveAndHistory() {
+        let store = FastingStore(defaults: defaults)
+        store.start(at: Date().addingTimeInterval(-17 * 3600))
+        store.end()
+        store.start(at: Date().addingTimeInterval(-2 * 3600))
+        store.resetAll()
+        XCTAssertNil(store.active)
+        XCTAssertTrue(store.history.isEmpty)
+        let relaunched = FastingStore(defaults: defaults)
+        XCTAssertNil(relaunched.active)
+        XCTAssertTrue(relaunched.history.isEmpty)
+    }
+}
+
+// MARK: - Audit improvement regressions
+
+final class AuditImprovementRegressionTests: XCTestCase {
+    func test_csvExporter_escapesQuotesAndNeutralizesFormulas() {
+        let entry = LogEntry(
+            foodName: #"Haferflocken "Kernig""#,
+            servings: 80,
+            servingLabel: "g",
+            calories: 296,
+            mealType: .breakfast
+        )
+        let csv = CSVExporter.exportLogEntries([entry])
+        XCTAssertTrue(csv.contains("\"\"Kernig\"\""), "Embedded quotes must be doubled per RFC 4180")
+        XCTAssertTrue(csv.contains(",\"g\","), "Serving unit column must be exported")
+
+        let weight = WeightEntry(weight: 78.4, date: Date(), note: "=SUM(A1:A2)")
+        let wCsv = CSVExporter.exportWeightEntries([weight])
+        XCTAssertTrue(wCsv.contains("\"'=SUM(A1:A2)\""), "Formula prefixes must be neutralized")
+    }
+
+    func test_servingOption_namedOneGramIsNotBaseUnit() {
+        XCTAssertFalse(ServingOption(name: "Tablette", gramEquivalent: 1).isBaseUnit)
+        XCTAssertTrue(ServingOption(name: "g", gramEquivalent: 1).isBaseUnit)
+        XCTAssertTrue(ServingOption(name: "ml", gramEquivalent: 1).isBaseUnit)
+    }
+
+    func test_parseServing_supportsLitersCentilitersDecilitersAndMilliliterWord() {
+        let halfLiter = PortionSource.parseServing("0,5 l")
+        XCTAssertEqual(halfLiter.baseUnit, "ml")
+        XCTAssertEqual(halfLiter.grams ?? 0, 500, accuracy: 0.01)
+
+        let can = PortionSource.parseServing("33 cl")
+        XCTAssertEqual(can.baseUnit, "ml")
+        XCTAssertEqual(can.grams ?? 0, 330, accuracy: 0.01)
+
+        let dl = PortionSource.parseServing("2 dl")
+        XCTAssertEqual(dl.baseUnit, "ml")
+        XCTAssertEqual(dl.grams ?? 0, 200, accuracy: 0.01)
+
+        let word = PortionSource.parseServing("250 milliliter")
+        XCTAssertEqual(word.baseUnit, "ml")
+        XCTAssertEqual(word.grams ?? 0, 250, accuracy: 0.01)
+    }
+
+    func test_nutritionLabelParser_preservesValidNineValuesAndZeroKcal() {
+        let r = NutritionLabelParser.parse(rows: [
+            "Energie 0 kJ / 0 kcal",
+            "Fett 0 g",
+            "Kohlenhydrate 49",
+            "davon Zucker 19 g",
+            "Eiweiß 1,9",
+        ])
+        XCTAssertEqual(r.calories, 0)
+        XCTAssertEqual(r.carbs, 49)
+        XCTAssertEqual(r.protein, 1.9)
+    }
+
+    func test_foodTextNormalizer_eierMatchesEi_andRankerScoresTokenPrefixes() {
+        XCTAssertEqual(FoodTextNormalizer.matchKey("Eier"), "ei")
+        let prefixCandidate = RankableCandidate(
+            name: "Milfina Protein Kaffee", source: .off,
+            isFavorite: false, isRecent: false, novaGroup: nil,
+            isGenericCategory: false, uniqueScansN: 10, completeness: nil, isDACH: true
+        )
+        let score = FoodSearchRanker.score(query: "prot kaf", candidate: prefixCandidate)
+        XCTAssertGreaterThan(score, 300, "Multi-token prefix match should outrank weak jaccard fallback")
+    }
+
+    func test_statsViewModel_streakContinuesFromYesterdayBeforeFirstMorningLog() {
+        let vm = StatsViewModel()
+        let cal = Calendar.current
+        let yesterday = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: Date()))!
+        let twoDaysAgo = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: Date()))!
+        let entries = [
+            LogEntry(foodName: "A", calories: 500, mealType: .lunch, date: yesterday),
+            LogEntry(foodName: "B", calories: 600, mealType: .dinner, date: twoDaysAgo),
+        ]
+        XCTAssertEqual(vm.streak(entries: entries), 2)
+    }
+
+    func test_weeklyRecap_formatsKilojoulesWhenEnabled() {
+        let sunday = Calendar.current.date(from: DateComponents(year: 2025, month: 11, day: 16, hour: 12))!
+        let entry = LogEntry(foodName: "x", calories: 2_000, mealType: .lunch, date: sunday)
+        let recap = WeeklyRecap.make(entries: [entry], weighings: [], goal: 2_000, useKJ: true, now: sunday)
+        XCTAssertNotNil(recap)
+        XCTAssertTrue(recap!.body.contains("kJ"), recap!.body)
+    }
+
+    func test_waterOutboxStore_atomicFilesPreserveConcurrentArrivals() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("WaterOutboxTest-\(UUID().uuidString)", isDirectory: true)
+        let suite = "WaterOutboxTest-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer {
+            try? FileManager.default.removeItem(at: dir)
+            defaults.removePersistentDomain(forName: suite)
+        }
+
+        let store = WaterOutboxStore(directoryURL: dir, defaults: defaults)
+        let first = store.append(ml: 250, at: Date(timeIntervalSince1970: 1_700_000_000))
+        XCTAssertNotNil(first)
+
+        let batch1 = store.readPending()
+        XCTAssertEqual(batch1.entries.count, 1)
+        XCTAssertEqual(batch1.entries.first?.ml, 250)
+
+        // Simulate a concurrent widget tap arriving BEFORE batch1 finishes committing.
+        let second = store.append(ml: 500, at: Date(timeIntervalSince1970: 1_700_000_005))
+        XCTAssertNotNil(second)
+
+        store.removeCommitted(batch1)
+
+        // Only the committed first file is removed; the concurrent second tap stays intact.
+        let batch2 = store.readPending()
+        XCTAssertEqual(batch2.entries.count, 1)
+        XCTAssertEqual(batch2.entries.first?.ml, 500)
+
+        store.removeCommitted(batch2)
+        XCTAssertTrue(store.readPending().entries.isEmpty)
+    }
+
+    func test_waterOutboxStore_drainsLegacyUserDefaultsAndBumpsSnapshot() throws {
+        let suite = "WaterOutboxLegacyTest-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        // Legacy payload without `id` field
+        let legacyJSON = Data(#"[{"timestamp":1700000000,"ml":330}]"#.utf8)
+        defaults.set(legacyJSON, forKey: AppGroupConfig.legacyWaterOutboxKey)
+
+        let store = WaterOutboxStore(directoryURL: nil, defaults: defaults)
+        let batch = store.readPending()
+        XCTAssertEqual(batch.entries.count, 1)
+        XCTAssertEqual(batch.entries.first?.ml, 330)
+
+        store.removeCommitted(batch)
+        XCTAssertTrue(store.readPending().entries.isEmpty)
+
+        // Optimistic snapshot bump
+        let todayStart = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
+        let snap = FuelWidgetSnapshot(dayStart: todayStart, consumed: 500, goal: 2000, protein: 40, carbs: 50, fat: 15, waterMl: 500, waterGoalMl: 2000)
+        defaults.set(try JSONEncoder().encode(snap), forKey: AppGroupConfig.fuelSnapshotKey)
+        store.bumpFuelSnapshot(addingMl: 250)
+        let updated = try JSONDecoder().decode(FuelWidgetSnapshot.self, from: defaults.data(forKey: AppGroupConfig.fuelSnapshotKey)!)
+        XCTAssertEqual(updated.waterMl, 750)
     }
 }

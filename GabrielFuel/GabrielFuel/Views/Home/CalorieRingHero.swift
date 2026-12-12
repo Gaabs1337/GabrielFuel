@@ -5,11 +5,13 @@ import SwiftUI
 struct CalorieRingHero: View {
     let calories: Int
     let goal: Int
+    var useKJ: Bool = false
     var size: CGFloat = 200
     /// Bumped by Home whenever food is logged on the shown day; the ring gives
     /// a short spring "pop" so the log has a visible moment.
     var logPulse: Int = 0
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Drives the ring's first appearance: trim animates 0 → progress with a
     /// spring, so opening the tab "fills" the ring instead of rendering static.
     @State private var appeared = false
@@ -21,6 +23,10 @@ struct CalorieRingHero: View {
 
     private var isOverGoal: Bool { progress > 1.0 }
     private var remaining: Int { goal - calories }
+    private var displayCalories: Int { NutritionCalculator.displayEnergy(Double(calories), useKJ: useKJ) }
+    private var displayGoal: Int { NutritionCalculator.displayEnergy(Double(goal), useKJ: useKJ) }
+    private var displayRemaining: Int { displayGoal - displayCalories }
+    private var unit: String { NutritionCalculator.energyUnit(useKJ: useKJ) }
 
     private var ringColor: Color {
         isOverGoal ? Color.warningRed : Color.seaGlassGlow
@@ -72,23 +78,23 @@ struct CalorieRingHero: View {
 
             VStack(spacing: 2) {
                 if goal > 0 {
-                    Text(abs(remaining).formatted())
+                    Text(abs(displayRemaining).formatted())
                         .font(.system(size: size * 0.22, weight: .heavy, design: .rounded).monospacedDigit())
                         .foregroundStyle(Color.textPrimary)
-                        .contentTransition(.numericText(value: Double(remaining)))
-                    Text(isOverGoal ? "kcal drüber" : "kcal übrig")
+                        .contentTransition(.numericText(value: Double(displayRemaining)))
+                    Text(isOverGoal ? "\(unit) drüber" : "\(unit) übrig")
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(isOverGoal ? Color.warningRed : Color.textSecondary)
-                    Text("\(calories.formatted()) / \(goal.formatted())")
+                    Text("\(displayCalories.formatted()) / \(displayGoal.formatted())")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                         .padding(.top, 2)
                 } else {
-                    Text(calories.formatted())
+                    Text(displayCalories.formatted())
                         .font(.system(size: size * 0.22, weight: .heavy, design: .rounded).monospacedDigit())
                         .foregroundStyle(Color.textPrimary)
-                        .contentTransition(.numericText(value: Double(calories)))
-                    Text("kcal heute")
+                        .contentTransition(.numericText(value: Double(displayCalories)))
+                    Text("\(unit) heute")
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -100,15 +106,15 @@ struct CalorieRingHero: View {
             .padding(.horizontal, ringWidth * 1.6)
         }
         .frame(width: size, height: size)
-        .keyframeAnimator(initialValue: 1.0, trigger: logPulse) { content, scale in
+        .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? 0 : logPulse) { content, scale in
             content.scaleEffect(scale)
         } keyframes: { _ in
             SpringKeyframe(1.045, duration: 0.18, spring: .snappy)
             SpringKeyframe(1.0, duration: 0.5, spring: .bouncy)
         }
-        .animation(.spring(response: 0.7, dampingFraction: 0.78), value: displayedFraction)
-        .animation(.spring(response: 0.5, dampingFraction: 0.85), value: calories)
-        .animation(.easeInOut(duration: 0.3), value: isOverGoal)
+        .animation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.78), value: displayedFraction)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85), value: calories)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: isOverGoal)
         .onAppear { appeared = true }
         .onDisappear { appeared = false }
         .accessibilityElement(children: .ignore)
@@ -117,10 +123,11 @@ struct CalorieRingHero: View {
     }
 
     private var accessibilityText: String {
-        guard goal > 0 else { return "\(calories) Kilokalorien heute" }
+        let spoken = NutritionCalculator.spokenEnergyUnit(useKJ: useKJ)
+        guard goal > 0 else { return "\(displayCalories) \(spoken) heute" }
         return isOverGoal
-            ? "\(abs(remaining)) Kilokalorien über dem Ziel, \(calories) von \(goal)"
-            : "Noch \(remaining) Kilokalorien übrig, \(calories) von \(goal)"
+            ? "\(abs(displayRemaining)) \(spoken) über dem Ziel, \(displayCalories) von \(displayGoal)"
+            : "Noch \(displayRemaining) \(spoken) übrig, \(displayCalories) von \(displayGoal)"
     }
 }
 
@@ -180,6 +187,7 @@ struct PremiumDayHero: View {
     let proteinGoal: Double?
     let carbsGoal: Double?
     let fatGoal: Double?
+    var useKJ: Bool = false
     /// Consecutive logged days ending today (or yesterday if today is empty).
     var streak: Int = 0
     var logPulse: Int = 0
@@ -239,7 +247,7 @@ struct PremiumDayHero: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            CalorieRingHero(calories: calories, goal: goal, size: 196, logPulse: logPulse)
+            CalorieRingHero(calories: calories, goal: goal, useKJ: useKJ, size: 196, logPulse: logPulse)
                 .padding(.top, 6)
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topTrailing) {

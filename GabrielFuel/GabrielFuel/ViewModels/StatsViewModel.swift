@@ -65,9 +65,11 @@ class StatsViewModel {
     /// Builds a `DailyStats` for every day in the selected range, including days with zero entries
     /// (calories = 0) so charts always have a continuous X-axis.
     func dailyStats(from entries: [LogEntry]) -> [DailyStats] {
+        let cal = Calendar.current
         let dates = DateHelper.datesInRange(from: startDate, to: endDate)
+        let grouped = Dictionary(grouping: entries) { cal.startOfDay(for: $0.date) }
         return dates.map { date in
-            let dayEntries = entries.filter { DateHelper.isSameDay($0.date, date) }
+            let dayEntries = grouped[cal.startOfDay(for: date)] ?? []
             return DailyStats(
                 date: date,
                 calories: NutritionCalculator.totalCalories(from: dayEntries),
@@ -85,7 +87,7 @@ class StatsViewModel {
         return logged.reduce(0) { $0 + $1.calories } / Double(logged.count)
     }
 
-    /// Centred moving average with the given window size. For window=7 this smooths out
+    /// Trailing moving average with the given window size. For window=7 this smooths out
     /// weekly fluctuations in the macro trend chart.
     func movingAverage(values: [Double], window: Int = 7) -> [Double] {
         values.enumerated().map { i, _ in
@@ -95,13 +97,17 @@ class StatsViewModel {
         }
     }
 
-    /// Counts consecutive days ending today that have at least one log entry.
+    /// Counts consecutive days ending today (or yesterday if today has no logs yet)
+    /// that have at least one log entry, matching Home's logging streak.
     func streak(entries: [LogEntry]) -> Int {
+        let cal = Calendar.current
+        let loggedDays = Set(entries.map { cal.startOfDay(for: $0.date) })
+        var date = cal.startOfDay(for: Date())
+        if !loggedDays.contains(date) {
+            date = DateHelper.addDays(-1, to: date)
+        }
         var count = 0
-        var date = Calendar.current.startOfDay(for: Date())
-        while true {
-            let dayEntries = entries.filter { DateHelper.isSameDay($0.date, date) }
-            if dayEntries.isEmpty { break }
+        while loggedDays.contains(date) {
             count += 1
             date = DateHelper.addDays(-1, to: date)
         }
