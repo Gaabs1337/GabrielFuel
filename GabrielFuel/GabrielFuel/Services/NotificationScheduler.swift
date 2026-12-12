@@ -8,6 +8,7 @@ enum NotificationScheduler {
     private static let dailyLoggingId = "GabrielFuel.dailyLogging"
     private static let sundayCheckinId = "GabrielFuel.sundayCheckin"
     static let loggingCategoryId = "GabrielFuel.category.logging"
+    static let checkinCategoryId = "GabrielFuel.category.checkin"
     static let logNowActionId = "GabrielFuel.action.logNow"
 
     /// All identifiers we manage. Used for cancellation.
@@ -45,8 +46,8 @@ enum NotificationScheduler {
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized else { return }
 
-        if wantsLoggingReminder, let hour = loggingHour {
-            await scheduleDailyLoggingReminder(at: hour)
+        if wantsLoggingReminder {
+            await scheduleDailyLoggingReminder(at: loggingHour ?? 19)
         }
         if wantsCheckinReminder && adaptiveModeEnabled {
             await scheduleSundayCheckinReminder()
@@ -75,6 +76,7 @@ enum NotificationScheduler {
         content.title = "Wöchentlicher Check-in"
         content.body = "Schau dir die Empfehlung deines adaptiven Algorithmus für die kommende Woche an."
         content.sound = .default
+        content.categoryIdentifier = checkinCategoryId
 
         var dateComponents = DateComponents()
         dateComponents.weekday = 1   // Sunday in iOS Calendar
@@ -111,6 +113,7 @@ enum WeeklyRecap {
         entries: [LogEntry],
         weighings: [WeightEntry],
         goal: Double,
+        useKJ: Bool = false,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> Content? {
@@ -124,11 +127,12 @@ enum WeeklyRecap {
 
         let logged = perDay.count
         let hits = perDay.values.filter { DayGoalWindow.contains(kcal: $0, goal: goal) }.count
-        let average = Int((perDay.values.reduce(0, +) / Double(logged)).rounded())
+        let average = perDay.values.reduce(0, +) / Double(logged)
 
         var parts = ["\(logged)/7 Tage geloggt"]
         if goal > 0 { parts.append("\(hits) im Ziel") }
-        parts.append("Ø \(average.formatted()) kcal")
+        let formattedAverage = NutritionCalculator.formatGroupedCalories(average, useKJ: useKJ)
+        parts.append("Ø \(formattedAverage)")
         if let rate = TrendWeightCalculator.robustRate(weighings: weighings, endingAt: now) {
             parts.append(String(format: "Trend %@%.1f kg/Woche", rate.kgPerWeek > 0 ? "+" : "", rate.kgPerWeek))
         }

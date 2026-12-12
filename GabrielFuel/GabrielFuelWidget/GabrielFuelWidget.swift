@@ -11,27 +11,11 @@ import SwiftUI
 import AppIntents
 
 // MARK: - Shared data contract
-
-/// KEEP IN SYNC with FuelWidgetSnapshot in the app (HomeView.swift). Separate
-/// target → can't share the type without extra build-membership wiring.
-struct FuelWidgetSnapshot: Codable {
-    var dayStart: Double   // startOfDay(today) as timeIntervalSince1970
-    var consumed: Double
-    var goal: Double
-    var protein: Double
-    var carbs: Double
-    var fat: Double
-    // Optional so snapshots written by pre-water builds still decode.
-    var waterMl: Int? = nil
-    var waterGoalMl: Int? = nil
-    var proteinGoal: Double? = nil
-    var carbsGoal: Double? = nil
-    var fatGoal: Double? = nil
-}
+// `FuelWidgetSnapshot` and `StepsWidgetSnapshot` live in `SharedContracts.swift`.
 
 enum FuelStore {
-    static let appGroup = "group.com.gabrielfuel.app"
-    static let key = "fuelWidgetSnapshot"
+    static let appGroup = AppGroupConfig.identifier
+    static let key = AppGroupConfig.fuelSnapshotKey
 
     /// Reads the latest snapshot, normalising for a rolled-over day: consumed +
     /// macros reset to 0 while the goal persists, so the widget is correct even
@@ -41,8 +25,8 @@ enum FuelStore {
               let data = defaults.data(forKey: key),
               var snap = try? JSONDecoder().decode(FuelWidgetSnapshot.self, from: data)
         else { return nil }
-        let todayStart = Calendar.current.startOfDay(for: now).timeIntervalSince1970
-        if snap.dayStart != todayStart {
+        let snapDate = Date(timeIntervalSince1970: snap.dayStart)
+        if !Calendar.current.isDate(snapDate, inSameDayAs: now) {
             snap.consumed = 0
             snap.protein = 0
             snap.carbs = 0
@@ -75,15 +59,27 @@ struct Provider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<FuelEntry>) -> Void) {
-        let entry = FuelEntry(date: Date(), snapshot: FuelStore.current())
-        // Refresh at the next midnight so a new day zeroes the ring even if the
-        // app hasn't run; WidgetCenter reloads on every in-app change in between.
+        let now = Date()
+        let currentSnap = FuelStore.current(now: now)
+        let entry = FuelEntry(date: now, snapshot: currentSnap)
+        // Schedule a precomputed zeroed entry at midnight so the ring resets at
+        // 00:00:00 sharp even if WidgetKit defers the background reload.
         let nextMidnight = Calendar.current.nextDate(
-            after: Date(),
+            after: now,
             matching: DateComponents(hour: 0, minute: 0, second: 0),
             matchingPolicy: .nextTime
-        ) ?? Date().addingTimeInterval(3600)
-        completion(Timeline(entries: [entry], policy: .after(nextMidnight)))
+        ) ?? now.addingTimeInterval(3600)
+        var entries = [entry]
+        if var zeroed = currentSnap {
+            zeroed.dayStart = nextMidnight.timeIntervalSince1970
+            zeroed.consumed = 0
+            zeroed.protein = 0
+            zeroed.carbs = 0
+            zeroed.fat = 0
+            zeroed.waterMl = 0
+            entries.append(FuelEntry(date: nextMidnight, snapshot: zeroed))
+        }
+        completion(Timeline(entries: entries, policy: .after(nextMidnight)))
     }
 }
 
@@ -239,48 +235,71 @@ struct GabrielFuelWidget: Widget {
 
 // MARK: - Small steps widget
 
-/// KEEP IN SYNC with StepsWidgetSnapshot in HealthKitService.swift.
-private struct StepsWidgetSnapshot: Codable {
-    let dayStart: Double
-    let count: Int
-    let updatedAt: Double
-}
-
 private struct StepsEntry: TimelineEntry {
     let date: Date
     let snapshot: StepsWidgetSnapshot?
+    let isEnabled: Bool
 }
 
 private struct StepsProvider: TimelineProvider {
+    private func isEnabled() -> Bool {
+        UserDefaults(suiteName: FuelStore.appGroup)?.bool(forKey: "fuelStepsEnabled") ?? false
+    }
+
     private func current(now: Date = Date()) -> StepsWidgetSnapshot? {
         guard let defaults = UserDefaults(suiteName: FuelStore.appGroup),
-              defaults.bool(forKey: "fuelStepsEnabled"),
-              let data = defaults.data(forKey: "fuelStepsSnapshot"),
-              let snapshot = try? JSONDecoder().decode(StepsWidgetSnapshot.self, from: data),
-              Calendar.current.isDate(Date(timeIntervalSince1970: snapshot.dayStart), inSameDayAs: now)
-        else { return nil }
-        return snapshot
+              defaults.bool(forKey: "fuelStepsEnabled") else { return nil }
+        if let data = defaults.data(forKey: "fuelStepsSnapshot"),
+           let snapshot = try? JSONDecoder().decode(StepsWidgetSnapshot.self, from: data),
+           Calendar.current.isDate(Date(timeIntervalSince1970: snapshot.dayStart), inSameDayAs: now) {
+            return snapshot
+        }
+        // Health is connected, just no samples yet today (e.g. right after midnight):
+        // show 0 steps instead of falsely prompting to connect Apple Health.
+        return StepsWidgetSnapshot(
+            dayStart: Calendar.current.startOfDay(for: now).timeIntervalSince1970,
+            count: 0,
+            updatedAt: now.timeIntervalSince1970
+        )
     }
 
     func placeholder(in context: Context) -> StepsEntry {
-        StepsEntry(date: .now, snapshot: StepsWidgetSnapshot(
-            dayStart: Calendar.current.startOfDay(for: .now).timeIntervalSince1970,
-            count: 6_842, updatedAt: Date().timeIntervalSince1970))
+        StepsEntry(
+            date: .now,
+            snapshot: StepsWidgetSnapshot(
+                dayStart: Calendar.current.startOfDay(for: .now).timeIntervalSince1970,
+                count: 6_842, updatedAt: Date().timeIntervalSince1970
+            ),
+            isEnabled: true
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StepsEntry) -> Void) {
-        completion(StepsEntry(date: .now, snapshot: current()))
+        let enabled = isEnabled()
+        completion(StepsEntry(date: .now, snapshot: enabled ? current() : nil, isEnabled: enabled))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StepsEntry>) -> Void) {
         let now = Date()
+        let enabled = isEnabled()
         let nextMidnight = Calendar.current.nextDate(
             after: now, matching: DateComponents(hour: 0, minute: 0, second: 0),
             matchingPolicy: .nextTime
         ) ?? now.addingTimeInterval(3600)
         let nextRefresh = min(now.addingTimeInterval(3600), nextMidnight)
-        completion(Timeline(entries: [StepsEntry(date: now, snapshot: current(now: now))],
-                            policy: .after(nextRefresh)))
+        var entries = [StepsEntry(date: now, snapshot: enabled ? current(now: now) : nil, isEnabled: enabled)]
+        if enabled {
+            entries.append(StepsEntry(
+                date: nextMidnight,
+                snapshot: StepsWidgetSnapshot(
+                    dayStart: nextMidnight.timeIntervalSince1970,
+                    count: 0,
+                    updatedAt: nextMidnight.timeIntervalSince1970
+                ),
+                isEnabled: true
+            ))
+        }
+        completion(Timeline(entries: entries, policy: .after(nextRefresh)))
     }
 }
 
@@ -289,8 +308,8 @@ private struct StepsWidgetView: View {
     let entry: StepsEntry
 
     private var url: URL? {
-        // Without data the hint says to connect Health, so open Settings; otherwise Home.
-        URL(string: entry.snapshot == nil ? "gabrielfuel://steps" : "gabrielfuel://home")
+        // Without Health enabled the hint says to connect Health, so open Settings; otherwise Home.
+        URL(string: !entry.isEnabled ? "gabrielfuel://steps" : "gabrielfuel://home")
     }
 
     var body: some View {

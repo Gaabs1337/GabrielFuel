@@ -11,29 +11,16 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-// MARK: - Shared data contract (KEEP IN SYNC with Models/Fasting.swift in the app)
-
-struct FastingWidgetSnapshot: Codable {
-    var start: Date?
-    var goalEnd: Date?
-    var planLabel: String
-}
-
-struct FastingActivityAttributes: ActivityAttributes {
-    struct ContentState: Codable, Hashable {
-        var start: Date
-        var goalEnd: Date
-    }
-    var planLabel: String
-}
+// MARK: - Shared data contract
+// `FastingWidgetSnapshot` and `FastingActivityAttributes` live in `SharedContracts.swift`.
 
 private let fastingOrange = WidgetPalette.ember
 private let fastingDone = WidgetPalette.seaGlass
 
 private enum FastingWidgetStore {
     static func current() -> FastingWidgetSnapshot? {
-        guard let defaults = UserDefaults(suiteName: "group.com.gabrielfuel.app"),
-              let data = defaults.data(forKey: "fastingWidgetSnapshot") else { return nil }
+        guard let defaults = AppGroupConfig.sharedDefaults,
+              let data = defaults.data(forKey: AppGroupConfig.fastingWidgetKey) else { return nil }
         return try? JSONDecoder().decode(FastingWidgetSnapshot.self, from: data)
     }
 }
@@ -61,18 +48,29 @@ struct FastingProvider: TimelineProvider {
         let now = Date()
         var entries = [FastingEntry(date: now, snapshot: snapshot)]
         // The glowing ring is drawn from the entry date, so precompute an entry
-        // every 10 minutes until 2 h past the goal (plus one exactly at the goal).
-        if snapshot?.start != nil, let goalEnd = snapshot?.goalEnd {
+        // every 10 minutes until 2 h past the goal, plus the goal & phase boundaries up to 24 h.
+        if let start = snapshot?.start, let goalEnd = snapshot?.goalEnd {
+            let safeGoalEnd = max(goalEnd, start.addingTimeInterval(60))
             var date = now.addingTimeInterval(600)
-            while date < goalEnd.addingTimeInterval(2 * 3600) && entries.count < 150 {
+            while date < safeGoalEnd.addingTimeInterval(2 * 3600) && entries.count < 144 {
                 entries.append(FastingEntry(date: date, snapshot: snapshot))
                 date = date.addingTimeInterval(600)
             }
-            if goalEnd > now { entries.append(FastingEntry(date: goalEnd, snapshot: snapshot)) }
+            if safeGoalEnd > now { entries.append(FastingEntry(date: safeGoalEnd, snapshot: snapshot)) }
+            for phaseHour in [4.0, 12.0, 16.0, 24.0] {
+                let boundary = start.addingTimeInterval(phaseHour * 3600)
+                if boundary > now {
+                    entries.append(FastingEntry(date: boundary, snapshot: snapshot))
+                }
+            }
             entries.sort { $0.date < $1.date }
         }
         completion(Timeline(entries: entries, policy: .never))
     }
+}
+
+private func safeTimerInterval(start: Date, goalEnd: Date) -> ClosedRange<Date> {
+    start...max(goalEnd, start.addingTimeInterval(60))
 }
 
 struct FastingWidgetView: View {
@@ -80,11 +78,14 @@ struct FastingWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        if let start = entry.snapshot?.start, let goalEnd = entry.snapshot?.goalEnd {
-            active(start: start, goalEnd: goalEnd)
-        } else {
-            idle
+        Group {
+            if let start = entry.snapshot?.start, let goalEnd = entry.snapshot?.goalEnd {
+                active(start: start, goalEnd: goalEnd)
+            } else {
+                idle
+            }
         }
+        .widgetURL(URL(string: "gabrielfuel://fasting"))
     }
 
     private func data(start: Date, goalEnd: Date) -> FastingWidgetData {
@@ -92,12 +93,14 @@ struct FastingWidgetView: View {
     }
 
     private func active(start: Date, goalEnd: Date) -> some View {
-        let reached = entry.date >= goalEnd
+        let safeEnd = max(goalEnd, start.addingTimeInterval(60))
+        let interval = safeTimerInterval(start: start, goalEnd: goalEnd)
+        let reached = entry.date >= safeEnd
         let tint = reached ? fastingDone : fastingOrange
         return Group {
             switch family {
             case .accessoryCircular:
-                ProgressView(timerInterval: start...goalEnd, countsDown: false) {
+                ProgressView(timerInterval: interval, countsDown: false) {
                     Text("⏱")
                 } currentValueLabel: {
                     Text(start, style: .timer).font(.system(size: 11, weight: .bold, design: .rounded))
@@ -111,18 +114,17 @@ struct FastingWidgetView: View {
                     Text(start, style: .timer)
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
                         .monospacedDigit()
-                    ProgressView(timerInterval: start...goalEnd, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
+                    ProgressView(timerInterval: interval, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
                         .tint(tint)
                 }
             case .accessoryInline:
                 Text("⏱ \(start, style: .timer)")
             case .systemMedium:
-                FastingMediumContent(data: data(start: start, goalEnd: goalEnd))
+                FastingMediumContent(data: data(start: start, goalEnd: safeEnd))
             default:
-                FastingSmallContent(data: data(start: start, goalEnd: goalEnd))
+                FastingSmallContent(data: data(start: start, goalEnd: safeEnd))
             }
         }
-        .widgetURL(URL(string: "gabrielfuel://fasting"))
     }
 
     @ViewBuilder
@@ -142,10 +144,8 @@ struct FastingWidgetView: View {
             Text("⏱ Fasten starten")
         case .systemMedium:
             FastingIdleContent(wide: true)
-                .widgetURL(URL(string: "gabrielfuel://fasting"))
         default:
             FastingIdleContent()
-                .widgetURL(URL(string: "gabrielfuel://fasting"))
         }
     }
 }
@@ -177,10 +177,11 @@ struct FastingLiveActivity: Widget {
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let start = context.state.start
-            let goalEnd = context.state.goalEnd
+            let goalEnd = max(context.state.goalEnd, start.addingTimeInterval(60))
+            let interval = safeTimerInterval(start: start, goalEnd: goalEnd)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    ProgressView(timerInterval: start...goalEnd, countsDown: false) {
+                    ProgressView(timerInterval: interval, countsDown: false) {
                         EmptyView()
                     } currentValueLabel: {
                         Text("⏱")
@@ -207,7 +208,7 @@ struct FastingLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    ProgressView(timerInterval: start...goalEnd, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
+                    ProgressView(timerInterval: interval, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
                         .tint(fastingOrange)
                 }
             } compactLeading: {
@@ -219,7 +220,7 @@ struct FastingLiveActivity: Widget {
                     .frame(maxWidth: 52)
                     .foregroundStyle(fastingOrange)
             } minimal: {
-                ProgressView(timerInterval: start...goalEnd, countsDown: false) {
+                ProgressView(timerInterval: interval, countsDown: false) {
                     EmptyView()
                 } currentValueLabel: {
                     Text("⏱").font(.system(size: 10))

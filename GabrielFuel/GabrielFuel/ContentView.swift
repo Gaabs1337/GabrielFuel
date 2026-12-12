@@ -10,6 +10,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var healthKitService: HealthKitService
+    @EnvironmentObject private var workoutService: WorkoutService
     @Query private var settings: [UserSettings]
     @Query private var entries: [LogEntry]
 
@@ -22,15 +23,32 @@ struct ContentView: View {
         _entries = Query(descriptor)
     }
 
+    private enum ContentSheet: Identifiable {
+        case addFood(MealType)
+        case fasting(lastMealAt: Date?)
+
+        var id: String {
+            switch self {
+            case .addFood(let meal): return "addFood.\(meal.rawValue)"
+            case .fasting: return "fasting"
+            }
+        }
+    }
+
     @State private var selectedTab: Int = 0
-    /// Global add-sheet (centre FAB + widget deep link). Independent of the
-    /// per-meal-slot sheet HomeView owns — always logs to today with a
-    /// time-of-day meal default.
-    @State private var showGlobalAdd = false
-    @State private var globalAddMeal: MealType = .breakfast
+    /// Tabs mounted on first visit and kept alive so switching tabs preserves
+    /// selectedDate, scroll position, navigation paths, and pending undo tasks.
+    @State private var loadedTabs: Set<Int> = [0]
+    /// Unified modal route for the centre "+" FAB, notification taps, and widget deep links.
+    @State private var activeSheet: ContentSheet?
     /// A day the stats sheet asked Home to show; Home clears it once applied.
     @State private var requestedHomeDate: Date?
-    @State private var showFastingSheet = false
+    @State private var isImportingHealthKitWeights = false
+
+    private var isGlobalAddPresented: Bool {
+        if case .addFood = activeSheet { return true }
+        return false
+    }
 
     private var currentSettings: UserSettings {
         modelContext.ensuredUserSettings(from: settings)
@@ -64,20 +82,27 @@ struct ContentView: View {
                 currentSettings.hasSeenOnboarding = true
             }
             drainWaterOutbox()
-            consumePendingOpenAdd()
+            consumePendingRoutes()
             BackupService.runAutomaticBackupIfDue(context: modelContext)
             await importHealthKitWeights()
+        }
+        .onChange(of: selectedTab) { _, tab in
+            loadedTabs.insert(tab)
         }
         .onChange(of: scenePhase) { _, phase in
             // Re-import on every foreground pass so weights logged on the watch /
             // in Health while the app was backgrounded show up without a relaunch,
             // and widget water taps reconcile into SwiftData.
-            if phase == .background { scheduleWeeklyRecap() }
+            if phase == .background {
+                scheduleWeeklyRecap()
+                WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings.first)
+            }
             if phase == .active {
                 FastingStore.shared.syncSideEffects()
+                workoutService.invalidateSummaryCache()
                 scheduleWeeklyRecap()
                 drainWaterOutbox()
-                consumePendingOpenAdd()
+                consumePendingRoutes()
                 if currentSettings.healthKitSyncEnabled { StepWidgetSync.shared.refresh() }
                 Task { await importHealthKitWeights() }
             }
@@ -92,14 +117,11 @@ struct ContentView: View {
         // the last ~70 pt of every tab (Home's water card) sat unreachable
         // under the bar. Stacked, each tab simply ends where the bar begins.
         VStack(spacing: 0) {
-            Group {
-                switch selectedTab {
-                case 0: HomeView()
-                case 1: StatsView()
-                case 2: RezepteView()
-                case 3: SettingsView()
-                default: HomeView()
-                }
+            ZStack {
+                tabSlot(0) { HomeView() }
+                tabSlot(1) { StatsView() }
+                tabSlot(2) { RezepteView() }
+                tabSlot(3) { SettingsView() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // The FAB rises above the bar, so it draws over the tab content.
@@ -112,10 +134,18 @@ struct ContentView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Home holds its log moment (ring pop, goal celebration) until this closes.
-        .environment(\.globalAddSheetPresented, showGlobalAdd)
+        .environment(\.globalAddSheetPresented, isGlobalAddPresented)
         .environment(\.homeDateRequest, $requestedHomeDate)
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenStats)) { _ in
+            UserDefaults.standard.removeObject(forKey: NotificationResponder.pendingOpenStatsKey)
             selectedTab = 1
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .gfOpenHome)) { _ in
+            UserDefaults.standard.removeObject(forKey: NotificationResponder.pendingOpenHomeKey)
+            selectedTab = 0
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .gfRefreshWeeklyRecap)) { _ in
+            scheduleWeeklyRecap()
         }
         // Siri / Shortcuts.
         .onReceive(NotificationCenter.default.publisher(for: .gfDrainWaterOutbox)) { _ in
@@ -126,13 +156,13 @@ struct ContentView: View {
             requestedHomeDate = date
             selectedTab = 0
         }
-        .sheet(isPresented: $showFastingSheet) {
-            FastingSheet(lastMealAt: entries
-                .filter { $0.calories >= FastingStore.breakingKcal && $0.createdAt > Date().addingTimeInterval(-86_400) }
-                .map(\.createdAt).max())
-        }
-        .sheet(isPresented: $showGlobalAdd) {
-            AddFoodSheet(mealType: globalAddMeal, date: Date())
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .addFood(let meal):
+                AddFoodSheet(mealType: meal, date: Date())
+            case .fasting(let lastMealAt):
+                FastingSheet(lastMealAt: lastMealAt)
+            }
         }
         // Daily-reminder tap or its "Jetzt loggen" action → straight to logging.
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenAddSheet)) { _ in
@@ -156,27 +186,45 @@ struct ContentView: View {
             } else if url.host == "fasting" {
                 // Fasting widget / Live Activity → the fasting timer.
                 selectedTab = 0
-                showFastingSheet = true
+                activeSheet = .fasting(lastMealAt: fetchLastMealAt())
             }
         }
     }
 
-    /// One pending widget water tap. KEEP IN SYNC with the struct of the same
-    /// name in WaterIntent.swift (widget target) — shared JSON contract.
-    private struct PendingWaterLog: Codable, Equatable {
-        let timestamp: Double
-        let ml: Int
+    @ViewBuilder
+    private func tabSlot<Content: View>(_ index: Int, @ViewBuilder content: () -> Content) -> some View {
+        if loadedTabs.contains(index) || selectedTab == index {
+            let isSelected = selectedTab == index
+            content()
+                .opacity(isSelected ? 1 : 0)
+                .allowsHitTesting(isSelected)
+                .accessibilityHidden(!isSelected)
+                .zIndex(isSelected ? 1 : 0)
+        }
     }
 
-    /// Moves water logged via the interactive widget (App-Group outbox) into
-    /// SwiftData. The widget process can't open the store, so taps queue up as
-    /// JSON and reconcile here on every foreground pass.
+    /// Queries the most recent real meal (≥ 50 kcal) logged within the last 24h
+    /// for today or yesterday. Uses `modelContext` directly instead of ContentView's
+    /// `fetchLimit = 1` onboarding check query.
+    private func fetchLastMealAt(now: Date = Date()) -> Date? {
+        let cal = Calendar.current
+        let createdCutoff = now.addingTimeInterval(-86_400)
+        let yesterdayStart = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: now)) ?? createdCutoff
+        let recent = (try? modelContext.fetch(FetchDescriptor<LogEntry>(
+            predicate: #Predicate { $0.date >= yesterdayStart && $0.createdAt >= createdCutoff }
+        ))) ?? []
+        return recent
+            .filter { $0.calories >= FastingStore.breakingKcal }
+            .map(\.createdAt)
+            .max()
+    }
+
+    /// Moves water logged via the interactive widget or Siri (atomic file-based
+    /// App-Group outbox, plus any legacy UserDefaults entries) into SwiftData.
     private func drainWaterOutbox() {
-        guard let defaults = UserDefaults(suiteName: WidgetSnapshotWriter.appGroup),
-              let data = defaults.data(forKey: "fuelWaterOutbox"),
-              let pending = try? JSONDecoder().decode([PendingWaterLog].self, from: data),
-              !pending.isEmpty else { return }
-        let inserted = pending.map { log in
+        let batch = WaterOutboxStore.shared.readPending()
+        guard !batch.entries.isEmpty else { return }
+        let inserted = batch.entries.map { log in
             WaterEntry(
                 amountMl: log.ml,
                 date: Date(timeIntervalSince1970: log.timestamp)
@@ -186,52 +234,67 @@ struct ContentView: View {
         do {
             try modelContext.save()
         } catch {
-            // Keep the outbox for the next foreground pass. Remove only the
+            // Keep the outbox intact for the next foreground pass. Remove only the
             // objects inserted here so a retry cannot duplicate them in memory.
             inserted.forEach { modelContext.delete($0) }
             return
         }
-        // A widget tap may have arrived while the save was in progress. Clear
-        // only the prefix that reached SwiftData and preserve newer taps.
-        guard let latestData = defaults.data(forKey: "fuelWaterOutbox"),
-              var latest = try? JSONDecoder().decode([PendingWaterLog].self, from: latestData),
-              latest.starts(with: pending) else { return }
-        latest.removeFirst(pending.count)
-        if latest.isEmpty {
-            defaults.removeObject(forKey: "fuelWaterOutbox")
-        } else if let remaining = try? JSONEncoder().encode(latest) {
-            defaults.set(remaining, forKey: "fuelWaterOutbox")
-        }
+        WaterOutboxStore.shared.removeCommitted(batch)
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings.first)
     }
 
     /// Rebuilds the Sunday recap push from this week's data.
     private func scheduleWeeklyRecap() {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
+        let now = Date()
+        var cal = Calendar.current
+        cal.firstWeekday = 2
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: now)?.start
+            ?? cal.date(byAdding: .day, value: -7, to: cal.startOfDay(for: now))
+            ?? .distantPast
+        let weekEntries = (try? modelContext.fetch(FetchDescriptor<LogEntry>(
+            predicate: #Predicate { $0.date >= weekStart }
+        ))) ?? []
+        let weightCutoff = cal.date(byAdding: .day, value: -30, to: now) ?? .distantPast
         let weighings = (try? modelContext.fetch(FetchDescriptor<WeightEntry>(
-            predicate: #Predicate { $0.date >= cutoff }
+            predicate: #Predicate { $0.date >= weightCutoff }
         ))) ?? []
         let content = WeeklyRecap.make(
-            entries: entries,
+            entries: weekEntries,
             weighings: weighings,
-            goal: currentSettings.dailyCalorieGoal
+            goal: currentSettings.dailyCalorieGoal,
+            useKJ: currentSettings.useKilojoules,
+            now: now,
+            calendar: cal
         )
-        Task { await WeeklyRecap.reschedule(content: content) }
+        Task { await WeeklyRecap.reschedule(content: content, now: now) }
     }
 
-    /// "Essen loggen" via Siri on a cold launch posts before anyone listens;
-    /// the intent leaves a flag behind that opens the sheet here instead.
-    private func consumePendingOpenAdd() {
-        guard UserDefaults.standard.bool(forKey: LogFoodShortcut.pendingKey) else { return }
-        UserDefaults.standard.removeObject(forKey: LogFoodShortcut.pendingKey)
-        guard !shouldShowOnboarding, !showGlobalAdd else { return }
-        selectedTab = 0
-        presentGlobalAdd()
+    /// Siri or notification taps on a cold launch can fire before SwiftUI attaches
+    /// `.onReceive`; they leave a pending flag in UserDefaults consumed here.
+    private func consumePendingRoutes() {
+        guard !shouldShowOnboarding else { return }
+        if UserDefaults.standard.bool(forKey: LogFoodShortcut.pendingKey) {
+            UserDefaults.standard.removeObject(forKey: LogFoodShortcut.pendingKey)
+            if !isGlobalAddPresented {
+                selectedTab = 0
+                presentGlobalAdd()
+            }
+            return
+        }
+        if UserDefaults.standard.bool(forKey: NotificationResponder.pendingOpenStatsKey) {
+            UserDefaults.standard.removeObject(forKey: NotificationResponder.pendingOpenStatsKey)
+            selectedTab = 1
+            return
+        }
+        if UserDefaults.standard.bool(forKey: NotificationResponder.pendingOpenHomeKey) {
+            UserDefaults.standard.removeObject(forKey: NotificationResponder.pendingOpenHomeKey)
+            selectedTab = 0
+        }
     }
 
     private func presentGlobalAdd() {
-        globalAddMeal = MealType.suggestedForCurrentTime()
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        showGlobalAdd = true
+        activeSheet = .addFood(MealType.suggestedForCurrentTime())
     }
 
     /// Imports body-mass samples written by OTHER apps into the local store.
@@ -239,7 +302,10 @@ struct ContentView: View {
     /// newest HK sample wins when a day has several (morning + evening weigh-in
     /// previously created duplicate rows for the same day).
     private func importHealthKitWeights() async {
+        guard !isImportingHealthKitWeights else { return }
         guard settings.first?.healthKitSyncEnabled == true else { return }
+        isImportingHealthKitWeights = true
+        defer { isImportingHealthKitWeights = false }
         let hkWeights = await healthKitService.fetchRecentWeights(days: 7)
         guard !hkWeights.isEmpty else { return }
         let cal = Calendar.current

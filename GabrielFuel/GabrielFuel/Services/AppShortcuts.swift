@@ -20,12 +20,14 @@ struct LogWaterShortcut: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        WaterShortcutOutbox.append(ml: milliliters)
+        let clampedMl = max(1, min(milliliters, 5000))
+        WaterOutboxStore.shared.append(ml: clampedMl)
+        WaterOutboxStore.shared.bumpFuelSnapshot(addingMl: clampedMl)
         await MainActor.run {
             NotificationCenter.default.post(name: .gfDrainWaterOutbox, object: nil)
         }
         WidgetCenter.shared.reloadAllTimelines()
-        return .result(dialog: "\(milliliters) ml Wasser eingetragen 💧")
+        return .result(dialog: "\(clampedMl) ml Wasser eingetragen 💧")
     }
 }
 
@@ -40,6 +42,7 @@ struct StartFastingShortcut: AppIntent {
             return .result(dialog: "Du fastest schon seit \(FastingFormat.long(active.elapsed())).")
         }
         store.start()
+        await store.syncSideEffectsAsync()
         return .result(dialog: "Fasten gestartet: \(store.plan.label). Viel Erfolg! 🔥")
     }
 }
@@ -52,6 +55,10 @@ struct EndFastingShortcut: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let session = FastingStore.shared.end() else {
             return .result(dialog: "Gerade läuft kein Fasten.")
+        }
+        await FastingStore.shared.syncSideEffectsAsync()
+        if session.elapsed() < 15 * 60 {
+            return .result(dialog: "\(FastingFormat.long(session.elapsed())) gefastet (unter 15 min, nicht gespeichert).")
         }
         let reached = session.reachedGoal ? " Ziel erreicht 🎉" : ""
         return .result(dialog: "\(FastingFormat.long(session.elapsed())) gefastet.\(reached)")
@@ -114,30 +121,6 @@ struct GabrielFuelShortcuts: AppShortcutsProvider {
             shortTitle: "Fasten beenden",
             systemImageName: "stop.circle"
         )
-    }
-}
-
-/// App-side writer for the shared water outbox. KEEP IN SYNC with
-/// `PendingWaterLog` in ContentView and WaterIntent.swift (widget target).
-enum WaterShortcutOutbox {
-    private struct PendingWaterLog: Codable {
-        let timestamp: Double
-        let ml: Int
-    }
-
-    static func append(ml: Int, at date: Date = Date()) {
-        guard let defaults = UserDefaults(suiteName: WidgetSnapshotWriter.appGroup) else { return }
-        var pending: [PendingWaterLog] = []
-        if let data = defaults.data(forKey: "fuelWaterOutbox") {
-            // Unreadable data may still hold water the app has not filed yet:
-            // dropping this one log beats silently wiping all of them.
-            guard let decoded = try? JSONDecoder().decode([PendingWaterLog].self, from: data) else { return }
-            pending = decoded
-        }
-        pending.append(PendingWaterLog(timestamp: date.timeIntervalSince1970, ml: ml))
-        if let data = try? JSONEncoder().encode(pending) {
-            defaults.set(data, forKey: "fuelWaterOutbox")
-        }
     }
 }
 

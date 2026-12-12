@@ -12,58 +12,19 @@ import AppIntents
 import WidgetKit
 import Foundation
 
-/// One pending water tap. KEEP IN SYNC with the struct of the same name in
-/// ContentView.swift (app target) — separate targets, shared JSON contract.
-struct PendingWaterLog: Codable {
-    let timestamp: Double  // timeIntervalSince1970 of the tap
-    let ml: Int
-}
-
-enum WaterOutbox {
-    static let key = "fuelWaterOutbox"
-
-    static func append(ml: Int) {
-        guard let defaults = UserDefaults(suiteName: FuelStore.appGroup) else { return }
-        var pending: [PendingWaterLog] = []
-        if let data = defaults.data(forKey: key),
-           let existing = try? JSONDecoder().decode([PendingWaterLog].self, from: data) {
-            pending = existing
-        }
-        pending.append(PendingWaterLog(timestamp: Date().timeIntervalSince1970, ml: ml))
-        if let data = try? JSONEncoder().encode(pending) {
-            defaults.set(data, forKey: key)
-        }
-    }
-}
+// `PendingWaterLog` and `WaterOutboxStore` live in `SharedContracts.swift`.
 
 struct LogWaterIntent: AppIntent {
     static var title: LocalizedStringResource = "Wasser loggen"
     static var description = IntentDescription("Fügt 250 ml zum heutigen Wasserstand hinzu.")
+    /// Widget-only button action; the user-facing Shortcuts/Siri action is `LogWaterShortcut`.
+    static var isDiscoverable: Bool = false
 
     func perform() async throws -> some IntentResult {
-        WaterOutbox.append(ml: 250)
-
+        WaterOutboxStore.shared.append(ml: 250)
         // Optimistic snapshot bump: the ring row updates immediately, the app
         // reconciles the outbox into SwiftData when it next comes to foreground.
-        if let defaults = UserDefaults(suiteName: FuelStore.appGroup),
-           let data = defaults.data(forKey: FuelStore.key),
-           var snap = try? JSONDecoder().decode(FuelWidgetSnapshot.self, from: data) {
-            let todayStart = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
-            if snap.dayStart != todayStart {
-                // Rolled-over snapshot: zero the day before adding to it.
-                snap.dayStart = todayStart
-                snap.consumed = 0
-                snap.protein = 0
-                snap.carbs = 0
-                snap.fat = 0
-                snap.waterMl = 0
-            }
-            snap.waterMl = (snap.waterMl ?? 0) + 250
-            if let out = try? JSONEncoder().encode(snap) {
-                defaults.set(out, forKey: FuelStore.key)
-            }
-        }
-
+        WaterOutboxStore.shared.bumpFuelSnapshot(addingMl: 250)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

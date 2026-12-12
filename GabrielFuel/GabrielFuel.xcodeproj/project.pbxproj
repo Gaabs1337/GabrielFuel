@@ -18,7 +18,8 @@
 		1BDF9C29556848ABA304F8A1 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A88A81B9A34D93BB972193 /* NutritionCalculator.swift */; };
 		2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59C22F0CA5134E1C928F9474 /* Assets.xcassets */; };
 		2B3706623AE14E70839B2046 /* GabrielFuelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5695973055F4296B591AAF3 /* GabrielFuelApp.swift */; };
-		2BEFF18E05740C614C92C73D /* OFFProductsDACH.json in Resources */ = {isa = PBXBuildFile; fileRef = 002F718F3FC38EDE01681448 /* OFFProductsDACH.json */; };
+		2BEFF18E05740C614C92C73D /* OFFProductsDACH.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = 002F718F3FC38EDE01681448 /* OFFProductsDACH.sqlite */; };
+		5AA1ED01C0A14001B0010002 /* SharedContracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA1ED01C0A14001B0010001 /* SharedContracts.swift */; };
 		3021C66CDF233455553F8676 /* MifflinStJeorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDF17DB62609AF7FE69A421 /* MifflinStJeorTests.swift */; };
 		33E876E98F030F7B21E94746 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7848BA46121310DB62600962 /* Foundation.framework */; };
 		3536E18CBC8A4FECB49D487A /* MacroTrendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F87A9913FECE418D89DA9724 /* MacroTrendView.swift */; };
@@ -194,7 +195,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		002F718F3FC38EDE01681448 /* OFFProductsDACH.json */ = {isa = PBXFileReference; includeInIndex = 1; path = OFFProductsDACH.json; sourceTree = "<group>"; };
+		002F718F3FC38EDE01681448 /* OFFProductsDACH.sqlite */ = {isa = PBXFileReference; includeInIndex = 1; path = OFFProductsDACH.sqlite; sourceTree = "<group>"; };
+		5AA1ED01C0A14001B0010001 /* SharedContracts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedContracts.swift; path = GabrielFuelWidget/SharedContracts.swift; sourceTree = "<group>"; };
 		0277D1689EF3AD5E6FFEBE04 /* GabrielFuelUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GabrielFuelUITests.swift; sourceTree = "<group>"; };
 		02E317EDEBE45568AD491B76 /* OfflineProductPackTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfflineProductPackTests.swift; sourceTree = "<group>"; };
 		0BA359BE71984832B6A621B4 /* WeightChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightChartView.swift; sourceTree = "<group>"; };
@@ -500,7 +502,7 @@
 			isa = PBXGroup;
 			children = (
 				83EFB2C24151B5074541ADAB /* GenericFoods.json */,
-				002F718F3FC38EDE01681448 /* OFFProductsDACH.json */,
+				002F718F3FC38EDE01681448 /* OFFProductsDACH.sqlite */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -668,6 +670,7 @@
 			isa = PBXGroup;
 			children = (
 				0BF97ABD2FC46F6800E24FCE /* GabrielFuelWidgetExtension.entitlements */,
+				5AA1ED01C0A14001B0010001 /* SharedContracts.swift */,
 				76E474DE46A341349206EF0A /* GabrielFuel */,
 				0BF97AAD2FC46E3300E24FCE /* GabrielFuelWidget */,
 				02AF3EF662D248D4AC0F8054 /* Products */,
@@ -881,7 +884,7 @@
 				2B087A3D11884D9B83544131 /* Assets.xcassets in Resources */,
 				AAA016AAAAAAAAAAAAAAAAAA /* PrivacyInfo.xcprivacy in Resources */,
 				5A884C71B8A5AE24582DD5F8 /* GenericFoods.json in Resources */,
-				2BEFF18E05740C614C92C73D /* OFFProductsDACH.json in Resources */,
+				2BEFF18E05740C614C92C73D /* OFFProductsDACH.sqlite in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -933,6 +936,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2B3706623AE14E70839B2046 /* GabrielFuelApp.swift in Sources */,
+				5AA1ED01C0A14001B0010002 /* SharedContracts.swift in Sources */,
 				F06A35B2073642188FDCFF2B /* ContentView.swift in Sources */,
 				6B34EC46A83C463CBBC91FCE /* FoodItem.swift in Sources */,
 				AAA072AAAAAAAAAAAAAAAAAA /* ServingOption.swift in Sources */,
