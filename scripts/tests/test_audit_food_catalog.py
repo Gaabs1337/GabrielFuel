@@ -16,9 +16,9 @@ class FoodCatalogAuditTests(unittest.TestCase):
     def test_repository_catalog_has_no_mechanical_errors(self):
         report = audit.run_audit()
         self.assertEqual(report["summary"]["errors"], 0, report["findings"])
-        self.assertEqual(report["summary"]["sourceCsvRows"], 1341)
+        self.assertEqual(report["summary"]["sourceCsvRows"], 1357)
         self.assertEqual(report["summary"]["curatedProductRows"], 1115)
-        self.assertEqual(report["summary"]["bundledCatalogRows"], 5647)
+        self.assertEqual(report["summary"]["bundledCatalogRows"], 5663)
         self.assertEqual(
             report["summary"]["provenanceCoverage"],
             {"unverified": 63, "verified": 1050, "needs_recheck": 2},

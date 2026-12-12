@@ -317,19 +317,21 @@ class FoodDatabaseViewModel {
         }
     }
 
-    /// Synchronous local-first results (catalog + local SwiftData). Call on every keystroke.
-    func recomputeLocalFirst(localItems: [FoodItem]) {
+    /// Synchronous local-first results (catalog + local SwiftData + bundled pack).
+    /// Returns the catalog and offline-pack slices so `triggerOFFSearch` can reuse
+    /// them when live OFF returns instead of scanning both datasets twice.
+    @discardableResult
+    func recomputeLocalFirst(localItems: [FoodItem]) -> (generic: [GenericFood], offline: [OFFProduct]) {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { results = []; return }
+        guard !query.isEmpty else { results = []; return ([], []) }
         let generic = catalog.search(query)
         let local = matchingLocalItems(query: query, from: localItems)
-        // Bundled DACH products answer instantly and offline; live OFF results
-        // merge in later and dedup by barcode.
         let offline = OfflineProductPack.shared.search(query)
         results = Self.mergeRankDedup(query: query, generic: generic, local: local, off: offline, recentIds: recentItemIds)
+        return (generic, offline)
     }
 
-    /// Debounced (350ms) local-first + remote merge. Cancels the previous in-flight task
+    /// Debounced local-first + remote merge. Cancels the previous in-flight task
     /// on each keystroke. Local-first results show instantly (offline-safe); OFF merges in
     /// after the debounce. Skips the network call when offline.
     func triggerOFFSearch(isConnected: Bool, localItems: [FoodItem]) {
@@ -338,12 +340,9 @@ class FoodDatabaseViewModel {
         offError = nil   // clear eagerly so a new query can't briefly show the prior error
         searchId &+= 1
         let myId = searchId
-        recomputeLocalFirst(localItems: localItems)   // instant, offline-safe
+        let (generic, offline) = recomputeLocalFirst(localItems: localItems)   // instant, offline-safe
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, isConnected else { return }
-        // Pin the query NOW: the network await reads state later, and a slow
-        // response for an old query must never overwrite results of a newer one.
-        let generic = catalog.search(query)
         searchTask = Task {
             // Wait for a real pause instead of querying OFF for every intermediate
             // keystroke. Their public API explicitly discourages search-as-you-type.
@@ -362,7 +361,6 @@ class FoodDatabaseViewModel {
                         if case .local(let item) = result { return item }
                         return nil
                     }
-                    let offline = OfflineProductPack.shared.search(query)
                     self.results = Self.mergeRankDedup(query: query, generic: generic, local: local,
                                                        off: offline + off, recentIds: self.recentItemIds)
                     self.offError = nil
@@ -425,12 +423,11 @@ class FoodDatabaseViewModel {
     /// Stores the OFF per-100 base directly (lossless) + a parsed named serving option.
     func createFoodItem(from product: OFFProduct, context: ModelContext) -> FoodItem {
         if let existing = existingItem(matching: product, in: context) {
-            // A fresh OFF lookup is also a data refresh. Previously we returned the
-            // local row after backfilling only sugar/fibre/salt, so corrected OFF
-            // calories and macros (for example a re-scanned supermarket whey) could
-            // never repair an already-imported product. Preserve manually-created
-            // barcode foods: their values are explicitly user-owned.
-            if existing.source == .openFoodFacts {
+            // A fresh *live* OFF lookup refreshes nutrition values (so a corrected
+            // re-scanned product repairs an already-imported row), while an older
+            // bundled offline-pack row never overwrites a live-fetched local item.
+            // Preserve manually-created/user-edited foods completely.
+            if existing.source == .openFoodFacts && !product.isBundled {
                 existing.caloriesPer100 = product.caloriesPer100g
                 if let value = product.proteinPer100g { existing.proteinPer100 = value }
                 if let value = product.carbsPer100g { existing.carbsPer100 = value }
@@ -442,15 +439,16 @@ class FoodDatabaseViewModel {
                 existing.openFoodFactsId = existing.openFoodFactsId ?? product.offId
                 existing.imageURL = product.imageURL ?? existing.imageURL
 
-                // Add a newly supplied package serving without deleting custom
-                // serving units the user may already rely on.
+                // Update or append a newly supplied package serving without creating
+                // duplicate identically named options.
                 let parsed = PortionSource.parseServing(product.servingSize)
                 if let grams = parsed.grams, grams > 0 {
                     let label = parsed.unitLabel ?? "Portion"
-                    let alreadyPresent = existing.servingOptions.contains {
-                        $0.name == label && abs($0.gramEquivalent - grams) < 0.01
-                    }
-                    if !alreadyPresent {
+                    if let sameNameIdx = existing.servingOptions.firstIndex(where: { $0.name == label }) {
+                        if abs(existing.servingOptions[sameNameIdx].gramEquivalent - grams) >= 0.01 {
+                            existing.servingOptions[sameNameIdx].gramEquivalent = grams
+                        }
+                    } else {
                         existing.servingOptions.append(
                             ServingOption(name: label, gramEquivalent: grams)
                         )

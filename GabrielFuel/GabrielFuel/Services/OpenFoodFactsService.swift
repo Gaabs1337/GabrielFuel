@@ -100,20 +100,37 @@ actor OpenFoodFactsService {
     private func throttleSearch() async throws {
         let now = Date()
         let slot = max(now, nextAllowedSearchRequest)
-        nextAllowedSearchRequest = slot.addingTimeInterval(minSearchInterval)
+        let reservedNext = slot.addingTimeInterval(minSearchInterval)
+        nextAllowedSearchRequest = reservedNext
         let delay = slot.timeIntervalSince(now)
         if delay > 0 {
-            try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            do {
+                try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            } catch {
+                // Refund the reserved slot if this caller was cancelled before sending a request.
+                if nextAllowedSearchRequest == reservedNext {
+                    nextAllowedSearchRequest = slot
+                }
+                throw error
+            }
         }
     }
 
     private func throttleProduct() async throws {
         let now = Date()
         let slot = max(now, nextAllowedProductRequest)
-        nextAllowedProductRequest = slot.addingTimeInterval(minProductInterval)
+        let reservedNext = slot.addingTimeInterval(minProductInterval)
+        nextAllowedProductRequest = reservedNext
         let delay = slot.timeIntervalSince(now)
         if delay > 0 {
-            try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            do {
+                try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            } catch {
+                if nextAllowedProductRequest == reservedNext {
+                    nextAllowedProductRequest = slot
+                }
+                throw error
+            }
         }
     }
 
@@ -129,14 +146,18 @@ actor OpenFoodFactsService {
             products = try await searchALicious(query: query)
         } catch is CancellationError {
             throw CancellationError()
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            throw CancellationError()
         } catch let error as OFFError {
             if case .rateLimited = error {
                 // A second request to the legacy endpoint would consume the same
                 // public search budget and make throttling worse.
                 throw error
             }
+            guard !Task.isCancelled else { throw CancellationError() }
             products = try await searchLegacy(query: query)
         } catch {
+            guard !Task.isCancelled else { throw CancellationError() }
             // Search-a-licious has no SLA — fall back to the legacy endpoint so
             // search never hard-fails when the new host is degraded.
             products = try await searchLegacy(query: query)
@@ -213,7 +234,8 @@ actor OpenFoodFactsService {
         // (e.g. Code128) whose payload can contain characters illegal in a URL
         // path — percent-encode so URL(string:) doesn't return nil.
         let encodedBarcode = barcode.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? barcode
-        let urlString = "\(baseURL)/api/v2/product/\(encodedBarcode).json"
+        let fields = "code,_id,product_name,product_name_de,brands,nutriments,serving_size,categories_tags,nova_group,nova_groups_tags,unique_scans_n,completeness,countries_tags"
+        let urlString = "\(baseURL)/api/v2/product/\(encodedBarcode).json?fields=\(fields)"
         guard let url = URL(string: urlString) else { throw OFFError.invalidResponse }
 
         var request = URLRequest(url: url)
@@ -259,9 +281,17 @@ actor OpenFoodFactsService {
     /// Maps raw OFF JSON dict to `OFFProduct`. Returns nil if mandatory fields (name, energy) are missing.
     /// Static + internal so parsing stays unit-testable without network access.
     static func parseProduct(_ dict: [String: Any]) -> OFFProduct? {
-        guard let name = dict["product_name"] as? String, !name.isEmpty else { return nil }
+        let rawName = (dict["product_name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let deName = (dict["product_name_de"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = (rawName?.isEmpty == false ? rawName : nil) ?? (deName?.isEmpty == false ? deName : nil)
+        guard let name else { return nil }
         let nutriments = dict["nutriments"] as? [String: Any] ?? [:]
-        guard let kcal = kcalPer100g(from: nutriments) else { return nil }
+        guard let kcal = kcalPer100g(from: nutriments), kcal.isFinite, kcal >= 0, kcal <= 1000 else { return nil }
+
+        func nonNegativeMacro(_ key: String) -> Double? {
+            guard let v = doubleValue(nutriments[key]), v.isFinite, v >= 0, v <= 100 else { return nil }
+            return v
+        }
 
         let categories = dict["categories_tags"] as? [String] ?? []
         let nova: Int? = {
@@ -280,12 +310,12 @@ actor OpenFoodFactsService {
         return OFFProduct(
             name: name,
             caloriesPer100g: kcal,
-            proteinPer100g: doubleValue(nutriments["proteins_100g"]),
-            carbsPer100g: doubleValue(nutriments["carbohydrates_100g"]),
-            fatPer100g: doubleValue(nutriments["fat_100g"]),
-            sugarPer100g: doubleValue(nutriments["sugars_100g"]),
-            fiberPer100g: doubleValue(nutriments["fiber_100g"]),
-            saltPer100g: doubleValue(nutriments["salt_100g"]),
+            proteinPer100g: nonNegativeMacro("proteins_100g"),
+            carbsPer100g: nonNegativeMacro("carbohydrates_100g"),
+            fatPer100g: nonNegativeMacro("fat_100g"),
+            sugarPer100g: nonNegativeMacro("sugars_100g"),
+            fiberPer100g: nonNegativeMacro("fiber_100g"),
+            saltPer100g: nonNegativeMacro("salt_100g"),
             servingSize: dict["serving_size"] as? String,
             imageURL: dict["image_front_small_url"] as? String,
             barcode: dict["code"] as? String,

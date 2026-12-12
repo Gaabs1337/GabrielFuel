@@ -18,24 +18,41 @@ struct RankableCandidate {
 /// Pure relevance scorer. All weights live here so tuning is one place and the
 /// golden-query test locks "generic staple wins" against regressions.
 enum FoodSearchRanker {
-    static func score(query: String, candidate c: RankableCandidate) -> Double {
-        let q = FoodTextNormalizer.normalize(query)
-        let n = FoodTextNormalizer.normalize(c.name)
-        guard !q.isEmpty, !n.isEmpty else { return 0 }
+    private struct NormalizedQuery {
+        let normalized: String
+        let tokens: [String]
+        let matchKey: String
+    }
 
-        let qTokens = FoodTextNormalizer.tokens(query)
-        let nTokens = FoodTextNormalizer.tokens(c.name)
-        let qLen = Double(q.count), nLen = Double(n.count)
+    static func score(query: String, candidate c: RankableCandidate) -> Double {
+        let nq = FoodTextNormalizer.normalize(query)
+        let q = NormalizedQuery(
+            normalized: nq,
+            tokens: nq.split(separator: " ").map(String.init),
+            matchKey: FoodTextNormalizer.matchKey(fromNormalized: nq)
+        )
+        return score(query: q, candidate: c)
+    }
+
+    private static func score(query q: NormalizedQuery, candidate c: RankableCandidate) -> Double {
+        let n = FoodTextNormalizer.normalize(c.name)
+        guard !q.normalized.isEmpty, !n.isEmpty else { return 0 }
+
+        let qTokens = q.tokens
+        let nTokens = n.split(separator: " ").map(String.init)
+        let qLen = Double(q.normalized.count), nLen = Double(n.count)
 
         // 1. Name match tier.
         var base: Double
-        if n == q || FoodTextNormalizer.matchKey(c.name) == FoodTextNormalizer.matchKey(query) {
+        if n == q.normalized || FoodTextNormalizer.matchKey(fromNormalized: n) == q.matchKey {
             base = 1000
-        } else if n.hasPrefix(q) {
+        } else if n.hasPrefix(q.normalized) {
             base = 600 + 100 * (qLen / nLen)
         } else if !qTokens.isEmpty && qTokens.allSatisfy({ nTokens.contains($0) }) {
             base = 450
-        } else if n.contains(q) {
+        } else if !qTokens.isEmpty && qTokens.allSatisfy({ qt in nTokens.contains(where: { $0.hasPrefix(qt) }) }) {
+            base = 380
+        } else if n.contains(q.normalized) {
             base = 300
         } else {
             base = 200 * jaccard(Set(qTokens), Set(nTokens))
@@ -74,8 +91,14 @@ enum FoodSearchRanker {
     /// Sort items by descending score; stable for equal scores (preserves input order).
     static func rank<T>(query: String, items: [T],
                         name: (T) -> String, candidate: (T) -> RankableCandidate) -> [T] {
-        items.enumerated()
-            .map { (idx, item) in (idx, item, score(query: query, candidate: candidate(item))) }
+        let nq = FoodTextNormalizer.normalize(query)
+        let q = NormalizedQuery(
+            normalized: nq,
+            tokens: nq.split(separator: " ").map(String.init),
+            matchKey: FoodTextNormalizer.matchKey(fromNormalized: nq)
+        )
+        return items.enumerated()
+            .map { (idx, item) in (idx, item, score(query: q, candidate: candidate(item))) }
             .sorted { $0.2 != $1.2 ? $0.2 > $1.2 : $0.0 < $1.0 }
             .map { $0.1 }
     }

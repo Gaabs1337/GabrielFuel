@@ -178,6 +178,9 @@ def main():
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     print(f"stats: {stats}; kept {len(kept)} plausible unique, wrote {len(out_rows)} "
           f"({os.path.getsize(OUT) / 1e6:.1f} MB) -> {OUT}")
+    from build_off_sqlite import build_sqlite
+    sqlite_count = build_sqlite()
+    print(f"built SQLite FTS5 pack with {sqlite_count} products")
 
 
 if __name__ == "__main__":

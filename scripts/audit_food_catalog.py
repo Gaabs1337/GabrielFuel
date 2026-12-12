@@ -21,6 +21,12 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+from catalog_polish import fill_trace_macros, infer_category, short_name
+
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "GabrielFuel/GabrielFuel/Resources/GenericFoods.json"
 MANIFEST = REPO / "scripts/food_catalog_sources.json"
@@ -266,11 +272,27 @@ def validate_bundled_catalog(
         record = products.get(row["id"], defaults.get(row["_source_file"], {}))
         if row["_source_file"] in CURATED_PRODUCT_FILES and record.get("status") == "unverified":
             _finding(findings, "error", "unverified_in_bundle", "Product without an exact source must not ship in the app", row)
-        for field, expected_value in expected.items():
-            if actual.get(field) != expected_value:
+        # Replicate deterministic post-build polish (`catalog_polish.py`) when comparing
+        # raw CSV rows against the polished bundle so real drift still fails while
+        # intentional category inference, trace-macro zero-fills, and shortened names pass.
+        expected_for_compare = dict(expected)
+        if expected_for_compare.get("category") is None:
+            inferred = infer_category(expected_for_compare["name"])
+            if inferred is not None:
+                expected_for_compare["category"] = inferred
+        fill_trace_macros(expected_for_compare)
+
+        for field, expected_value in expected_for_compare.items():
+            actual_value = actual.get(field)
+            if field == "name" and actual_value != expected_value:
+                shortened = short_name(expected_value)
+                aliases = actual.get("searchAliases") or []
+                if actual_value == shortened and expected_value in aliases:
+                    continue
+            if actual_value != expected_value:
                 _finding(
                     findings, "error", "bundle_value_drift",
-                    f"Bundled {field}={actual.get(field)!r}, CSV has {expected_value!r}", row,
+                    f"Bundled {field}={actual_value!r}, CSV has {expected_value!r}", row,
                 )
         record = products.get(row["id"], {})
         expected_barcode = record.get("barcode") if record.get("status") == "verified" else None

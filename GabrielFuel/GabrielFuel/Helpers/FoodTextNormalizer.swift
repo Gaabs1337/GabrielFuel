@@ -31,9 +31,9 @@ enum FoodTextNormalizer {
         let nq = normalize(query)
         let nc = normalize(candidate)
         guard !nq.isEmpty, !nc.isEmpty else { return false }
-        if nc.contains(nq) || matchKey(candidate) == matchKey(query) { return true }
-        let queryTokens = tokens(query)
-        let candidateTokens = tokens(candidate)
+        if nc.contains(nq) || matchKey(fromNormalized: nc) == matchKey(fromNormalized: nq) { return true }
+        let queryTokens = nq.split(separator: " ").map(String.init)
+        let candidateTokens = nc.split(separator: " ").map(String.init)
         return !queryTokens.isEmpty && queryTokens.allSatisfy { queryToken in
             candidateTokens.contains { $0.hasPrefix(queryToken) }
         }
@@ -43,7 +43,10 @@ enum FoodTextNormalizer {
     /// ("bananen" -> "banane"). Only meaningful for single-word foods; multi-word
     /// names use token matching.
     static func matchKey(_ s: String) -> String {
-        let n = normalize(s)
+        matchKey(fromNormalized: normalize(s))
+    }
+
+    static func matchKey(fromNormalized n: String) -> String {
         if let irregular = irregularSingulars[n] { return irregular }
         for suffix in ["en", "n", "e", "s"] where n.count > suffix.count + 2 && n.hasSuffix(suffix) {
             return String(n.dropLast(suffix.count))
@@ -53,7 +56,10 @@ enum FoodTextNormalizer {
 
     /// German umlaut-plural irregulars we care about for staples.
     private static let irregularSingulars: [String: String] = [
-        "aepfel": "apfel"   // Äpfel -> Apfel
+        "aepfel": "apfel",   // Äpfel -> Apfel
+        "eier": "ei",        // Eier -> Ei
+        "brote": "brot",     // Brote -> Brot
+        "nuesse": "nuss",    // Nüsse -> Nuss
     ]
 
     /// Common Austrian names mapped to the wording used by BLS/OpenFoodFacts.

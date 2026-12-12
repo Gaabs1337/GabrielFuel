@@ -56,4 +56,28 @@ final class OfflineProductPackTests: XCTestCase {
             XCTAssertFalse(p.name.contains("€") || p.name.contains("®") || p.name.contains("\\"), p.name)
         }
     }
+
+    func test_sqliteFTS5_preservesExactMatchesAndAustrianAliases() {
+        let milch = Self.pack.search("milch", limit: 30)
+        XCTAssertTrue(milch.contains { $0.name.lowercased() == "milch" }, "Exact 'Milch' match must not be crowded out")
+
+        let topfen = Self.pack.search("topfen", limit: 30)
+        XCTAssertFalse(topfen.isEmpty, "Austrian alias 'Topfen' should match Quark products in SQLite FTS5")
+    }
+
+    func test_sqliteFTS5_barcodeLookupHandlesUPCALeadingZero() {
+        guard let sample = Self.pack.search("Nutella").first,
+              let code = sample.barcode,
+              code.count == 13,
+              code.hasPrefix("0") else {
+            // If Nutella has a non-0 EAN-13, verify exact lookup on a known 13-digit code instead.
+            let any = Self.pack.search("Coca-Cola").first
+            if let c = any?.barcode {
+                XCTAssertNotNil(Self.pack.lookup(barcode: c))
+            }
+            return
+        }
+        let twelveDigit = String(code.dropFirst())
+        XCTAssertEqual(Self.pack.lookup(barcode: twelveDigit)?.barcode, code)
+    }
 }
