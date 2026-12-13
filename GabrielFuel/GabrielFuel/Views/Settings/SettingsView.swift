@@ -3,6 +3,7 @@ import SwiftData
 
 struct SettingsView: View {
     @AppStorage("fastingCardVisible") private var fastingCardVisible = true
+    @AppStorage(AppAppearance.storageKey) private var appearanceRaw: String = AppAppearance.system.rawValue
     @Environment(\.modelContext) private var modelContext
     @Query private var settings: [UserSettings]
     @EnvironmentObject private var healthKitService: HealthKitService
@@ -137,7 +138,24 @@ struct SettingsView: View {
                     ))
                 }
 
-                Section("Einheit") {
+                Section("Darstellung") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 12) {
+                            LetterTile(systemImage: "circle.lefthalf.filled", tint: .seaGlass)
+                            Text("Erscheinungsbild")
+                                .font(.appHeadline)
+                                .foregroundStyle(Color.textPrimary)
+                        }
+                        Picker("Erscheinungsbild", selection: $appearanceRaw) {
+                            ForEach(AppAppearance.allCases) { mode in
+                                Text(mode.label).tag(mode.rawValue)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityLabel("Erscheinungsbild")
+                    }
+                    .padding(.vertical, 2)
+
                     HStack(spacing: 12) {
                         LetterTile(systemImage: "flame.fill", tint: .seaGlass)
                         Toggle("Kilojoule anzeigen", isOn: Binding(
@@ -306,6 +324,7 @@ struct SettingsView: View {
             .tint(Color.seaGlass)
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
+            .decimalKeyboardDoneButton()
             .onAppear { healthKitService.refreshAuthorizationStatus() }
             .sheet(isPresented: $showGoalSheet) {
                 CalorieGoalDetailSheet(settings: currentSettings)

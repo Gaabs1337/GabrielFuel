@@ -40,6 +40,7 @@ struct AdaptiveOnboardingTier2View: View {
                     Button("Abbrechen") { dismiss() }
                 }
             }
+            .decimalKeyboardDoneButton()
         }
     }
 

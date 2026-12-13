@@ -156,6 +156,7 @@ struct FoodItemDetailView: View {
             }
             .navigationTitle("Bearbeiten")
             .navigationBarTitleDisplayMode(.inline)
+            .decimalKeyboardDoneButton()
             .onAppear {
                 guard !initialized else { return }
                 name = item.name

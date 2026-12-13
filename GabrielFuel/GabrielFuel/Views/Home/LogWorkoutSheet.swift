@@ -94,6 +94,7 @@ struct LogWorkoutSheet: View {
             }
             .navigationTitle("Workout erfassen")
             .navigationBarTitleDisplayMode(.inline)
+            .decimalKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }

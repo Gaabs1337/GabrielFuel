@@ -127,9 +127,13 @@ struct ContentView: View {
             // The FAB rises above the bar, so it draws over the tab content.
             .zIndex(0)
 
+            // Re-created per tab: on iOS 26/27 SwiftUI otherwise skips
+            // re-evaluating `CustomTabBar.body` when `selectedTab` changes,
+            // freezing the active highlight on the launch tab.
             CustomTabBar(selectedTab: $selectedTab) {
                 presentGlobalAdd()
             }
+            .id(selectedTab)
             .zIndex(1)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -327,14 +331,27 @@ struct ContentView: View {
     /// One-time repair: earlier builds could insert more than one UserSettings row
     /// (every view recreated the "singleton" while the @Query was still empty).
     /// All readers use `settings.first`, so surplus rows made goal/sync state flip
-    /// nondeterministically. Keep the row that finished onboarding, drop the rest.
+    /// nondeterministically. Keep the most customized row (never blindly `all[0]`).
     private func dedupeSettingsIfNeeded() {
         let all = (try? modelContext.fetch(FetchDescriptor<UserSettings>())) ?? []
         guard all.count > 1 else { return }
-        let keeper = all.first(where: { $0.hasSeenOnboarding }) ?? all[0]
+        let keeper = all.max(by: { Self.customizationScore($0) < Self.customizationScore($1) }) ?? all[0]
         for surplus in all where surplus !== keeper {
             modelContext.delete(surplus)
         }
         try? modelContext.save()
+    }
+
+    private static func customizationScore(_ s: UserSettings) -> Int {
+        var score = 0
+        if s.hasSeenOnboarding { score += 10 }
+        if s.adaptiveModeEnabled { score += 5 }
+        if s.healthKitSyncEnabled { score += 4 }
+        if s.dailyCalorieGoal != 2000 { score += 3 }
+        if s.proteinGoal != nil || s.carbsGoal != nil || s.fatGoal != nil { score += 2 }
+        if s.dailyWaterGoalMl != 2000 { score += 1 }
+        if s.useKilojoules { score += 1 }
+        if s.targetWeightKg != nil || s.initialTDEE != nil { score += 2 }
+        return score
     }
 }

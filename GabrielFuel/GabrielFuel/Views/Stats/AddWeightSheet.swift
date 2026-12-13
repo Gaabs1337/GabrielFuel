@@ -86,6 +86,7 @@ struct AddWeightSheet: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
+            .decimalKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }

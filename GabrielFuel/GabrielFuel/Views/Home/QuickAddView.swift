@@ -118,5 +118,6 @@ struct QuickAddView: View {
             .tint(Color.seaGlass)
             .foregroundStyle(canSubmit ? Color.seaGlass : Color.textTertiary)
         }
+        .decimalKeyboardDoneButton()
     }
 }

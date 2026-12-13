@@ -369,6 +369,7 @@ struct NewFoodItemView: View {
             }
             .navigationTitle("Neues Lebensmittel")
             .navigationBarTitleDisplayMode(.inline)
+            .decimalKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }

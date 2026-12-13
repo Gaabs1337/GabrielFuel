@@ -23,8 +23,11 @@ struct StatsView: View {
 
     /// The day opened from a ring, chart bar, heatmap cell or weigh-in.
     @State private var dayRoute: StatsDayRoute?
+    /// Bumped on foreground / midnight rollover so date-relative tiles & rings refresh.
+    @State private var dayTick = 0
 
     var body: some View {
+        let _ = dayTick
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
@@ -61,12 +64,14 @@ struct StatsView: View {
                 // The scroll view ends at the tab bar; clear the FAB above it.
                 .padding(.bottom, 28)
             }
+            .softScrollEdge()
             .navigationDestination(for: StatsTileRoute.self) { route in
                 StatsDetailRouter(route: route)
             }
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
         }
+        .refreshesOnDayChange { dayTick &+= 1 }
         .environment(\.openStatsDay, OpenStatsDayAction { date in dayRoute = StatsDayRoute(date: date) })
         .sheet(item: $dayRoute) { route in
             StatsDaySheet(date: route.date)

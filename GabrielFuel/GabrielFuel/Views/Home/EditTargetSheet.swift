@@ -35,6 +35,7 @@ struct EditTargetSheet: View {
             }
             .navigationTitle("Ziel anpassen")
             .navigationBarTitleDisplayMode(.inline)
+            .decimalKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }

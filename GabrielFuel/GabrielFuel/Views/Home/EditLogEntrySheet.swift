@@ -129,6 +129,7 @@ struct EditLogEntrySheet: View {
                             Text("kcal").foregroundStyle(Color.textSecondary)
                         }
                     }
+                    .decimalKeyboardDoneButton()
                 }
 
                 if protein != nil || carbs != nil || fat != nil {

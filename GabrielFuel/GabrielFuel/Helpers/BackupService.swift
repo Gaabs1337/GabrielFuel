@@ -166,6 +166,7 @@ struct AppBackup: Codable {
         var foodEmojiOverrides: String?
         var fastingCardVisible: Bool?
         var weeklyRecapEnabled: Bool?
+        var appearance: String?
     }
 
     /// Counts shown in the restore preview.
@@ -322,7 +323,8 @@ enum BackupService {
                 fastingState: sharedDefaults?.data(forKey: FastingStore.stateKey),
                 foodEmojiOverrides: defaults.string(forKey: FoodEmoji.overridesKey),
                 fastingCardVisible: defaults.object(forKey: "fastingCardVisible") as? Bool,
-                weeklyRecapEnabled: defaults.object(forKey: WeeklyRecap.enabledKey) as? Bool
+                weeklyRecapEnabled: defaults.object(forKey: WeeklyRecap.enabledKey) as? Bool,
+                appearance: defaults.string(forKey: AppAppearance.storageKey)
             )
         )
     }
@@ -567,6 +569,9 @@ enum BackupService {
         }
         if let weeklyRecapEnabled = backup.preferences.weeklyRecapEnabled {
             defaults.set(weeklyRecapEnabled, forKey: WeeklyRecap.enabledKey)
+        }
+        if let appearance = backup.preferences.appearance {
+            defaults.set(appearance, forKey: AppAppearance.storageKey)
         }
         // Drop any pre-restore widget water outbox taps so old taps don't leak into restored data.
         WaterOutboxStore(directoryURL: reloadFasting ? AppGroupConfig.waterOutboxDirectory : nil, defaults: sharedDefaults).clearAll()

@@ -1109,8 +1109,46 @@ private struct ActivityShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
+/// App-wide light/dark choice (Einstellungen → Darstellung). Stored per device in
+/// UserDefaults and applied via `window.overrideUserInterfaceStyle`, which (unlike
+/// `preferredColorScheme`) also reaches sheets/alerts and switches back to
+/// "Wie System" without a relaunch.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    static let storageKey = "appAppearance"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .system: return "System"
+        case .light:  return "Hell"
+        case .dark:   return "Dunkel"
+        }
+    }
+
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: return .unspecified
+        case .light:  return .light
+        case .dark:   return .dark
+        }
+    }
+
+    @MainActor
+    static func apply(_ raw: String) {
+        let style = (AppAppearance(rawValue: raw) ?? .system).interfaceStyle
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows { window.overrideUserInterfaceStyle = style }
+        }
+    }
+}
+
 @main
 struct GabrielFuelApp: App {
+    @AppStorage(AppAppearance.storageKey) private var appearanceRaw: String = AppAppearance.system.rawValue
     @StateObject private var storeController: PersistentStoreController
     @StateObject private var networkMonitor = NetworkMonitor()
     @StateObject private var healthKitService = HealthKitService()
@@ -1215,6 +1253,8 @@ struct GabrielFuelApp: App {
             .environmentObject(networkMonitor)
             .environmentObject(healthKitService)
             .environmentObject(workoutService)
+            .onAppear { AppAppearance.apply(appearanceRaw) }
+            .onChange(of: appearanceRaw) { _, new in AppAppearance.apply(new) }
             .task(id: storeController.generation) {
                     guard storeController.isReady else { return }
                     // Warm the generic-food catalog off the main thread so the 1.3 MB

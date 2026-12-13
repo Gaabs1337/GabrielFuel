@@ -100,6 +100,7 @@ struct AdaptiveOnboardingTier1View: View {
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .decimalKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }

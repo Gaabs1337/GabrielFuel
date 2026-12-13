@@ -109,6 +109,7 @@ struct CalorieGoalDetailSheet: View {
             .tint(Color.seaGlass)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .decimalKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fertig") { dismiss() }
