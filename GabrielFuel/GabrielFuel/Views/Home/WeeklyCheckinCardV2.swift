@@ -37,9 +37,9 @@ struct WeeklyCheckinCardV2: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("WOCHEN-CHECK-IN")
-                .font(.appPill).tracking(1.5)
-                .foregroundStyle(Color.seaGlass)
+            Text("Wochen-Check-in")
+                .font(.appCaption.weight(.semibold))
+                .foregroundStyle(Color.seaGlassOnTint)
 
             Text("Empfehlung der Woche")
                 .font(.appHero)

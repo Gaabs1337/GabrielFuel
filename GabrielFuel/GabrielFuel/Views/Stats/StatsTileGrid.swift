@@ -92,10 +92,9 @@ private struct TileSurface<Content: View>: View {
             HStack(spacing: 6) {
                 Circle()
                     .fill(tint.base)
-                    .frame(width: 5, height: 5)
+                    .frame(width: 6, height: 6)
                 Text(label)
-                    .font(.appPill)
-                    .tracking(1.15)
+                    .font(.appCaption.weight(.semibold))
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
@@ -105,14 +104,7 @@ private struct TileSurface<Content: View>: View {
         }
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
-                .fill(Color.bgSecondary.opacity(0.72))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
-                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
-                )
-        )
+        .premiumCard()
     }
 }
 
@@ -146,7 +138,7 @@ private struct KalorienHeroTile: View {
 
     var body: some View {
         NavigationLink(value: StatsTileRoute.kalorien) {
-            TileSurface(tint: .kalorien, label: "KALORIEN", minHeight: 150) {
+            TileSurface(tint: .kalorien, label: "Kalorien", minHeight: 150) {
                 VStack(alignment: .leading, spacing: 4) {
                     if hasData {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -317,7 +309,7 @@ private struct GewichtTile: View {
     }
 
     var body: some View {
-        TileSurface(tint: .gewicht, label: "GEWICHT", minHeight: 110) {
+        TileSurface(tint: .gewicht, label: "Gewicht", minHeight: 110) {
             VStack(alignment: .leading, spacing: 4) {
                 if let w = current {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -383,7 +375,7 @@ private struct MakrosTile: View {
     }
 
     var body: some View {
-        TileSurface(tint: .makros, label: "MAKROS", minHeight: 110) {
+        TileSurface(tint: .makros, label: "Makros", minHeight: 110) {
             if let t = totals {
                 VStack(alignment: .leading, spacing: 10) {
                     // Prominent stacked bar — the visual storytelling. Heights
@@ -468,7 +460,7 @@ private struct TopFoodTile: View {
     }
 
     var body: some View {
-        TileSurface(tint: .food, label: "AM HÄUFIGSTEN", minHeight: 110) {
+        TileSurface(tint: .food, label: "Am häufigsten", minHeight: 110) {
             if let top {
                 HStack(alignment: .center, spacing: 12) {
                     // Premium trophy treatment: SF Symbol in a tinted circle
@@ -530,7 +522,7 @@ private struct AdhärenzTile: View {
     private var loggedDays: Int { last7Days.filter { $0 }.count }
 
     var body: some View {
-        TileSurface(tint: .adherence, label: "ADHÄRENZ", minHeight: 110) {
+        TileSurface(tint: .adherence, label: "Adhärenz", minHeight: 110) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text("\(loggedDays)")
@@ -610,7 +602,7 @@ private struct AdaptiveTile: View {
     }
 
     var body: some View {
-        TileSurface(tint: .adaptive, label: "ADAPTIVE", minHeight: 96) {
+        TileSurface(tint: .adaptive, label: "Adaptiv", minHeight: 96) {
             HStack(alignment: .firstTextBaseline, spacing: 28) {
                 statColumn(value: latestTDEE.map { Int($0).formatted() } ?? "—", label: "TDEE kcal")
                 if let status = targetStatus {

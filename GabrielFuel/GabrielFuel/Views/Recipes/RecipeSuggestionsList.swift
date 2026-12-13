@@ -91,20 +91,13 @@ struct RecipeSuggestionsList: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
-                .fill(Color.bgSecondary.opacity(0.72))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
-                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
-                )
-                .overlay(alignment: .leading) {
-                    Capsule(style: .continuous)
-                        .fill((combo.typicalMeal?.pair.bg ?? Color.seaGlass).opacity(0.72))
-                        .frame(width: 3)
-                        .padding(.vertical, 12)
-                }
-        )
+        .premiumCard()
+        .overlay(alignment: .leading) {
+            Capsule(style: .continuous)
+                .fill((combo.typicalMeal?.pair.bg ?? Color.seaGlass).opacity(0.72))
+                .frame(width: 3)
+                .padding(.vertical, 12)
+        }
     }
 
     private func titleFor(_ combo: SuggestedCombo) -> String {

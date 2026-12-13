@@ -105,6 +105,7 @@ struct RezepteView: View {
                     }
                 }
                 .softScrollEdge()
+                .background(Color.bgPrimary)
 
                 if let notice = quickLogNotice {
                     MealQuickLogToast(message: notice.message) {

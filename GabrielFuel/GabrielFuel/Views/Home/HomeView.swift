@@ -221,11 +221,10 @@ private struct ConfidenceGateCard: View {
     let reason: ReasonCode
 
     var body: some View {
-        let tint = MealType.snack.pair.bg
-        VStack(alignment: .leading, spacing: 8) {
-            Text("WOCHEN-CHECK-IN")
-                .font(.appPill).tracking(1.5)
-                .foregroundStyle(Color.seaGlass)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Wochen-Check-in")
+                .font(.appCaption.weight(.semibold))
+                .foregroundStyle(Color.seaGlassOnTint)
             Text("Daten reichen diese Woche nicht")
                 .font(.appHeadline)
                 .foregroundStyle(Color.textPrimary)
@@ -235,19 +234,7 @@ private struct ConfidenceGateCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [tint.opacity(0.16), tint.opacity(0.08)],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.hairline, lineWidth: 0.5)
-                )
-        )
+        .premiumCard()
     }
 
     private var detailText: String {
@@ -283,9 +270,9 @@ private struct AdaptiveBannerCard: View {
         HStack(alignment: .top, spacing: 12) {
             LetterTile(systemImage: "sparkles", tint: Color.seaGlass, size: 40)
             VStack(alignment: .leading, spacing: 4) {
-                Text("WUSSTEST DU?")
-                    .font(.appPill).tracking(1.2)
-                    .foregroundStyle(Color.seaGlass)
+                Text("Wusstest du?")
+                    .font(.appCaption.weight(.semibold))
+                    .foregroundStyle(Color.seaGlassOnTint)
                 Text("Aktiviere den Adaptiven Modus — wir passen dein Tagesziel wöchentlich an dein echtes Tempo an.")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
@@ -1271,6 +1258,7 @@ struct HomeView: View {
                     .padding(.bottom, 28)
                 }
                 .softScrollEdge()
+                .background(Color.bgPrimary)
             }
             // Content scrolling under the clock read as a glitch; a solid strip
             // behind the status bar keeps it clean.

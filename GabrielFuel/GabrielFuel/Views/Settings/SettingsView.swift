@@ -320,6 +320,8 @@ struct SettingsView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.bgPrimary)
             .contentMargins(.top, 0, for: .scrollContent)
             .tint(Color.seaGlass)
             .navigationBarTitleDisplayMode(.inline)

@@ -102,17 +102,18 @@ struct FastingHomeCard: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                 .fill(Color.bgSecondary)
                 .overlay(
-                    RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                         .strokeBorder(
-                            store.active != nil ? Color.orange.opacity(0.3) : Color.themeBorder.opacity(0.25),
+                            store.active != nil ? Color.orange.opacity(0.35) : Color.hairline,
                             lineWidth: store.active != nil ? 1 : 0.5
                         )
                 )
+                .shadow(color: Color.liftShadow, radius: 10, x: 0, y: 3)
         )
-        .contentShape(RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
         .onTapGesture { showSheet = true }
         .sheet(isPresented: $showSheet) {
             FastingSheet(lastMealAt: lastMealAt)
@@ -124,10 +125,12 @@ struct FastingHomeCard: View {
 
     private var idleCard: some View {
         HStack(spacing: 12) {
-            Text("⏱️")
-                .font(.system(size: 22))
-                .frame(width: 42, height: 42)
-                .background(Circle().fill(Color.orange.opacity(0.14)))
+            Image(systemName: "timer")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.textSecondary)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(Color.bgTertiary))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Intervallfasten")
                     .font(.appHeadline)
@@ -136,16 +139,19 @@ struct FastingHomeCard: View {
                     Button {
                         store.start(at: lastMealAt)
                     } label: {
-                        Text("Ab letzter Mahlzeit (\(FastingFormat.time(lastMealAt))) starten")
+                        Text("Ab \(FastingFormat.time(lastMealAt)) starten")
                             .font(.appCaption.weight(.semibold))
-                            .foregroundStyle(Color.orange)
+                            .foregroundStyle(Color.seaGlassOnTint)
+                            .lineLimit(1)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Fasten ab letzter Mahlzeit um \(FastingFormat.time(lastMealAt)) starten")
                     .accessibilityIdentifier("fasting.startFromMeal")
                 } else {
                     Text("\(store.plan.label) · \(store.plan.subtitle)")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
+                        .lineLimit(1)
                 }
             }
             Spacer(minLength: 8)
@@ -153,13 +159,14 @@ struct FastingHomeCard: View {
                 store.start()
             } label: {
                 Text("Starten")
-                    .font(.appCaption.weight(.bold))
-                    .foregroundStyle(Color.bgPrimary)
-                    .padding(.horizontal, 16)
-                    .frame(height: 34)
-                    .background(Capsule().fill(Color.orange))
+                    .font(.appCaption.weight(.semibold))
+                    .foregroundStyle(Color.textPrimary)
+                    .padding(.horizontal, 14)
+                    .frame(height: 32)
+                    .background(Capsule().fill(Color.bgTertiary))
+                    .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 0.5))
             }
-            .buttonStyle(PremiumPressStyle())
+            .buttonStyle(TactileButtonStyle(pressedScale: 0.95))
             .accessibilityIdentifier("fasting.start")
         }
     }

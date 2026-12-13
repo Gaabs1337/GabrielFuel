@@ -49,9 +49,9 @@ struct ForecastCardV2: View {
         let forecast = computeForecast(trendPoints: trendPoints)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
-                Text("PROGNOSE")
-                    .font(.appPill).tracking(1.5)
-                    .foregroundStyle(Color.seaGlass)
+                Text("Prognose")
+                    .font(.appCaption.weight(.semibold))
+                    .foregroundStyle(Color.textSecondary)
                 Spacer()
                 if case .etaRange(let window) = forecast {
                     confidenceBadge(window.confidence)

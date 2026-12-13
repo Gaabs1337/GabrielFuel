@@ -76,9 +76,9 @@ struct WeightTrackingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("GEWICHT")
-                    .font(.appPill).tracking(1.5)
-                    .foregroundStyle(Color.seaGlass)
+                Text("Gewicht")
+                    .font(.appCaption.weight(.semibold))
+                    .foregroundStyle(Color.textSecondary)
                 Spacer()
                 if displayedWeight != nil {
                     Text(lastWeighedText)
@@ -95,13 +95,13 @@ struct WeightTrackingCard: View {
                         } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Text(String(format: "%.1f", weight))
-                                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                                    .heroNumberFont(size: 38)
                                     .foregroundStyle(Color.textPrimary)
                                     .contentTransition(.numericText())
                                     .lineLimit(1)
                                     .fixedSize()
                                 Text("kg")
-                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .font(.title3.weight(.semibold))
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
@@ -206,32 +206,26 @@ struct WeightTrackingCard: View {
                 adjust(by: -0.1)
             }
             Rectangle()
-                .fill(Color.seaGlass.opacity(0.4))
-                .frame(width: 0.75, height: 26)
+                .fill(Color.rule)
+                .frame(width: 0.75, height: 22)
             stepperGlyph(systemImage: "plus", label: "Gewicht erhöhen") {
                 adjust(by: 0.1)
             }
         }
-        .background(
-            LinearGradient(
-                colors: [Color.seaGlass.opacity(0.26), Color.seaGlass.opacity(0.14)],
-                startPoint: .top, endPoint: .bottom
-            )
-        )
-        .overlay(Capsule().strokeBorder(Color.seaGlass.opacity(0.45), lineWidth: 0.75))
+        .background(Capsule().fill(Color.bgTertiary))
+        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 0.5))
         .clipShape(Capsule())
-        .shadow(color: Color.seaGlass.opacity(0.30), radius: 9, y: 2)
     }
 
     private func stepperGlyph(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 22, weight: .heavy))
-                .foregroundStyle(Color.seaGlassGlow)
-                .frame(width: 52, height: 46)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+                .frame(width: 48, height: 42)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactileButtonStyle(pressedScale: 0.92))
         .accessibilityLabel(label)
     }
 
@@ -280,8 +274,8 @@ struct WeightTrackingCard: View {
             .chartLegend(.hidden)
             .frame(height: 56)
 
-            Text("30 TAGE")
-                .font(.system(size: 10, weight: .heavy, design: .rounded))
+            Text("30 Tage")
+                .font(.appCaption)
                 .foregroundStyle(Color.textTertiary)
         }
     }

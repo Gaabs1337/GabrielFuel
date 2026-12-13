@@ -82,7 +82,7 @@ struct MealTemplateCard: View {
             HStack(alignment: .lastTextBaseline) {
                 HStack(alignment: .lastTextBaseline, spacing: 3) {
                     Text("\(kcal.formatted())")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
+                        .heroNumberFont(size: 26)
                         .foregroundStyle(Color.textPrimary)
                     Text("kcal")
                         .font(.appCaption.weight(.semibold))
@@ -98,39 +98,22 @@ struct MealTemplateCard: View {
                     HStack(spacing: 6) {
                         Text(MealChipPicker.emoji(targetMeal))
                         Text("Loggen")
-                            .font(.appBody.weight(.bold))
+                            .font(.appBody.weight(.semibold))
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.onAccent)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 9)
-                    .background(
-                        Capsule().fill(LinearGradient(colors: [Color.seaGlass, Color.seaGlass.opacity(0.78)],
-                                                      startPoint: .topLeading, endPoint: .bottomTrailing))
-                    )
-                    .shadow(color: Color.seaGlass.opacity(0.35), radius: 8, y: 3)
+                    .tintedGlassAction(Color.seaGlass, cornerRadius: 999)
+                    .clipShape(Capsule())
                 }
-                .buttonStyle(PremiumPressStyle())
+                .buttonStyle(TactileButtonStyle(pressedScale: 0.95))
                 .sensoryFeedback(.success, trigger: logPulse)
                 .accessibilityLabel("\(recipe.name) sofort loggen")
                 .accessibilityIdentifier("meals.log.\(recipe.name)")
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.bgSecondary)
-                .overlay(alignment: .topLeading) {
-                    // Soft brand glow behind the emoji stack.
-                    RadialGradient(colors: [Color.seaGlass.opacity(0.16), .clear],
-                                   center: .topLeading, startRadius: 0, endRadius: 180)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .allowsHitTesting(false)
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-                }
-        )
+        .premiumCard()
     }
 
     private var subtitle: String {

@@ -25,8 +25,11 @@ struct WaterCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "drop.fill")
-                .font(.appTitle)
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.blue)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(Color.blue.opacity(0.12)))
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
@@ -47,22 +50,16 @@ struct WaterCard: View {
                 Image(systemName: "plus")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.blue)
-                    .frame(width: 30, height: 30)
-                    .background(Color.blue.opacity(0.13))
+                    .frame(width: 32, height: 32)
+                    .background(Color.blue.opacity(0.12))
                     .clipShape(Circle())
-                    .minimumTapArea(visualSize: 30)
+                    .minimumTapArea(visualSize: 32)
             }
+            .buttonStyle(TactileButtonStyle(pressedScale: 0.92))
             .accessibilityLabel("Wasser hinzufügen")
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.bgSecondary)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.hairline, lineWidth: 0.5)
-                )
-        )
+        .premiumCard()
         .sheet(isPresented: $showAdd) {
             AddWaterSheet(date: date)
         }

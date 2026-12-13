@@ -65,6 +65,7 @@ struct StatsView: View {
                 .padding(.bottom, 28)
             }
             .softScrollEdge()
+            .background(Color.bgPrimary)
             .navigationDestination(for: StatsTileRoute.self) { route in
                 StatsDetailRouter(route: route)
             }

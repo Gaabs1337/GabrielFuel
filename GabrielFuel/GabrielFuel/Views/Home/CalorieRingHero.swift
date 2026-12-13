@@ -51,35 +51,20 @@ struct CalorieRingHero: View {
     }
 
     var body: some View {
-        let ringWidth = size * 0.075
+        let ringWidth = size * 0.078
         ZStack {
-            // Soft halo behind the track: the "glow" without blurring content.
             Circle()
-                .stroke(ringColor.opacity(0.08 * min(Double(displayedFraction) * 4, 1)), lineWidth: ringWidth * 2.2)
-
-            Circle()
-                .stroke(Color.themeBorder.opacity(0.55), lineWidth: ringWidth)
+                .stroke(Color.bgTertiary, lineWidth: ringWidth)
 
             Circle()
                 .trim(from: 0, to: displayedFraction)
                 .stroke(ringGradient, style: StrokeStyle(lineWidth: ringWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .shadow(color: ringColor.opacity(0.55), radius: 10)
-
-            // Bright tip cap riding the head of the progress arc.
-            if displayedFraction > 0.02 {
-                Circle()
-                    .fill(.white.opacity(0.92))
-                    .frame(width: ringWidth * 0.4, height: ringWidth * 0.4)
-                    .offset(y: -(size / 2))
-                    .rotationEffect(.degrees(Double(displayedFraction) * 360))
-                    .shadow(color: .white.opacity(0.5), radius: 3)
-            }
 
             VStack(spacing: 2) {
                 if goal > 0 {
                     Text(abs(displayRemaining).formatted())
-                        .font(.system(size: size * 0.22, weight: .heavy, design: .rounded).monospacedDigit())
+                        .heroNumberFont(size: size * 0.24)
                         .foregroundStyle(Color.textPrimary)
                         .contentTransition(.numericText(value: Double(displayRemaining)))
                     Text(isOverGoal ? "\(unit) drüber" : "\(unit) übrig")
@@ -88,6 +73,7 @@ struct CalorieRingHero: View {
                     Text("\(displayCalories.formatted()) / \(displayGoal.formatted())")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
+                        .monospacedDigit()
                         .padding(.top, 2)
                 } else {
                     Text(displayCalories.formatted())
@@ -247,8 +233,8 @@ struct PremiumDayHero: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            CalorieRingHero(calories: calories, goal: goal, useKJ: useKJ, size: 196, logPulse: logPulse)
-                .padding(.top, 6)
+            CalorieRingHero(calories: calories, goal: goal, useKJ: useKJ, size: 168, logPulse: logPulse)
+                .padding(.top, 2)
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topTrailing) {
                     if streak >= 2 {
@@ -298,37 +284,39 @@ struct PremiumDayHero: View {
                             arrow
                         }
                     }
-                    .foregroundStyle(Color.seaGlass)
+                    .foregroundStyle(Color.seaGlassOnTint)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 36)
-                    .background(Color.seaGlass.opacity(0.09))
+                    .background(Color.seaGlass.opacity(0.10))
                     .clipShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PremiumPressStyle())
+                .buttonStyle(TactileButtonStyle(pressedScale: 0.98))
                 .accessibilityHint("Zeigt passende Lebensmittel und Portionen")
                 .accessibilityIdentifier("home.macroGap")
             }
         }
-        .padding(AppSpacing.md)
+        .padding(.horizontal, AppSpacing.md)
+        .padding(.vertical, 14)
         .background(
             RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
-                .fill(
-                    RadialGradient(
-                        colors: [Color.seaGlass.opacity(0.10), Color.bgSecondary.opacity(0)],
-                        center: UnitPoint(x: 0.5, y: 0.32),
-                        startRadius: 10,
-                        endRadius: 220
-                    )
-                )
-                .background(
+                .fill(Color.bgSecondary)
+                .overlay(
                     RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
-                        .fill(Color.bgSecondary)
+                        .fill(
+                            RadialGradient(
+                                colors: [Color.seaGlass.opacity(0.05), Color.clear],
+                                center: UnitPoint(x: 0.5, y: 0.25),
+                                startRadius: 8,
+                                endRadius: 190
+                            )
+                        )
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
-                        .strokeBorder(Color.themeBorder.opacity(0.28), lineWidth: 0.5)
+                        .strokeBorder(Color.hairline, lineWidth: 0.5)
                 )
+                .shadow(color: Color.liftShadow, radius: 14, x: 0, y: 4)
         )
         .accessibilityElement(children: .contain)
         .onAppear { if celebratedGoals == nil { celebratedGoals = metGoals } }
@@ -387,11 +375,7 @@ struct GoalReachedBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(
-            Capsule().fill(Color.bgTertiary)
-                .overlay(Capsule().strokeBorder(goal.tint.opacity(0.7), lineWidth: 1))
-                .shadow(color: goal.tint.opacity(0.45), radius: 12)
-        )
+        .liquidGlassSurface(in: Capsule(style: .continuous), tint: goal.tint)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("home.goalReached")
     }
@@ -461,7 +445,7 @@ struct StreakChip: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(Capsule().fill(Color.orange.opacity(0.14)))
+        .background(Capsule().fill(Color.bgTertiary))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(days) Tage in Folge geloggt")
     }

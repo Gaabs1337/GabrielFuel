@@ -245,16 +245,15 @@ struct MealSlotView: View {
         }
         .animation(.spring(response: 0.42, dampingFraction: 0.86), value: isExpanded)
         .animation(.spring(response: 0.5, dampingFraction: 0.7), value: entries.count)
-        .background(
-            RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
-                .fill(Color.bgSecondary.opacity(0.72))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous)
-                        .strokeBorder(Color.themeBorder.opacity(0.22), lineWidth: 0.5)
-                )
-        )
+        .background(Color.bgSecondary)
         // Swiped rows reveal square action panes; keep them inside the card corners.
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                .strokeBorder(Color.hairline, lineWidth: 0.5)
+                .allowsHitTesting(false)
+        )
+        .shadow(color: Color.liftShadow, radius: 10, x: 0, y: 3)
         .sheet(item: $emojiTarget) { FoodEmojiPickerSheet(foodName: $0.name) }
         // NOTE: deliberately NO .accessibilityElement(children: .contain) here.
         // The container looked harmless but rerouted synthesized taps away from
@@ -320,13 +319,13 @@ struct MealSlotView: View {
             Button(action: onAdd) {
                 Image(systemName: "plus")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.seaGlassOnTint)
                     .frame(width: 32, height: 32)
-                    .background(Color.seaGlass)
+                    .background(Color.seaGlass.opacity(0.13))
                     .clipShape(Circle())
                     .minimumTapArea(visualSize: 32)
             }
-            .buttonStyle(PremiumPressStyle())
+            .buttonStyle(TactileButtonStyle(pressedScale: 0.92))
             .accessibilityLabel("\(mealType.rawValue) hinzufügen")
         }
         .padding(.horizontal, 14)

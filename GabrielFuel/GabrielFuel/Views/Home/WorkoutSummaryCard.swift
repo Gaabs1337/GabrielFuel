@@ -22,9 +22,12 @@ struct WorkoutSummaryCard: View {
     var body: some View {
         Button(action: { showDetail = true }) {
             HStack(spacing: 12) {
-                Image(systemName: "figure.run.circle.fill")
-                    .font(.appTitle)
-                    .foregroundStyle(.green)
+                Image(systemName: "figure.run")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.seaGlassOnTint)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(Color.seaGlass.opacity(0.12)))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(titleText).font(.appHeadline)
                     Text(loaded ? statusText : "Lade...")
@@ -33,7 +36,7 @@ struct WorkoutSummaryCard: View {
                 }
                 Spacer()
                 Text(NutritionCalculator.formatGroupedCalories(summary.totalKcal, useKJ: useKJ))
-                    .font(.appHeadline)
+                    .font(.appNumericSm)
                     .foregroundStyle(Color.textSecondary)
                     .monospacedDigit()
                 Image(systemName: "chevron.right")
@@ -41,14 +44,7 @@ struct WorkoutSummaryCard: View {
                     .foregroundStyle(Color.textTertiary)
             }
             .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.bgSecondary)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-                    )
-            )
+            .premiumCard()
         }
         .buttonStyle(.plain)
         .task(id: date) { await refresh() }

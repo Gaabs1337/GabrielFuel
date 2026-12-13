@@ -24,9 +24,12 @@ extension UIColor {
 // MARK: - Design Tokens
 
 extension Color {
-    static let bgPrimary     = Color(UIColor.adaptive(light: "FFFFFF", dark: "0A0A0A"))
-    static let bgSecondary   = Color(UIColor.adaptive(light: "F2F2F7", dark: "141414"))
-    static let bgTertiary    = Color(UIColor.adaptive(light: "E5E5EA", dark: "1E1E1E"))
+    // Clarity v2 palette (shared surface hierarchy with GabrielLift):
+    // warm editorial paper in light mode with crisp lifted white cards,
+    // and three clearly separated charcoal levels in dark mode.
+    static let bgPrimary     = Color(UIColor.adaptive(light: "F4F2ED", dark: "0B0B0C"))
+    static let bgSecondary   = Color(UIColor.adaptive(light: "FFFFFF", dark: "19191B"))
+    static let bgTertiary    = Color(UIColor.adaptive(light: "E8E5DE", dark: "242427"))
     /// Card / grouped surface (alias of `bgSecondary`).
     static let surface1      = Color.bgSecondary
     /// Raised element on a card: chips, segmented selection (alias of `bgTertiary`).
@@ -35,38 +38,39 @@ extension Color {
     static let seaGlass      = Color(UIColor.adaptive(light: "0E9F8A", dark: "3FCBAE"))
     static let seaGlassDim   = Color.seaGlass.opacity(0.12)
     /// Sea Glass tuned for TEXT on `bgPrimary` or soft tinted pills: clears WCAG AA
-    /// in light mode (5.1:1 on white) while keeping luminous mint in dark mode.
+    /// in light mode (5.1:1 on paper/white) while keeping luminous mint in dark mode.
     static let seaGlassOnTint = Color(UIColor.adaptive(light: "0A7B6A", dark: "5FE0C6"))
     /// High-contrast ink on filled `seaGlass` controls: white on light teal,
-    /// deep pine on bright dark-mode teal (>10:1 in dark, >3.5:1 large/bold in light).
+    /// deep pine on bright dark-mode teal (>10:1 in dark).
     static let onAccent      = Color(UIColor.adaptive(light: "FFFFFF", dark: "051A16"))
-    /// Brighter SeaGlass for "glowing" controls (e.g. the Home weight stepper).
-    /// Falls back to the standard tint in light mode so it doesn't blow out.
+    /// Brighter SeaGlass for highlighted accents.
     static let seaGlassGlow  = Color(UIColor.adaptive(light: "0E9F8A", dark: "5FE0C6"))
     /// Apple Health signature red — used for HealthKit-related UI so the
     /// brand association is immediately recognisable.
     static let healthKitRed  = Color(hex: "FB2D54")
     /// Warning / destructive accent (softer than HealthKit red) for
     /// confirmation prompts and out-of-bounds states.
-    static let warningRed    = Color(UIColor.adaptive(light: "E04B5C", dark: "F26B7A"))
+    static let warningRed    = Color(UIColor.adaptive(light: "D93B4B", dark: "F26B7A"))
     /// WCAG AA destructive action red on both light and dark surfaces.
     static let destructive   = Color(UIColor.adaptive(light: "C8231A", dark: "FF453A"))
     /// Adaptive hairline for card/chip outlines: faint white edge on dark surfaces,
-    /// faint dark edge on light ones (white-on-white strokes vanish in light mode).
+    /// warm faint dark edge on light ones.
     static let hairline      = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(white: 1, alpha: 0.08)
-        : UIColor(white: 0, alpha: 0.08) })
+        : UIColor(red: 28 / 255, green: 24 / 255, blue: 16 / 255, alpha: 0.08) })
     /// Rule between rows lying on the page.
     static let rule          = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(white: 1, alpha: 0.11)
-        : UIColor(white: 0, alpha: 0.12) })
-    static let themeBorder   = Color(UIColor.adaptive(light: "D1D1D6", dark: "2A2A2A"))
-    static let textPrimary   = Color(UIColor.adaptive(light: "1C1C1E", dark: "F5F5F5"))
-    static let textSecondary = Color(UIColor.adaptive(light: "6C6C70", dark: "888888"))
-    // Tertiary copy is still visually quieter than body text, but remains readable.
-    // The previous dark value (#444) disappeared against #0A0A0A on real devices
-    // and was used for meaningful units, portions and tab labels in 80+ places.
-    static let textTertiary  = Color(UIColor.adaptive(light: "6C6C70", dark: "7A7A80"))
+        : UIColor(red: 28 / 255, green: 24 / 255, blue: 16 / 255, alpha: 0.13) })
+    /// Soft warm elevation under white cards in light mode; clear in dark mode
+    /// where the surface levels alone create depth.
+    static let liftShadow    = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor.clear
+        : UIColor(red: 40 / 255, green: 30 / 255, blue: 10 / 255, alpha: 0.06) })
+    static let themeBorder   = Color(UIColor.adaptive(light: "D1CEC6", dark: "2E2E32"))
+    static let textPrimary   = Color(UIColor.adaptive(light: "141413", dark: "F4F4F6"))
+    static let textSecondary = Color(UIColor.adaptive(light: "4F4E54", dark: "A7A7AD"))
+    static let textTertiary  = Color(UIColor.adaptive(light: "6A696F", dark: "8E8E93"))
 
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
@@ -81,32 +85,29 @@ extension Color {
 
 // MARK: - Typography Tokens
 //
-// Centralised so the rest of the app can stop reaching for `.font(.title)`
-// directly. All display surfaces use SF Pro Rounded + Heavy/Bold.
+// Clarity v2 typography: plain SF Pro on Dynamic Type styles for effortless
+// reading across prose, labels and lists; heavy condensed tabular numerals
+// reserved for headline stats and hero counters.
 
 extension Font {
-    // Each token is an iOS text style whose default size matches the original
-    // fixed size, so the app looks unchanged at the standard setting but grows
-    // with Dynamic Type (Einstellungen → Anzeige & Helligkeit → Textgröße).
-
-    /// Hero-screen title (Onboarding, big page titles). 34 pt.
-    static let appHero        = Font.system(.largeTitle, design: .rounded, weight: .heavy)
-    /// Centred / sheet screen title. 22 pt.
-    static let appTitle       = Font.system(.title2, design: .rounded, weight: .heavy)
-    /// Section-header / card title. 17 pt.
-    static let appHeadline    = Font.system(.headline, design: .rounded, weight: .bold)
-    /// Body in onboarding subtitles, longer copy. 15 pt.
-    static let appBody        = Font.system(.subheadline, design: .rounded, weight: .medium)
+    /// Hero-screen title (Onboarding, big page titles).
+    static let appHero        = Font.system(.largeTitle, weight: .bold)
+    /// Centred / sheet screen title.
+    static let appTitle       = Font.system(.title2, weight: .bold)
+    /// Section-header / card title.
+    static let appHeadline    = Font.system(.headline)
+    /// Body in subtitles, longer copy.
+    static let appBody        = Font.system(.subheadline)
     /// Label of a filled or prominent button.
-    static let appButton      = Font.system(.body, design: .rounded, weight: .semibold)
-    /// Big mono digits used in timers and headline stats. 28 pt.
-    static let appNumericLg   = Font.system(.title, design: .rounded, weight: .heavy).monospacedDigit()
-    /// Inline mono digits (macros, meal totals). 13 pt.
-    static let appNumericSm   = Font.system(.footnote, design: .rounded, weight: .semibold).monospacedDigit()
-    /// Pill / chip / tag label. 11 pt.
-    static let appPill        = Font.system(.caption2, design: .rounded, weight: .heavy)
-    /// Caption-equivalent (helper text). 12 pt.
-    static let appCaption     = Font.system(.caption, design: .rounded, weight: .medium)
+    static let appButton      = Font.system(.body, weight: .semibold)
+    /// Big mono digits used in timers and headline stats.
+    static let appNumericLg   = Font.system(.title, weight: .heavy).width(.condensed).monospacedDigit()
+    /// Inline mono digits (macros, meal totals).
+    static let appNumericSm   = Font.system(.subheadline, weight: .semibold).monospacedDigit()
+    /// Pill / chip / tag label.
+    static let appPill        = Font.system(.caption, weight: .semibold)
+    /// Caption-equivalent (helper text).
+    static let appCaption     = Font.system(.footnote)
 }
 
 // MARK: - Scaled fixed sizes
@@ -119,36 +120,39 @@ struct ScaledSystemFont: ViewModifier {
     let weight: Font.Weight
     let design: Font.Design
     let monospacedDigit: Bool
+    let condensed: Bool
 
     init(
         size: CGFloat,
         weight: Font.Weight,
         design: Font.Design,
         relativeTo textStyle: Font.TextStyle,
-        monospacedDigit: Bool
+        monospacedDigit: Bool,
+        condensed: Bool = false
     ) {
         _size = ScaledMetric(wrappedValue: size, relativeTo: textStyle)
         self.weight = weight
         self.design = design
         self.monospacedDigit = monospacedDigit
+        self.condensed = condensed
     }
 
     func body(content: Content) -> some View {
-        let font = Font.system(size: size, weight: weight, design: design)
-        content.font(monospacedDigit ? font.monospacedDigit() : font)
+        var font = Font.system(size: size, weight: weight, design: design)
+        if condensed { font = font.width(.condensed) }
+        return content.font(monospacedDigit ? font.monospacedDigit() : font)
     }
 }
 
 // MARK: - Layout & Motion Tokens
 
-/// A deliberately small scale keeps related surfaces visibly related. Values
-/// outside this set should be reserved for one-off geometry such as charts.
+/// Unified Clarity v2 radius scale: 20 pt hero, 16 pt cards, 12 pt controls/buttons.
 enum AppRadius {
     static let compact: CGFloat = 10
     static let control: CGFloat = 12
-    static let button: CGFloat = 14
+    static let button: CGFloat = 12
     static let card: CGFloat = 16
-    static let hero: CGFloat = 22
+    static let hero: CGFloat = 20
 }
 
 enum AppSpacing {
@@ -260,19 +264,22 @@ struct GlassCircleIcon: View {
 
 // MARK: - Card Modifier
 
-/// Standard "premium" card chrome used across the app: 16pt continuous radius,
-/// `bgSecondary` fill, and an adaptive `hairline` inset border visible in both
-/// light and dark mode.
+/// Standard Clarity v2 card chrome: 16 pt continuous radius, crisp `bgSecondary`
+/// surface (lifted white on warm paper in light mode, raised charcoal in dark),
+/// adaptive `hairline` border, and a soft warm shadow in light mode only.
 struct PremiumCard: ViewModifier {
+    var cornerRadius: CGFloat = AppRadius.card
+
     func body(content: Content) -> some View {
         content
             .background(
-                RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(Color.bgSecondary)
                     .overlay(
-                        RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                             .strokeBorder(Color.hairline, lineWidth: 0.5)
                     )
+                    .shadow(color: Color.liftShadow, radius: 10, x: 0, y: 3)
             )
     }
 }
@@ -297,15 +304,15 @@ private struct RefreshesOnDayChange: ViewModifier {
 }
 
 extension View {
-    func premiumCard() -> some View {
-        modifier(PremiumCard())
+    func premiumCard(cornerRadius: CGFloat = AppRadius.card) -> some View {
+        modifier(PremiumCard(cornerRadius: cornerRadius))
     }
 
     /// `.font(.system(size:weight:design:))` that scales with Dynamic Type.
     func scaledFont(
         size: CGFloat,
         weight: Font.Weight = .regular,
-        design: Font.Design = .rounded,
+        design: Font.Design = .default,
         relativeTo textStyle: Font.TextStyle = .body,
         monospacedDigit: Bool = false
     ) -> some View {
@@ -315,6 +322,18 @@ extension View {
             design: design,
             relativeTo: textStyle,
             monospacedDigit: monospacedDigit
+        ))
+    }
+
+    /// Hero numeral font: heavy, condensed, tabular SF Pro scaled with Dynamic Type.
+    func heroNumberFont(size: CGFloat, relativeTo textStyle: Font.TextStyle = .largeTitle) -> some View {
+        modifier(ScaledSystemFont(
+            size: size,
+            weight: .heavy,
+            design: .default,
+            relativeTo: textStyle,
+            monospacedDigit: true,
+            condensed: true
         ))
     }
 
