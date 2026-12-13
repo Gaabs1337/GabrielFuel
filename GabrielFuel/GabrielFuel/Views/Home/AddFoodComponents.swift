@@ -220,8 +220,6 @@ struct ScanSuccessToast: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.ultraThinMaterial)
-        .clipShape(Capsule())
-        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+        .liquidGlassSurface(in: Capsule(style: .continuous), tint: Color.seaGlass)
     }
 }

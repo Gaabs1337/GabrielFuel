@@ -60,7 +60,7 @@ struct WaterCard: View {
                 .fill(Color.bgSecondary)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .strokeBorder(Color.hairline, lineWidth: 0.5)
                 )
         )
         .sheet(isPresented: $showAdd) {

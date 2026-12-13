@@ -14,15 +14,16 @@ struct DateNavigationRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: onPrevious) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.textSecondary)
-                    .frame(width: 36, height: 36)
-                    .background(Color.bgSecondary)
-                    .clipShape(Circle())
-                    .minimumTapArea(visualSize: 36)
+                GlassCircleIcon(
+                    systemName: "chevron.left",
+                    tint: Color.textSecondary,
+                    size: 36,
+                    iconSize: 14,
+                    iconWeight: .semibold
+                )
+                .minimumTapArea(visualSize: 36)
             }
-            .buttonStyle(PremiumPressStyle())
+            .buttonStyle(TactileButtonStyle(pressedScale: 0.94))
             .accessibilityLabel("Vorheriger Tag")
             .accessibilityIdentifier("home.previousDay")
 
@@ -45,15 +46,18 @@ struct DateNavigationRow: View {
             Spacer()
 
             Button(action: onNext) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.textSecondary.opacity(isToday ? 0.25 : 1))
-                    .frame(width: 36, height: 36)
-                    .background(Color.bgSecondary.opacity(isToday ? 0.45 : 1))
-                    .clipShape(Circle())
-                    .minimumTapArea(visualSize: 36)
+                GlassCircleIcon(
+                    systemName: "chevron.right",
+                    tint: Color.textSecondary.opacity(isToday ? 0.25 : 1),
+                    size: 36,
+                    iconSize: 14,
+                    iconWeight: .semibold,
+                    liveGlass: !isToday
+                )
+                .opacity(isToday ? 0.55 : 1)
+                .minimumTapArea(visualSize: 36)
             }
-            .buttonStyle(PremiumPressStyle())
+            .buttonStyle(TactileButtonStyle(pressedScale: 0.94))
             .disabled(isToday)
             .accessibilityLabel("Nächster Tag")
             .accessibilityIdentifier("home.nextDay")
@@ -189,19 +193,12 @@ struct UndoDeleteToast: View {
             Button(action: onUndo) {
                 Text("Rückgängig")
                     .font(.appBody.weight(.semibold))
-                    .foregroundStyle(Color.seaGlass)
+                    .foregroundStyle(Color.seaGlassOnTint)
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            GeometryReader { geo in
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.themeBorder, lineWidth: 1)
-            }
-        )
-        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+        .padding(.vertical, 12)
+        .liquidGlassSurface(in: Capsule(style: .continuous))
         .padding(.horizontal, 16)
         .onAppear {
             withAnimation(.linear(duration: 4.0)) {
@@ -248,7 +245,7 @@ private struct ConfidenceGateCard: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .strokeBorder(Color.hairline, lineWidth: 0.5)
                 )
         )
     }
@@ -262,10 +259,10 @@ private struct ConfidenceGateCard: View {
         }
         var parts: [String] = []
         if missingWeighings > 0 {
-            parts.append("\(missingWeighings) Wiegung\(missingWeighings == 1 ? "" : "en") fehlt noch")
+            parts.append("\(missingWeighings) Wiegung\(missingWeighings == 1 ? " fehlt" : "en fehlen") noch")
         }
         if missingLogDays > 0 {
-            parts.append("\(missingLogDays) Log-Tag\(missingLogDays == 1 ? "" : "e") fehlen")
+            parts.append("\(missingLogDays) Log-Tag\(missingLogDays == 1 ? " fehlt" : "e fehlen")")
         } else if reason == .insufficientLogDays && missingCompleteDays > 0 {
             parts.append("\(missingCompleteDays) vollständig geloggte\(missingCompleteDays == 1 ? "r" : "") Tag\(missingCompleteDays == 1 ? "" : "e") fehl\(missingCompleteDays == 1 ? "t" : "en") noch")
         }
@@ -1273,6 +1270,7 @@ struct HomeView: View {
                     // FAB that rises 14 pt above it, plus breathing room.
                     .padding(.bottom, 28)
                 }
+                .softScrollEdge()
             }
             // Content scrolling under the clock read as a glitch; a solid strip
             // behind the status bar keeps it clean.

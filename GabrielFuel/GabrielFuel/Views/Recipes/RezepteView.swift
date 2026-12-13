@@ -67,18 +67,16 @@ struct RezepteView: View {
                         Spacer(minLength: 8)
 
                         Button(action: { showBuilder = true }) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(Color.seaGlass)
-                                .frame(width: 40, height: 40)
-                                .background(Color.bgSecondary.opacity(0.82))
-                                .clipShape(Circle())
-                                .overlay {
-                                    Circle()
-                                        .stroke(Color.themeBorder.opacity(0.28), lineWidth: 1)
-                                }
+                            GlassCircleIcon(
+                                systemName: "plus",
+                                tint: Color.seaGlassOnTint,
+                                size: 40,
+                                iconSize: 17,
+                                iconWeight: .semibold
+                            )
+                            .minimumTapArea(visualSize: 40)
                         }
-                        .buttonStyle(PremiumPressStyle())
+                        .buttonStyle(TactileButtonStyle(pressedScale: 0.94))
                         .accessibilityLabel("Neue Mahlzeit anlegen")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,6 +104,7 @@ struct RezepteView: View {
                         .frame(minHeight: 96)
                     }
                 }
+                .softScrollEdge()
 
                 if let notice = quickLogNotice {
                     MealQuickLogToast(message: notice.message) {
@@ -191,17 +190,11 @@ private struct MealQuickLogToast: View {
             Spacer(minLength: 8)
             Button("Rückgängig", action: onUndo)
                 .font(.appBody.weight(.semibold))
-                .foregroundStyle(Color.seaGlass)
+                .foregroundStyle(Color.seaGlassOnTint)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.themeBorder.opacity(0.34), lineWidth: 0.5)
-        }
-        .shadow(color: Color.seaGlass.opacity(0.12), radius: 16, x: 0, y: 6)
+        .liquidGlassSurface(in: Capsule(style: .continuous))
         .accessibilityElement(children: .contain)
     }
 }

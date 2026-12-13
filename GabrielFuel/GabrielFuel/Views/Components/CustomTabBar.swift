@@ -1,95 +1,128 @@
 import SwiftUI
+import UIKit
 
-/// 4-tab bar with an elevated centre "+" FAB. Stage 10A dropped the original
-/// centre "+" because it routed through an action sheet; this one opens
-/// AddFoodSheet directly with a time-of-day meal default, so it's strictly
-/// fewer taps than scrolling to a meal slot — the per-slot "+" buttons remain
-/// for explicit slot targeting.
+/// Clarity v2.2 floating Liquid Glass tab dock with centre "+" quick-log FAB.
+/// The Liquid Glass layer lives strictly in `.background` behind the interactive
+/// buttons so iOS 26/27's GlassEffect compositor never caches or freezes the
+/// active-tab highlight color.
 struct CustomTabBar: View {
     @Binding var selectedTab: Int
     /// Centre-FAB action — parent presents the global AddFoodSheet.
     var onAddTapped: () -> Void = {}
 
-    private let leftTabs: [(icon: String, label: String, tag: Int)] = [
-        ("house.fill",     "Heute", 0),
-        ("chart.bar.fill", "Stats", 1),
+    private let leftTabs: [(icon: String, activeIcon: String, label: String, tag: Int)] = [
+        ("house",     "house.fill",     "Heute", 0),
+        ("chart.bar", "chart.bar.fill", "Stats", 1),
     ]
-    private let rightTabs: [(icon: String, label: String, tag: Int)] = [
-        // Meal-template reframe: the tab logs saved meals, not cooking recipes.
-        ("fork.knife.circle.fill", "Mahlzeiten", 2),
-        ("gearshape.fill",         "Mehr",       3),
+    private let rightTabs: [(icon: String, activeIcon: String, label: String, tag: Int)] = [
+        ("fork.knife.circle", "fork.knife.circle.fill", "Mahlzeiten", 2),
+        ("gearshape",         "gearshape.fill",         "Mehr",       3),
     ]
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 2) {
             ForEach(leftTabs, id: \.tag) { tab in
-                tabButton(icon: tab.icon, label: tab.label, tag: tab.tag)
+                tabButton(icon: tab.icon, activeIcon: tab.activeIcon, label: tab.label, tag: tab.tag)
             }
             addButton
             ForEach(rightTabs, id: \.tag) { tab in
-                tabButton(icon: tab.icon, label: tab.label, tag: tab.tag)
+                tabButton(icon: tab.icon, activeIcon: tab.activeIcon, label: tab.label, tag: tab.tag)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
-        // Like the system tab bar: labels stop growing at XL so five items fit.
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .background(
-            Color.bgPrimary
-                .overlay(
-                    Rectangle()
-                        .fill(Color.themeBorder)
-                        .frame(height: 0.5),
-                    alignment: .top
-                )
-                .ignoresSafeArea(edges: .bottom)
-        )
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
+        .background {
+            Capsule(style: .continuous)
+                .fill(Color.bgPrimary.opacity(0.55))
+                .liquidGlassSurface(in: Capsule(style: .continuous))
+                .allowsHitTesting(false)
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 6)
+        .padding(.bottom, 6)
+        .background(Color.bgPrimary.ignoresSafeArea(edges: .bottom))
     }
 
     private var addButton: some View {
         Button(action: onAddTapped) {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.seaGlass, Color.seaGlass.opacity(0.75)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
+            Image(systemName: "plus")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Color.onAccent)
+                .frame(width: 46, height: 46)
+                .background(
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.seaGlass.opacity(0.96), Color.seaGlass],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
                         )
-                    )
-                    .frame(width: 52, height: 52)
-                    .shadow(color: Color.seaGlass.opacity(0.45), radius: 10, y: 4)
-                Image(systemName: "plus")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(.white)
-            }
-            .offset(y: -14)
-            .contentShape(Circle())
+                        .overlay(
+                            Circle().fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.22), Color.clear],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
+                        )
+                        .overlay(
+                            Circle().strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.42), Color.white.opacity(0.06)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                                lineWidth: 0.75
+                            )
+                        )
+                        .shadow(color: Color.seaGlass.opacity(0.32), radius: 8, y: 3)
+                )
+                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
+        .buttonStyle(TactileButtonStyle(pressedScale: 0.93))
+        .padding(.horizontal, 4)
         .accessibilityLabel("Essen loggen")
         .accessibilityIdentifier("fab.add")
     }
 
-    private func tabButton(icon: String, label: String, tag: Int) -> some View {
-        Button {
+    private func tabButton(icon: String, activeIcon: String, label: String, tag: Int) -> some View {
+        let isActive = selectedTab == tag
+        return Button {
+            if !isActive {
+                UISelectionFeedbackGenerator().selectionChanged()
+            }
             selectedTab = tag
         } label: {
-            VStack(spacing: 2) {
-                Image(systemName: icon).font(.system(size: 18, weight: .heavy))
+            VStack(spacing: 3) {
+                Image(systemName: isActive ? activeIcon : icon)
+                    .font(.system(size: 18, weight: isActive ? .semibold : .medium))
+                    .foregroundStyle(isActive ? Color.seaGlassOnTint : Color.textSecondary)
+                    .frame(height: 21)
                 Text(label)
-                    .font(.appPill)
-                    .tracking(0.3)
+                    .font(.caption2.weight(isActive ? .semibold : .medium))
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .foregroundStyle(isActive ? Color.seaGlassOnTint : Color.textSecondary)
             }
-            .foregroundStyle(selectedTab == tag ? Color.seaGlass : Color.textTertiary)
             .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            .padding(.vertical, 7)
+            .padding(.horizontal, 2)
+            .background {
+                if isActive {
+                    Capsule(style: .continuous)
+                        .fill(Color.seaGlass.opacity(0.18))
+                }
+            }
+            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactileButtonStyle(pressedScale: 0.95))
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityAddTraits(selectedTab == tag ? [.isButton, .isSelected] : .isButton)
+        .accessibilityHint("Tab öffnen")
+        .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
     }
 }
 
@@ -98,4 +131,5 @@ struct CustomTabBar: View {
         Spacer()
         CustomTabBar(selectedTab: .constant(0))
     }
+    .background(Color.bgPrimary)
 }

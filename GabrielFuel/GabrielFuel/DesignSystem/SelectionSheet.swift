@@ -1,21 +1,8 @@
 import SwiftUI
+import UIKit
 
-/// Generic bottom-sheet single-select picker, replacing iOS Picker(.menu)
-/// system dropdowns so all option pickers across the app share the same
-/// rounded-heavy + seaGlass-checkmark visual language.
-///
-/// Usage:
-/// ```swift
-/// .sheet(isPresented: $showingPicker) {
-///     SelectionSheet(
-///         overline: "EINSTELLUNG",
-///         title: "Gewichtseinheit",
-///         options: WeightUnit.allCases.map { ($0, $0.rawValue) },
-///         selected: $weightUnit
-///     )
-///     .presentationDetents([.height(420)])
-/// }
-/// ```
+/// Generic bottom-sheet single-select picker with Clarity v2.2 translucent
+/// sheet chrome, haptic selection feedback, and seaGlass checkmark styling.
 struct SelectionSheet<Value: Hashable>: View {
     let overline: String?
     let title: String
@@ -39,7 +26,7 @@ struct SelectionSheet<Value: Hashable>: View {
     var body: some View {
         VStack(spacing: 14) {
             Capsule()
-                .fill(Color.themeBorder)
+                .fill(Color.textTertiary.opacity(0.35))
                 .frame(width: 36, height: 4)
                 .padding(.top, 10)
 
@@ -47,12 +34,13 @@ struct SelectionSheet<Value: Hashable>: View {
                 if let overline {
                     Text(overline.uppercased())
                         .font(.appPill).tracking(1.5)
-                        .foregroundStyle(Color.seaGlass)
+                        .foregroundStyle(Color.seaGlassOnTint)
                 }
                 Text(title)
                     .font(.appTitle)
                     .foregroundStyle(Color.textPrimary)
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
             }
 
             ScrollView {
@@ -64,14 +52,17 @@ struct SelectionSheet<Value: Hashable>: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .softScrollEdge()
         }
-        .background(Color.bgPrimary)
+        .presentationCornerRadius(28)
+        .presentationBackground(.regularMaterial)
     }
 
     @ViewBuilder
     private func optionRow(value: Value, label: String) -> some View {
         let isActive = selected == value
         Button {
+            UISelectionFeedbackGenerator().selectionChanged()
             selected = value
             dismiss()
         } label: {
@@ -82,25 +73,27 @@ struct SelectionSheet<Value: Hashable>: View {
                 Spacer()
                 if isActive {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 18, weight: .heavy))
-                        .foregroundStyle(Color.seaGlass)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.seaGlassOnTint)
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .frame(minHeight: 52)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isActive ? Color.seaGlass.opacity(0.10) : Color.bgSecondary)
+                RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous)
+                    .fill(isActive ? Color.seaGlass.opacity(0.12) : Color.surface1.opacity(0.75))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous)
                             .strokeBorder(
-                                isActive ? Color.seaGlass.opacity(0.25) : Color.white.opacity(0.05),
+                                isActive ? Color.seaGlass.opacity(0.30) : Color.hairline,
                                 lineWidth: 0.5
                             )
                     )
             )
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactileButtonStyle(pressedScale: 0.98))
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
 
@@ -110,16 +103,14 @@ struct SelectionSheet<Value: Hashable>: View {
         .sheet(isPresented: .constant(true)) {
             SelectionSheet(
                 overline: "EINSTELLUNG",
-                title: "Standard-Pausenzeit",
+                title: "Fasten-Plan",
                 options: [
-                    (30, "30 s"),
-                    (60, "60 s"),
-                    (90, "90 s"),
-                    (120, "2 min"),
-                    (180, "3 min")
+                    (16, "16:8 · Klassiker"),
+                    (18, "18:6 · Fortgeschritten"),
+                    (20, "20:4 · Krieger")
                 ],
-                selected: .constant(90)
+                selected: .constant(16)
             )
-            .presentationDetents([.height(560)])
+            .presentationDetents([.height(420)])
         }
 }

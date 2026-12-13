@@ -1,16 +1,12 @@
 import SwiftUI
 
 /// Reusable bottom-sheet confirmation, replacing iOS system `.alert` /
-/// `.confirmationDialog` so the dialog can match the rest of the app's
-/// design language (rounded heavy typo, hairline strokes, seaGlass accent).
-///
-/// Use as a `.sheet(isPresented:)` content. Each action declares a label
-/// and a role; .destructive renders red, .cancel renders neutral, default
-/// renders seaGlass.
+/// `.confirmationDialog` with Clarity v2.2 Liquid Glass chrome, measured
+/// Dynamic-Type-safe height, and a double-tap guard.
 struct ConfirmSheet: View {
     enum ActionRole {
         case primary    // seaGlass filled
-        case neutral    // grey
+        case neutral    // Liquid Glass neutral
         case destructive
     }
 
@@ -25,6 +21,10 @@ struct ConfirmSheet: View {
     let actions: [Action]
 
     @Environment(\.dismiss) private var dismiss
+    /// Guards against double-taps while the sheet is animating out — firing a
+    /// destructive or save handler twice could corrupt or duplicate state.
+    @State private var didFire = false
+    @State private var contentHeight: CGFloat = 260
 
     init(title: String, message: String? = nil, actions: [Action]) {
         self.title = title
@@ -33,97 +33,96 @@ struct ConfirmSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 18) {
-            // Grabber
-            Capsule()
-                .fill(Color.themeBorder)
-                .frame(width: 36, height: 4)
-                .padding(.top, 10)
+        ScrollView {
+            VStack(spacing: 18) {
+                Capsule()
+                    .fill(Color.textTertiary.opacity(0.35))
+                    .frame(width: 36, height: 4)
+                    .padding(.top, 10)
 
-            ScrollView {
-                VStack(spacing: 18) {
-                    VStack(spacing: 6) {
-                        Text(title)
-                            .font(.appTitle)
-                            .foregroundStyle(Color.textPrimary)
+                VStack(spacing: 6) {
+                    Text(title)
+                        .font(.appTitle)
+                        .foregroundStyle(Color.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityAddTraits(.isHeader)
+                    if let message {
+                        Text(message)
+                            .font(.appBody)
+                            .foregroundStyle(Color.textSecondary)
                             .multilineTextAlignment(.center)
-                        if let message {
-                            Text(message)
-                                .font(.appBody)
-                                .foregroundStyle(Color.textSecondary)
-                                .multilineTextAlignment(.center)
-                                .lineSpacing(2)
-                                .padding(.horizontal, 16)
-                        }
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 16)
                     }
-                    .padding(.top, 4)
-
-                    VStack(spacing: 10) {
-                        ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
-                            actionButton(action)
-                        }
-                    }
-                    .padding(.horizontal, 16)
                 }
-                .padding(.bottom, 24)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-        .background(Color.bgPrimary)
-        .presentationDetents([.height(estimatedHeight), .medium])
-        .presentationDragIndicator(.hidden)
-        .presentationCornerRadius(24)
-    }
+                .padding(.top, 2)
 
-    private var estimatedHeight: CGFloat {
-        let base: CGFloat = 120 + (message != nil ? 40 : 0)
-        return base + CGFloat(actions.count) * 60
+                VStack(spacing: 10) {
+                    ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+                        actionButton(action)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 26)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.height(max(contentHeight, 220)), .medium, .large])
+        .presentationDragIndicator(.hidden)
+        .presentationCornerRadius(28)
+        .presentationBackground(.regularMaterial)
     }
 
     @ViewBuilder
     private func actionButton(_ action: Action) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous)
         Button {
+            guard !didFire else { return }
+            didFire = true
             action.handler()
             dismiss()
         } label: {
             Text(action.label)
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
+                .font(.appButton)
                 .foregroundStyle(foreground(for: action.role))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(background(for: action.role))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(stroke(for: action.role), lineWidth: 0.5)
-                        )
-                )
+                .padding(.vertical, 15)
+                .modifier(ConfirmActionSurface(role: action.role, shape: shape))
+                .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactileButtonStyle(pressedScale: 0.98))
     }
 
     private func foreground(for role: ActionRole) -> Color {
         switch role {
-        case .primary:     return Color.bgPrimary
+        case .primary:     return Color.onAccent
         case .neutral:     return Color.textPrimary
-        case .destructive: return Color.warningRed
+        case .destructive: return Color.destructive
         }
     }
+}
 
-    private func background(for role: ActionRole) -> Color {
-        switch role {
-        case .primary:     return Color.seaGlass
-        case .neutral:     return Color.bgSecondary
-        case .destructive: return Color.warningRed.opacity(0.10)
-        }
-    }
+private struct ConfirmActionSurface: ViewModifier {
+    let role: ConfirmSheet.ActionRole
+    let shape: RoundedRectangle
 
-    private func stroke(for role: ActionRole) -> Color {
+    @ViewBuilder
+    func body(content: Content) -> some View {
         switch role {
-        case .primary:     return Color.white.opacity(0.18)
-        case .neutral:     return Color.themeBorder.opacity(0.6)
-        case .destructive: return Color.warningRed.opacity(0.30)
+        case .primary:
+            content.tintedGlassAction(Color.seaGlass, cornerRadius: AppRadius.button)
+        case .neutral:
+            content.liquidGlassInteractive(in: shape)
+        case .destructive:
+            content.background(
+                shape
+                    .fill(Color.destructive.opacity(0.12))
+                    .overlay(
+                        shape.strokeBorder(Color.destructive.opacity(0.28), lineWidth: 0.75)
+                    )
+            )
         }
     }
 }
@@ -133,12 +132,11 @@ struct ConfirmSheet: View {
         .ignoresSafeArea()
         .sheet(isPresented: .constant(true)) {
             ConfirmSheet(
-                title: "Workout beenden?",
-                message: nil,
+                title: "Alle Daten löschen?",
+                message: "Dein Tagebuch, Gewicht und Rezepte werden dauerhaft entfernt.",
                 actions: [
-                    .init(label: "Speichern & beenden", role: .primary, handler: {}),
-                    .init(label: "Verwerfen", role: .destructive, handler: {}),
-                    .init(label: "Weiter trainieren", role: .neutral, handler: {})
+                    .init(label: "Alle Daten löschen", role: .destructive, handler: {}),
+                    .init(label: "Abbrechen", role: .neutral, handler: {})
                 ]
             )
         }

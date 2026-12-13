@@ -8,30 +8,18 @@ struct EmptyStateView: View {
     var action: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: 22) {
-            // Hero badge — duotone gradient mirrors the rest of the design system.
-            ZStack {
-                LinearGradient(
-                    colors: [Color.seaGlass.opacity(0.20), Color.seaGlass.opacity(0.10)],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .clipShape(Circle())
-                Image(systemName: icon)
-                    .font(.system(size: 40, weight: .heavy))
-                    .foregroundStyle(Color.seaGlass)
-                    .symbolRenderingMode(.hierarchical)
-            }
-            .frame(width: 110, height: 110)
-            .overlay(
-                Circle().strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-            )
-            .shadow(color: Color.seaGlass.opacity(0.18), radius: 18, x: 0, y: 6)
+        VStack(spacing: 20) {
+            Image(systemName: icon)
+                .font(.system(size: 44, weight: .regular))
+                .foregroundStyle(Color.textTertiary)
+                .accessibilityHidden(true)
 
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 Text(title)
-                    .font(.appHero)
+                    .font(.appTitle)
                     .foregroundStyle(Color.textPrimary)
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle)
                         .font(.appBody)
@@ -45,22 +33,15 @@ struct EmptyStateView: View {
             if let actionTitle, let action {
                 Button(action: action) {
                     Text(actionTitle)
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Color.bgPrimary)
+                        .font(.appButton)
+                        .foregroundStyle(Color.onAccent)
                         .padding(.horizontal, 32)
-                        .padding(.vertical, 14)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(Color.seaGlass)
-                        )
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                        )
-                        .shadow(color: Color.seaGlass.opacity(0.22), radius: 14, x: 0, y: 5)
+                        .frame(minHeight: 50)
+                        .tintedGlassAction(Color.seaGlass, cornerRadius: AppRadius.button)
+                        .contentShape(RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous))
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 6)
+                .buttonStyle(TactileButtonStyle(pressedScale: 0.97))
+                .padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -72,10 +53,10 @@ struct EmptyStateView: View {
 
 #Preview("With CTA") {
     EmptyStateView(
-        icon: "clock",
-        title: "Noch kein Training",
-        subtitle: "Beende dein erstes Workout um deine Trainingshistorie hier zu sehen.",
-        actionTitle: "Workout starten",
+        icon: "fork.knife",
+        title: "Noch nichts geloggt",
+        subtitle: "Trage deine erste Mahlzeit ein, um Kalorien und Makros im Blick zu behalten.",
+        actionTitle: "Essen loggen",
         action: {}
     )
 }

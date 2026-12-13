@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Custom search field replacing iOS `.searchable(...)` so the look matches
-/// the rest of the design system: rounded capsule, hairline stroke, heavy
-/// rounded glyph + typography.
+/// Custom Specular Glass search field replacing iOS `.searchable(...)` so the
+/// look matches Clarity v2.2 with zero-GPU-backdrop scrolling performance,
+/// 44pt clear tap target, and optional inline barcode scanner trigger.
 struct SearchField: View {
     @Binding var text: String
     let placeholder: String
@@ -17,8 +17,9 @@ struct SearchField: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 13, weight: .heavy))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
+                .accessibilityHidden(true)
 
             TextField(placeholder, text: $text)
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -34,10 +35,15 @@ struct SearchField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14, weight: .heavy))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.textTertiary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .padding(.vertical, -12)
+                .padding(.trailing, onScan == nil ? -12 : -8)
                 .buttonStyle(.plain)
+                .accessibilityLabel("Suche löschen")
                 .transition(.scale.combined(with: .opacity))
             }
 
@@ -45,10 +51,12 @@ struct SearchField: View {
                 Button(action: onScan) {
                     Image(systemName: "barcode.viewfinder")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Color.seaGlass)
-                        .frame(minWidth: 36, minHeight: 32)
+                        .foregroundStyle(Color.seaGlassOnTint)
+                        .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
+                .padding(.vertical, -12)
+                .padding(.trailing, -10)
                 .buttonStyle(.plain)
                 .accessibilityLabel("Barcode scannen")
                 .accessibilityIdentifier("addfood.scan")
@@ -56,17 +64,14 @@ struct SearchField: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(
-            Capsule(style: .continuous)
-                .fill(Color.bgSecondary)
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(
-                            isFocused ? Color.seaGlass.opacity(0.45) : Color.white.opacity(0.06),
-                            lineWidth: isFocused ? 1 : 0.5
-                        )
-                )
-        )
+        .specularGlassSurface(in: Capsule(style: .continuous))
+        .overlay {
+            if isFocused {
+                Capsule(style: .continuous)
+                    .strokeBorder(Color.seaGlass.opacity(0.55), lineWidth: 1.2)
+                    .allowsHitTesting(false)
+            }
+        }
         .animation(.easeInOut(duration: 0.15), value: isFocused)
         .animation(.easeInOut(duration: 0.15), value: text.isEmpty)
     }
@@ -74,8 +79,8 @@ struct SearchField: View {
 
 #Preview {
     VStack(spacing: 16) {
-        SearchField(text: .constant(""), placeholder: "Übung suchen")
-        SearchField(text: .constant("Bench"), placeholder: "Übung suchen")
+        SearchField(text: .constant(""), placeholder: "Lebensmittel suchen")
+        SearchField(text: .constant("Haferflocken"), placeholder: "Lebensmittel suchen", onScan: {})
     }
     .padding()
     .background(Color.bgPrimary)
