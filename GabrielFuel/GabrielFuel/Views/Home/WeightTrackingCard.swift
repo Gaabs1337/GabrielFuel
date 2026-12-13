@@ -237,15 +237,25 @@ struct WeightTrackingCard: View {
 
     private func sparkline(_ data: WeightCardMetrics.SparklineData) -> some View {
         let line = data.trendPoints.isEmpty ? data.rawPoints : data.trendPoints
+        let allValues = line.map(\.value) + data.rawPoints.map(\.value)
+        let minVal = allValues.min() ?? 70
+        let maxVal = allValues.max() ?? 80
+        let pad = max((maxVal - minVal) * 0.25, 0.4)
+        let domainMin = minVal - pad
+        let domainMax = maxVal + pad
         return ZStack(alignment: .topTrailing) {
             Chart {
                 ForEach(line, id: \.date) { p in
-                    AreaMark(x: .value("Tag", p.date), y: .value("kg", p.value))
-                        .foregroundStyle(
-                            LinearGradient(colors: [Color.seaGlass.opacity(0.28), .clear],
-                                           startPoint: .top, endPoint: .bottom)
-                        )
-                        .interpolationMethod(.catmullRom)
+                    AreaMark(
+                        x: .value("Tag", p.date),
+                        yStart: .value("Basis", domainMin),
+                        yEnd: .value("kg", p.value)
+                    )
+                    .foregroundStyle(
+                        LinearGradient(colors: [Color.seaGlass.opacity(0.28), .clear],
+                                       startPoint: .top, endPoint: .bottom)
+                    )
+                    .interpolationMethod(.catmullRom)
                 }
                 ForEach(line, id: \.date) { p in
                     LineMark(x: .value("Tag", p.date), y: .value("kg", p.value))
@@ -264,6 +274,7 @@ struct WeightTrackingCard: View {
                         .symbolSize(42)
                 }
             }
+            .chartYScale(domain: domainMin...domainMax)
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
             .chartLegend(.hidden)

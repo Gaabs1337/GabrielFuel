@@ -846,7 +846,8 @@ final class PersistentStoreController: ObservableObject {
         // UI flows need a fresh deterministic store on every process launch.
         // An in-memory store avoids unlinking a shared App-Group SQLite file
         // while the previous Simulator process is still finishing shutdown.
-        let usesUITestMemoryStore = resetForUITests && injectedConfiguration == nil
+        let reseedPersistentDemo = ProcessInfo.processInfo.arguments.contains("-reseedDemoData")
+        let usesUITestMemoryStore = resetForUITests && !reseedPersistentDemo && injectedConfiguration == nil
         #else
         let usesUITestMemoryStore = false
         #endif
@@ -855,7 +856,7 @@ final class PersistentStoreController: ObservableObject {
             ?? ModelConfiguration(schema: resolvedSchema, isStoredInMemoryOnly: usesUITestMemoryStore)
 
         #if DEBUG
-        if resetForUITests && !usesUITestMemoryStore {
+        if (resetForUITests || reseedPersistentDemo) && !usesUITestMemoryStore {
             Self.wipeStore(at: configuration.url)
         }
         #endif
@@ -1177,6 +1178,7 @@ struct GabrielFuelApp: App {
         shouldResetForUITests = arguments.contains("-uiTestReset")
             || arguments.contains("-uiTestFreshInstall")
             || arguments.contains("-uiTestTargetReached")
+            || arguments.contains("-reseedDemoData")
         if shouldResetForUITests {
             // SwiftData reset alone is not a deterministic UI-test reset: small
             // presentation preferences live in UserDefaults. A dismissed recipe

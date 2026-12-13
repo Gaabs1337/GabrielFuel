@@ -34,6 +34,8 @@ enum DummyDataSeeder {
         let settings = seedSettings(context: context)
         let foods = seedFoodItems(context: context)
         seedLogEntries(context: context, foods: foods, today: today, calendar: calendar)
+        seedWaterEntries(context: context, today: today, calendar: calendar)
+        seedRecipes(context: context, foods: foods, today: today, calendar: calendar)
         seedWeights(context: context, today: today, calendar: calendar)
         seedWeeklyCheckins(context: context, settings: settings, today: today, calendar: calendar)
 
@@ -133,10 +135,31 @@ enum DummyDataSeeder {
         let p: Double         // per 100
         let c: Double         // per 100
         let f: Double         // per 100
+        let sugar: Double?
+        let fiber: Double?
+        let salt: Double?
         let baseUnit: String
         /// Optional named serving: its name + exact grams/ml.
         let serving: (name: String, grams: Double)?
         let favorite: Bool
+
+        init(
+            name: String, kcalPer100: Double, p: Double, c: Double, f: Double,
+            sugar: Double? = nil, fiber: Double? = nil, salt: Double? = nil,
+            baseUnit: String, serving: (name: String, grams: Double)?, favorite: Bool
+        ) {
+            self.name = name
+            self.kcalPer100 = kcalPer100
+            self.p = p
+            self.c = c
+            self.f = f
+            self.sugar = sugar
+            self.fiber = fiber
+            self.salt = salt
+            self.baseUnit = baseUnit
+            self.serving = serving
+            self.favorite = favorite
+        }
     }
 
     /// Indexes into the returned array. Keeping the ranges as named constants
@@ -156,29 +179,29 @@ enum DummyDataSeeder {
         // via per100 = kcal / servingSize × 100 (e.g. Haferflocken 152 @ 40g → 380).
         let seeds: [SeedFood] = [
             // Breakfast
-            SeedFood(name: "Haferflocken", kcalPer100: 380, p: 13.5, c: 67.5, f: 6.5, baseUnit: "g", serving: ("Portion", 40), favorite: true),
-            SeedFood(name: "Banane",       kcalPer100: 89,  p: 1.1,  c: 23.0, f: 0.3, baseUnit: "g", serving: ("Stück", 120), favorite: false),
-            SeedFood(name: "Vollmilch",    kcalPer100: 65,  p: 3.4,  c: 4.8,  f: 3.6, baseUnit: "ml", serving: ("Glas", 200), favorite: false),
-            SeedFood(name: "Vollkornbrot", kcalPer100: 247, p: 13.0, c: 41.0, f: 3.4, baseUnit: "g", serving: ("Scheibe", 45), favorite: false),
-            SeedFood(name: "Joghurt",      kcalPer100: 79,  p: 5.4,  c: 5.7,  f: 4.2, baseUnit: "g", serving: ("Becher", 150), favorite: false),
-            SeedFood(name: "Ei gekocht",   kcalPer100: 156, p: 12.6, c: 1.2,  f: 10.6, baseUnit: "g", serving: ("Stück", 50), favorite: true),
-            SeedFood(name: "Erdnussbutter", kcalPer100: 627, p: 25.7, c: 22.3, f: 53.3, baseUnit: "g", serving: ("EL", 30), favorite: false),
+            SeedFood(name: "Haferflocken", kcalPer100: 380, p: 13.5, c: 67.5, f: 6.5, sugar: 1.2, fiber: 10.0, salt: 0.02, baseUnit: "g", serving: ("Portion", 40), favorite: true),
+            SeedFood(name: "Banane",       kcalPer100: 89,  p: 1.1,  c: 23.0, f: 0.3, sugar: 12.2, fiber: 2.6, salt: 0.0, baseUnit: "g", serving: ("Stück", 120), favorite: false),
+            SeedFood(name: "Vollmilch",    kcalPer100: 65,  p: 3.4,  c: 4.8,  f: 3.6, sugar: 4.8, fiber: 0.0, salt: 0.12, baseUnit: "ml", serving: ("Glas", 200), favorite: false),
+            SeedFood(name: "Vollkornbrot", kcalPer100: 247, p: 13.0, c: 41.0, f: 3.4, sugar: 3.5, fiber: 7.4, salt: 1.1, baseUnit: "g", serving: ("Scheibe", 45), favorite: false),
+            SeedFood(name: "Joghurt",      kcalPer100: 79,  p: 5.4,  c: 5.7,  f: 4.2, sugar: 4.7, fiber: 0.0, salt: 0.15, baseUnit: "g", serving: ("Becher", 150), favorite: false),
+            SeedFood(name: "Ei gekocht",   kcalPer100: 156, p: 12.6, c: 1.2,  f: 10.6, sugar: 0.6, fiber: 0.0, salt: 0.35, baseUnit: "g", serving: ("Stück", 50), favorite: true),
+            SeedFood(name: "Erdnussbutter", kcalPer100: 627, p: 25.7, c: 22.3, f: 53.3, sugar: 6.8, fiber: 7.2, salt: 0.5, baseUnit: "g", serving: ("EL", 30), favorite: false),
             // Lunch
-            SeedFood(name: "Hähnchenbrust", kcalPer100: 165, p: 31.0, c: 0.0, f: 3.6, baseUnit: "g", serving: ("Portion", 150), favorite: true),
-            SeedFood(name: "Reis gekocht", kcalPer100: 130, p: 2.7,  c: 28.0, f: 0.3, baseUnit: "g", serving: ("Portion", 150), favorite: false),
-            SeedFood(name: "Brokkoli",     kcalPer100: 34,  p: 2.8,  c: 7.0,  f: 0.4, baseUnit: "g", serving: ("Portion", 150), favorite: false),
-            SeedFood(name: "Olivenöl",     kcalPer100: 884, p: 0.0,  c: 0.0,  f: 100.0, baseUnit: "ml", serving: ("EL", 10), favorite: false),
-            SeedFood(name: "Avocado",      kcalPer100: 160, p: 2.0,  c: 9.0,  f: 15.0, baseUnit: "g", serving: ("Stück", 150), favorite: false),
+            SeedFood(name: "Hähnchenbrust", kcalPer100: 165, p: 31.0, c: 0.0, f: 3.6, sugar: 0.0, fiber: 0.0, salt: 0.18, baseUnit: "g", serving: ("Portion", 150), favorite: true),
+            SeedFood(name: "Reis gekocht", kcalPer100: 130, p: 2.7,  c: 28.0, f: 0.3, sugar: 0.1, fiber: 0.4, salt: 0.01, baseUnit: "g", serving: ("Portion", 150), favorite: false),
+            SeedFood(name: "Brokkoli",     kcalPer100: 34,  p: 2.8,  c: 7.0,  f: 0.4, sugar: 1.7, fiber: 2.6, salt: 0.08, baseUnit: "g", serving: ("Portion", 150), favorite: false),
+            SeedFood(name: "Olivenöl",     kcalPer100: 884, p: 0.0,  c: 0.0,  f: 100.0, sugar: 0.0, fiber: 0.0, salt: 0.0, baseUnit: "ml", serving: ("EL", 10), favorite: false),
+            SeedFood(name: "Avocado",      kcalPer100: 160, p: 2.0,  c: 9.0,  f: 15.0, sugar: 0.7, fiber: 6.7, salt: 0.02, baseUnit: "g", serving: ("Stück", 150), favorite: false),
             // Dinner
-            SeedFood(name: "Lachs",        kcalPer100: 208, p: 20.0, c: 0.0, f: 13.0, baseUnit: "g", serving: ("Filet", 125), favorite: false),
-            SeedFood(name: "Kartoffeln",   kcalPer100: 77,  p: 2.0,  c: 17.0, f: 0.1, baseUnit: "g", serving: ("Portion", 200), favorite: false),
-            SeedFood(name: "Pasta gekocht", kcalPer100: 158, p: 5.8, c: 31.0, f: 0.9, baseUnit: "g", serving: ("Portion", 200), favorite: false),
-            SeedFood(name: "Tomatensoße",  kcalPer100: 32,  p: 1.6,  c: 7.0,  f: 0.2, baseUnit: "g", serving: ("Portion", 125), favorite: false),
+            SeedFood(name: "Lachs",        kcalPer100: 208, p: 20.0, c: 0.0, f: 13.0, sugar: 0.0, fiber: 0.0, salt: 0.15, baseUnit: "g", serving: ("Filet", 125), favorite: false),
+            SeedFood(name: "Kartoffeln",   kcalPer100: 77,  p: 2.0,  c: 17.0, f: 0.1, sugar: 0.8, fiber: 2.2, salt: 0.02, baseUnit: "g", serving: ("Portion", 200), favorite: false),
+            SeedFood(name: "Pasta gekocht", kcalPer100: 158, p: 5.8, c: 31.0, f: 0.9, sugar: 0.6, fiber: 1.8, salt: 0.01, baseUnit: "g", serving: ("Portion", 200), favorite: false),
+            SeedFood(name: "Tomatensoße",  kcalPer100: 32,  p: 1.6,  c: 7.0,  f: 0.2, sugar: 4.5, fiber: 1.4, salt: 0.9, baseUnit: "g", serving: ("Portion", 125), favorite: false),
             // Snacks
-            SeedFood(name: "Apfel",        kcalPer100: 52,  p: 0.3,  c: 14.0, f: 0.2, baseUnit: "g", serving: ("Stück", 150), favorite: true),
-            SeedFood(name: "Mandeln",      kcalPer100: 579, p: 21.0, c: 22.0, f: 50.0, baseUnit: "g", serving: ("Handvoll", 30), favorite: false),
-            SeedFood(name: "Schoko-Riegel", kcalPer100: 535, p: 7.0, c: 60.0, f: 30.0, baseUnit: "g", serving: ("Stück", 30), favorite: false),
-            SeedFood(name: "Kaffee schwarz", kcalPer100: 2,  p: 0.1, c: 0.0,  f: 0.0, baseUnit: "ml", serving: ("Tasse", 200), favorite: true),
+            SeedFood(name: "Apfel",        kcalPer100: 52,  p: 0.3,  c: 14.0, f: 0.2, sugar: 10.4, fiber: 2.4, salt: 0.0, baseUnit: "g", serving: ("Stück", 150), favorite: true),
+            SeedFood(name: "Mandeln",      kcalPer100: 579, p: 21.0, c: 22.0, f: 50.0, sugar: 4.4, fiber: 12.5, salt: 0.01, baseUnit: "g", serving: ("Handvoll", 30), favorite: false),
+            SeedFood(name: "Schoko-Riegel", kcalPer100: 535, p: 7.0, c: 60.0, f: 30.0, sugar: 48.0, fiber: 3.0, salt: 0.25, baseUnit: "g", serving: ("Stück", 30), favorite: false),
+            SeedFood(name: "Kaffee schwarz", kcalPer100: 2,  p: 0.1, c: 0.0,  f: 0.0, sugar: 0.0, fiber: 0.0, salt: 0.0, baseUnit: "ml", serving: ("Tasse", 200), favorite: true),
         ]
 
         var items: [FoodItem] = []
@@ -194,6 +217,9 @@ enum DummyDataSeeder {
                 proteinPer100: s.p,
                 carbsPer100: s.c,
                 fatPer100: s.f,
+                sugarPer100: s.sugar,
+                fiberPer100: s.fiber,
+                saltPer100: s.salt,
                 servingOptions: opts,
                 defaultServingIndex: opts.isEmpty ? 0 : 1,
                 isFavorite: s.favorite
@@ -228,12 +254,13 @@ enum DummyDataSeeder {
             if daysAgo % 9 != 4 {
                 seedLunch(context: context, foods: foods, day: day, daysAgo: daysAgo)
             }
-            // Skip dinner every ~11th day
-            if daysAgo % 11 != 6 {
+            // Leave dinner open on today so Home shows realistic mid-day progress,
+            // and skip dinner every ~11th historical day for variety.
+            if daysAgo > 0 && daysAgo % 11 != 6 {
                 seedDinner(context: context, foods: foods, day: day, daysAgo: daysAgo)
             }
-            // Snack about 60% of days
-            if daysAgo % 5 != 0 {
+            // Snack on today + ~60% of historical days
+            if daysAgo == 0 || daysAgo % 5 != 0 {
                 seedSnack(context: context, foods: foods, day: day, daysAgo: daysAgo)
             }
         }
@@ -284,6 +311,7 @@ enum DummyDataSeeder {
         // `servings` is the quantity of the item's default serving unit (e.g. 2 Stück).
         let grams = item.servingSize * servings
         let t = item.totals(grams: grams)
+        let m = item.micros(grams: grams)
         let entry = LogEntry(
             foodItem: item,
             foodName: item.name,
@@ -293,6 +321,9 @@ enum DummyDataSeeder {
             protein: t.protein,
             carbs: t.carbs,
             fat: t.fat,
+            sugar: m.sugar,
+            fiber: m.fiber,
+            salt: m.salt,
             mealType: meal,
             date: date
         )
@@ -315,17 +346,101 @@ enum DummyDataSeeder {
         }
     }
 
+    // MARK: - Water
+
+    private static func seedWaterEntries(context: ModelContext, today: Date, calendar: Calendar) {
+        let todayDrinks = [(9, 500), (12, 500), (15, 500)]
+        for (hour, ml) in todayDrinks {
+            let entry = WaterEntry(amountMl: ml, date: today)
+            if let ts = calendar.date(bySettingHour: hour, minute: 15, second: 0, of: today) {
+                entry.createdAt = ts
+            }
+            context.insert(entry)
+        }
+        for daysAgo in 1..<7 {
+            guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) else { continue }
+            for (idx, ml) in [500, 500, 500, 330].enumerated() {
+                let entry = WaterEntry(amountMl: ml, date: day)
+                if let ts = calendar.date(bySettingHour: 9 + idx * 3, minute: 0, second: 0, of: day) {
+                    entry.createdAt = ts
+                }
+                context.insert(entry)
+            }
+        }
+    }
+
+    // MARK: - Recipes
+
+    private static func seedRecipes(context: ModelContext, foods: [FoodItem], today: Date, calendar: Calendar) {
+        guard foods.count >= 18 else { return }
+        let specs: [(name: String, notes: String, yield: Double, favorite: Bool, usedDaysAgo: Int, parts: [(Int, Double)])] = [
+            (
+                "Hähnchen-Reis-Bowl",
+                "Mein Standard-Mittagessen nach dem Training",
+                1, true, 1,
+                [(7, 1.5), (8, 1.2), (9, 1.0), (10, 1.0)]
+            ),
+            (
+                "Lachs mit Kartoffeln",
+                "Schnelles Abendessen aus dem Ofen",
+                2, true, 2,
+                [(12, 2.0), (13, 2.0), (9, 1.5), (10, 1.0)]
+            ),
+            (
+                "Joghurt-Mandel-Snack",
+                "Nachmittags gegen Heißhunger",
+                1, false, 3,
+                [(4, 1.0), (16, 1.0), (17, 0.8)]
+            )
+        ]
+
+        for spec in specs {
+            let recipe = Recipe(
+                name: spec.name,
+                notes: spec.notes,
+                servingsYield: spec.yield,
+                isFavorite: spec.favorite
+            )
+            recipe.lastUsedAt = calendar.date(byAdding: .day, value: -spec.usedDaysAgo, to: today)
+            context.insert(recipe)
+            var list: [RecipeIngredient] = []
+            for (foodIdx, servings) in spec.parts {
+                let item = foods[foodIdx]
+                let grams = item.servingSize * servings
+                let t = item.totals(grams: grams)
+                let m = item.micros(grams: grams)
+                let ing = RecipeIngredient(
+                    foodItem: item,
+                    foodName: item.name,
+                    servings: servings,
+                    calories: t.kcal,
+                    protein: t.protein,
+                    carbs: t.carbs,
+                    fat: t.fat,
+                    sugar: m.sugar,
+                    fiber: m.fiber,
+                    salt: m.salt
+                )
+                ing.recipe = recipe
+                context.insert(ing)
+                list.append(ing)
+            }
+            recipe.ingredients = list
+            recipe.recomputeTotals()
+        }
+    }
+
     // MARK: - Weight
 
     private static func seedWeights(context: ModelContext, today: Date, calendar: Calendar) {
-        // 90 → 0 days ago, mapping to ~86kg → 83kg (≈ -0.27 kg/wk) plus small
+        // 90 → 0 days ago, mapping to ~88.5kg → 83.0kg (≈ -0.43 kg/wk) plus mild
         // sinusoidal noise so the chart looks alive instead of perfectly linear.
         for daysAgo in stride(from: 0, through: 87, by: 3) {
             guard let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) else { continue }
             let progress = Double(daysAgo) / 90.0          // 0..1 (today..oldest)
-            let trend = 83.0 + progress * 3.0              // 83 today → 86 90 days ago
-            let noise = sin(Double(daysAgo) * 0.45) * 0.35
-            let weight = trend + noise
+            let trend = 83.0 + progress * 5.5              // 83 today → 88.5 90 days ago
+            let noise = sin(Double(daysAgo) * 0.65) * 0.22
+            let weight = ((trend + noise) * 10).rounded() / 10
             context.insert(WeightEntry(weight: weight, date: date))
         }
     }
