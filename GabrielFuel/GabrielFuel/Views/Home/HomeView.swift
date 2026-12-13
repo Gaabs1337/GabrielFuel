@@ -1253,9 +1253,9 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
-                    // The scroll view ends at the tab bar; this clears the
-                    // FAB that rises 14 pt above it, plus breathing room.
-                    .padding(.bottom, 28)
+                    // Clears the floating Liquid Glass tab dock so the bottom card
+                    // scrolls cleanly above it while passing behind the glass.
+                    .padding(.bottom, 112)
                 }
                 .softScrollEdge()
                 .background(Color.bgPrimary)
@@ -1296,7 +1296,7 @@ struct HomeView: View {
                     UndoDeleteToast(name: entry.foodName) {
                         undoDelete()
                     }
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 96)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }

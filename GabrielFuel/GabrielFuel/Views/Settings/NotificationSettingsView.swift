@@ -138,6 +138,9 @@ struct NotificationSettingsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.bgPrimary)
+        .contentMargins(.bottom, 108, for: .scrollContent)
         .tint(Color.seaGlass)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)

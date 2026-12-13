@@ -33,14 +33,29 @@ struct CustomTabBar: View {
         .padding(.vertical, 5)
         .background {
             Capsule(style: .continuous)
-                .fill(Color.bgPrimary.opacity(0.55))
+                .fill(Color.bgPrimary.opacity(0.28))
                 .liquidGlassSurface(in: Capsule(style: .continuous))
                 .allowsHitTesting(false)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 6)
-        .padding(.bottom, 6)
-        .background(Color.bgPrimary.ignoresSafeArea(edges: .bottom))
+        .padding(.horizontal, 16)
+        .padding(.bottom, max(10, bottomSafeAreaInset - 6))
+        .background(alignment: .bottom) {
+            LinearGradient(
+                colors: [Color.bgPrimary.opacity(0), Color.bgPrimary.opacity(0.55)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 54)
+            .allowsHitTesting(false)
+        }
+    }
+
+    private var bottomSafeAreaInset: CGFloat {
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.windows.first(where: \.isKeyWindow) })
+            .first
+        else { return 12 }
+        return max(12, window.safeAreaInsets.bottom)
     }
 
     private var addButton: some View {

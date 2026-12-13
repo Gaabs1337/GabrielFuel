@@ -110,13 +110,11 @@ struct ContentView: View {
     }
 
     private var mainApp: some View {
-        // A plain VStack, not an overlay or safeAreaInset. An overlay let rows
-        // scroll BEHIND the bar, and the band above it swallowed taps ("entries
-        // don't react" TestFlight feedback). safeAreaInset never reached the
-        // tabs' scroll views: the NavigationStack in each tab swallowed it, so
-        // the last ~70 pt of every tab (Home's water card) sat unreachable
-        // under the bar. Stacked, each tab simply ends where the bar begins.
-        VStack(spacing: 0) {
+        // Full-bleed ZStack so every tab's ScrollView/Form glides smoothly behind
+        // the translucent Liquid Glass dock. Each tab reserves ~110 pt bottom
+        // scroll clearance so the final card/button always scrolls cleanly above
+        // the floating capsule.
+        ZStack(alignment: .bottom) {
             ZStack {
                 tabSlot(0) { HomeView() }
                 tabSlot(1) { StatsView() }
@@ -124,7 +122,7 @@ struct ContentView: View {
                 tabSlot(3) { SettingsView() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // The FAB rises above the bar, so it draws over the tab content.
+            .background(Color.bgPrimary)
             .zIndex(0)
 
             // Re-created per tab: on iOS 26/27 SwiftUI otherwise skips
@@ -134,8 +132,9 @@ struct ContentView: View {
                 presentGlobalAdd()
             }
             .id(selectedTab)
-            .zIndex(1)
+            .zIndex(2)
         }
+        .ignoresSafeArea(.container, edges: .bottom)
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Home holds its log moment (ring pop, goal celebration) until this closes.
         .environment(\.globalAddSheetPresented, isGlobalAddPresented)

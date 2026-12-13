@@ -59,10 +59,12 @@ private struct DetailScaffold<Content: View>: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
-                // The view ends at the tab bar; clear the FAB above it.
-                .padding(.bottom, 28)
+                // Clears the floating Liquid Glass tab dock.
+                .padding(.bottom, 112)
             }
         }
+        .softScrollEdge()
+        .background(Color.bgPrimary)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }

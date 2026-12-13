@@ -103,6 +103,7 @@ struct RezepteView: View {
                         )
                         .frame(minHeight: 96)
                     }
+                    .padding(.bottom, 112)
                 }
                 .softScrollEdge()
                 .background(Color.bgPrimary)
@@ -112,8 +113,8 @@ struct RezepteView: View {
                         undoQuickLog()
                     }
                     .padding(.horizontal, 16)
-                    // The tab ends at the tab bar; clear the FAB above it.
-                    .padding(.bottom, 24)
+                    // Clears the floating Liquid Glass tab dock.
+                    .padding(.bottom, 96)
                     .zIndex(10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
