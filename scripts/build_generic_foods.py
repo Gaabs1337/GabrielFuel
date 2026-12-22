@@ -164,12 +164,39 @@ def match_key(s):
             return n[:-len(suf)]
     return n
 
-def assign_serving(name, category):
+DRINK_VESSELS = ("Glas", "Tasse")
+# Dairy words that mark something you eat or stir in, not a glass of milk.
+SOLID_DAIRY = ("kaese", "joghurt", "quark", "pulver", "pudding", "dessert", "aufstrich", "butter ")
+
+def is_drinkable(n, category, kcal):
+    """Only drinks and milk come in a glass or cup. The keyword rules match
+    substrings, so "wein" also hits "schWEIN" and "WEINtraube", "milch" hits
+    "MILCHschokolade" and "tee" hits "TEEwurst"."""
+    if category == "drink":
+        return True
+    # Juices sit in the fruit and vegetable groups.
+    if any(w.endswith(("saft", "nektar", "schorle", "smoothie")) for w in n.split()[:2]) and not any(k in n for k in ("konzentrat", "dicksaft")):
+        return True
+    return category == "dairy" and (kcal or 0) <= 110 and not any(k in n for k in SOLID_DAIRY)
+
+def assign_serving(name, category, kcal=None):
     """Pick a natural default serving: first matching keyword rule, else the
     category fallback, else None (→ plain 100 g/ml base)."""
     n = normalize(name)
+    drinkable = is_drinkable(n, category, kcal)
+    # Plant drinks sit in the food group of their crop ("Haferdrink" = grain).
+    if "drink" in n.split()[0] and (kcal or 0) <= 110:
+        return "Glas", 200
+    if category == "drink" and ("likoer" in n or n.startswith("brand ")):
+        return "Glas", 40
+    # A syrup, not the fruit in its name.
+    if "dicksaft" in n:
+        return "EL", 15
     for needs, sname, grams in SERVING_RULES:
-        if all(k in n for k in needs):
+        # A teaspoon fits honey itself, not "Honigkuchen" or "Honiggurke".
+        if "honig" in needs and category != "sweets":
+            continue
+        if all(k in n for k in needs) and (sname in DRINK_VESSELS) == drinkable:
             return sname, grams
     return CATEGORY_DEFAULT_SERVING.get(category, (None, None))
 
@@ -252,7 +279,7 @@ def load_bls(path):
             "baseUnit": "g",
             "category": GROUP_CATEGORY.get(group),
         }
-        sname, sgrams = assign_serving(food["name"], food["category"])
+        sname, sgrams = assign_serving(food["name"], food["category"], food["kcal"])
         food["defaultServingName"] = sname
         food["defaultServingGrams"] = sgrams
         foods.append(food)

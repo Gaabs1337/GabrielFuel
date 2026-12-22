@@ -311,8 +311,8 @@
 "salt": 0.075,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "Glas",
-"defaultServingGrams": 250
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "G420100",
@@ -506,8 +506,8 @@
 "salt": 0.675,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "M882000",
@@ -521,8 +521,8 @@
 "salt": 0.928,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "M884000",
@@ -536,8 +536,8 @@
 "salt": 1.392,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "M886000",
@@ -551,8 +551,8 @@
 "salt": 0.885,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 10
 },
 {
 "id": "N500900",
@@ -911,8 +911,8 @@
 "salt": 0.382,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V524100",
@@ -1535,8 +1535,8 @@
 "salt": 0.002,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "TL",
-"defaultServingGrams": 5
+"defaultServingName": "Glas",
+"defaultServingGrams": 40
 },
 {
 "id": "P640000",
@@ -2135,8 +2135,8 @@
 "salt": 2.498,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Salzlakenkäse aus Kuhmilch, Hirtenkäse, mind. 45 % Fett i. Tr."
 ]
@@ -2153,8 +2153,8 @@
 "salt": 2.875,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Salzlakenkäse aus Schafmilch, mind. 20 % Fett i. Tr."
 ]
@@ -2171,8 +2171,8 @@
 "salt": 2.288,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Salzlakenkäse aus Ziegenmilch, mind. 45 % Fett i. Tr."
 ]
@@ -2189,8 +2189,8 @@
 "salt": 2.392,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Salzlakenkäse aus Schafmilch, mind. 45 % Fett i. Tr."
 ]
@@ -2402,8 +2402,8 @@
 "salt": 0.0992,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "V122100",
@@ -2957,8 +2957,8 @@
 "salt": 0.547,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "C534500",
@@ -3017,8 +3017,8 @@
 "salt": 0.0975,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Portion",
-"defaultServingGrams": 60
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "C660000",
@@ -3032,8 +3032,8 @@
 "salt": 0.118089,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Portion",
-"defaultServingGrams": 60
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "D038000",
@@ -4157,8 +4157,8 @@
 "salt": 2.2488,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "G995000",
@@ -4397,8 +4397,8 @@
 "salt": 0.12751099,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "H843200",
@@ -4835,8 +4835,8 @@
 "salt": 0.45,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "TL",
+"defaultServingGrams": 5,
 "searchAliases": [
 "Kondensmagermilch max. 1 % Fett, gezuckert"
 ]
@@ -4853,8 +4853,8 @@
 "salt": 0.28,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "TL",
+"defaultServingGrams": 5,
 "searchAliases": [
 "Kondensmilch mind. 8 % Fett, gezuckert"
 ]
@@ -4871,8 +4871,8 @@
 "salt": 0.3162,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "M241100",
@@ -4886,8 +4886,8 @@
 "salt": 0.1255,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt mild, aus entrahmter Milch, max. 1 % Fett, mit Fruchtzubereitung, gesüßt"
 ]
@@ -5030,8 +5030,8 @@
 "salt": 1.2912,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Schnittkäse aus Ziegenmilch, mind. 50 % Fett i. Tr."
 ]
@@ -5048,8 +5048,8 @@
 "salt": 1.4775,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Weichkäse aus Ziegenmilch, mind. 45 % Fett i. Tr."
 ]
@@ -5099,8 +5099,8 @@
 "salt": 1.0488,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "EL",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Frischkäse aus Ziegenmilch, Natur, mind. 45 % Fett i. Tr."
 ]
@@ -5705,8 +5705,8 @@
 "salt": 0.0,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Prise",
+"defaultServingGrams": 2
 },
 {
 "id": "R552000",
@@ -5840,8 +5840,8 @@
 "salt": 0.0,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "TL",
+"defaultServingGrams": 5
 },
 {
 "id": "S117000",
@@ -6020,8 +6020,8 @@
 "salt": 0.6525,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "S582200",
@@ -6050,8 +6050,8 @@
 "salt": 0.4712,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S582600",
@@ -6065,8 +6065,8 @@
 "salt": 0.1975,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S711000",
@@ -6323,8 +6323,8 @@
 "salt": 0.275,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V522100",
@@ -6383,8 +6383,8 @@
 "salt": 0.2492,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V541100",
@@ -6488,8 +6488,8 @@
 "salt": 0.2325,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V614100",
@@ -6563,8 +6563,8 @@
 "salt": 2.888,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "W147000",
@@ -6638,8 +6638,8 @@
 "salt": 1.84,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "W310000",
@@ -7643,8 +7643,8 @@
 "salt": 0.547,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "C534600",
@@ -7688,8 +7688,8 @@
 "salt": 0.0975,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Portion",
-"defaultServingGrams": 60
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "C660200",
@@ -7703,8 +7703,8 @@
 "salt": 0.118089,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Portion",
-"defaultServingGrams": 60,
+"defaultServingName": "Glas",
+"defaultServingGrams": 200,
 "searchAliases": [
 "Haferdrink ungesüßt, angereichert mit Vitaminen, Calcium und Jod"
 ]
@@ -8021,8 +8021,8 @@
 "salt": 0.028,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "F572100",
@@ -9041,8 +9041,8 @@
 "salt": 0.12751099,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "H841100",
@@ -9056,8 +9056,8 @@
 "salt": 0.063690872,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Portion",
-"defaultServingGrams": 100
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "H843300",
@@ -9287,8 +9287,8 @@
 "salt": 0.0702,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "M114300",
@@ -9425,8 +9425,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt mind. 3,5 % Fett, mit Magermilchpulverzusatz"
 ]
@@ -9554,8 +9554,8 @@
 "salt": 0.1,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "M182400",
@@ -9569,8 +9569,8 @@
 "salt": 0.245,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "M2J7100",
@@ -9584,8 +9584,8 @@
 "salt": 0.1255,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Trinkjoghurt aus entrahmter Milch, max. 0,5 % Fett, mit Fruchtzubereitung, gesüßt"
 ]
@@ -10145,8 +10145,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Weinkäse, Weichkäse, mind. 60 % Fett i. Tr."
 ]
@@ -10328,8 +10328,8 @@
 "salt": 2.5,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Weinkäse, Weichkäse, mind. 45 % Fett i. Tr."
 ]
@@ -10421,8 +10421,8 @@
 "salt": 1.2912,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Schnittkäse aus Schafmilch, mind. 50 % Fett i. Tr."
 ]
@@ -10439,8 +10439,8 @@
 "salt": 1.4775,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Weichkäse aus Schafmilch, mind. 45 % Fett i. Tr."
 ]
@@ -10661,8 +10661,8 @@
 "salt": 2.638,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "M827200",
@@ -10709,8 +10709,8 @@
 "salt": 1.0488,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "EL",
+"defaultServingGrams": 30,
 "searchAliases": [
 "Frischkäse aus Schafmilch, Natur, mind. 45 % Fett i. Tr."
 ]
@@ -10994,8 +10994,8 @@
 "salt": 0.0038,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "EL",
-"defaultServingGrams": 10
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "P153000",
@@ -11114,8 +11114,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 80
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "P232000",
@@ -11250,7 +11250,7 @@
 "baseUnit": "g",
 "category": "drink",
 "defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingGrams": 40
 },
 {
 "id": "P330000",
@@ -11549,8 +11549,8 @@
 "salt": 0.0178,
 "baseUnit": "g",
 "category": "fat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 10
 },
 {
 "id": "Q630000",
@@ -11594,8 +11594,8 @@
 "salt": 0.002,
 "baseUnit": "g",
 "category": "fat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "EL",
+"defaultServingGrams": 10
 },
 {
 "id": "Q830000",
@@ -11639,8 +11639,8 @@
 "salt": 0.208,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "R134000",
@@ -11939,8 +11939,8 @@
 "salt": 0.6525,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "S622100",
@@ -11999,8 +11999,8 @@
 "salt": 0.1885,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S628000",
@@ -12014,8 +12014,8 @@
 "salt": 0.1975,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Becher",
+"defaultServingGrams": 150
 },
 {
 "id": "S620000",
@@ -12074,8 +12074,8 @@
 "salt": 0.1855,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S713000",
@@ -12434,8 +12434,8 @@
 "salt": 0.235,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W441000",
@@ -12644,8 +12644,8 @@
 "salt": 0.378,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V546100",
@@ -12674,8 +12674,8 @@
 "salt": 0.25,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V561100",
@@ -12749,8 +12749,8 @@
 "salt": 0.368,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V576100",
@@ -12869,8 +12869,8 @@
 "salt": 0.188,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W149300",
@@ -12884,8 +12884,8 @@
 "salt": 4.1,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "W288100",
@@ -13049,8 +13049,8 @@
 "salt": 1.84,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "W880100",
@@ -13094,8 +13094,8 @@
 "salt": 2.26,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "C211100",
@@ -13514,8 +13514,8 @@
 "salt": 0.015,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 80
 },
 {
 "id": "F225100",
@@ -13664,8 +13664,8 @@
 "salt": 0.0249,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "G109100",
@@ -13979,8 +13979,8 @@
 "salt": 0.063690872,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Portion",
-"defaultServingGrams": 100
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "K706100",
@@ -14084,8 +14084,8 @@
 "salt": 0.138,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt aus entrahmter Milch, max. 0,5 % Fett"
 ]
@@ -14189,8 +14189,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt fettarm, mind. 1,5 % bis max. 1,8 % Fett, mit Magermilchpulverzusatz"
 ]
@@ -14207,8 +14207,8 @@
 "salt": 0.125,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "EL",
+"defaultServingGrams": 15,
 "searchAliases": [
 "Sahnedickmilch/Sahnesauermilch, mind. 10 % Fett"
 ]
@@ -14225,8 +14225,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Sahnejoghurt mind. 10 % Fett, mit Magermilchpulverzusatz"
 ]
@@ -14909,8 +14909,8 @@
 "salt": 0.025,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "TL",
-"defaultServingGrams": 5,
+"defaultServingName": "Glas",
+"defaultServingGrams": 200,
 "searchAliases": [
 "Brause mit Zucker und Süßungsmitteln"
 ]
@@ -15036,7 +15036,7 @@
 "baseUnit": "g",
 "category": "drink",
 "defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingGrams": 40
 },
 {
 "id": "P510000",
@@ -15051,7 +15051,7 @@
 "baseUnit": "g",
 "category": "drink",
 "defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingGrams": 40
 },
 {
 "id": "P461000",
@@ -15335,8 +15335,8 @@
 "salt": 0.208,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "R125000",
@@ -15560,8 +15560,8 @@
 "salt": 0.9,
 "baseUnit": "g",
 "category": "fish",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "T124100",
@@ -16268,8 +16268,8 @@
 "salt": 2.26,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "C123000",
@@ -16313,8 +16313,8 @@
 "salt": 0.002,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 80
 },
 {
 "id": "F504100",
@@ -16343,8 +16343,8 @@
 "salt": 0.002,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 80
 },
 {
 "id": "F317600",
@@ -16478,8 +16478,8 @@
 "salt": 0.138,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt aus entrahmter Milch, max. 0,5 % Fett, laktosefrei"
 ]
@@ -16496,8 +16496,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt aus entrahmter Milch, max. 0,5 % Fett, mit Magermilchpulverzusatz"
 ]
@@ -16676,8 +16676,8 @@
 "salt": 0.022,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Glas",
+"defaultServingGrams": 40
 },
 {
 "id": "P560000",
@@ -16692,7 +16692,7 @@
 "baseUnit": "g",
 "category": "drink",
 "defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingGrams": 40
 },
 {
 "id": "Q4A4000",
@@ -17162,8 +17162,8 @@
 "salt": 0.022,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Glas",
+"defaultServingGrams": 40
 },
 {
 "id": "T612100",
@@ -17603,8 +17603,8 @@
 "salt": 1.375,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 10
 },
 {
 "id": "D465300",
@@ -17951,8 +17951,8 @@
 "salt": 0.25,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "D6A3000",
@@ -18146,8 +18146,8 @@
 "salt": 0.2462,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "B6A3200",
@@ -18206,8 +18206,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D0A3000",
@@ -18266,8 +18266,8 @@
 "salt": 0.075,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "G486132",
@@ -18740,8 +18740,8 @@
 "salt": 0.055,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "D401400",
@@ -18755,8 +18755,8 @@
 "salt": 0.435,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "D131200",
@@ -18815,8 +18815,8 @@
 "salt": 0.338,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "C119232",
@@ -18890,8 +18890,8 @@
 "salt": 0.03,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "EL",
-"defaultServingGrams": 15
+"defaultServingName": "Glas",
+"defaultServingGrams": 40
 },
 {
 "id": "D9A2000",
@@ -19328,8 +19328,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "TL",
-"defaultServingGrams": 5,
+"defaultServingName": "Glas",
+"defaultServingGrams": 200,
 "searchAliases": [
 "Nearwater/Aqua Plus Getränk, aromatisiert, mit Zucker und Süßungsmitteln"
 ]
@@ -19784,8 +19784,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "G250200",
@@ -19844,8 +19844,8 @@
 "salt": 0.335,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "M813700",
@@ -20117,8 +20117,8 @@
 "salt": 3.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D461400",
@@ -20432,8 +20432,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D400700",
@@ -20462,8 +20462,8 @@
 "salt": 2.925,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "B406000",
@@ -20645,8 +20645,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "T309152",
@@ -20675,8 +20675,8 @@
 "salt": 1.18,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 45
 },
 {
 "id": "D720800",
@@ -20780,8 +20780,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "D621100",
@@ -20810,8 +20810,8 @@
 "salt": 0.205,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D187200",
@@ -20855,8 +20855,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
-"defaultServingGrams": 180
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "E608000",
@@ -20990,8 +20990,8 @@
 "salt": 0.28,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S354000",
@@ -21590,8 +21590,8 @@
 "salt": 0.102,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Stück",
+"defaultServingGrams": 50
 },
 {
 "id": "F091100",
@@ -21695,8 +21695,8 @@
 "salt": 0.172,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "H742132",
@@ -21725,8 +21725,8 @@
 "salt": 0.12,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "T860000",
@@ -21815,8 +21815,8 @@
 "salt": 0.158,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S621200",
@@ -21830,8 +21830,8 @@
 "salt": 0.015,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "V487182",
@@ -22028,8 +22028,8 @@
 "salt": 0.14,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Becher",
+"defaultServingGrams": 150
 },
 {
 "id": "D613000",
@@ -22118,8 +22118,8 @@
 "salt": 1.242,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 45
 },
 {
 "id": "B401000",
@@ -22550,8 +22550,8 @@
 "salt": 1.208,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 45
 },
 {
 "id": "E438000",
@@ -22670,8 +22670,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "W149100",
@@ -23045,8 +23045,8 @@
 "salt": 0.088,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "W153100",
@@ -23075,8 +23075,8 @@
 "salt": 0.12,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "D610100",
@@ -23270,8 +23270,8 @@
 "salt": 0.092,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "B227300",
@@ -23285,8 +23285,8 @@
 "salt": 1.192,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 45
 },
 {
 "id": "G350162",
@@ -23468,8 +23468,8 @@
 "salt": 0.302,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "G542132",
@@ -24026,8 +24026,8 @@
 "salt": 0.205,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "B723400",
@@ -24176,8 +24176,8 @@
 "salt": 0.75,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "V997100",
@@ -24191,8 +24191,8 @@
 "salt": 1.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "D032000",
@@ -24374,8 +24374,8 @@
 "salt": 0.17,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "B551300",
@@ -24404,8 +24404,8 @@
 "salt": 0.295,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "D9B1000",
@@ -24569,8 +24569,8 @@
 "salt": 1.148,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 45
 },
 {
 "id": "R124000",
@@ -24962,8 +24962,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D740500",
@@ -25220,8 +25220,8 @@
 "salt": 0.03,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 100
 },
 {
 "id": "D755200",
@@ -25835,8 +25835,8 @@
 "salt": 0.13,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "N258000",
@@ -25940,8 +25940,8 @@
 "salt": 0.085,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 250
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "M2N6400",
@@ -26078,8 +26078,8 @@
 "salt": 0.115,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Portion",
-"defaultServingGrams": 60,
+"defaultServingName": "Glas",
+"defaultServingGrams": 200,
 "searchAliases": [
 "Haferdrink gesüßt, aromatisiert, angereichert mit Vitaminen, Calcium und Jod"
 ]
@@ -26420,8 +26420,8 @@
 "salt": 4.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D4A8500",
@@ -26558,8 +26558,8 @@
 "salt": 0.35,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "V469000",
@@ -26606,8 +26606,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Portion",
-"defaultServingGrams": 100
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "P546000",
@@ -26622,7 +26622,7 @@
 "baseUnit": "g",
 "category": "drink",
 "defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingGrams": 40
 },
 {
 "id": "M2H7300",
@@ -26831,8 +26831,8 @@
 "salt": 4.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "D7A7700",
@@ -27071,8 +27071,8 @@
 "salt": 0.295,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "B426500",
@@ -27101,8 +27101,8 @@
 "salt": 3.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "G750432",
@@ -27221,8 +27221,8 @@
 "salt": 0.267,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "G710162",
@@ -27359,8 +27359,8 @@
 "salt": 0.06,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "R481200",
@@ -27500,8 +27500,8 @@
 "salt": 0.01,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Stück",
-"defaultServingGrams": 150
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "E101132",
@@ -27725,8 +27725,8 @@
 "salt": 0.1462,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "B561400",
@@ -27905,8 +27905,8 @@
 "salt": 0.225,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "B406500",
@@ -27986,8 +27986,8 @@
 "salt": 0.138,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "P9B1000",
@@ -28001,8 +28001,8 @@
 "salt": 0.018,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Stück",
-"defaultServingGrams": 180
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "W343000",
@@ -28151,8 +28151,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D039000",
@@ -28442,8 +28442,8 @@
 "salt": 0.052,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "E530000",
@@ -28652,8 +28652,8 @@
 "salt": 1.0188,
 "baseUnit": "g",
 "category": "fat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 10
 },
 {
 "id": "T406600",
@@ -29036,8 +29036,8 @@
 "salt": 0.07,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "EL",
-"defaultServingGrams": 15
+"defaultServingName": "Glas",
+"defaultServingGrams": 40
 },
 {
 "id": "E811000",
@@ -29081,8 +29081,8 @@
 "salt": 0.605,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "D433200",
@@ -29534,8 +29534,8 @@
 "salt": 0.125,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "D614000",
@@ -29699,8 +29699,8 @@
 "salt": 0.102,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "D610600",
@@ -29948,8 +29948,8 @@
 "salt": 0.11,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "T615142",
@@ -29978,8 +29978,8 @@
 "salt": 0.148,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "N540100",
@@ -30263,8 +30263,8 @@
 "salt": 0.012,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "V635182",
@@ -30584,8 +30584,8 @@
 "salt": 0.1668,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "V486162",
@@ -31190,8 +31190,8 @@
 "salt": 0.01,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "G898300",
@@ -31250,8 +31250,8 @@
 "salt": 0.158,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "T861700",
@@ -31280,8 +31280,8 @@
 "salt": 4.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "G553152",
@@ -31523,8 +31523,8 @@
 "salt": 0.22,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "G582172",
@@ -31568,8 +31568,8 @@
 "salt": 2.082,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "B6A2900",
@@ -31658,8 +31658,8 @@
 "salt": 2.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "V486182",
@@ -31718,8 +31718,8 @@
 "salt": 4.5118,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "T420152",
@@ -31763,8 +31763,8 @@
 "salt": 1.168,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "G561132",
@@ -31853,8 +31853,8 @@
 "salt": 0.3432,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "B254000",
@@ -32159,8 +32159,8 @@
 "salt": 0.125,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "G561082",
@@ -32375,8 +32375,8 @@
 "salt": 0.588,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "F501152",
@@ -32840,8 +32840,8 @@
 "salt": 0.27,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "K430182",
@@ -32900,8 +32900,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Scheibe",
-"defaultServingGrams": 80
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "G321152",
@@ -33293,8 +33293,8 @@
 "salt": 0.13,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt aus entrahmter Milch, max. 0,5 % Fett, mit Vanillezubereitung, Zucker und Süßungsmitteln"
 ]
@@ -33794,8 +33794,8 @@
 "salt": 0.02,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "G898100",
@@ -33914,8 +33914,8 @@
 "salt": 0.318,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "C211132",
@@ -34313,8 +34313,8 @@
 "salt": 1.208,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 45
 },
 {
 "id": "T601132",
@@ -34433,8 +34433,8 @@
 "salt": 0.135,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt mind. 3,5 % Fett, mit Kaffeezubereitung, gesüßt"
 ]
@@ -34481,8 +34481,8 @@
 "salt": 0.03,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Glas",
+"defaultServingGrams": 40
 },
 {
 "id": "G486152",
@@ -34949,8 +34949,8 @@
 "salt": 0.115,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Portion",
-"defaultServingGrams": 60
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "T617182",
@@ -35054,8 +35054,8 @@
 "salt": 0.025,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "G581042",
@@ -35252,8 +35252,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Portion",
-"defaultServingGrams": 100
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "G213152",
@@ -35447,8 +35447,8 @@
 "salt": 0.2492,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "G760162",
@@ -35570,8 +35570,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
-"defaultServingGrams": 180
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "W441082",
@@ -37160,8 +37160,8 @@
 "salt": 0.018,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "TL",
-"defaultServingGrams": 5
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "K110142",
@@ -37295,8 +37295,8 @@
 "salt": 0.168,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "F304600",
@@ -37643,8 +37643,8 @@
 "salt": 0.275,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "G311142",
@@ -39026,8 +39026,8 @@
 "salt": 0.122,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "G470200",
@@ -39329,8 +39329,8 @@
 "salt": 0.125,
 "baseUnit": "g",
 "category": "legume",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "P1A3100",
@@ -40277,8 +40277,8 @@
 "salt": 0.03,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "G344182",
@@ -40628,8 +40628,8 @@
 "salt": 2.392,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "G582162",
@@ -41522,8 +41522,8 @@
 "salt": 0.3055,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "H610132",
@@ -41552,8 +41552,8 @@
 "salt": 0.161,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "T615172",
@@ -41612,8 +41612,8 @@
 "salt": 0.252,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V541132",
@@ -41735,8 +41735,8 @@
 "salt": 0.235,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V112162",
@@ -42239,8 +42239,8 @@
 "salt": 0.202,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V614200",
@@ -43508,8 +43508,8 @@
 "salt": 0.3595,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "K440162",
@@ -44732,8 +44732,8 @@
 "salt": 0.1,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "F016600",
@@ -45053,8 +45053,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "S820100",
@@ -45371,8 +45371,8 @@
 "salt": 0.042,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "D7A5200",
@@ -45479,8 +45479,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "B719000",
@@ -45659,8 +45659,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "V488282",
@@ -45770,8 +45770,8 @@
 "salt": 2.118,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "T935200",
@@ -45953,8 +45953,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W386000",
@@ -45998,8 +45998,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W243000",
@@ -46013,8 +46013,8 @@
 "salt": 2.08,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "T753182",
@@ -46118,8 +46118,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "S581200",
@@ -46133,8 +46133,8 @@
 "salt": 0.07,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "T930100",
@@ -46211,8 +46211,8 @@
 "salt": 1.57,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "V351262",
@@ -46622,8 +46622,8 @@
 "salt": 2.065,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D9A5100",
@@ -47033,7 +47033,7 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
+"defaultServingName": "Portion",
 "defaultServingGrams": 120
 },
 {
@@ -47153,8 +47153,8 @@
 "salt": 2.0392,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "S242700",
@@ -47336,8 +47336,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D751100",
@@ -47582,8 +47582,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D313400",
@@ -47873,8 +47873,8 @@
 "salt": 0.152,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "F820000",
@@ -47903,8 +47903,8 @@
 "salt": 2.075,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "G622600",
@@ -48008,8 +48008,8 @@
 "salt": 0.182,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "D302100",
@@ -48053,8 +48053,8 @@
 "salt": 0.27,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Wildschwein Fleisch, tiefgefroren, gebraten ohne Fett (Ofen)"
 ]
@@ -48224,8 +48224,8 @@
 "salt": 2.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "R9A3400",
@@ -48611,8 +48611,8 @@
 "salt": 0.158,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "W211300",
@@ -48671,8 +48671,8 @@
 "salt": 1.758,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W396000",
@@ -48749,8 +48749,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "W333000",
@@ -49100,8 +49100,8 @@
 "salt": 0.13,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "W982300",
@@ -49193,8 +49193,8 @@
 "salt": 0.235,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "W256100",
@@ -49268,8 +49268,8 @@
 "salt": 0.145,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "B723000",
@@ -49313,8 +49313,8 @@
 "salt": 2.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "W252000",
@@ -49328,8 +49328,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D660800",
@@ -49493,8 +49493,8 @@
 "salt": 0.3595,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Schwein Herz, tiefgefroren, gebraten ohne Fett (Pfanne)"
 ]
@@ -49679,8 +49679,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "M231500",
@@ -50003,8 +50003,8 @@
 "salt": 1.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D750100",
@@ -50348,8 +50348,8 @@
 "salt": 0.128,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt aus entrahmter Milch, max. 0,5 % Fett, mit Fruchtzubereitung, Zucker und Süßungsmitteln"
 ]
@@ -50456,8 +50456,8 @@
 "salt": 1.188,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "H910200",
@@ -50486,8 +50486,8 @@
 "salt": 0.388,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "W318100",
@@ -50501,8 +50501,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D9A4100",
@@ -50531,8 +50531,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "S243300",
@@ -50546,8 +50546,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "S241800",
@@ -50666,8 +50666,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W845000",
@@ -50834,8 +50834,8 @@
 "salt": 2.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D7A7600",
@@ -50864,8 +50864,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "T730172",
@@ -50894,8 +50894,8 @@
 "salt": 0.13,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 10
 },
 {
 "id": "D466100",
@@ -50987,8 +50987,8 @@
 "salt": 1.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "K750152",
@@ -51146,8 +51146,8 @@
 "salt": 4.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "G480232",
@@ -51293,8 +51293,8 @@
 "salt": 0.132,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "W237032",
@@ -51338,8 +51338,8 @@
 "salt": 2.065,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "P9A5110",
@@ -51587,8 +51587,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Stück",
-"defaultServingGrams": 150
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "F957900",
@@ -51857,8 +51857,8 @@
 "salt": 0.135,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "N251000",
@@ -51920,8 +51920,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W274500",
@@ -51998,8 +51998,8 @@
 "salt": 0.522,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 10
 },
 {
 "id": "W277000",
@@ -52061,8 +52061,8 @@
 "salt": 0.095,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "V487242",
@@ -52094,7 +52094,7 @@
 "salt": 0.058,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Glas",
+"defaultServingName": "Stück",
 "defaultServingGrams": 150
 },
 {
@@ -52265,8 +52265,8 @@
 "salt": 0.15,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "W005000",
@@ -52343,8 +52343,8 @@
 "salt": 1.5,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "S243200",
@@ -52508,8 +52508,8 @@
 "salt": 0.128,
 "baseUnit": "g",
 "category": "dairy",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200,
+"defaultServingName": "Becher",
+"defaultServingGrams": 150,
 "searchAliases": [
 "Joghurt aus entrahmter Milch, max. 0,5 % Fett, mit Fruchtzubereitung, Zucker und Süßungsmitteln, angereichert mit Vitaminen"
 ]
@@ -52571,8 +52571,8 @@
 "salt": 0.148,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "D283000",
@@ -52619,8 +52619,8 @@
 "salt": 0.05,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "TL",
-"defaultServingGrams": 5,
+"defaultServingName": "Glas",
+"defaultServingGrams": 200,
 "searchAliases": [
 "Erfrischungsgetränk isotonisch, mit Zucker und Süßungsmitteln, angereichert mit Vitaminen und Mineralstoffen"
 ]
@@ -52751,8 +52751,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "T817900",
@@ -53126,8 +53126,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W410472",
@@ -53141,8 +53141,8 @@
 "salt": 7.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "W882300",
@@ -53456,8 +53456,8 @@
 "salt": 0.31,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "W007000",
@@ -53519,8 +53519,8 @@
 "salt": 0.425,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "V511282",
@@ -53726,8 +53726,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W332000",
@@ -53951,8 +53951,8 @@
 "salt": 0.302,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Wildschwein Fleisch, tiefgefroren, gebraten ohne Fett (Pfanne)"
 ]
@@ -54224,8 +54224,8 @@
 "salt": 0.148,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 25
 },
 {
 "id": "W224000",
@@ -54446,8 +54446,8 @@
 "salt": 4.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "N312000",
@@ -54758,8 +54758,8 @@
 "salt": 0.375,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "V990162",
@@ -54854,8 +54854,8 @@
 "salt": 1.2202,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "V634282",
@@ -54950,8 +54950,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "S420000",
@@ -54980,8 +54980,8 @@
 "salt": 0.012,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "T617252",
@@ -55028,8 +55028,8 @@
 "salt": 4.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "V474232",
@@ -55091,8 +55091,8 @@
 "salt": 1.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "W982600",
@@ -55442,8 +55442,8 @@
 "salt": 0.105163,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "D314600",
@@ -55553,8 +55553,8 @@
 "salt": 1.155,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "V413232",
@@ -56372,8 +56372,8 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "V635282",
@@ -56453,8 +56453,8 @@
 "salt": 4.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "S242800",
@@ -57098,8 +57098,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Prise",
+"defaultServingGrams": 2
 },
 {
 "id": "G470252",
@@ -57197,8 +57197,8 @@
 "salt": 4.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "D630800",
@@ -57761,8 +57761,8 @@
 "salt": 0.205,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Wildschwein Fleisch, tiefgefroren, geschmort ohne Fett"
 ]
@@ -57860,8 +57860,8 @@
 "salt": 0.995,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "E500082",
@@ -57938,8 +57938,8 @@
 "salt": 0.3055,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Schwein Herz, tiefgefroren, geschmort ohne Fett"
 ]
@@ -58130,8 +58130,8 @@
 "salt": 0.029,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "P9A7000",
@@ -58295,8 +58295,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Stück",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "V484242",
@@ -58607,8 +58607,8 @@
 "salt": 4.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "V454262",
@@ -58955,8 +58955,8 @@
 "salt": 0.2462,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Schwein Leber, tiefgefroren, gebraten ohne Fett (Pfanne)"
 ]
@@ -58988,8 +58988,8 @@
 "salt": 0.04635,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Stück",
+"defaultServingGrams": 90
 },
 {
 "id": "V474282",
@@ -59054,8 +59054,8 @@
 "salt": 0.295,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Wildschwein Fleisch, tiefgefroren, gegrillt"
 ]
@@ -59270,8 +59270,8 @@
 "salt": 0.192,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "T612252",
@@ -59303,8 +59303,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "V414262",
@@ -59372,8 +59372,8 @@
 "salt": 4.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "G710252",
@@ -59570,8 +59570,8 @@
 "salt": 3.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 15
 },
 {
 "id": "T410262",
@@ -59714,8 +59714,8 @@
 "salt": 0.225,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150,
+"defaultServingName": "Portion",
+"defaultServingGrams": 125,
 "searchAliases": [
 "Wildschwein Fleisch, tiefgefroren, gekocht"
 ]
@@ -60092,8 +60092,8 @@
 "salt": 0.055,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "G880602",
@@ -60308,8 +60308,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Stück",
-"defaultServingGrams": 150
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "T113902",
@@ -60353,8 +60353,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 330
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "S242400",
@@ -60413,8 +60413,8 @@
 "salt": 0.402,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "G994252",
@@ -60536,8 +60536,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Stück",
+"defaultServingGrams": 170
 },
 {
 "id": "W218100",
@@ -60719,8 +60719,8 @@
 "salt": 0.525,
 "baseUnit": "g",
 "category": "fish",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D650100",
@@ -60764,8 +60764,8 @@
 "salt": 1.362,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 10
 },
 {
 "id": "S154000",
@@ -60794,8 +60794,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 25
 },
 {
 "id": "R9A4200",
@@ -60887,8 +60887,8 @@
 "salt": 1.45,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "G491802",
@@ -61661,8 +61661,8 @@
 "salt": 0.072,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "D735100",
@@ -61742,8 +61742,8 @@
 "salt": 1.235,
 "baseUnit": "g",
 "category": "vegetable",
-"defaultServingName": "TL",
-"defaultServingGrams": 12
+"defaultServingName": "Portion",
+"defaultServingGrams": 100
 },
 {
 "id": "R911032",
@@ -61835,8 +61835,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 120
 },
 {
 "id": "D330400",
@@ -61880,7 +61880,7 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Glas",
+"defaultServingName": "Stück",
 "defaultServingGrams": 150
 },
 {
@@ -61955,8 +61955,8 @@
 "salt": 1.47,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "W855000",
@@ -61970,8 +61970,8 @@
 "salt": 3.2,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "R146100",
@@ -62078,8 +62078,8 @@
 "salt": 0.065,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "G090262",
@@ -62837,8 +62837,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "drink",
-"defaultServingName": "Stück",
-"defaultServingGrams": 120
+"defaultServingName": "Glas",
+"defaultServingGrams": 200
 },
 {
 "id": "D310600",
@@ -62930,8 +62930,8 @@
 "salt": 2.0,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D9A4700",
@@ -63089,8 +63089,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Stück",
+"defaultServingGrams": 40
 },
 {
 "id": "F5A1902",
@@ -63104,8 +63104,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 80
 },
 {
 "id": "G581802",
@@ -63167,8 +63167,8 @@
 "salt": 0.14,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "F597902",
@@ -63494,8 +63494,8 @@
 "salt": 0.075,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Tasse",
-"defaultServingGrams": 200
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "D340200",
@@ -64412,8 +64412,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Handvoll",
+"defaultServingGrams": 80
 },
 {
 "id": "T934262",
@@ -64601,8 +64601,8 @@
 "salt": 0.14,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Riegel",
+"defaultServingGrams": 25
 },
 {
 "id": "G760902",
@@ -65297,8 +65297,8 @@
 "salt": 1.982,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Scheibe",
+"defaultServingGrams": 30
 },
 {
 "id": "G993182",
@@ -65657,8 +65657,8 @@
 "salt": 0.005,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Stück",
+"defaultServingGrams": 150
 },
 {
 "id": "K391262",
@@ -65750,8 +65750,8 @@
 "salt": 0.008,
 "baseUnit": "g",
 "category": "fruit",
-"defaultServingName": "Glas",
-"defaultServingGrams": 200
+"defaultServingName": "Stück",
+"defaultServingGrams": 70
 },
 {
 "id": "T792702",
@@ -65981,8 +65981,8 @@
 "salt": 1.8,
 "baseUnit": "g",
 "category": "meat",
-"defaultServingName": "Glas",
-"defaultServingGrams": 150
+"defaultServingName": "Portion",
+"defaultServingGrams": 125
 },
 {
 "id": "D132100",
