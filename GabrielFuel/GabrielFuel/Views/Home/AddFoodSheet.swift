@@ -1,17 +1,19 @@
 import SwiftUI
 import SwiftData
 
-/// Three modes. Search is the landing view: with an empty query it shows the
+/// Four modes. Search is the landing view: with an empty query it shows the
 /// history and suggestions, typing turns it into the ranked search. The barcode
 /// scanner lives as a button inside the search field.
 enum AddFoodTab: String, CaseIterable {
     case search = "Suchen"
+    case sentence = "Satz"
     case quickAdd = "Schnell"
     case recipe = "Mahlzeiten"
 
     var icon: String {
         switch self {
         case .search:   return "magnifyingglass"
+        case .sentence: return "text.bubble.fill"
         case .quickAdd: return "bolt.fill"
         case .recipe:   return "fork.knife"
         }
@@ -20,6 +22,7 @@ enum AddFoodTab: String, CaseIterable {
     var accessibilityLabel: String {
         switch self {
         case .search: return "Lebensmittel suchen"
+        case .sentence: return "Mahlzeit in einem Satz beschreiben"
         case .quickAdd: return "Kalorien schnell hinzufügen"
         case .recipe: return "Gespeicherte Mahlzeit hinzufügen"
         }
@@ -94,6 +97,8 @@ struct AddFoodSheet: View {
     }
     @State private var viewModel = FoodDatabaseViewModel()
     @State private var activeTab: AddFoodTab
+    /// Kept here so the text survives a look at another mode.
+    @State private var sentenceText = ""
     @State private var showNewFoodItem = false
     @State private var newFoodInitialName = ""
     @State private var newFoodBarcode: String?
@@ -750,6 +755,30 @@ struct AddFoodSheet: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
 
+            if MealSentenceParser.looksLikeMeal(viewModel.searchText) {
+                Button {
+                    sentenceText = viewModel.searchText
+                    viewModel.clearSearch()
+                    activeTab = .sentence
+                } label: {
+                    HStack(spacing: AppSpacing.xs) {
+                        Image(systemName: "text.bubble.fill")
+                        Text("Als ganze Mahlzeit eintragen")
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                    }
+                    .font(.appBody.weight(.semibold))
+                    .foregroundStyle(Color.seaGlassOnTint)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Color.seaGlassDim, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                }
+                .buttonStyle(PremiumPressStyle())
+                .padding(.horizontal, AppSpacing.md)
+                .padding(.bottom, AppSpacing.xs)
+                .accessibilityIdentifier("addfood.asSentence")
+            }
+
             if viewModel.searchText.isEmpty {
                 FoodHistoryView(
                     mealType: selectedMealType,
@@ -912,6 +941,23 @@ struct AddFoodSheet: View {
                     case .search:
                         seededSuggestionCard
                         searchContent
+                    case .sentence:
+                        MealSentenceView(
+                            text: $sentenceText,
+                            mealType: selectedMealType,
+                            date: date,
+                            foodItems: allFoodItems,
+                            recentIds: viewModel.recentItemIds,
+                            remembered: { item, meal in
+                                FoodLogger.mostRecentEntry(for: item, mealType: meal, in: modelContext)
+                                    .map { ($0.servings, $0.servingLabel) }
+                            },
+                            onLog: { drafts, message in logNow(drafts, message: message) },
+                            onSearch: { query in
+                                viewModel.searchText = query
+                                activeTab = .search
+                            }
+                        )
                     case .quickAdd:
                         QuickAddView(
                             mealType: selectedMealType,

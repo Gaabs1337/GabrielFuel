@@ -100,6 +100,25 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertLessThan(water.frame.maxY, fab.frame.minY, "Water card is hidden behind the tab bar")
     }
 
+    /// A typed sentence becomes several foods, is logged with one tap, and can be undone.
+    func test_sentence_logsWholeMeal() throws {
+        let app = launchAppOnHome()
+        openAddFoodSheet(app)
+        app.buttons["Mahlzeit in einem Satz beschreiben"].tap()
+        let input = app.descendants(matching: .any)["sentence.input"].firstMatch
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        input.tap()
+        input.typeText("2 Semmeln mit Butter und eine Banane")
+        let add = app.buttons["sentence.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "Nothing was understood")
+        XCTAssertTrue(app.buttons["Alle 3 hinzufügen"].waitForExistence(timeout: 10) || add.label.contains("3"))
+        shot(app, "sentence-understood")
+        add.tap()
+        XCTAssertTrue(app.staticTexts["3 Lebensmittel hinzugefügt"].waitForExistence(timeout: 10))
+        app.buttons["Rückgängig"].tap()
+        XCTAssertTrue(app.staticTexts["3 Lebensmittel hinzugefügt"].waitForNonExistence(timeout: 5))
+    }
+
     /// A search with no hits offers barcode, label photo and manual entry; the
     /// label shortcut opens the new-food form with the query as its name.
     func test_searchWithoutHits_offersScanLabelAndManual() throws {
@@ -129,7 +148,7 @@ final class GabrielFuelUITests: XCTestCase {
     /// Saving a suggested combo shows the premium meal card; its pill logs it.
     func test_mealsTab_savesSuggestionAndLogsFromCard() throws {
         let app = launchAppOnHome()
-        app.buttons["Mahlzeiten"].tap()
+        app.buttons["Mahlzeiten"].firstMatch.tap()
         shot(app, "mealsTab")
         let save = app.buttons["Als Mahlzeit speichern"].firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 10), "No combo suggestion seeded")
@@ -193,12 +212,14 @@ final class GabrielFuelUITests: XCTestCase {
 
     func test_stats_showWeeklyReviewAndForecastWindow() throws {
         let app = launchAppOnHome()
-        app.buttons["Stats"].tap()
+        app.buttons["Stats"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Statistiken"].waitForExistence(timeout: 12))
 
         let adaptiveTile = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "ADAPTIVE")
+            NSPredicate(format: "label BEGINSWITH %@", "Adaptiv,")
         ).firstMatch
+        // The tile sits below the fold of a lazy grid.
+        for _ in 0..<4 where !adaptiveTile.isHittable { app.swipeUp() }
         XCTAssertTrue(adaptiveTile.waitForExistence(timeout: 8))
         adaptiveTile.tap()
         XCTAssertTrue(app.otherElements["stats.weeklyReview"].waitForExistence(timeout: 8))
@@ -207,11 +228,12 @@ final class GabrielFuelUITests: XCTestCase {
 
         app.buttons["BackButton"].tap()
         let weightTile = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "GEWICHT")
+            NSPredicate(format: "label BEGINSWITH %@", "Gewicht,")
         ).firstMatch
+        for _ in 0..<4 where !weightTile.isHittable { app.swipeDown() }
         XCTAssertTrue(weightTile.waitForExistence(timeout: 8))
         weightTile.tap()
-        XCTAssertTrue(app.staticTexts["PROGNOSE"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Prognose"].waitForExistence(timeout: 8))
         let quality = app.staticTexts.matching(
             NSPredicate(format: "label BEGINSWITH %@", "Datenqualität:")
         ).firstMatch
@@ -265,12 +287,13 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(app.buttons["newFood.barcode.scan"].exists, "barcode option missing")
     }
 
-    func test_addFood_usesThreeModesWithScannerInSearchField() throws {
+    func test_addFood_usesFourModesWithScannerInSearchField() throws {
         let app = launchAppOnHome()
         openAddFoodSheet(app)
 
         for mode in [
             "Lebensmittel suchen",
+            "Mahlzeit in einem Satz beschreiben",
             "Kalorien schnell hinzufügen",
             "Gespeicherte Mahlzeit hinzufügen",
         ] {
@@ -731,7 +754,7 @@ final class GabrielFuelUITests: XCTestCase {
 
     func test_statsWeekRing_opensDaySheetAndJumpsToDiary() throws {
         let app = launchAppOnHome()
-        app.buttons["Stats"].tap()
+        app.buttons["Stats"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Statistiken"].waitForExistence(timeout: 12))
 
         let labels = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
@@ -750,8 +773,8 @@ final class GabrielFuelUITests: XCTestCase {
 
     func test_weightChart_pinsWeighInWithContext() throws {
         let app = launchAppOnHome()
-        app.buttons["Stats"].tap()
-        let weightTile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "GEWICHT")).firstMatch
+        app.buttons["Stats"].firstMatch.tap()
+        let weightTile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Gewicht,")).firstMatch
         XCTAssertTrue(weightTile.waitForExistence(timeout: 8))
         weightTile.tap()
 

@@ -1,0 +1,164 @@
+import XCTest
+@testable import GabrielFuel
+
+final class MealSentenceParserTests: XCTestCase {
+    private func parse(_ s: String) -> [MealPhrase] { MealSentenceParser.parse(s) }
+    private func foods(_ s: String) -> [String] { parse(s).map(\.food) }
+
+    func test_splitsFoodsAndCounts() {
+        let p = parse("Ich hab heute 2 Semmeln und einen Apfel gegessen.")
+        XCTAssertEqual(p.map(\.food), ["Semmeln", "Apfel"])
+        XCTAssertEqual(p.map(\.quantity), [2, 1])
+        XCTAssertEqual(p.map(\.isArticle), [false, true])
+    }
+
+    func test_weightsInFrontAndBehind() {
+        for sentence in ["250g Topfen", "Topfen 250 g", "25 dag Topfen", "0,25 kg Topfen"] {
+            let p = parse(sentence)
+            XCTAssertEqual(p.map(\.food), ["Topfen"], sentence)
+            guard case .measure(let grams) = p[0].unit else { return XCTFail(sentence) }
+            XCTAssertEqual((p[0].quantity ?? 0) * grams, 250, accuracy: 0.001, sentence)
+        }
+        XCTAssertEqual(parse("Haferflocken 50g Milch 200ml 1 Banane").map(\.quantity), [50, 200, 1])
+        XCTAssertEqual(parse("Banane 200 g Topfen").map(\.quantity), [nil, 200])
+    }
+
+    func test_fractionsAndNumberWords() {
+        XCTAssertEqual(parse("halbe Avocado")[0].quantity, 0.5)
+        XCTAssertEqual(parse("1/2 Apfel")[0].quantity, 0.5)
+        XCTAssertEqual(parse("1½ Semmeln")[0].quantity, 1.5)
+        XCTAssertEqual(parse("eineinhalb Semmeln")[0].quantity, 1.5)
+        XCTAssertEqual(parse("ein paar Nüsse")[0].quantity, 3)
+        XCTAssertEqual(parse("ein Paar Frankfurter")[0].quantity, 2)
+        XCTAssertEqual(parse("2x Semmel")[0].quantity, 2)
+        XCTAssertEqual(parse("eine Halbe Bier")[0].unit, .measure(500))
+    }
+
+    func test_mealsAndDays() {
+        let p = parse("Frühstück: 2 Eier\nMittag: Schnitzel\nAbend: Suppe")
+        XCTAssertEqual(p.map(\.meal), [.breakfast, .lunch, .dinner])
+        XCTAssertEqual(parse("2 Eier und Brot zum Frühstück, Suppe zu Mittag").map(\.meal), [.breakfast, .breakfast, .lunch])
+        let yesterday = parse("gestern Abend Pizza und zwei Bier")
+        XCTAssertEqual(yesterday.map(\.dayOffset), [-1, -1])
+        XCTAssertEqual(yesterday.map(\.meal), [.dinner, .dinner])
+        XCTAssertEqual(parse("Pizza gestern").map(\.dayOffset), [-1])
+        XCTAssertNil(parse("Pizza")[0].meal)
+    }
+
+    func test_ignoresWhatWasNotEaten() {
+        XCTAssertEqual(foods("Kaffee ohne Zucker, Apfel"), ["Kaffee", "Apfel"])
+        XCTAssertEqual(foods("Eierspeis aus 3 Eiern"), ["Eierspeis"])
+        XCTAssertEqual(foods("um 12:30 Uhr Leberkässemmel"), ["Leberkässemmel"])
+        XCTAssertEqual(foods("nichts"), [])
+        XCTAssertEqual(foods("  , und . mit "), [])
+    }
+
+    func test_looksLikeMeal_onlyForDescriptions() {
+        XCTAssertTrue(MealSentenceParser.looksLikeMeal("2 Eier und Toast"))
+        XCTAssertTrue(MealSentenceParser.looksLikeMeal("250g Topfen"))
+        for name in ["Banane", "Milch 3,5 %", "Schnitzel mit Pommes", "Thunfisch in Öl", ""] {
+            XCTAssertFalse(MealSentenceParser.looksLikeMeal(name), name)
+        }
+    }
+
+    func test_neverCrashesOnPartialInput() {
+        let sentence = "Gestern Abend 2 große Semmeln mit 1/2 EL Butter ohne Salz, Milch 200 ml x2 und 1½ Bier zu Mittag"
+        for end in sentence.indices {
+            _ = parse(String(sentence[..<end]))
+            _ = parse(String(sentence[end...]))
+        }
+    }
+}
+
+@MainActor
+final class MealSentenceResolverTests: XCTestCase {
+    private func resolver() -> MealSentenceResolver { MealSentenceResolver() }
+
+    private func summary(_ sentence: String, _ r: MealSentenceResolver? = nil) -> [String] {
+        (r ?? resolver()).resolve(sentence).map { item in
+            guard let match = item.match else { return item.isCalorieFree ? "0:\(item.sourceText)" : "?:\(item.sourceText)" }
+            let source = match.portionSource
+            let grams = source.option(at: item.optionIndex).gramEquivalent * item.quantity
+            return "\(match.displayName) \(Int(grams.rounded()))"
+        }
+    }
+
+    func test_everydaySentences() {
+        let golden: [(String, [String])] = [
+            ("2 Semmeln mit Butter und ein großer Kaffee mit Milch",
+             ["Weizenbrötchen 100", "Süßrahmbutter 20", "Kaffee (Getränk) mit Milch 3,5 % Fett 300"]),
+            ("2 Semmeln mit Butter und Honig und Kaffee",
+             ["Weizenbrötchen 100", "Süßrahmbutter 20", "Honig 24", "Kaffee (Getränk) 200"]),
+            ("250g Topfen mit Honig und eine Banane", ["Magerquark 250", "Honig 12", "Banane 120"]),
+            ("mittags Schnitzel mit Pommes", ["Schnitzel mit Pommes 400"]),
+            ("zwei gekochte Eier und ein Toast", ["Ei 116", "Weizentoastbrot/Buttertoastbrot 25"]),
+            ("10 dag Leberkäse mit Senf und einer Semmel", ["Leberkäse 100", "Senf mittelscharf 10", "Weizenbrötchen 50"]),
+            ("5 Mandeln und 30 Gummibärchen", ["Mandel süß 6", "Gummibärchen 69"]),
+            ("200 Topfen", ["Magerquark 200"]),
+            ("Hummus mit Karotten", ["Hummus 60", "Karotte/Möhre, roh 100"]),
+            ("1,5 l Wasser und grüner Tee", ["0:1,5 l Wasser", "0:grüner Tee"]),
+            ("Xqzvbnw", ["?:Xqzvbnw"]),
+        ]
+        let r = resolver()
+        for (sentence, expected) in golden { XCTAssertEqual(summary(sentence, r), expected, sentence) }
+    }
+
+    func test_asksInsteadOfPretending() {
+        let r = resolver()
+        XCTAssertEqual(r.resolve("bananne").first?.confidence, .unsure)
+        XCTAssertEqual(r.resolve("Suppe").first?.confidence, .unsure)
+        XCTAssertEqual(r.resolve("ein Big Mac").first?.confidence, .guessedAmount)
+        XCTAssertEqual(r.resolve("2 Semmeln").first?.confidence, .sure)
+    }
+
+    func test_alternativesStartWithTheSameKindOfFood() {
+        guard case .generic(let first)? = resolver().resolve("ein Bier").first?.alternatives.first else {
+            return XCTFail("no catalog alternative")
+        }
+        XCTAssertEqual(first.category, "drink", first.name)
+    }
+
+    func test_dietVariantsOnlyWhenNamed() {
+        XCTAssertFalse(summary("Red Bull")[0].lowercased().contains("sugarfree"))
+        XCTAssertTrue(summary("Cola Zero")[0].hasPrefix("Cola Zero"))
+        XCTAssertTrue(summary("Cola")[0].hasPrefix("Cola 330"))
+    }
+
+    func test_usesOwnFoodAndRememberedAmount() {
+        let own = FoodItem(name: "Clever Topfen 20%", caloriesPer100: 100, source: .manual)
+        let unrelated = FoodItem(name: "Topfen Schokoriegel", caloriesPer100: 450, source: .manual)
+        let r = resolver()
+        r.updateHistory(localItems: [unrelated, own], recentIds: [own.id, unrelated.id]) { item, _ in
+            item.id == own.id ? (180, "g") : nil
+        }
+        XCTAssertEqual(summary("Topfen", r), ["Clever Topfen 20% 180"], "own food, last amount")
+        XCTAssertEqual(summary("250 g Topfen", r), ["Clever Topfen 20% 250"], "a typed amount wins")
+    }
+
+    func test_idsStayStableWhileTyping() {
+        let r = resolver()
+        let first = r.resolve("2 Eier und Kaffee").map(\.id)
+        let longer = r.resolve("2 Eier und Kaffee, Kaffee").map(\.id)
+        XCTAssertEqual(Array(longer.prefix(2)), first)
+        XCTAssertEqual(Set(longer).count, 3)
+    }
+
+    func test_everydayTablePointsToRealCatalogRows() {
+        let names = Set(GenericFoodCatalog.shared.all.map(\.name))
+        XCTAssertEqual(EverydayFoods.catalogNames.filter { !names.contains($0) }, [])
+    }
+}
+
+final class CatalogServingTests: XCTestCase {
+    /// "wein" is inside "Schwein" and "Weintraube", "milch" inside "Milchschokolade".
+    func test_onlyDrinksComeInAGlass() {
+        let solid: Set<String> = ["meat", "fish", "sweets", "spice", "fat", "nuts", "egg"]
+        let wrong = GenericFoodCatalog.shared.all.filter {
+            ["Glas", "Tasse"].contains($0.defaultServingName ?? "") && solid.contains($0.category ?? "")
+        }
+        XCTAssertEqual(wrong.map(\.name), [])
+        for name in ["Orangensaft", "Apfelsaft", "Buttermilch", "Rotwein", "Haferdrink ungesüßt"] {
+            XCTAssertEqual(GenericFoodCatalog.shared.all.first { $0.name == name }?.defaultServingName, "Glas", name)
+        }
+    }
+}

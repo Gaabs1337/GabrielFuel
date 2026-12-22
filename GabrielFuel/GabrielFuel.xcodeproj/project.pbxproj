@@ -122,6 +122,7 @@
 		AAA303AAAAAAAAAAAAAAAAAA /* BackupSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB303BBBBBBBBBBBBBBBBBB /* BackupSettingsSection.swift */; };
 		AAA310AAAAAAAAAAAAAAAAAAAAA /* FoodHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */; };
 		AAA311AAAAAAAAAAAAAAAAAAAAA /* SearchFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */; };
+		5D510E0A06BDBF1697F46609 /* MealSentenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FB17F17DF4B86A9C7E48656 /* MealSentenceView.swift */; };
 		AAA312AAAAAAAAAAAAAAAAAAAAA /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */; };
 		AAA313AAAAAAAAAAAAAAAAAAAAA /* PortionPickerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB313BBBBBBBBBBBBBBBBBBBBB /* PortionPickerViews.swift */; };
 		AAA314AAAAAAAAAAAAAAAAAAAAA /* AddFoodComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB314BBBBBBBBBBBBBBBBBBBBB /* AddFoodComponents.swift */; };
@@ -131,6 +132,7 @@
 		AAA332AAAAAAAAAAAAAAAAAAAAA /* IncompleteDaysAndLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */; };
+		DC43E7EF6198D5CC52EAA3AA /* MealSentenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B29DA30C1DFE25CFE773B56 /* MealSentenceTests.swift */; };
 		AE0C2A5859EA4A0079BC21BB /* FoodTextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E4F73A38D50195E23B003C /* FoodTextNormalizer.swift */; };
 		B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686F4DFB07425CAB75EE17A6 /* GenericFood.swift */; };
 		B5C1B6B6F45F052C1D45A609 /* OFFSearchParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */; };
@@ -143,6 +145,9 @@
 		C7F54C5C65089B854D7FF010 /* OfflineProductPack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEE01B9074D5F090DBF55DF /* OfflineProductPack.swift */; };
 		CB4C3CD2A3EF44FFB2340D12 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E66D08D9E6D4D3BAB709B8B /* StatsView.swift */; };
 		CF8FA5A48DBAB2852A07B319 /* FoodSearchRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 309087887B20D83CBDA68F09 /* FoodSearchRanker.swift */; };
+		8E7E1A0F0C4CF182E0E76503 /* MealSentenceResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B40B1C7BFF6E6CC2598DD4 /* MealSentenceResolver.swift */; };
+		2A9BAECDF2F3738077A9394C /* EverydayFoods.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96AC47D33683424FF563BB91 /* EverydayFoods.swift */; };
+		CB7AFAE3E7DACED9E08D7DCC /* MealSentenceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C0E712E1B6A0EAA6883E25E /* MealSentenceParser.swift */; };
 		D3903A621A148A2210E0CBD1 /* GenericFoodCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 747501A58D34D623BF146057 /* GenericFoodCatalog.swift */; };
 		D9209340713FA0ECEA77BB07 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B8ECD76029F4115CEB781F /* AppShortcuts.swift */; };
 		DD339AD472C06E244C30C333 /* AdaptiveAlgorithmServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90E25B7D953CBA66A9CB653 /* AdaptiveAlgorithmServiceTests.swift */; };
@@ -213,6 +218,9 @@
 		2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GenericFoodCatalogTests.swift; sourceTree = "<group>"; };
 		272009E55BB0473FADF9FF71 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		309087887B20D83CBDA68F09 /* FoodSearchRanker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodSearchRanker.swift; sourceTree = "<group>"; };
+		17B40B1C7BFF6E6CC2598DD4 /* MealSentenceResolver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealSentenceResolver.swift; sourceTree = "<group>"; };
+		96AC47D33683424FF563BB91 /* EverydayFoods.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EverydayFoods.swift; sourceTree = "<group>"; };
+		9C0E712E1B6A0EAA6883E25E /* MealSentenceParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealSentenceParser.swift; sourceTree = "<group>"; };
 		377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodSheet.swift; sourceTree = "<group>"; };
 		47CFF60252974DE19A3395DD /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
 		4DEE01B9074D5F090DBF55DF /* OfflineProductPack.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OfflineProductPack.swift; sourceTree = "<group>"; };
@@ -320,6 +328,7 @@
 		BBB303BBBBBBBBBBBBBBBBBB /* BackupSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupSettingsSection.swift; sourceTree = "<group>"; };
 		BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodHistoryView.swift; sourceTree = "<group>"; };
 		BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFoodView.swift; sourceTree = "<group>"; };
+		2FB17F17DF4B86A9C7E48656 /* MealSentenceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealSentenceView.swift; sourceTree = "<group>"; };
 		BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddView.swift; sourceTree = "<group>"; };
 		BBB313BBBBBBBBBBBBBBBBBBBBB /* PortionPickerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortionPickerViews.swift; sourceTree = "<group>"; };
 		BBB314BBBBBBBBBBBBBBBBBBBBB /* AddFoodComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodComponents.swift; sourceTree = "<group>"; };
@@ -337,6 +346,7 @@
 		DEEE44517FF247E5AEF1413D /* OpenFoodFactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenFoodFactsService.swift; sourceTree = "<group>"; };
 		EAA6AD3C929FDA88D31EB9D7 /* TrendWeightCalculatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrendWeightCalculatorTests.swift; sourceTree = "<group>"; };
 		EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodSearchRankerTests.swift; sourceTree = "<group>"; };
+		1B29DA30C1DFE25CFE773B56 /* MealSentenceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealSentenceTests.swift; sourceTree = "<group>"; };
 		F00DE0A2F00DE0A2F00DE0A2 /* FoodEmoji.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodEmoji.swift; sourceTree = "<group>"; };
 		F5FE22C9A06DC126A86829CF /* GabrielFuelTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GabrielFuelTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F63D212F07E74AC5B21AC91B /* LogEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogEntry.swift; sourceTree = "<group>"; };
@@ -462,6 +472,9 @@
 				BBB105BBBBBBBBBBBBBBBBBB /* RecipeSuggestionService.swift */,
 				747501A58D34D623BF146057 /* GenericFoodCatalog.swift */,
 				309087887B20D83CBDA68F09 /* FoodSearchRanker.swift */,
+				17B40B1C7BFF6E6CC2598DD4 /* MealSentenceResolver.swift */,
+				96AC47D33683424FF563BB91 /* EverydayFoods.swift */,
+				9C0E712E1B6A0EAA6883E25E /* MealSentenceParser.swift */,
 				577C2277FC69B041491BB209 /* NotificationResponder.swift */,
 				4DEE01B9074D5F090DBF55DF /* OfflineProductPack.swift */,
 				C8B8ECD76029F4115CEB781F /* AppShortcuts.swift */,
@@ -585,6 +598,7 @@
 				0E2A5AED4396A8A8B842470A /* FoodTextNormalizerTests.swift */,
 				2712D7B6769E0F19D2A4E768 /* GenericFoodCatalogTests.swift */,
 				EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */,
+				1B29DA30C1DFE25CFE773B56 /* MealSentenceTests.swift */,
 				D3641448D0194548F576E33C /* OFFSearchParsingTests.swift */,
 				02E317EDEBE45568AD491B76 /* OfflineProductPackTests.swift */,
 			);
@@ -643,6 +657,7 @@
 				BBB320BBBBBBBBBBBBBBBBBBBBB /* SwipeableRow.swift */,
 				BBB310BBBBBBBBBBBBBBBBBBBBB /* FoodHistoryView.swift */,
 				BBB311BBBBBBBBBBBBBBBBBBBBB /* SearchFoodView.swift */,
+				2FB17F17DF4B86A9C7E48656 /* MealSentenceView.swift */,
 				BBB312BBBBBBBBBBBBBBBBBBBBB /* QuickAddView.swift */,
 				BBB313BBBBBBBBBBBBBBBBBBBBB /* PortionPickerViews.swift */,
 				BBB314BBBBBBBBBBBBBBBBBBBBB /* AddFoodComponents.swift */,
@@ -926,6 +941,7 @@
 				EC81193A6FC67B7C51E5527D /* FoodTextNormalizerTests.swift in Sources */,
 				53A12FB8526520A5E03922C6 /* GenericFoodCatalogTests.swift in Sources */,
 				AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */,
+				DC43E7EF6198D5CC52EAA3AA /* MealSentenceTests.swift in Sources */,
 				B5C1B6B6F45F052C1D45A609 /* OFFSearchParsingTests.swift in Sources */,
 				C09DA8491142183312CC57D4 /* OfflineProductPackTests.swift in Sources */,
 			);
@@ -951,6 +967,7 @@
 				AAA320AAAAAAAAAAAAAAAAAAAAA /* SwipeableRow.swift in Sources */,
 				AAA310AAAAAAAAAAAAAAAAAAAAA /* FoodHistoryView.swift in Sources */,
 				AAA311AAAAAAAAAAAAAAAAAAAAA /* SearchFoodView.swift in Sources */,
+				5D510E0A06BDBF1697F46609 /* MealSentenceView.swift in Sources */,
 				AAA312AAAAAAAAAAAAAAAAAAAAA /* QuickAddView.swift in Sources */,
 				AAA313AAAAAAAAAAAAAAAAAAAAA /* PortionPickerViews.swift in Sources */,
 				AAA314AAAAAAAAAAAAAAAAAAAAA /* AddFoodComponents.swift in Sources */,
@@ -1048,6 +1065,9 @@
 				B33FF738336DE78EA0557AE9 /* GenericFood.swift in Sources */,
 				D3903A621A148A2210E0CBD1 /* GenericFoodCatalog.swift in Sources */,
 				CF8FA5A48DBAB2852A07B319 /* FoodSearchRanker.swift in Sources */,
+				8E7E1A0F0C4CF182E0E76503 /* MealSentenceResolver.swift in Sources */,
+				2A9BAECDF2F3738077A9394C /* EverydayFoods.swift in Sources */,
+				CB7AFAE3E7DACED9E08D7DCC /* MealSentenceParser.swift in Sources */,
 				68D3B38670D80EA412BCC725 /* SearchResult.swift in Sources */,
 				452D68CC6672AEFF57EE0B6A /* ComboSuggestionCard.swift in Sources */,
 				90F43B29CC317B2FE8518CF4 /* NotificationResponder.swift in Sources */,

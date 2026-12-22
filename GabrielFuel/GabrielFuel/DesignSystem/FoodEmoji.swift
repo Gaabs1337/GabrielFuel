@@ -55,7 +55,7 @@ enum FoodEmoji {
         ("🥣", ["müsli", "musli", "hafer", "porridge", "granola", "cornflakes", "cerealien", "oats"]),
         ("🌾", ["dinkel", "quinoa", "bulgur", "couscous", "hirse", "grieß", "buchweizen"]),
         ("🥖", ["baguette", "ciabatta", "focaccia"]),
-        ("🍞", ["brot", "toast", "semmel", "weckerl", "schrippe", "knäcke", "bagel", "zwieback"]),
+        ("🍞", ["brot", "brötchen", "toast", "semmel", "weckerl", "schrippe", "knäcke", "bagel", "zwieback"]),
 
         // Nuts and legumes.
         ("🥜", ["erdnuss", "nuss", "nüsse", "mandel", "cashew", "pistazie", "macadamia"]),
@@ -102,6 +102,7 @@ enum FoodEmoji {
         ("🥩", ["steak", "rind", "schwein", "schnitzel", "fleisch", "lamm", "kalb", "hack", "faschiert", "braten", "filet", "wurst", "leberkäse"]),
         ("🥚", ["^ei", "omelett", "rührei", "spiegelei"]),
         ("🧀", ["käse", "kaese", "mozzarella", "gouda", "parmesan", "feta", "emmentaler", "cheddar", "camembert", "brie", "halloumi", "ricotta", "mascarpone"]),
+        ("🧈", ["rahmbutter"]),  // before "rahm" → milk
         ("🥛", ["milch", "joghurt", "jogurt", "yoghurt", "quark", "topfen", "skyr", "kefir", "pudding", "sahne", "obers", "rahm", "drink"]),
         ("🧈", ["butter", "margarine"]),
         ("🫒", ["olive", "öl"]),
