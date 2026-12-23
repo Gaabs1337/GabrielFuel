@@ -67,7 +67,7 @@ struct EndFastingShortcut: AppIntent {
 
 /// Opens the app straight into the log sheet.
 struct LogFoodShortcut: AppIntent {
-    static var title: LocalizedStringResource = "Essen loggen"
+    static var title: LocalizedStringResource = "Essens-Suche öffnen"
     static var description = IntentDescription("Öffnet GabrielFuel direkt in der Essens-Suche.")
     static var openAppWhenRun = true
 
@@ -95,12 +95,23 @@ struct GabrielFuelShortcuts: AppShortcutsProvider {
             systemImageName: "drop.fill"
         )
         AppShortcut(
-            intent: LogFoodShortcut(),
+            intent: LogMealShortcut(),
             phrases: [
                 "Essen loggen in \(.applicationName)",
+                "Essen loggen mit \(.applicationName)",
+                "Mahlzeit loggen in \(.applicationName)",
                 "\(.applicationName) Essen eintragen",
             ],
-            shortTitle: "Essen loggen",
+            shortTitle: "Mahlzeit ansagen",
+            systemImageName: "text.bubble.fill"
+        )
+        AppShortcut(
+            intent: LogFoodShortcut(),
+            phrases: [
+                "Essen suchen in \(.applicationName)",
+                "\(.applicationName) Essens-Suche öffnen",
+            ],
+            shortTitle: "Essen suchen",
             systemImageName: "fork.knife"
         )
         AppShortcut(

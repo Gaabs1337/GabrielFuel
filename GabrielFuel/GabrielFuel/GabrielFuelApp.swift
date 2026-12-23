@@ -835,6 +835,11 @@ final class PersistentStoreController: ObservableObject {
 
     var isReady: Bool { failure == nil }
 
+    func makeCurrent() { Self.current = self }
+
+    /// The app's one store, for Siri intents that run without any UI.
+    private(set) static var current: PersistentStoreController?
+
     init(
         resetForUITests: Bool,
         configuration injectedConfiguration: ModelConfiguration? = nil
@@ -1204,6 +1209,7 @@ struct GabrielFuelApp: App {
 
         let controller = PersistentStoreController(resetForUITests: shouldResetForUITests)
         _storeController = StateObject(wrappedValue: controller)
+        controller.makeCurrent()
 
         #if DEBUG
         // Populate the store with a realistic snapshot on first launch so the UI can be
@@ -1263,6 +1269,7 @@ struct GabrielFuelApp: App {
                     // JSON decode + normalized-key build is done before AddFoodSheet first
                     // opens (the lazy `shared` access would otherwise jank the main thread).
                     Task.detached(priority: .utility) { _ = GenericFoodCatalog.shared }
+                    FoodDatabaseViewModel.upgradePlaceholderServings(context: storeController.container.mainContext)
                     // Re-sync local notifications on app launch from current UserSettings.
                     let context = storeController.container.mainContext
                     let descriptor = FetchDescriptor<UserSettings>()

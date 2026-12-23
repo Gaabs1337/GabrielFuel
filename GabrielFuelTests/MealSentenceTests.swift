@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import GabrielFuel
 
@@ -98,6 +99,9 @@ final class MealSentenceResolverTests: XCTestCase {
             ("Hummus mit Karotten", ["Hummus 60", "Karotte/Möhre, roh 100"]),
             ("1,5 l Wasser und grüner Tee", ["0:1,5 l Wasser", "0:grüner Tee"]),
             ("Xqzvbnw", ["?:Xqzvbnw"]),
+            ("ein Big Mac", ["McDonald's Big Mac 236"]),
+            ("6 Chicken McNuggets", ["McDonald's 6 Chicken McNuggets 108"]),
+            ("Chicken Nuggets", ["McDonald's 6 Chicken McNuggets 109"]),
         ]
         let r = resolver()
         for (sentence, expected) in golden { XCTAssertEqual(summary(sentence, r), expected, sentence) }
@@ -107,7 +111,7 @@ final class MealSentenceResolverTests: XCTestCase {
         let r = resolver()
         XCTAssertEqual(r.resolve("bananne").first?.confidence, .unsure)
         XCTAssertEqual(r.resolve("Suppe").first?.confidence, .unsure)
-        XCTAssertEqual(r.resolve("ein Big Mac").first?.confidence, .guessedAmount)
+        XCTAssertEqual(r.resolve("ein Big Tasty Bacon").first?.confidence, .guessedAmount)
         XCTAssertEqual(r.resolve("2 Semmeln").first?.confidence, .sure)
     }
 
@@ -160,5 +164,69 @@ final class CatalogServingTests: XCTestCase {
         for name in ["Orangensaft", "Apfelsaft", "Buttermilch", "Rotwein", "Haferdrink ungesüßt"] {
             XCTAssertEqual(GenericFoodCatalog.shared.all.first { $0.name == name }?.defaultServingName, "Glas", name)
         }
+    }
+}
+
+@MainActor
+final class SpokenMealTests: XCTestCase {
+    private var container: ModelContainer!
+    private var context: ModelContext { container.mainContext }
+    /// Noon today, so the default meal is lunch whenever the tests run.
+    private var noon: Date { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date())! }
+
+    override func setUp() async throws {
+        let schema = Schema(versionedSchema: SchemaV3.self)
+        container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+    }
+
+    override func tearDown() async throws { container = nil }
+
+    func test_readsBackFoodsTotalAndMeal() {
+        let meal = SpokenMeal("zwei Semmeln mit Butter und ein großer Kaffee", context: context, now: noon)
+        XCTAssertEqual(meal.drafts.count, 3)
+        XCTAssertEqual(meal.question, "2 Stück Weizenbrötchen, 2 Portionen Süßrahmbutter und 1½ Tassen Kaffee. Zusammen \(meal.totalKcal) Kilokalorien für Mittagessen. Eintragen?")
+        XCTAssertEqual(meal.totalKcal, 432)
+    }
+
+    func test_oneFoodHasNoTotal() {
+        XCTAssertEqual(SpokenMeal("ein Big Mac", context: context, now: noon).question,
+                       "1 Stück McDonald's Big Mac, 545 Kilokalorien für Mittagessen. Eintragen?")
+    }
+
+    func test_writesNothingBeforeTheConfirmation() throws {
+        _ = SpokenMeal("ein Big Mac", context: context, now: noon)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<LogEntry>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<FoodItem>()), 0)
+    }
+
+    func test_namesTheDayAndWhatWasNotFound() {
+        let meal = SpokenMeal("gestern Abend Pizza Salami und xqzvbnw", context: context, now: noon)
+        XCTAssertTrue(meal.question.contains("für Abendessen gestern."), meal.question)
+        XCTAssertTrue(meal.question.contains("Nicht gefunden: xqzvbnw."), meal.question)
+        XCTAssertTrue(Calendar.current.isDateInYesterday(meal.drafts[0].date))
+    }
+
+    func test_explainsWhenThereIsNothingToLog() {
+        XCTAssertTrue(SpokenMeal("ein Glas Wasser", context: context).nothingToLog.contains("keine Kalorien"))
+        XCTAssertTrue(SpokenMeal("xqzvbnw", context: context).nothingToLog.contains("nicht verstanden"))
+        XCTAssertTrue(SpokenMeal("", context: context).drafts.isEmpty)
+    }
+
+    func test_logsThroughTheSharedLogger() throws {
+        let meal = SpokenMeal("ein Big Mac", context: context, now: noon)
+        let entries = FoodLogger.logBatch(meal.drafts, context: context, healthKit: HealthKitService(), settings: nil)
+        XCTAssertEqual(entries.map(\.mealType), [.lunch])
+        XCTAssertEqual(entries[0].calories, 544, accuracy: 2, "McDonald's lists 544 kcal per Big Mac")
+    }
+
+    func test_importedFastFoodGetsTheRealServing() throws {
+        let placeholder = [ServingOption(name: "g", gramEquivalent: 1), ServingOption(name: "Portion (100 g)", gramEquivalent: 100)]
+        let old = FoodItem(name: "McDonald's Big Mac", caloriesPer100: 231, servingOptions: placeholder,
+                           defaultServingIndex: 1, catalogId: "ff-mcdonalds-big-mac", source: .generic)
+        context.insert(old)
+        try context.save()
+        for _ in 0..<2 { FoodDatabaseViewModel.upgradePlaceholderServings(context: context) }
+        XCTAssertEqual(old.servingOptions.map(\.name), ["g", "Portion (100 g)", "Stück"])
+        XCTAssertEqual(old.servingOptions[old.defaultServingIndex].gramEquivalent, 236)
     }
 }

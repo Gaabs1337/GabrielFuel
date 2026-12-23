@@ -503,6 +503,28 @@ class FoodDatabaseViewModel {
         return item
     }
 
+    /// Fast food was shipped with a "Portion (100 g)" placeholder, so a Big Mac
+    /// counted as 231 kcal. Foods imported back then get the real serving as their
+    /// default; the old option stays, because logged entries refer to it.
+    static func upgradePlaceholderServings(context: ModelContext, catalog: [GenericFood] = GenericFoodCatalog.shared.all) {
+        let imported = ((try? context.fetch(FetchDescriptor<FoodItem>(predicate: #Predicate { $0.catalogId != nil }))) ?? [])
+            .filter { item in
+                item.catalogId?.hasPrefix("ff-") == true
+                    && item.servingOptions.indices.contains(item.defaultServingIndex)
+                    && ["Portion (100 g)", "100 ml"].contains(item.servingOptions[item.defaultServingIndex].name)
+            }
+        guard !imported.isEmpty else { return }
+        let byId = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for item in imported {
+            guard let food = item.catalogId.flatMap({ byId[$0] }),
+                  let name = food.defaultServingName, let grams = food.defaultServingGrams, grams != 100,
+                  !item.servingOptions.contains(where: { $0.name == name }) else { continue }
+            item.servingOptions.append(ServingOption(name: name, gramEquivalent: grams))
+            item.defaultServingIndex = item.servingOptions.count - 1
+        }
+        try? context.save()
+    }
+
     /// An unattached item for the portion preview. Opening or cancelling it never writes data.
     func makeFoodItem(from food: GenericFood) -> FoodItem {
         var options = [ServingOption(name: food.baseUnit, gramEquivalent: 1)]

@@ -57,16 +57,6 @@ struct MealSentenceView: View {
         }
     }
 
-    private func day(for item: MealSentenceItem) -> Date {
-        guard let offset = item.dayOffset else { return date }
-        return Calendar.current.date(byAdding: .day, value: offset, to: Calendar.current.startOfDay(for: Date())) ?? date
-    }
-
-    private func kcal(_ item: MealSentenceItem) -> Double {
-        guard let source = item.match?.portionSource else { return 0 }
-        return source.totals(grams: source.option(at: item.optionIndex).gramEquivalent * item.quantity).kcal
-    }
-
     private struct ItemGroup: Identifiable {
         let id: String
         let title: String
@@ -99,32 +89,10 @@ struct MealSentenceView: View {
         items = resolver.resolve(text)
     }
 
-    private func draft(for item: MealSentenceItem) -> FoodLogDraft? {
-        guard item.isLoggable, let match = item.match else { return nil }
-        let source = match.portionSource
-        let option = source.option(at: item.optionIndex)
-        let grams = option.gramEquivalent * item.quantity
-        let totals = source.totals(grams: grams)
-        let micros = source.micros(grams: grams)
-        var foodItem: FoodItem?, catalogFood: GenericFood?, product: OFFProduct?
-        switch match {
-        case .local(let item): foodItem = item
-        case .generic(let food): catalogFood = food
-        case .off(let found): product = found
-        }
-        return FoodLogDraft(
-            foodItem: foodItem, catalogFood: catalogFood, offProduct: product,
-            foodName: match.displayName, servings: item.quantity, servingLabel: option.name,
-            calories: totals.kcal, protein: totals.protein, carbs: totals.carbs, fat: totals.fat,
-            sugar: micros.sugar, fiber: micros.fiber, salt: micros.salt,
-            mealType: item.meal ?? mealType, date: day(for: item)
-        )
-    }
-
     private func logAll() {
         // Resolve once more: a tap can beat the typing pause.
         items = resolver.resolve(text)
-        let drafts = visibleItems.compactMap(draft)
+        let drafts = visibleItems.compactMap { $0.draft(mealType: mealType, date: date) }
         guard !drafts.isEmpty else { return }
         isFocused = false
         // Keep what was not understood, so it is not silently lost.
@@ -282,7 +250,7 @@ struct MealSentenceView: View {
                 .foregroundStyle(item.match == nil ? Color.textSecondary : Color.textPrimary)
                 .lineLimit(1)
             if item.match != nil {
-                Text(Self.amountText(item))
+                Text(item.amountText)
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)
@@ -290,7 +258,7 @@ struct MealSentenceView: View {
             }
             Spacer(minLength: AppSpacing.xs)
             if item.match != nil || item.isCalorieFree {
-                Text("\(Int(kcal(item).rounded()).formatted())")
+                Text("\(Int(item.kcal.rounded()).formatted())")
                     .font(.appNumericSm)
                     .foregroundStyle(Color.textPrimary)
                     .contentTransition(.numericText())
@@ -308,7 +276,7 @@ struct MealSentenceView: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text("\(Int(group.items.reduce(0) { $0 + kcal($1) }.rounded()).formatted()) kcal")
+                Text("\(Int(group.items.reduce(0) { $0 + $1.kcal }.rounded()).formatted()) kcal")
                     .font(.appNumericSm)
                     .foregroundStyle(Color.textSecondary)
                     .contentTransition(.numericText())
@@ -338,7 +306,7 @@ struct MealSentenceView: View {
                                 .foregroundStyle(Color.textPrimary)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
-                            Text(Self.amountText(item))
+                            Text(item.amountText)
                                 .font(.appCaption)
                                 .foregroundStyle(Color.textSecondary)
                             if let hint = hint(item) {
@@ -350,7 +318,7 @@ struct MealSentenceView: View {
                             }
                         }
                         Spacer(minLength: AppSpacing.xs)
-                        Text("\(Int(kcal(item).rounded()).formatted())")
+                        Text("\(Int(item.kcal.rounded()).formatted())")
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textPrimary)
                             .contentTransition(.numericText())
@@ -360,7 +328,7 @@ struct MealSentenceView: View {
                 .buttonStyle(PremiumPressStyle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
-                    "\(match.displayName), \(Self.amountText(item)), \(Int(kcal(item).rounded())) Kilokalorien"
+                    "\(match.displayName), \(item.amountText), \(Int(item.kcal.rounded())) Kilokalorien"
                         + (hint(item).map { ", \($0)" } ?? "")
                 )
                 .accessibilityHint("Menge ändern")
@@ -428,28 +396,9 @@ struct MealSentenceView: View {
         return nil
     }
 
-    private static let plurals = ["Portion": "Portionen", "Tasse": "Tassen", "Scheibe": "Scheiben", "Flasche": "Flaschen", "Dose": "Dosen"]
-
-    /// "2 Stück · 100 g", "1½ Tasse · 300 g", or just "250 g".
-    static func amountText(_ item: MealSentenceItem) -> String {
-        guard let source = item.match?.portionSource else { return "" }
-        let option = source.option(at: item.optionIndex)
-        let grams = "\((option.gramEquivalent * item.quantity).formatted(.number.precision(.fractionLength(0...1)))) \(source.baseUnit)"
-        if option.isBaseUnit { return grams }
-        let whole = item.quantity.rounded(.down)
-        let count: String
-        if let glyph = PortionSource.fractionGlyph(item.quantity - whole) {
-            count = (whole > 0 ? "\(Int(whole))" : "") + glyph
-        } else {
-            count = item.quantity.formatted(.number.precision(.fractionLength(0...2)))
-        }
-        let name = item.quantity > 1 ? plurals[option.name] ?? option.name : option.name
-        return "\(count) \(name) · \(grams)"
-    }
-
     private func logBar(_ loggable: [MealSentenceItem]) -> some View {
-        let total = loggable.reduce(0) { $0 + kcal($1) }
-        let days = Set(loggable.map(day))
+        let total = loggable.reduce(0) { $0 + $1.kcal }
+        let days = Set(loggable.map { $0.day(fallback: date) })
         return VStack(spacing: 0) {
             if !isFocused, let only = days.first, days.count == 1 { DayImpactCard(addedKcal: total, date: only) }
             Button(action: logAll) {

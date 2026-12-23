@@ -148,6 +148,7 @@ enum EverydayFoods {
         add("Proteinshake,Eiweißshake,Protein Shake", "Protein Shake mit Wasser")
         add("Proteinshake mit Milch,Eiweißshake mit Milch", "Protein Shake mit Milch")
         add("Kebap,Kebab,Döner", "Döner Kebab")
+        add("Chicken McNuggets,McNuggets,Chicken Nuggets,Nuggets", "McDonald's 6 Chicken McNuggets", piece: 18, portion: 109)
         add("Burger", "Hamburger")
         add("Pizza", "Pizza Margherita")
         add("Palatschinke,Palatschinken", "Palatschinken mit Marmelade")

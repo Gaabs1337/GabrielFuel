@@ -1,22 +1,22 @@
 id,name,kcal,protein,carbs,fat,sugar,fiber,salt,baseUnit,category,defaultServingName,defaultServingGrams
-ff-mcdonalds-big-mac,McDonald's Big Mac,231,11,18,12,3.7,1.7,0.97,g,,Portion (100 g),100
-ff-mcdonalds-hamburger,McDonald's Hamburger,243,12,27,8.9,6.4,2.2,1,g,,Portion (100 g),100
-ff-mcdonalds-cheeseburger,McDonald's Cheeseburger,253,13,25,11,6,1.9,1.3,g,,Portion (100 g),100
-ff-mcdonalds-mcchicken-classic,McDonald's McChicken,222,10,24,9.1,4.2,0.5,1,g,,Portion (100 g),100
-ff-mcdonalds-6-chicken-mcnuggets,McDonald's 6 Chicken McNuggets,240,15,19,11,0.7,0.9,1.1,g,,Portion (100 g),100
-ff-mcdonalds-9-chicken-mcnuggets,McDonald's 9 Chicken McNuggets,241,15,19,12,0.7,0.9,1.1,g,,Portion (100 g),100
-ff-mcdonalds-pommes-frites-klein,McDonald's Pommes Frites klein,286,3.6,36,14,0.3,3.6,0.66,g,,Portion (100 g),100
-ff-mcdonalds-pommes-frites-mittel,McDonald's Pommes Frites mittel,287,3.6,36,13,0.3,3.6,0.67,g,,Portion (100 g),100
-ff-mcdonalds-pommes-frites-gross,McDonald's Pommes Frites groß,287,3.6,36,13,0.3,3.6,0.67,g,,Portion (100 g),100
-ff-mcdonalds-filet-o-fish,McDonald's Filet-O-Fish,240,11,26,10,4,1.7,1.1,g,,Portion (100 g),100
+ff-mcdonalds-big-mac,McDonald's Big Mac,231,11,18,12,3.7,1.7,0.97,g,,Stück,236
+ff-mcdonalds-hamburger,McDonald's Hamburger,243,12,27,8.9,6.4,2.2,1,g,,Stück,106
+ff-mcdonalds-cheeseburger,McDonald's Cheeseburger,253,13,25,11,6,1.9,1.3,g,,Stück,121
+ff-mcdonalds-mcchicken-classic,McDonald's McChicken,222,10,24,9.1,4.2,0.5,1,g,,Stück,187
+ff-mcdonalds-6-chicken-mcnuggets,McDonald's 6 Chicken McNuggets,240,15,19,11,0.7,0.9,1.1,g,,Portion,109
+ff-mcdonalds-9-chicken-mcnuggets,McDonald's 9 Chicken McNuggets,241,15,19,12,0.7,0.9,1.1,g,,Portion,163
+ff-mcdonalds-pommes-frites-klein,McDonald's Pommes Frites klein,286,3.6,36,14,0.3,3.6,0.66,g,,Portion,80
+ff-mcdonalds-pommes-frites-mittel,McDonald's Pommes Frites mittel,287,3.6,36,13,0.3,3.6,0.67,g,,Portion,114
+ff-mcdonalds-pommes-frites-gross,McDonald's Pommes Frites groß,287,3.6,36,13,0.3,3.6,0.67,g,,Portion,150
+ff-mcdonalds-filet-o-fish,McDonald's Filet-O-Fish,240,11,26,10,4,1.7,1.1,g,,Stück,136
 ff-mcdonalds-big-tasty-bacon,McDonald's Big Tasty Bacon,247,12,13,16,3.7,0.3,0.96,g,,Portion (100 g),100
-ff-mcdonalds-mcmuffin-bacon-egg,McDonald's McMuffin Bacon & Egg,254,17,17,13,1.5,1.3,1.5,g,,Portion (100 g),100
-ff-mcdonalds-heisse-apfeltasche-apple-pie,McDonald's Heiße Apfeltasche (Apple Pie),285,2.9,35,15,12,1.9,0.41,g,,Portion (100 g),100
+ff-mcdonalds-mcmuffin-bacon-egg,McDonald's McMuffin Bacon & Egg,254,17,17,13,1.5,1.3,1.5,g,,Stück,156
+ff-mcdonalds-heisse-apfeltasche-apple-pie,McDonald's Heiße Apfeltasche (Apple Pie),285,2.9,35,15,12,1.9,0.41,g,,Stück,80
 ff-mcdonalds-mcflurry-original-ohne-wahlzutat,McDonald's McFlurry Original (ohne Wahlzutat),138.7,3.4,23.2,3.7,21.1,,0.0,g,,Becher,142
-ff-mcdonalds-mcsundae-original,McDonald's McSundae ohne Topping,137,3.5,22,3.6,20,0,0.15,g,,Portion (100 g),100
-ff-mcdonalds-milchshake-vanillegeschmack-0-4l,McDonald's Shake Vanille,78,2,14,1.5,13,0,0.07,ml,drink,100 ml,100
-ff-mcdonalds-hamburger-royal-ts,McDonald's Hamburger Royal TS,244,15,19,11,5,1.6,0.86,g,,Portion (100 g),100
-ff-mcdonalds-hamburger-royal-cheese-quarter-pounder,McDonald's Hamburger Royal mit Käse,257,15,18,14,4.7,1.4,1.2,g,,Portion (100 g),100
+ff-mcdonalds-mcsundae-original,McDonald's McSundae ohne Topping,137,3.5,22,3.6,20,0,0.15,g,,Becher,103
+ff-mcdonalds-milchshake-vanillegeschmack-0-4l,McDonald's Shake Vanille,78,2,14,1.5,13,0,0.07,ml,drink,Becher,251
+ff-mcdonalds-hamburger-royal-ts,McDonald's Hamburger Royal TS,244,15,19,11,5,1.6,0.86,g,,Stück,185
+ff-mcdonalds-hamburger-royal-cheese-quarter-pounder,McDonald's Hamburger Royal mit Käse,257,15,18,14,4.7,1.4,1.2,g,,Stück,213
 ff-mcdonalds-roesti-sticks,McDonald's Rösti Sticks,276.2,3.0,32.3,13.8,0.8,,1.7,g,,Portion,130
 ff-burger-king-whopper,Burger King Whopper,214.3,9.5,17.3,11.7,4.0,,0.8,g,,Stück,286
 ff-burger-king-big-king,Burger King Big King,267.0,12.9,16.4,16.3,4.1,,1.4,g,,Stück,182

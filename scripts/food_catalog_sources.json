@@ -664,8 +664,8 @@
       "evidence": "Disambiguated the former generic entry to Kleinblatt and corrected energy from 372 to the current primary-label value 378 kcal; all stored nutrition now matches."
     },
     "ff-mcdonalds-big-mac": {
-      "status": "needs_recheck",
-      "checkedAt": "2026-10-19",
+      "status": "verified",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -673,8 +673,7 @@
         "title": "Big Mac®",
         "url": "https://www.mcdonalds.at/produkt/big-mac"
       },
-      "evidence": "Current Austrian product page lists 231 kcal, 11 g protein, 18 g carbohydrates, 12 g fat, 3.7 g sugar, 1.7 g fiber and 0.97 g salt per 100 g; CSV now matches. The page lists 544 kcal per serving but not its exact gram weight, so a 100-g default replaces the unverified 232-g piece.",
-      "displayNote": "100-g-Werte laut McDonald’s Österreich. Die Stückmasse ist nicht belegt; bitte Menge selbst eingeben."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 544 kcal per serving. Serving size derived from that: 544 / 231 x 100 = 236 g."
     },
     "br-spar-2020003517068": {
       "status": "verified",
@@ -20059,7 +20058,7 @@
     },
     "ff-mcdonalds-hamburger": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20075,11 +20074,11 @@
         "fiber": 2.2,
         "salt": 1.0
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 258 kcal per serving. Serving size derived from that: 258 / 243 x 100 = 106 g."
     },
     "ff-mcdonalds-cheeseburger": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20095,11 +20094,11 @@
         "fiber": 1.9,
         "salt": 1.3
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 306 kcal per serving. Serving size derived from that: 306 / 253 x 100 = 121 g."
     },
     "ff-mcdonalds-mcchicken-classic": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20115,11 +20114,11 @@
         "fiber": 0.5,
         "salt": 1.0
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 415 kcal per serving. Serving size derived from that: 415 / 222 x 100 = 187 g."
     },
     "ff-mcdonalds-6-chicken-mcnuggets": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20135,11 +20134,11 @@
         "fiber": 0.9,
         "salt": 1.1
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 262 kcal per serving. Serving size derived from that: 262 / 240 x 100 = 109 g."
     },
     "ff-mcdonalds-9-chicken-mcnuggets": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20155,11 +20154,11 @@
         "fiber": 0.9,
         "salt": 1.1
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 393 kcal per serving. Serving size derived from that: 393 / 241 x 100 = 163 g."
     },
     "ff-mcdonalds-pommes-frites-klein": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20175,11 +20174,11 @@
         "fiber": 3.6,
         "salt": 0.66
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 229 kcal per serving. Serving size derived from that: 229 / 286 x 100 = 80 g."
     },
     "ff-mcdonalds-pommes-frites-mittel": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20195,11 +20194,11 @@
         "fiber": 3.6,
         "salt": 0.67
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 327 kcal per serving. Serving size derived from that: 327 / 287 x 100 = 114 g."
     },
     "ff-mcdonalds-pommes-frites-gross": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20215,11 +20214,11 @@
         "fiber": 3.6,
         "salt": 0.67
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 430 kcal per serving. Serving size derived from that: 430 / 287 x 100 = 150 g."
     },
     "ff-mcdonalds-filet-o-fish": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20235,7 +20234,7 @@
         "fiber": 1.7,
         "salt": 1.1
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 327 kcal per serving. Serving size derived from that: 327 / 240 x 100 = 136 g."
     },
     "ff-mcdonalds-big-tasty-bacon": {
       "status": "verified",
@@ -20259,7 +20258,7 @@
     },
     "ff-mcdonalds-mcmuffin-bacon-egg": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20275,11 +20274,11 @@
         "fiber": 1.3,
         "salt": 1.5
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 397 kcal per serving. Serving size derived from that: 397 / 254 x 100 = 156 g."
     },
     "ff-mcdonalds-heisse-apfeltasche-apple-pie": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20295,11 +20294,11 @@
         "fiber": 1.9,
         "salt": 0.41
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 228 kcal per serving. Serving size derived from that: 228 / 285 x 100 = 80 g."
     },
     "ff-mcdonalds-mcsundae-original": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20315,11 +20314,11 @@
         "fiber": 0.0,
         "salt": 0.15
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 141 kcal per serving. Serving size derived from that: 141 / 137 x 100 = 103 g."
     },
     "ff-mcdonalds-hamburger-royal-ts": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20335,11 +20334,11 @@
         "fiber": 1.6,
         "salt": 0.86
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 452 kcal per serving. Serving size derived from that: 452 / 244 x 100 = 185 g."
     },
     "ff-mcdonalds-hamburger-royal-cheese-quarter-pounder": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "restaurant_product_page",
@@ -20355,7 +20354,7 @@
         "fiber": 1.4,
         "salt": 1.2
       },
-      "evidence": "Exact Austrian product page provides all stored per-100-g nutrition values. The page gives portion kcal but no explicit portion mass; default serving is therefore 100 g."
+      "evidence": "Official Austrian product page: all stored per-100-g values match, and it lists 547 kcal per serving. Serving size derived from that: 547 / 257 x 100 = 213 g."
     },
     "br-nutella": {
       "status": "verified",
@@ -21396,7 +21395,7 @@
     },
     "ff-mcdonalds-milchshake-vanillegeschmack-0-4l": {
       "status": "verified",
-      "checkedAt": "2026-10-19",
+      "checkedAt": "2026-12-22",
       "market": "AT",
       "source": {
         "kind": "manufacturer_product_page",
@@ -21412,7 +21411,7 @@
         "fiber": 0,
         "salt": 0.07
       },
-      "evidence": "Official Austrian product page, values per 100 ml. Old 0.4-l label and 276-ml serving were not substantiated."
+      "evidence": "Official Austrian product page: all stored per-100-ml values match, and it lists 196 kcal per serving. Serving size derived from that: 196 / 78 x 100 = 251 ml."
     },
     "br-layenberger-3k-protein-shake-vanille-sahne": {
       "status": "verified",
