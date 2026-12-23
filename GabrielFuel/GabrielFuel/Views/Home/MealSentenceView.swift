@@ -69,8 +69,7 @@ struct MealSentenceView: View {
         for item in visibleItems {
             let meal = item.meal ?? mealType
             var title = AddFoodSheet.shortLabel(meal)
-            if item.dayOffset == -1 { title = "Gestern · \(title)" }
-            if item.dayOffset == -2 { title = "Vorgestern · \(title)" }
+            if let day = MealSentenceItem.dayName(item.dayOffset) { title = "\(day) · \(title)" }
             if let index = result.firstIndex(where: { $0.id == title }) {
                 result[index].items.append(item)
             } else {

@@ -126,9 +126,9 @@ class FoodItem {
     ///   "884 kcal · 100 ml".
     var compactRowSubtitle: String {
         if defaultServing.name == baseUnit && defaultServing.gramEquivalent == 1 {
-            return "\(Int(caloriesPer100).formatted()) kcal · 100 \(baseUnit)"
+            return "\(Int(caloriesPer100.rounded()).formatted()) kcal · 100 \(baseUnit)"
         }
-        return "\(Int(caloriesPerServing).formatted()) kcal · 1 \(servingUnit) (\(Int(servingSize)) \(baseUnit))"
+        return "\(Int(caloriesPerServing.rounded()).formatted()) kcal · 1 \(servingUnit) (\(Int(servingSize)) \(baseUnit))"
     }
     var proteinPerServing: Double? { proteinPer100.map { $0 / 100 * servingSize } }
     var carbsPerServing: Double? { carbsPer100.map { $0 / 100 * servingSize } }

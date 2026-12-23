@@ -143,7 +143,7 @@ struct LogRecipeSheet: View {
                 .font(.appBody)
                 .foregroundStyle(macro.pair.fg)
             Spacer()
-            Text("\(Int(value))g")
+            Text("\(Int(value.rounded()))g")
                 .font(.appNumericSm)
                 .foregroundStyle(Color.textSecondary)
                 .monospacedDigit()

@@ -54,6 +54,71 @@ final class MealSentenceParserTests: XCTestCase {
         XCTAssertEqual(foods("  , und . mit "), [])
     }
 
+    func test_leavesOutBothAfterOhne() {
+        XCTAssertEqual(foods("Kaffee ohne Milch und Zucker"), ["Kaffee"])
+        XCTAssertEqual(foods("Kaffee ohne Milch oder Zucker und ein Apfel"), ["Kaffee", "Apfel"])
+        XCTAssertEqual(foods("Kaffee weder mit Milch noch Zucker"), ["Kaffee"])
+        XCTAssertEqual(foods("Semmel ohne Butter und einen Apfel"), ["Semmel", "Apfel"])
+        XCTAssertEqual(foods("Semmel ohne Butter und Milch mit Honig"), ["Semmel", "Milch mit Honig"])
+    }
+
+    func test_spokenNumbers() {
+        let words: [(String, Double)] = [
+            ("dreizehn", 13), ("zwanzig", 20), ("fuenfundzwanzig", 25), ("hundert", 100), ("hundertfuenfzig", 150),
+            ("zweihundert", 200), ("zweihundertfuenfzig", 250), ("dreihundertfuenfunddreissig", 335), ("tausend", 1000),
+        ]
+        for (word, value) in words { XCTAssertEqual(MealSentenceParser.numberWord(word), value, word) }
+        for word in ["hund", "wunderbar", "hundertwasser", "und", "nan", "inf"] { XCTAssertNil(MealSentenceParser.numberWord(word), word) }
+        XCTAssertEqual(parse("zweihundert Gramm Topfen")[0].quantity, 200)
+        XCTAssertEqual(foods("Nan"), ["Nan"], "the bread, not \"not a number\"")
+    }
+
+    func test_partsAndPacks() {
+        XCTAssertEqual(parse("zwei Drittel Pizza")[0].quantity ?? 0, 2.0 / 3, accuracy: 0.001)
+        XCTAssertEqual(parse("ein Achtel Wein")[0].unit, .measure(125))
+        XCTAssertEqual(parse("ein Viertel Rotwein")[0].unit, .measure(250))
+        XCTAssertEqual(parse("zwei Achtel Wein")[0].quantity, 2)
+        XCTAssertEqual(parse("eine viertel Pizza")[0].quantity, 0.25)
+        XCTAssertEqual(parse("6er McNuggets").map(\.quantity), [6])
+        XCTAssertEqual(parse("10er Packung Eier").map(\.food), ["Eier"])
+        XCTAssertEqual(parse("eine Tafel Schokolade")[0].unit, .household("Tafel", 100))
+    }
+
+    func test_eachFoodKeepsItsDay() {
+        func days(_ s: String, weekday: Int = 4) -> [Int?] { MealSentenceParser.parse(s, weekday: weekday).map(\.dayOffset) }
+        XCTAssertEqual(days("zwei Eier und gestern Pizza"), [nil, -1])
+        XCTAssertEqual(days("heute zwei Eier, gestern eine Pizza"), [nil, -1])
+        XCTAssertEqual(days("gestern Pizza, heute Suppe"), [-1, nil])
+        XCTAssertEqual(days("Suppe gestern und Brot heute"), [-1, nil])
+        XCTAssertEqual(days("Pizza und Bier gestern Abend gegessen"), [-1, -1])
+        // Wednesday is 4.
+        XCTAssertEqual(days("am Montag eine Pizza"), [-2])
+        XCTAssertEqual(days("eine Pizza am letzten Donnerstag"), [-6])
+        XCTAssertEqual(days("am Mittwoch Suppe"), [-7], "today's name means last week")
+        XCTAssertEqual(MealSentenceParser.parse("am Montag eine Pizza", weekday: 4).map(\.food), ["Pizza"])
+        let evening = MealSentenceParser.parse("Montagabend Pizza", weekday: 4)
+        XCTAssertEqual(evening.map(\.food), ["Pizza"])
+        XCTAssertEqual(evening.map(\.meal), [.dinner])
+    }
+
+    func test_mealNamedAtTheEnd() {
+        XCTAssertEqual(parse("Ich hab zwei Eier zum Frühstück gegessen").map(\.meal), [.breakfast])
+        let morning = parse("heute Morgen ein Kaffee")
+        XCTAssertEqual(morning.map(\.food), ["Kaffee"])
+        XCTAssertEqual(morning.map(\.meal), [.breakfast])
+        XCTAssertEqual(foods("vorhin aß ich eine Banane"), ["Banane"])
+    }
+
+    func test_caloriesAreAnAmount() {
+        for sentence in ["500 kcal Pizza", "Pizza 500 Kalorien", "Pizza mit 500 kcal"] {
+            let p = parse(sentence)
+            XCTAssertEqual(p.map(\.food), ["Pizza"], sentence)
+            XCTAssertEqual(p.first?.unit, .energy, sentence)
+            XCTAssertEqual(p.first?.quantity, 500, sentence)
+        }
+        XCTAssertEqual(foods("1000 kcal"), [])
+    }
+
     func test_looksLikeMeal_onlyForDescriptions() {
         XCTAssertTrue(MealSentenceParser.looksLikeMeal("2 Eier und Toast"))
         XCTAssertTrue(MealSentenceParser.looksLikeMeal("250g Topfen"))
@@ -102,6 +167,20 @@ final class MealSentenceResolverTests: XCTestCase {
             ("ein Big Mac", ["McDonald's Big Mac 236"]),
             ("6 Chicken McNuggets", ["McDonald's 6 Chicken McNuggets 108"]),
             ("Chicken Nuggets", ["McDonald's 6 Chicken McNuggets 109"]),
+            ("20 McNuggets", ["McDonald's 6 Chicken McNuggets 360"]),
+            ("200 Erdbeeren", ["Erdbeere roh 200"]),
+            ("fünf Fischstäbchen", ["Fischstäbchen (Alaska-Seelachs) paniert, TK, fettfrei gebraten (Ofen) 150"]),
+            ("drei Vanillekipferl", ["Vanillehörnchen/Vanillekipferl (Mürbeteig) 24"]),
+            ("Kaffee ohne Milch und Zucker", ["Kaffee (Getränk) 200"]),
+            ("zwei Butterbrote", ["Roggenmischbrot 90", "Süßrahmbutter 20"]),
+            ("ein Käsebrot", ["Roggenmischbrot 45", "Gouda 48 % Fett i. Tr. 30"]),
+            ("Big Mac Pommes Cola", ["McDonald's Big Mac 236", "Pommes Frites 150", "Cola 330"]),
+            ("eine Tafel Schokolade", ["Schokolade 100"]),
+            ("Apfel Banane Joghurt", ["Apfel 150", "Banane 120", "Joghurt mild, mind. 3,5 % Fett 150"]),
+            ("Mozzarella mit Tomaten", ["Mozzarella mind. 45 % Fett i. Tr. 50", "Tomate roh 100"]),
+            ("ein Schinkenbrot", ["Roggenmischbrot 45", "Schwein Kochschinken, Kochpökelware 25"]),
+            ("ein Eis mit drei Kugeln", ["Eiskugel 150"]),
+            ("ein Achtel Wein", ["Weißwein 125"]),
         ]
         let r = resolver()
         for (sentence, expected) in golden { XCTAssertEqual(summary(sentence, r), expected, sentence) }
@@ -113,6 +192,10 @@ final class MealSentenceResolverTests: XCTestCase {
         XCTAssertEqual(r.resolve("Suppe").first?.confidence, .unsure)
         XCTAssertEqual(r.resolve("ein Big Tasty Bacon").first?.confidence, .guessedAmount)
         XCTAssertEqual(r.resolve("2 Semmeln").first?.confidence, .sure)
+    }
+
+    func test_caloriesDecideTheAmount() {
+        XCTAssertEqual(resolver().resolve("500 kcal Pizza").first?.kcal ?? 0, 500, accuracy: 2)
     }
 
     func test_alternativesStartWithTheSameKindOfFood() {
@@ -165,6 +248,14 @@ final class CatalogServingTests: XCTestCase {
             XCTAssertEqual(GenericFoodCatalog.shared.all.first { $0.name == name }?.defaultServingName, "Glas", name)
         }
     }
+
+    func test_chocolateCakeIsNotABar() {
+        let wrong = GenericFoodCatalog.shared.all.filter {
+            $0.defaultServingName == "Riegel" && ($0.category != "sweets" || $0.name.contains("Speiseeis, "))
+        }
+        XCTAssertEqual(wrong.map(\.name), [])
+        XCTAssertEqual(GenericFoodCatalog.shared.all.first { $0.name == "Vollmilchschokolade" }?.defaultServingName, "Riegel")
+    }
 }
 
 @MainActor
@@ -204,6 +295,23 @@ final class SpokenMealTests: XCTestCase {
         XCTAssertTrue(meal.question.contains("für Abendessen gestern."), meal.question)
         XCTAssertTrue(meal.question.contains("Nicht gefunden: xqzvbnw."), meal.question)
         XCTAssertTrue(Calendar.current.isDateInYesterday(meal.drafts[0].date))
+    }
+
+    func test_saysWhenItIsNotSure() {
+        let unsure = SpokenMeal("eine bananne", context: context, now: noon)
+        XCTAssertTrue(unsure.question.contains("Nicht ganz sicher bei: "), unsure.question)
+        let guessed = SpokenMeal("ein Big Tasty Bacon", context: context, now: noon)
+        XCTAssertTrue(guessed.question.contains("Menge geschätzt bei: "), guessed.question)
+        XCTAssertFalse(SpokenMeal("ein Big Mac", context: context, now: noon).question.contains("geschätzt"))
+    }
+
+    func test_namesOlderDaysByWeekday() {
+        let calendar = Calendar.current
+        let day = calendar.date(byAdding: .day, value: -4, to: noon)!
+        let name = day.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "de_AT")))
+        let meal = SpokenMeal("am \(name) ein Big Mac", context: context, now: noon)
+        XCTAssertTrue(meal.question.contains("für Mittagessen am \(name)."), meal.question)
+        XCTAssertTrue(calendar.isDate(meal.drafts[0].date, inSameDayAs: day))
     }
 
     func test_explainsWhenThereIsNothingToLog() {

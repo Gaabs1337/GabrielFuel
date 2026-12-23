@@ -56,7 +56,7 @@ struct PortionPickerView: View {
                     PortionFoodHeader(
                         name: foodItem.name,
                         category: catalogFood?.category,
-                        per100: "100 \(source.baseUnit) = \(Int(source.caloriesPer100)) kcal",
+                        per100: "100 \(source.baseUnit) = \(Int(source.caloriesPer100.rounded())) kcal",
                         alwaysShowDetails: SearchResult.local(foodItem).dataInfo.needsAttention
                     ) {
                         FoodDataInfoView(info: SearchResult.local(foodItem).dataInfo)
@@ -181,7 +181,7 @@ struct OFFPortionPickerView: View {
                     PortionFoodHeader(
                         name: product.displayName,
                         category: nil,
-                        per100: "100 \(source.baseUnit) = \(Int(source.caloriesPer100)) kcal",
+                        per100: "100 \(source.baseUnit) = \(Int(source.caloriesPer100.rounded())) kcal",
                         alwaysShowDetails: SearchResult.off(product).dataInfo.needsAttention
                     ) {
                         FoodDataInfoView(info: SearchResult.off(product).dataInfo)

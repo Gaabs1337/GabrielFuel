@@ -14,7 +14,7 @@ struct MealPhrase: Equatable {
     /// "groß" 1.5, "klein" 0.75, "etwas" 0.5. Never applied to weights.
     var size: Double = 1
     var meal: MealType?
-    /// -1 for "gestern", -2 for "vorgestern", nil when no day was named.
+    /// -1 for "gestern", -7…-1 for a weekday, nil for today or no day at all.
     var dayOffset: Int?
     /// Follows a "mit" ("… mit einem Löffel Honig"), so it goes onto or into the
     /// previous food.
@@ -29,10 +29,13 @@ enum MealUnit: Equatable {
     /// Household unit with its canonical serving name and a fallback weight.
     case household(String, Double)
     case piece
+    /// "500 kcal Pizza": the amount that has this much energy.
+    case energy
 }
 
 /// Splits German everyday sentences into food phrases. Pure text work: no
-/// catalog, no network, no clock, so every rule is unit-testable.
+/// catalog, no network, and today's weekday is passed in, so every rule is
+/// unit-testable.
 enum MealSentenceParser {
     // MARK: Vocabulary (folded: lowercase, ä→ae, ß→ss)
 
@@ -40,8 +43,34 @@ enum MealSentenceParser {
         "null": 0, "eins": 1, "zwei": 2, "zwo": 2, "drei": 3, "vier": 4, "fuenf": 5, "sechs": 6,
         "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwoelf": 12,
         "eineinhalb": 1.5, "einenhalb": 1.5, "anderthalb": 1.5, "zweieinhalb": 2.5, "dreieinhalb": 3.5,
-        "dreiviertel": 0.75, "viertel": 0.25, "paar": 3,
+        "dreiviertel": 0.75, "viertel": 0.25, "drittel": 1.0 / 3, "achtel": 0.125, "paar": 3,
     ]
+    private static let teensAndTens: [String: Double] = [
+        "dreizehn": 13, "vierzehn": 14, "fuenfzehn": 15, "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19,
+        "zwanzig": 20, "dreissig": 30, "vierzig": 40, "fuenfzig": 50, "sechzig": 60, "siebzig": 70, "achtzig": 80,
+        "neunzig": 90,
+    ]
+    private static let digits: [String: Double] = [
+        "ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fuenf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9,
+    ]
+
+    /// Siri writes out what it hears: "zwanzig", "fünfundzwanzig", "zweihundertfünfzig".
+    static func numberWord(_ word: String) -> Double? {
+        if let value = numbers[word] ?? teensAndTens[word] { return value }
+        if word == "tausend" || word == "eintausend" { return 1000 }
+        if let hundred = word.range(of: "hundert") {
+            let prefix = String(word[..<hundred.lowerBound])
+            guard let hundreds = prefix.isEmpty ? 1 : digits[prefix] else { return nil }
+            var rest = String(word[hundred.upperBound...])
+            if rest.hasPrefix("und") { rest.removeFirst(3) }
+            if rest.isEmpty { return hundreds * 100 }
+            guard let small = rest == "eins" ? 1 : numberWord(rest), small >= 1, small < 100, small == small.rounded() else { return nil }
+            return hundreds * 100 + small
+        }
+        if let and = word.range(of: "und"), let one = digits[String(word[..<and.lowerBound])],
+           let ten = teensAndTens[String(word[and.upperBound...])], ten >= 20 { return ten + one }
+        return nil
+    }
     private static let articles: Set<String> = ["ein", "eine", "einen", "einem", "einer", "eines", "a", "an", "ne", "nen"]
     private static let halves: Set<String> = ["halb", "halbe", "halber", "halbes", "halben", "halbem"]
 
@@ -76,12 +105,14 @@ enum MealSentenceParser {
         add(.household("Teller", 350), "teller")
         add(.household("Schale", 250), "schale", "schalen", "schuessel", "schuesseln", "schuesserl", "bowl")
         add(.household("Portion", 0), "portion", "portionen")
-        add(.household("Riegel", 25), "riegel", "rippe", "rippen")
+        add(.household("Riegel", 25), "riegel", "rippe", "rippen", "reihe", "reihen")
+        add(.household("Tafel", 100), "tafel", "tafeln")
         add(.household("Kugel", 50), "kugel", "kugeln")
         add(.household("Scoop", 30), "scoop", "scoops", "messloeffel")
         add(.household("Prise", 1), "prise", "prisen")
         add(.household("Schuss", 30), "schuss")
         add(.household("Packung", 200), "packung", "packungen", "packerl", "pkg", "beutel", "sackerl")
+        add(.energy, "kcal", "kalorien", "kilokalorien")
         add(.piece, "stueck", "stuecke", "stk", "stueckchen", "stuecker")
         return map
     }()
@@ -95,7 +126,12 @@ enum MealSentenceParser {
         add(.snack, "snack", "snacks", "jause", "nachmittag", "nachmittags", "zwischendurch")
         return map
     }()
-    private static let days: [String: Int] = ["gestern": -1, "vorgestern": -2]
+    private static let days: [String: Int] = ["heute": 0, "gestern": -1, "vorgestern": -2]
+    /// Calendar weekday numbers (Sunday is 1).
+    private static let weekdays: [String: Int] = [
+        "sonntag": 1, "montag": 2, "dienstag": 3, "mittwoch": 4, "donnerstag": 5, "freitag": 6, "samstag": 7, "sonnabend": 7,
+    ]
+    private static let lastWords: Set<String> = ["letzten", "letzter", "vorigen", "vergangenen"]
 
     private static let conjunctions: Set<String> = [
         "und", "dazu", "plus", "sowie", "danach", "dann", "anschliessend", "ausserdem", "nachher", "spaeter", "u",
@@ -103,15 +139,25 @@ enum MealSentenceParser {
     /// Dropped wherever they appear.
     private static let noise: Set<String> = [
         "ich", "wir", "hab", "habe", "haben", "hatte", "hatten", "gegessen", "getrunken", "gehabt", "gegoennt",
-        "gab", "gabs", "es", "mir", "uns", "noch", "auch", "heute", "nur", "bitte", "logge", "war", "waren",
+        "gab", "gabs", "es", "mir", "uns", "noch", "auch", "nur", "bitte", "logge", "war", "waren",
         "gehaeuft", "gehaeufte", "gehaeufter", "gestrichen", "gestrichene", "gestrichener", "mal", "voll", "nichts",
+        "esse", "ess", "ass", "trinke", "trank", "vorhin", "eben", "gerade", "grad", "jetzt", "schon",
     ]
     /// Dropped only at the edges of a food, so "Thunfisch in Öl" survives.
     private static let edgeFillers: Set<String> = [
         "der", "die", "das", "den", "dem", "des", "am", "zum", "zu", "zur", "im", "in", "um", "so", "ca", "circa",
         "etwa", "ungefaehr", "von", "vom", "als", "mit", "meine", "meinen", "mein", "aus", "auf", "fuer",
     ]
-    private static let negations: Set<String> = ["ohne", "kein", "keine", "keinen", "keiner"]
+    private static let negations: Set<String> = ["ohne", "kein", "keine", "keinen", "keiner", "weder"]
+    /// What people leave out by the pair: "ohne Milch und Zucker".
+    private static let condiments: Set<String> = [
+        "milch", "zucker", "sahne", "obers", "schlagobers", "salz", "pfeffer", "butter", "sauce", "sosse", "ketchup",
+        "mayo", "mayonnaise", "majo", "senf", "zwiebel", "zwiebeln", "kaese", "honig", "suessstoff", "dressing", "oel",
+        "eis",
+    ]
+    private static let wines: Set<String> = [
+        "sekt", "prosecco", "most", "sturm", "veltliner", "zweigelt", "riesling", "spritzer", "spritzwein",
+    ]
 
     static func fold(_ word: String) -> String {
         word.lowercased()
@@ -143,6 +189,9 @@ enum MealSentenceParser {
         sub(#"(\d)\s+%"#, "$1%")
         sub(#"\b(\d+)\s*[x×]\s*"#, "$1 ")
         sub(#"\s[x×]\s?(\d+)\b"#, " $1")
+        // "6er McNuggets", "10er Pack Eier"
+        sub(#"\b(\d+)-?er\b[- ]?(pack(ung|erl)?|pkg|box)?\b"#, "$1 ")
+        sub(#"\b(vorgestern|gestern|heute|(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch)(abend|mittag|morgen|vormittag|nachmittag|nacht|früh)\b"#, "$1 $2")
         sub(#"(\d)([a-zäöü])"#, "$1 $2")
         sub(#"[\n;•+&]|\.(?=\s|$)|!|\?"#, " , ")
         sub(#",(?!\d)"#, " , ")
@@ -159,7 +208,10 @@ enum MealSentenceParser {
 
     // MARK: Parsing
 
-    static func parse(_ sentence: String) -> [MealPhrase] {
+    /// `weekday` is today's, Sunday being 1.
+    static func parse(
+        _ sentence: String, weekday: Int = Calendar.current.component(.weekday, from: Date())
+    ) -> [MealPhrase] {
         let tokens = tokenize(sentence)
         let keys = tokens.map(fold)
 
@@ -171,7 +223,10 @@ enum MealSentenceParser {
         var day: Int?
         /// First phrase a trailing "… zum Frühstück" still applies to.
         var runStart = 0
+        /// Same for a trailing "… gestern".
+        var dayRunStart = 0
         var skipping = false
+        var negated = false
         /// The food already has its amount behind it, so the next word is new.
         var closed = false
         var nextJoinedByAnd = false
@@ -193,7 +248,34 @@ enum MealSentenceParser {
         }
         func number(_ index: Int) -> Double? {
             guard index < keys.count, !keys[index].contains("%") else { return nil }
-            return numbers[keys[index]] ?? Double(keys[index])
+            if let value = numberWord(keys[index]) { return value }
+            // Double() also reads "nan" and "inf", which are not amounts.
+            guard let first = keys[index].first, first.isNumber || first == "." else { return nil }
+            return Double(keys[index])
+        }
+        /// Days back from today, 0 for "heute".
+        func dayOffset(_ index: Int) -> Int? {
+            guard keys.indices.contains(index) else { return nil }
+            if let offset = days[keys[index]] { return offset }
+            guard let named = weekdays[keys[index]] else { return nil }
+            // On a Monday, "am Montag" is last week's.
+            let back = (weekday - named + 7) % 7
+            return back == 0 ? -7 : -back
+        }
+        func mealName(_ index: Int) -> MealType? {
+            guard keys.indices.contains(index) else { return nil }
+            if let named = meals[keys[index]] { return named }
+            // "gestern morgen", "am Morgen"; a bare "morgen" is tomorrow.
+            let followsDay = dayOffset(index - 1) != nil || (index > 0 && keys[index - 1] == "am")
+            guard followsDay else { return nil }
+            return ["morgen": .breakfast, "nacht": .snack][keys[index]]
+        }
+        /// Nothing edible follows in this part: "… gestern Abend gegessen."
+        func endsPart(_ index: Int) -> Bool {
+            var j = index
+            while !isBreak(j), noise.contains(keys[j]) || edgeFillers.contains(keys[j]) || dayOffset(j) != nil
+                    || mealName(j) != nil || lastWords.contains(keys[j]) { j += 1 }
+            return isBreak(j)
         }
         func isSize(_ key: String) -> Double? {
             sizes.first { stem, _ in
@@ -208,6 +290,14 @@ enum MealSentenceParser {
         }
         func flush(joinedByAnd: Bool = false, thenTopping: Bool = false) {
             while let last = words.last, edgeFillers.contains(fold(last)) { words.removeLast() }
+            if current.isTopping, words.count == 1, let last = phrases.indices.last,
+               phrases[last].unit == nil, let unit = units[fold(words[0])] {
+                // "ein Eis mit drei Kugeln" is one food with its amount.
+                phrases[last].quantity = current.quantity
+                phrases[last].isArticle = false
+                phrases[last].unit = unit
+                words = []
+            }
             if !words.isEmpty {
                 current.food = words.joined(separator: " ")
                 while let last = typed.last, edgeFillers.contains(fold(last)) { typed.removeLast() }
@@ -226,6 +316,7 @@ enum MealSentenceParser {
             current = MealPhrase(food: "")
             current.isTopping = thenTopping
             skipping = false
+            negated = false
             closed = false
         }
         func multiply(_ factor: Double) { current.quantity = (current.quantity ?? 1) * factor; current.isArticle = false }
@@ -236,10 +327,14 @@ enum MealSentenceParser {
             defer { i += 1 }
 
             if key == "," { flush(); continue }
+            // "ohne Milch und Zucker" leaves out both, "ohne Milch und einen Apfel" does not.
+            if negated, key == "und" || key == "u", i + 1 < keys.count, condiments.contains(keys[i + 1]), endsPart(i + 2) {
+                continue
+            }
             if conjunctions.contains(key) { flush(joinedByAnd: key == "und" || key == "u"); continue }
 
-            if let named = meals[key] {
-                if !words.isEmpty, isBreak(i + 1) {
+            if let named = mealName(i) {
+                if !words.isEmpty, endsPart(i + 1) {
                     // "2 Eier und Brot zum Frühstück": label everything so far.
                     flush()
                     for p in runStart..<phrases.count { phrases[p].meal = named }
@@ -251,21 +346,30 @@ enum MealSentenceParser {
                 runStart = phrases.count
                 continue
             }
-            if let offset = days[key] {
-                if day == nil, !phrases.isEmpty || !words.isEmpty {
-                    for p in phrases.indices where phrases[p].dayOffset == nil { phrases[p].dayOffset = offset }
+            if lastWords.contains(key), dayOffset(i + 1) != nil { continue }
+            if let offset = dayOffset(i) {
+                let named = offset == 0 ? nil : offset
+                if endsPart(i + 1), !words.isEmpty || phrases.count > dayRunStart {
+                    // "Pizza und Bier gestern": names the day of what came before.
+                    for p in dayRunStart..<phrases.count { phrases[p].dayOffset = named }
+                    dayRunStart = phrases.count + (words.isEmpty ? 0 : 1)
+                } else {
+                    if !words.isEmpty { flush() }
+                    dayRunStart = phrases.count
                 }
-                day = offset
+                day = named
                 continue
             }
-            if negations.contains(key) { skipping = true; continue }
+            if negations.contains(key) { skipping = true; negated = true; continue }
             // "Eierspeis aus 3 Eiern" describes the dish, it is not a second food.
             if key == "aus", !words.isEmpty, startsAmount(i + 1) { skipping = true; continue }
-            if skipping, key == "mit" { skipping = false }
+            if skipping, key == "mit", keys[i - 1] != "weder" { skipping = false; negated = false }
             if skipping || noise.contains(key) { continue }
 
             if key == "mit" {
                 guard !words.isEmpty else { continue }
+                // "Pizza mit 500 Kalorien"
+                if number(i + 1) != nil, i + 2 < keys.count, units[keys[i + 2]] == .energy { continue }
                 if startsAmount(i + 1) { flush(thenTopping: true) } else { words.append(tokens[i]); typed.append(tokens[i]) }
                 continue
             }
@@ -284,6 +388,13 @@ enum MealSentenceParser {
                     if current.quantity == nil { current.quantity = 1; current.isArticle = true }
                     continue
                 }
+                // "ein Achtel Wein" is an eighth of a litre, not of a glass.
+                if key == "achtel" || key == "viertel", i + 1 < keys.count,
+                   keys[i + 1].hasSuffix("wein") || wines.contains(keys[i + 1]) {
+                    current.unit = .measure(key == "achtel" ? 125 : 250)
+                    if current.isArticle { current.isArticle = false }
+                    continue
+                }
                 if let value = number(i) {
                     if current.quantity == nil || current.isArticle { current.quantity = value } else { multiply(value) }
                     // "ein Paar Würstel" is two, "ein paar Nüsse" is a few.
@@ -297,6 +408,8 @@ enum MealSentenceParser {
                     continue
                 }
                 if let factor = isSize(key) { current.size *= factor; continue }
+                // "1000 kcal" without a food is nothing to look up.
+                if units[key] == .energy, isBreak(i + 1) { typed.removeLast(); continue }
                 // A lone unit word is the food itself ("ein Riegel").
                 if current.unit == nil, let unit = units[key], !isBreak(i + 1) { current.unit = unit; continue }
                 words.append(tokens[i])
@@ -307,7 +420,8 @@ enum MealSentenceParser {
             if let value = number(i) {
                 let unit = i + 1 < keys.count ? units[keys[i + 1]] : nil
                 let end = unit == nil ? i + 1 : i + 2
-                var trails = isBreak(end) || meals[keys[end]] != nil || keys[end] == "mit"
+                var trails = isBreak(end) || mealName(end) != nil || dayOffset(end) != nil || keys[end] == "mit"
+                if unit == .energy { trails = true }
                 if case .measure = unit, weightsFollowFood(at: i) { trails = true }
                 if trails, current.quantity == nil || current.isArticle {
                     typed += tokens[i..<min(end, tokens.count)]

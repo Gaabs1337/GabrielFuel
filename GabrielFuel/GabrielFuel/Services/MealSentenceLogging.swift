@@ -42,6 +42,19 @@ extension MealSentenceItem {
         return Calendar.current.date(byAdding: .day, value: dayOffset, to: Calendar.current.startOfDay(for: Date())) ?? fallback
     }
 
+    /// "Gestern", "Vorgestern" or the weekday; nil for today.
+    static func dayName(_ offset: Int?) -> String? {
+        switch offset {
+        case nil, 0: return nil
+        case -1: return "Gestern"
+        case -2: return "Vorgestern"
+        case let offset?:
+            let calendar = Calendar.current
+            let date = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: Date())) ?? Date()
+            return date.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "de_AT")))
+        }
+    }
+
     func draft(mealType fallbackMeal: MealType, date: Date) -> FoodLogDraft? {
         guard isLoggable, let match else { return nil }
         let source = match.portionSource
@@ -95,11 +108,24 @@ struct SpokenMeal {
         unknown.isEmpty ? "" : " Nicht gefunden: \(unknown.formatted(.list(type: .and).locale(Self.german)))."
     }
 
+    /// Siri reads no question marks from the card, so doubts are said out loud.
+    private var doubtText: String {
+        func names(_ confidence: MealMatchConfidence) -> String? {
+            let found = items.filter { $0.isLoggable && $0.confidence == confidence }.map(\.sourceText)
+            return found.isEmpty ? nil : found.formatted(.list(type: .and).locale(Self.german))
+        }
+        return (names(.unsure).map { " Nicht ganz sicher bei: \($0)." } ?? "")
+            + (names(.guessedAmount).map { " Menge geschätzt bei: \($0)." } ?? "")
+    }
+
     /// Where it goes, so a wrong meal or day is heard before it is logged.
     private var target: String {
+        let calendar = Calendar.current
         let targets = drafts.reduce(into: [String]()) { list, draft in
-            let day = Calendar.current.isDateInToday(draft.date) ? ""
-                : Calendar.current.isDateInYesterday(draft.date) ? " gestern" : " vorgestern"
+            let offset = calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: Date()), to: calendar.startOfDay(for: draft.date)
+            ).day
+            let day = MealSentenceItem.dayName(offset).map { (offset ?? 0) < -2 ? " am \($0)" : " \($0.lowercased())" } ?? ""
             let text = draft.mealType.rawValue + day
             if !list.contains(text) { list.append(text) }
         }
@@ -112,7 +138,7 @@ struct SpokenMeal {
             let name = (item.match?.displayName ?? "").replacingOccurrences(of: " \\([^)]*\\)", with: "", options: .regularExpression)
             return "\(item.countText ?? item.gramsText) \(name)"
         }
-        return "\(foods.formatted(.list(type: .and).locale(Self.german)))\(foods.count == 1 ? "," : ". Zusammen") \(totalKcal) Kilokalorien für \(target).\(unknownText) Eintragen?"
+        return "\(foods.formatted(.list(type: .and).locale(Self.german)))\(foods.count == 1 ? "," : ". Zusammen") \(totalKcal) Kilokalorien für \(target).\(doubtText)\(unknownText) Eintragen?"
     }
 
     var confirmation: String { "Eingetragen: \(totalKcal) Kilokalorien für \(target).\(unknownText)" }
@@ -163,6 +189,10 @@ struct LogMealShortcut: AppIntent {
 
         let settings = (try? context.fetch(FetchDescriptor<UserSettings>()))?.first
         let entries = FoodLogger.logBatch(meal.drafts, context: context, healthKit: HealthKitService(), settings: settings)
+        // The app is suspended once the intent returns, so finish Health and the
+        // fasting reminders first.
+        await FoodLogger.healthMirror?.value
+        await FastingStore.shared.syncSideEffectsAsync()
         guard !entries.isEmpty else { return .result(dialog: "Das konnte nicht gespeichert werden. Bitte versuche es noch einmal.") }
         return .result(dialog: "\(meal.confirmation)")
     }
@@ -180,7 +210,13 @@ private struct SpokenMealView: View {
                     FoodThumbnail(foodName: item.match?.displayName ?? "", size: 34)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(item.match?.displayName ?? "").font(.subheadline.weight(.semibold)).lineLimit(1)
-                        Text(item.amountText).font(.caption).foregroundStyle(.secondary)
+                        if item.confidence == .sure {
+                            Text(item.amountText).font(.caption).foregroundStyle(.secondary)
+                        } else {
+                            Label(item.confidence == .unsure ? "Bitte prüfen · \(item.amountText)" : "Menge geschätzt · \(item.amountText)",
+                                  systemImage: "questionmark.circle.fill")
+                                .font(.caption).foregroundStyle(.orange)
+                        }
                     }
                     Spacer(minLength: 8)
                     Text("\(Int(item.kcal.rounded()))").font(.subheadline.weight(.semibold)).monospacedDigit()

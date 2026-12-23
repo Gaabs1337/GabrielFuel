@@ -207,6 +207,9 @@ struct FoodLogDraft: Identifiable {
 /// through here so logging stays consistent and the HK mirror can't drift.
 @MainActor
 enum FoodLogger {
+    /// The latest Health write. Background intents wait for it before they return.
+    private(set) static var healthMirror: Task<Void, Never>?
+
     /// Builds a `LogEntry`, inserts it, and (when sync is on) writes the matching
     /// HealthKit samples tagged with the entry's id. Returns the created entry.
     @discardableResult
@@ -314,7 +317,7 @@ enum FoodLogger {
 
         if settings?.healthKitSyncEnabled == true {
             let entryIds = entries.map(\.id)
-            Task {
+            healthMirror = Task {
                 if let healthKitDelay {
                     try? await Task.sleep(for: healthKitDelay)
                 }

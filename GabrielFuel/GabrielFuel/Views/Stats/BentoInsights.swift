@@ -182,7 +182,7 @@ private struct BestDayBentoCard: View {
             Spacer(minLength: 0)
 
             if let day {
-                Text("\(Int(day.calories).formatted())")
+                Text("\(Int(day.calories.rounded()).formatted())")
                     .font(.appNumericLg)
                     .foregroundStyle(Color.textPrimary)
                     + Text(" kcal")

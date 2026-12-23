@@ -189,9 +189,10 @@ extension AdaptiveAlgorithmServiceTests {
     }
 
     func test_weeklyCheckin_partialDays_doNotDepressTDEE() throws {
-        // 10 complete 2000-kcal days + 4 breakfast-only days, stable weight.
-        let logs = completeLogs(days: 10, dailyCalories: 2_000)
-            + (10..<14).map { daysAgo in
+        // Today (still running, not counted), 10 complete 2000-kcal days and
+        // 4 breakfast-only days, stable weight.
+        let logs = completeLogs(days: 11, dailyCalories: 2_000)
+            + (11..<15).map { daysAgo in
                 LogEntry(foodName: "Frühstück", calories: 350, mealType: .breakfast,
                          date: TestDates.dateFor(daysAgo: daysAgo))
             }
@@ -209,9 +210,9 @@ extension AdaptiveAlgorithmServiceTests {
     }
 
     func test_weeklyCheckin_tooFewCompleteDays_givesNoSuggestion() {
-        // Logged every day (passes the 5-of-7 gate), but only 6 days are complete.
-        let logs = completeLogs(days: 6, dailyCalories: 2_000)
-            + (6..<14).map { daysAgo in
+        // Logged every day (passes the 5-of-7 gate), but besides today only 6 days are complete.
+        let logs = completeLogs(days: 7, dailyCalories: 2_000)
+            + (7..<15).map { daysAgo in
                 LogEntry(foodName: "Snack", calories: 300, mealType: .snack,
                          date: TestDates.dateFor(daysAgo: daysAgo))
             }

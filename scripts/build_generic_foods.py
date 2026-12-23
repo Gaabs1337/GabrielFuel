@@ -189,12 +189,21 @@ def assign_serving(name, category, kcal=None):
         return "Glas", 200
     if category == "drink" and ("likoer" in n or n.startswith("brand ")):
         return "Glas", 40
+    if n.startswith("speiseeis") or n == "schokoladeneis":
+        return "Kugel", 50
+    if "pudding" in n and "zubereitet" in n:
+        return "Portion", 150
+    if "glasur fuer" in n:
+        return "EL", 15
     # A syrup, not the fruit in its name.
     if "dicksaft" in n:
         return "EL", 15
     for needs, sname, grams in SERVING_RULES:
         # A teaspoon fits honey itself, not "Honigkuchen" or "Honiggurke".
         if "honig" in needs and category != "sweets":
+            continue
+        # A bar of chocolate, not "Schokoladentorte", "Speiseeis" or "Puddingpulver".
+        if "schokolade" in needs and (category != "sweets" or "speiseeis" in n or "schokoladeneis" in n or "pulver" in n):
             continue
         if all(k in n for k in needs) and (sname in DRINK_VESSELS) == drinkable:
             return sname, grams

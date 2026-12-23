@@ -677,7 +677,7 @@ struct HomeView: View {
             let ingredient = RecipeIngredient(
                 foodItem: e.foodItem,
                 foodName: e.foodName,
-                servings: e.servings,
+                servings: e.foodItem?.defaultServings(forLogged: e.servings, label: e.servingLabel) ?? e.servings,
                 calories: e.calories,
                 protein: e.protein,
                 carbs: e.carbs,

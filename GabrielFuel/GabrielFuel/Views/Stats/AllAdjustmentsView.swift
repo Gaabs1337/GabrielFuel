@@ -133,10 +133,10 @@ private struct DetailRows: View {
                 row("Trend-Δ 14T", String(format: "%+.2f kg", change))
             }
             if let avg = checkin.avgCaloriesLogged14d {
-                row("Ø geloggt 14T", "\(Int(avg)) kcal")
+                row("Ø geloggt 14T", "\(Int(avg.rounded())) kcal")
             }
             if let tdee = checkin.tdeeEstimate {
-                row("TDEE-Schätzung", "\(Int(tdee)) kcal")
+                row("TDEE-Schätzung", "\(Int(tdee.rounded())) kcal")
             }
             row("Wiegungen 7T", "\(checkin.weighingsCount7d)")
             row("Log-Tage 7T", "\(checkin.logDaysCount7d)")

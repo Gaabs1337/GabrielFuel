@@ -61,6 +61,7 @@ enum EverydayFoods {
         add("Vollkornsemmel,Vollkornweckerl,Kornspitz,Vollkornbrötchen", "Vollkornbrötchen")
         add("Brot,Mischbrot,Bauernbrot,Hausbrot", "Roggenmischbrot")
         add("Schwarzbrot", "Roggenbrot")
+        add("Knäckebrot,Knäcke", "Roggenvollkornknäckebrot", piece: 10, portion: 10)
         add("Weißbrot", "Weizenbrot/Weißbrot")
         add("Toast,Toastbrot,Toasts,Buttertoast", "Weizentoastbrot/Buttertoastbrot")
         add("Breze,Brezel,Brezen,Laugenbreze", "Laugenbrezel")
@@ -122,6 +123,7 @@ enum EverydayFoods {
         add("Champignons,Champignon,Pilze", "Champignon roh", piece: 15)
         add("Spinat", "Spinat gekocht")
         add("Avocado,Avocados", "Avocado roh")
+        add("Schnittlauch", "Schnittlauch roh", portion: 5)
         // Fruit, counted by the piece
         add("Orange,Orangen", "Orange roh")
         add("Mandarine,Mandarinen", "Mandarine roh")
@@ -144,7 +146,12 @@ enum EverydayFoods {
         add("Frankfurter,Würstchen,Würstel,Würstl,Wiener", "Wiener Würstchen", piece: 50, portion: 100)
         add("Debreziner", "Debreziner Würstchen", piece: 60, portion: 120)
         add("Käsekrainer", "Käsekrainer/Käsewürstchen", piece: 120, portion: 120)
+        add("Fischstäbchen", "Fischstäbchen (Alaska-Seelachs) paniert, TK, fettfrei gebraten (Ofen)", piece: 30, portion: 150)
+        add("Garnele,Garnelen,Shrimp,Shrimps", "Garnele/Granat/Krabbe, gekocht", piece: 10, portion: 100)
+        add("Cevapcici,Ćevapčići", "S-BUDGET Cevapcici", piece: 20, portion: 150)
         // Meals
+        add("Falafel,Falafeln", "Falafel", piece: 25, portion: 150)
+        add("Krokette,Kroketten,Kartoffelkroketten", "Kartoffelkroketten TK, gebacken", piece: 30, portion: 150)
         add("Proteinshake,Eiweißshake,Protein Shake", "Protein Shake mit Wasser")
         add("Proteinshake mit Milch,Eiweißshake mit Milch", "Protein Shake mit Milch")
         add("Kebap,Kebab,Döner", "Döner Kebab")
@@ -164,6 +171,9 @@ enum EverydayFoods {
         add("Gummibärchen,Gummibärli", "Gummibärchen", piece: 2.3)
         add("Kekse,Keks", "Kekse/Plätzchen (Vollkornmürbeteig)", piece: 10, portion: 30)
         add("Butterkeks,Butterkekse", "Butterkekse/Butterplätzchen (Mürbeteig)", piece: 5, portion: 25)
+        add("Vanillekipferl,Vanillekipferln", "Vanillehörnchen/Vanillekipferl (Mürbeteig)", piece: 8, portion: 30)
+        add("Weihnachtskekse,Weihnachtskeks,Plätzchen", "Kekse/Plätzchen (Vollkornmürbeteig)", piece: 10, portion: 30)
+        add("Lebkuchen", "Nürnberger Lebkuchen", piece: 40, portion: 40)
         add("Schoko,Schokolade", "Schokolade")
         add("Eis", "Eiskugel")
         // Fats, sauces, sugar

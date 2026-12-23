@@ -121,10 +121,10 @@ final class MealSentenceResolver {
                 && phrase.unit == nil && EverydayFoods.lookup(phrase.food)?.isSpread == true
             let isTopping = phrase.isTopping || continuesTopping
 
-            let parts = splitAtMit(phrase)
+            let parts = splitAtMit(phrase).flatMap(splitCompound)
             append(parts[0], topping: isTopping)
-            for part in parts.dropFirst() { append(part, topping: true) }
-            previousWasTopping = isTopping || parts.count > 1
+            for part in parts.dropFirst() { append(part, topping: part.isTopping) }
+            previousWasTopping = parts.count > 1 ? parts.last!.isTopping : isTopping
         }
         return items
     }
@@ -138,7 +138,8 @@ final class MealSentenceResolver {
         }
         // A packaged product merely containing both words is not that dish.
         if let whole = match(phrase.food), whole.confidence == .sure {
-            if case .off = whole.result {} else { return [phrase] }
+            let headIsPlain = EverydayFoods.lookup(words[..<index].joined(separator: " ")) != nil
+            if case .off = whole.result {} else if !(headIsPlain && Self.isPackaged(whole.result)) { return [phrase] }
         }
         var head = phrase
         head.food = words[..<index].joined(separator: " ")
@@ -148,6 +149,79 @@ final class MealSentenceResolver {
         tail.dayOffset = phrase.dayOffset
         tail.isTopping = true
         return [head] + splitAtMit(tail)
+    }
+
+    private static let breadWords = ["brot", "brote", "semmel", "semmeln", "broetchen", "weckerl", "toast", "toasts"]
+
+    /// What the catalog has no sure entry for may be several foods in one:
+    /// "Käsebrot", or a list without commas ("Big Mac Pommes Cola").
+    private func splitCompound(_ phrase: MealPhrase) -> [MealPhrase] {
+        let whole = match(phrase.food)
+        // A fruit pouch called "Apfel-Banane" does not make "Apfel Banane" that pouch.
+        let isPackaged = whole.map { Self.isPackaged($0.result) } ?? false
+        if whole?.confidence == .sure, !isPackaged { return [phrase] }
+        let words = phrase.food.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
+        guard words.count > 1 else { return splitSandwich(phrase) }
+        // "Apfel Strudel" is a spelling of "Apfelstrudel".
+        guard words.count <= 8, match(words.joined())?.confidence != .sure,
+              let foods = sureFoods(in: words[...], plainOnly: true) ?? (isPackaged ? nil : sureFoods(in: words[...], plainOnly: false)),
+              foods.count > 1 else { return [phrase] }
+
+        // "Big Mac Pommes 200 g": an amount at the end belongs to the last food.
+        let amountTrails = phrase.quantity != nil && phrase.source.hasPrefix(words[0])
+        return foods.enumerated().map { index, food in
+            var part = MealPhrase(food: food, source: food, meal: phrase.meal, dayOffset: phrase.dayOffset)
+            if index == (amountTrails ? foods.count - 1 : 0) {
+                part.quantity = phrase.quantity
+                part.isArticle = phrase.isArticle
+                part.unit = phrase.unit
+                part.size = phrase.size
+                if amountTrails, let start = phrase.source.range(of: food) { part.source = String(phrase.source[start.lowerBound...]) }
+                if !amountTrails, let end = phrase.source.range(of: food) { part.source = String(phrase.source[..<end.upperBound]) }
+            }
+            part.isTopping = index == 0 ? phrase.isTopping : EverydayFoods.lookup(food)?.isSpread == true
+            return part
+        }
+    }
+
+    private func splitSandwich(_ phrase: MealPhrase) -> [MealPhrase] {
+        let folded = MealSentenceParser.fold(phrase.food)
+        for bread in Self.breadWords where folded.hasSuffix(bread) && folded.count > bread.count + 2 {
+            let topping = String(folded.dropLast(bread.count))
+            guard let everyday = EverydayFoods.lookup(topping) else { continue }
+            let isFilling = ["Leberkäse", "Wiener Schnitzel"].contains(everyday.catalogName)
+            guard everyday.isSpread || isFilling else { continue }
+            var base = phrase
+            base.food = bread
+            var top = MealPhrase(food: topping, source: phrase.food, meal: phrase.meal, dayOffset: phrase.dayOffset)
+            top.isTopping = true
+            if isFilling { top.quantity = phrase.quantity ?? 1 }
+            return [base, top]
+        }
+        return [phrase]
+    }
+
+    /// Cuts the words into foods that are each a sure match, longest first.
+    private func sureFoods(in words: ArraySlice<String>, plainOnly: Bool) -> [String]? {
+        if words.isEmpty { return [] }
+        for length in stride(from: words.count, through: 1, by: -1) {
+            let food = words.prefix(length).joined(separator: " ")
+            guard let found = match(food), found.confidence == .sure,
+                  !(plainOnly && Self.isPackaged(found.result)) else { continue }
+            // "Huhn Curry" is a dish, not chicken and a spice.
+            if case .generic(let entry) = found.result, entry.category == "spice", found.everyday == nil { continue }
+            if let rest = sureFoods(in: words.dropFirst(length), plainOnly: plainOnly) { return [food] + rest }
+        }
+        return nil
+    }
+
+    /// A supermarket product, as opposed to a plain food, a dish or the user's own.
+    private static func isPackaged(_ result: SearchResult) -> Bool {
+        switch result {
+        case .off: return true
+        case .generic(let food): return food.id.hasPrefix("br-")
+        case .local: return false
+        }
     }
 
     // MARK: Food matching
@@ -318,6 +392,9 @@ final class MealSentenceResolver {
             return (source.defaultServingIndex, count, standard.name.contains("100"))
         }
 
+        if phrase.unit == .energy, source.caloriesPer100 > 0 {
+            return grams((phrase.quantity ?? 1) / source.caloriesPer100 * 100)
+        }
         // Exact weights win over everything.
         if case .measure(let perUnit) = phrase.unit {
             return grams((phrase.quantity ?? 1) * perUnit)
@@ -355,9 +432,9 @@ final class MealSentenceResolver {
             return servings(phrase.size)
         }
 
-        // A bare number. Small foods are counted ("30 Gummibärchen"), for the
-        // rest a large number can only be grams ("200 Topfen").
-        if quantity >= 20, (everyday?.piece ?? 100) > 15 { return grams(quantity) }
+        // A bare number is a count as long as someone could eat that much ("20
+        // McNuggets", "30 Gummibärchen"), else it is grams ("200 Topfen").
+        if quantity >= 20, everyday?.piece.map({ $0 * quantity > 800 }) ?? true { return grams(quantity) }
         if let piece = everyday?.piece, !(phrase.isArticle && everyday?.portion != nil) { return grams(piece * count) }
         return servings(count)
     }

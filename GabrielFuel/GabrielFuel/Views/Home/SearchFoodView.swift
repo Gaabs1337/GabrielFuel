@@ -270,9 +270,9 @@ struct SearchResultRow: View {
     }
     private var kcalPer100: Int {
         switch result {
-        case .generic(let g): return Int(g.kcal)
-        case .local(let f):   return Int(f.caloriesPer100)
-        case .off(let p):     return Int(p.caloriesPer100g)
+        case .generic(let g): return Int(g.kcal.rounded())
+        case .local(let f):   return Int(f.caloriesPer100.rounded())
+        case .off(let p):     return Int(p.caloriesPer100g.rounded())
         }
     }
     private var isFavorite: Bool { if case .local(let f) = result { return f.isFavorite }; return false }

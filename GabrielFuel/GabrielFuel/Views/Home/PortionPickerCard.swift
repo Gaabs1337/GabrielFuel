@@ -106,7 +106,7 @@ struct PortionPickerCard: View {
 
     /// A centred per-100 reference pill — quiet "spec sheet" eyebrow above the controls.
     private var referencePill: some View {
-        Text("100 \(source.baseUnit) · \(Int(source.caloriesPer100)) kcal")
+        Text("100 \(source.baseUnit) · \(Int(source.caloriesPer100.rounded())) kcal")
             .font(.appPill).tracking(0.8)
             .foregroundStyle(Color.textSecondary)
             .padding(.horizontal, 12).padding(.vertical, 6)

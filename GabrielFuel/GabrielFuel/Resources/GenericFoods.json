@@ -3002,8 +3002,8 @@
 "salt": 0.0045,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "C650000",
@@ -5975,8 +5975,8 @@
 "salt": 0.092,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "S242300",
@@ -7673,8 +7673,8 @@
 "salt": 0.0045,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "C650200",
@@ -15455,8 +15455,8 @@
 "salt": 0.0218,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "S723000",
@@ -17315,8 +17315,8 @@
 "salt": 0.1282,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "V551132",
@@ -18116,8 +18116,8 @@
 "salt": 0.88,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "F302600",
@@ -19010,8 +19010,8 @@
 "salt": 0.015,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "T411800",
@@ -19175,8 +19175,8 @@
 "salt": 0.472,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "D432300",
@@ -19604,8 +19604,8 @@
 "salt": 0.268,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "D431300",
@@ -19694,8 +19694,8 @@
 "salt": 0.88,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "G994100",
@@ -21245,8 +21245,8 @@
 "salt": 0.188,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "B226700",
@@ -21455,8 +21455,8 @@
 "salt": 0.242,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "F605600",
@@ -24281,8 +24281,8 @@
 "salt": 0.0978,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "C222032",
@@ -25007,8 +25007,8 @@
 "salt": 0.0888,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "C422032",
@@ -25052,8 +25052,8 @@
 "salt": 0.388,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "D237100",
@@ -27374,8 +27374,8 @@
 "salt": 0.948,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "TL",
+"defaultServingGrams": 5
 },
 {
 "id": "M2A1100",
@@ -27470,8 +27470,8 @@
 "salt": 0.016,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "EL",
+"defaultServingGrams": 15
 },
 {
 "id": "M206100",
@@ -30491,8 +30491,8 @@
 "salt": 0.0938,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "B256700",
@@ -31898,8 +31898,8 @@
 "salt": 0.0955,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "F516400",
@@ -32600,8 +32600,8 @@
 "salt": 0.0945,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "G510162",
@@ -34403,8 +34403,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D0A6000",
@@ -36902,8 +36902,8 @@
 "salt": 0.185,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 30
 },
 {
 "id": "N4A3300",
@@ -40337,8 +40337,8 @@
 "salt": 0.0945,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W212032",
@@ -44702,8 +44702,8 @@
 "salt": 0.082,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D740400",
@@ -44732,8 +44732,8 @@
 "salt": 0.1,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "F016600",
@@ -45251,8 +45251,8 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D661100",
@@ -45479,8 +45479,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "B719000",
@@ -45722,8 +45722,8 @@
 "salt": 0.185,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "R9A1400",
@@ -46697,8 +46697,8 @@
 "salt": 0.092,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W237082",
@@ -47168,8 +47168,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "E606232",
@@ -47612,8 +47612,8 @@
 "salt": 0.085,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "S623000",
@@ -48995,8 +48995,8 @@
 "salt": 0.192,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "W364000",
@@ -49070,8 +49070,8 @@
 "salt": 0.095,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "K270000",
@@ -49343,8 +49343,8 @@
 "salt": 0.112,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "W211100",
@@ -49895,8 +49895,8 @@
 "salt": 0.445,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "T822500",
@@ -50288,8 +50288,8 @@
 "salt": 0.088,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "F033600",
@@ -50546,8 +50546,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "S241800",
@@ -50561,8 +50561,8 @@
 "salt": 0.135,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Handvoll",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W221082",
@@ -50744,8 +50744,8 @@
 "salt": 0.092,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "T603252",
@@ -52061,8 +52061,8 @@
 "salt": 0.095,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "V487242",
@@ -52172,8 +52172,8 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D660700",
@@ -52358,8 +52358,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W383100",
@@ -52718,8 +52718,8 @@
 "salt": 0.095,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "T797282",
@@ -54614,8 +54614,8 @@
 "salt": 0.092,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "T793272",
@@ -54695,8 +54695,8 @@
 "salt": 0.085,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "T501232",
@@ -54950,8 +54950,8 @@
 "salt": 0.098,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "S420000",
@@ -55214,8 +55214,8 @@
 "salt": 0.095,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D705300",
@@ -55730,8 +55730,8 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "V050232",
@@ -56195,8 +56195,8 @@
 "salt": 0.12,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "T615262",
@@ -56372,8 +56372,8 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "V635282",
@@ -56468,8 +56468,8 @@
 "salt": 0.108,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W271200",
@@ -57098,8 +57098,8 @@
 "salt": 0.142,
 "baseUnit": "g",
 "category": "spice",
-"defaultServingName": "Prise",
-"defaultServingGrams": 2
+"defaultServingName": "Portion",
+"defaultServingGrams": 150
 },
 {
 "id": "G470252",
@@ -57425,8 +57425,8 @@
 "salt": 0.305,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "T402252",
@@ -58115,8 +58115,8 @@
 "salt": 0.102,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "F602300",
@@ -60044,8 +60044,8 @@
 "salt": 0.06,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25,
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50,
 "searchAliases": [
 "Speiseeis mit Fruchtzubereitung, überzogen mit Schokolade"
 ]
@@ -60092,8 +60092,8 @@
 "salt": 0.055,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "G880602",
@@ -60368,8 +60368,8 @@
 "salt": 0.068,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "E605232",
@@ -60566,8 +60566,8 @@
 "salt": 0.072,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W258000",
@@ -61283,8 +61283,8 @@
 "salt": 0.09,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Becher",
-"defaultServingGrams": 150
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D3A5000",
@@ -61358,8 +61358,8 @@
 "salt": 0.05,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W251300",
@@ -61526,8 +61526,8 @@
 "salt": 0.045,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "G410902",
@@ -61661,8 +61661,8 @@
 "salt": 0.072,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D735100",
@@ -61691,8 +61691,8 @@
 "salt": 0.058,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "M293300",
@@ -62078,8 +62078,8 @@
 "salt": 0.065,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "G090262",
@@ -62246,8 +62246,8 @@
 "salt": 0.06,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "F217902",
@@ -62345,8 +62345,8 @@
 "salt": 0.06,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "G510702",
@@ -62687,8 +62687,8 @@
 "salt": 0.022,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "S244600",
@@ -62702,8 +62702,8 @@
 "salt": 0.072,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "F304902",
@@ -62867,8 +62867,8 @@
 "salt": 0.055,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D3A4000",
@@ -63044,8 +63044,8 @@
 "salt": 0.068,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W256262",
@@ -63338,8 +63338,8 @@
 "salt": 0.065,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "K311282",
@@ -63494,8 +63494,8 @@
 "salt": 0.075,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "D340200",
@@ -63554,8 +63554,8 @@
 "salt": 0.052,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "G582802",
@@ -63908,8 +63908,8 @@
 "salt": 0.052,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "F515902",
@@ -64289,8 +64289,8 @@
 "salt": 0.068,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "T105702",
@@ -65072,8 +65072,8 @@
 "salt": 0.048,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "K311292",
@@ -66101,8 +66101,8 @@
 "salt": 0.065,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "S571300",
@@ -66221,8 +66221,8 @@
 "salt": 0.272,
 "baseUnit": "g",
 "category": "grain",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Portion",
+"defaultServingGrams": 60
 },
 {
 "id": "D7A1100",
@@ -66857,8 +66857,8 @@
 "salt": 0.07,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Riegel",
-"defaultServingGrams": 25
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W399100",
@@ -67070,8 +67070,8 @@
 "salt": 0.075,
 "baseUnit": "g",
 "category": "sweets",
-"defaultServingName": "Portion",
-"defaultServingGrams": 30
+"defaultServingName": "Kugel",
+"defaultServingGrams": 50
 },
 {
 "id": "W272100",

@@ -348,7 +348,14 @@ class FoodDatabaseViewModel {
             // keystroke. Their public API explicitly discourages search-as-you-type.
             try? await Task.sleep(nanoseconds: 700_000_000)
             guard !Task.isCancelled else { return }
-            await MainActor.run { isSearchingOFF = true; offError = nil }
+            let isCurrent = await MainActor.run {
+                // Typing on may have replaced this search just before we got here.
+                guard searchId == myId else { return false }
+                isSearchingOFF = true
+                offError = nil
+                return true
+            }
+            guard isCurrent else { return }
             do {
                 let off = try await offService.search(query: query)
                 guard !Task.isCancelled else { return }

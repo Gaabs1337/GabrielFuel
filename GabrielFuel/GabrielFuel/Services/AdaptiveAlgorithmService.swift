@@ -551,12 +551,16 @@ extension AdaptiveAlgorithmService {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
         let cutoff7d = calendar.date(byAdding: .day, value: -6, to: today) ?? today
-        let cutoff14d = calendar.date(byAdding: .day, value: -13, to: today) ?? today
+        // Intake is averaged over finished days only: at noon today is half
+        // logged and would read as a day of eating very little.
+        let intakeCutoff7d = calendar.date(byAdding: .day, value: -7, to: today) ?? today
+        let intakeCutoff14d = calendar.date(byAdding: .day, value: -14, to: today) ?? today
 
         // Slice the windows (whole calendar days, so a 7 am weigh-in six days ago
         // isn't dropped just because the check-in runs at 9 am).
         let weighings7d = weighings.filter { $0.date >= cutoff7d }
-        let logs14d = logs.filter { $0.date >= cutoff14d }
+        let logs14d = logs.filter { $0.date >= intakeCutoff14d && $0.date < today }
+        let finishedLogs7d = logs14d.filter { $0.date >= intakeCutoff7d }
         let logs7d = logs.filter { $0.date >= cutoff7d }
         let weighings7dValues = weighings7d.map(\.weight)
         let logDays7d = uniqueLogDays(logs7d)
@@ -571,7 +575,7 @@ extension AdaptiveAlgorithmService {
         let rate = TrendWeightCalculator.robustRate(weighings: weighings, endingAt: now)
         let trendChange14d = rate.map { $0.kgPerWeek * 2 }
             ?? TrendWeightCalculator.trendChange(overDays: 14, in: trendPoints)
-        let adherence = adherenceGap(logs7d: logs7d, currentTarget: currentTarget)
+        let adherence = adherenceGap(logs7d: finishedLogs7d, currentTarget: currentTarget)
 
         func snapshot(tdee: Double?) -> DataSnapshot {
             DataSnapshot(

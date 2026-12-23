@@ -366,3 +366,23 @@ final class ServingMathTests: XCTestCase {
         XCTAssertEqual(sel.quantity, 100, accuracy: 0.0001)
     }
 }
+
+final class RecipeIngredientAmountTests: XCTestCase {
+    private func topfen() -> FoodItem {
+        FoodItem(name: "Topfen", caloriesPer100: 100, servingOptions: [
+            ServingOption(name: "g", gramEquivalent: 1), ServingOption(name: "Portion", gramEquivalent: 125),
+        ], defaultServingIndex: 1, source: .manual)
+    }
+
+    func test_loggedGramsBecomeServings() {
+        XCTAssertEqual(topfen().defaultServings(forLogged: 250, label: "g"), 2, accuracy: 0.001)
+        XCTAssertEqual(topfen().defaultServings(forLogged: 3, label: "Portion"), 3, accuracy: 0.001)
+    }
+
+    func test_repairsMealsSavedWithGramsAsServings() {
+        let broken = RecipeIngredient(foodItem: topfen(), foodName: "Topfen", servings: 250, calories: 250)
+        XCTAssertEqual(broken.consistentServings, 2, accuracy: 0.001)
+        let edited = RecipeIngredient(foodItem: topfen(), foodName: "Topfen", servings: 1, calories: 150)
+        XCTAssertEqual(edited.consistentServings, 1, "a corrected food keeps the typed amount")
+    }
+}

@@ -119,3 +119,20 @@ extension WeeklyCheckinComputationTests {
         XCTAssertEqual(suggestion.kcalDiff, 150)
     }
 }
+
+extension WeeklyCheckinComputationTests {
+    /// Checking in at noon: today's half-logged food must not count as a day of
+    /// eating little.
+    func test_unfinishedTodayDoesNotCountAsIntake() {
+        let weighings = makeStableWeighings(startWeight: 80, dailyChange: 0, count: 28)
+        let finished = makeStableLogs(perDay: 2_200, days: 14)
+        let today = LogEntry(foodName: "x", calories: 1_200, mealType: .breakfast, date: TestDates.dateFor(daysAgo: 0))
+        func checkin(_ logs: [LogEntry]) -> AdjustmentSuggestion {
+            AdaptiveAlgorithmService.computeWeeklyCheckin(
+                weighings: weighings, logs: logs, currentTarget: 2_200, goalRateKgPerWeek: 0, mode: .maintain
+            )
+        }
+        XCTAssertEqual(checkin(finished + [today]).dataSnapshot.avgCaloriesLogged14d ?? 0, 2_200, accuracy: 0.1)
+        XCTAssertEqual(checkin(finished + [today]).dataSnapshot.adherenceGap7d ?? 1, 0, accuracy: 0.1)
+    }
+}

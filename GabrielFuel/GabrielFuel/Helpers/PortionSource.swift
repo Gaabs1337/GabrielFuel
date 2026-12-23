@@ -305,3 +305,24 @@ extension PortionSource {
         option(at: index).isBaseUnit ? Self.gramsWheelSet : Self.servingsWheelSet
     }
 }
+
+extension FoodItem {
+    /// A logged amount ("150" of "g") as multiples of the default serving, the
+    /// unit recipe ingredients are stored in.
+    func defaultServings(forLogged servings: Double, label: String?) -> Double {
+        let source = PortionSource(foodItem: self)
+        let logged = source.selection(forLastServings: servings, label: label)
+        let grams = logged.quantity * source.option(at: logged.optionIndex).gramEquivalent
+        return grams / max(defaultServing.gramEquivalent, 1e-9)
+    }
+}
+
+extension RecipeIngredient {
+    /// `servings`, unless it contradicts the stored calories: meals saved from the
+    /// diary used to keep "150 g" as 150 servings. The calories were always right.
+    var consistentServings: Double {
+        guard let perServing = foodItem?.caloriesPerServing, perServing > 0, calories > 0 else { return servings }
+        let ratio = calories / (perServing * max(servings, 1e-9))
+        return ratio > 1.5 || ratio < 1 / 1.5 ? calories / perServing : servings
+    }
+}

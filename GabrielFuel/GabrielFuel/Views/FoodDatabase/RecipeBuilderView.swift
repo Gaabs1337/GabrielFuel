@@ -115,7 +115,7 @@ struct RecipeBuilderView: View {
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int(totalCalories).formatted()) kcal")
+                        Text("\(Int(totalCalories.rounded()).formatted()) kcal")
                             .font(.appHeadline)
                             .foregroundStyle(Color.textPrimary)
                             .monospacedDigit()
@@ -125,7 +125,7 @@ struct RecipeBuilderView: View {
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int(totalCalories / max(servingsYield, 0.01)).formatted()) kcal")
+                        Text("\(Int((totalCalories / max(servingsYield, 0.01)).rounded()).formatted()) kcal")
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
@@ -154,7 +154,7 @@ struct RecipeBuilderView: View {
                 if let item = ing.foodItem {
                     RecipeIngredientPortionSheet(
                         item: item,
-                        initialDefaultServings: ing.servings,
+                        initialDefaultServings: ing.consistentServings,
                         buttonTitle: "Menge aktualisieren"
                     ) { newServings in
                         updateIngredient(ing, servings: newServings)
@@ -191,21 +191,15 @@ struct RecipeBuilderView: View {
     }
 
     private func defaultSeedServings(for item: FoodItem) -> Double {
-        let defaultGrams = max(item.defaultServing.gramEquivalent, 1e-9)
         if let recent = FoodLogger.mostRecentEntry(for: item, in: modelContext) {
-            let source = PortionSource(foodItem: item)
-            let sel = source.selection(forLastServings: recent.servings, label: recent.servingLabel)
-            let totalGrams = sel.quantity * source.option(at: sel.optionIndex).gramEquivalent
-            let inDefaultUnits = totalGrams / defaultGrams
-            if inDefaultUnits.isFinite && inDefaultUnits > 0 {
-                return inDefaultUnits
-            }
+            let servings = item.defaultServings(forLogged: recent.servings, label: recent.servingLabel)
+            if servings.isFinite && servings > 0 { return servings }
         }
         return item.defaultServing.isBaseUnit ? 100.0 : 1.0
     }
 
     private func ingredientAmountLabel(for ing: RecipeIngredient) -> String {
-        let qty = PortionSource.formatQuantity(ing.servings)
+        let qty = PortionSource.formatQuantity(ing.consistentServings)
         if let unit = ing.foodItem?.servingUnit {
             return "\(qty) \(unit)"
         }
@@ -264,7 +258,7 @@ struct RecipeBuilderView: View {
                 RecipeIngredient(
                     foodItem: src.foodItem,
                     foodName: src.foodName,
-                    servings: src.servings,
+                    servings: src.consistentServings,
                     calories: src.calories,
                     protein: src.protein,
                     carbs: src.carbs,
