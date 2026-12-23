@@ -66,8 +66,8 @@ struct FoodHistoryView: View {
     private func mealSummary(_ entries: [LogEntry]) -> String {
         guard let first = entries.first else { return "" }
         let more = entries.count > 1 ? " +\(entries.count - 1)" : ""
-        let kcal = Int(entries.reduce(0) { $0 + $1.calories }.rounded())
-        return "\(first.foodName)\(more) · \(kcal) kcal"
+        let kcal = entries.reduce(0) { $0 + $1.calories }
+        return "\(first.foodName)\(more) · \(Energy.text(kcal))"
     }
 
     var body: some View {

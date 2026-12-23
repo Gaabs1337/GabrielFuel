@@ -102,7 +102,7 @@ struct SpokenMeal {
         unknown = items.filter { $0.match == nil && !$0.isCalorieFree }.map(\.sourceText)
     }
 
-    var totalKcal: Int { Int(drafts.reduce(0) { $0 + $1.calories }.rounded()) }
+    var totalKcal: Double { drafts.reduce(0) { $0 + $1.calories } }
 
     private var unknownText: String {
         unknown.isEmpty ? "" : " Nicht gefunden: \(unknown.formatted(.list(type: .and).locale(Self.german)))."
@@ -138,10 +138,10 @@ struct SpokenMeal {
             let name = (item.match?.displayName ?? "").replacingOccurrences(of: " \\([^)]*\\)", with: "", options: .regularExpression)
             return "\(item.countText ?? item.gramsText) \(name)"
         }
-        return "\(foods.formatted(.list(type: .and).locale(Self.german)))\(foods.count == 1 ? "," : ". Zusammen") \(totalKcal) Kilokalorien für \(target).\(doubtText)\(unknownText) Eintragen?"
+        return "\(foods.formatted(.list(type: .and).locale(Self.german)))\(foods.count == 1 ? "," : ". Zusammen") \(Energy.spoken(totalKcal)) für \(target).\(doubtText)\(unknownText) Eintragen?"
     }
 
-    var confirmation: String { "Eingetragen: \(totalKcal) Kilokalorien für \(target).\(unknownText)" }
+    var confirmation: String { "Eingetragen: \(Energy.spoken(totalKcal)) für \(target).\(unknownText)" }
 
     /// What to say when there is nothing to log.
     var nothingToLog: String {
@@ -201,7 +201,7 @@ struct LogMealShortcut: AppIntent {
 /// The card Siri shows above the question.
 private struct SpokenMealView: View {
     let items: [MealSentenceItem]
-    let totalKcal: Int
+    let totalKcal: Double
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -219,7 +219,7 @@ private struct SpokenMealView: View {
                         }
                     }
                     Spacer(minLength: 8)
-                    Text("\(Int(item.kcal.rounded()))").font(.subheadline.weight(.semibold)).monospacedDigit()
+                    Text(Energy.number(item.kcal)).font(.subheadline.weight(.semibold)).monospacedDigit()
                 }
             }
             if items.count > 1 {
@@ -227,7 +227,7 @@ private struct SpokenMealView: View {
                 HStack {
                     Text("Zusammen")
                     Spacer()
-                    Text("\(totalKcal) kcal").monospacedDigit()
+                    Text(Energy.text(totalKcal)).monospacedDigit()
                 }
                 .font(.subheadline.weight(.bold))
             }

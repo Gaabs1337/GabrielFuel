@@ -123,10 +123,10 @@ struct EditLogEntrySheet: View {
                     // Quick-Add: edit calories directly
                     Section("Kalorien") {
                         HStack {
-                            TextField("kcal", value: $calories, format: .number)
+                            TextField(Energy.unit, value: Energy.field($calories), format: .number)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
-                            Text("kcal").foregroundStyle(Color.textSecondary)
+                            Text(Energy.unit).foregroundStyle(Color.textSecondary)
                         }
                     }
                     .decimalKeyboardDoneButton()

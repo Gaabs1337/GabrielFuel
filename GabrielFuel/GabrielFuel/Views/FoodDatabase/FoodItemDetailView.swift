@@ -101,11 +101,11 @@ struct FoodItemDetailView: View {
                 }
                 Section("Kalorien pro 100 \(baseUnit)") {
                     HStack {
-                        TextField("Kalorien", value: $caloriesPer100, format: .number)
+                        TextField("Kalorien", value: Energy.field($caloriesPer100), format: .number)
                             .keyboardType(.decimalPad)
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
-                        Text("kcal")
+                        Text(Energy.unit)
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
                     }

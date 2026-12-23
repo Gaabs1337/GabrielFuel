@@ -19,16 +19,16 @@ struct EditTargetSheet: View {
         NavigationStack {
             Form {
                 Section("Vorgeschlagen") {
-                    Text("\(Int(suggested).formatted()) kcal").foregroundStyle(Color.textSecondary)
+                    Text(Energy.text(suggested)).foregroundStyle(Color.textSecondary)
                 }
                 Section("Dein Ziel") {
                     HStack {
-                        TextField("kcal", value: $entered, format: .number)
+                        TextField(Energy.unit, value: Energy.field($entered), format: .number)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                        Text("kcal").foregroundStyle(Color.textSecondary)
+                        Text(Energy.unit).foregroundStyle(Color.textSecondary)
                     }
-                    Text("Wird auf 25 kcal-Schritte gerundet, mindestens 1.200 kcal.")
+                    Text("Wird auf Schritte von \(Energy.text(25)) gerundet, mindestens \(Energy.text(AdaptiveAlgorithmService.minimumCalorieTarget)).")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }

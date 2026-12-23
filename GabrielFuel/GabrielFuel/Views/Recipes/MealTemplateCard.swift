@@ -14,7 +14,7 @@ struct MealTemplateCard: View {
     @State private var logPulse = 0
 
     private var targetMeal: MealType { MealType.suggestedForCurrentTime() }
-    private var kcal: Int { Int(recipe.caloriesPerServing.rounded()) }
+    private var kcal: Double { recipe.caloriesPerServing }
 
     private var lastUsedText: String? {
         guard let last = recipe.lastUsedAt else { return nil }
@@ -81,10 +81,10 @@ struct MealTemplateCard: View {
 
             HStack(alignment: .lastTextBaseline) {
                 HStack(alignment: .lastTextBaseline, spacing: 3) {
-                    Text("\(kcal.formatted())")
+                    Text(Energy.number(kcal))
                         .heroNumberFont(size: 26)
                         .foregroundStyle(Color.textPrimary)
-                    Text("kcal")
+                    Text(Energy.unit)
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.textSecondary)
                 }

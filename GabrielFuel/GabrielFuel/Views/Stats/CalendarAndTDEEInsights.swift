@@ -198,7 +198,7 @@ struct TDEEHistoryCard: View {
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
                 if let latest = latestTDEE {
-                    Text("\(Int(latest).formatted()) kcal aktuell")
+                    Text("\(Energy.text(latest)) aktuell")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -228,14 +228,14 @@ struct TDEEHistoryCard: View {
                 if let tdee = ck.tdeeEstimate {
                     LineMark(
                         x: .value("Check-in", ck.date, unit: .day),
-                        y: .value("TDEE", tdee)
+                        y: .value("TDEE", Energy.value(tdee))
                     )
                     .foregroundStyle(Color.seaGlass)
                     .interpolationMethod(.monotone)
 
                     PointMark(
                         x: .value("Check-in", ck.date, unit: .day),
-                        y: .value("TDEE", tdee)
+                        y: .value("TDEE", Energy.value(tdee))
                     )
                     .foregroundStyle(Color.seaGlass)
                 }
@@ -256,11 +256,11 @@ struct TDEEHistoryCard: View {
         let values = points.compactMap { $0.tdeeEstimate }
         guard let lo = values.min(), let hi = values.max() else { return 1500...3000 }
         let padding = max(100.0, (hi - lo) * 0.25)
-        return (lo - padding)...(hi + padding)
+        return Energy.value(lo - padding)...Energy.value(hi + padding)
     }
 
     private func formattedDelta(_ delta: Double) -> String {
         let prefix = delta >= 0 ? "+" : ""
-        return "\(prefix)\(Int(delta.rounded())) kcal seit Periodenbeginn"
+        return "\(prefix)\(Energy.text(delta)) seit Periodenbeginn"
     }
 }

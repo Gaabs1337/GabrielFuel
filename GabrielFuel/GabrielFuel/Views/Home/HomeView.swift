@@ -1430,7 +1430,8 @@ enum WidgetSnapshotWriter {
             waterGoalMl: waterGoalMl,
             proteinGoal: proteinGoal,
             carbsGoal: carbsGoal,
-            fatGoal: fatGoal
+            fatGoal: fatGoal,
+            usesKilojoules: Energy.useKJ
         )
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         if defaults.data(forKey: key) == data { return }

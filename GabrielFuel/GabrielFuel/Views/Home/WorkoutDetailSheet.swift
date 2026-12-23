@@ -26,7 +26,7 @@ struct WorkoutDetailSheet: View {
                     HStack {
                         Text("Total verbrannt")
                         Spacer()
-                        Text("\(Int(summary.totalKcal.rounded()).formatted()) kcal")
+                        Text(Energy.text(summary.totalKcal))
                             .font(.appHeadline)
                             .monospacedDigit()
                     }
@@ -84,7 +84,7 @@ struct WorkoutDetailSheet: View {
                 }
                 Button("Abbrechen", role: .cancel) { pendingDelete = nil }
             } message: { dw in
-                Text("\(dw.activityName) · \(dw.durationMinutes) min · \(Int(dw.kcal.rounded())) kcal wird aus Apple Health entfernt.")
+                Text("\(dw.activityName) · \(dw.durationMinutes) min · \(Energy.text(dw.kcal)) wird aus Apple Health entfernt.")
             }
             .alert("Löschen fehlgeschlagen", isPresented: Binding(
                 get: { deleteError != nil },
@@ -123,7 +123,7 @@ struct WorkoutDetailSheet: View {
                     Text(dw.activityName).font(.appHeadline)
                     Text("(\(dw.sourceName))").font(.appCaption).foregroundStyle(Color.textTertiary)
                 }
-                Text("\(dw.durationMinutes) min · \(Int(dw.kcal.rounded())) kcal")
+                Text("\(dw.durationMinutes) min · \(Energy.text(dw.kcal))")
                     .font(.appCaption)
                     .foregroundStyle(dw.isUsedInTotal ? Color.textSecondary : Color.textTertiary)
             }

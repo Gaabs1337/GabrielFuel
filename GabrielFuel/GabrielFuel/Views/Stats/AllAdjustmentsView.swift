@@ -90,7 +90,7 @@ private struct CheckinCard: View {
         case .applied:
             if let applied = checkin.appliedTarget {
                 HStack(spacing: 4) {
-                    Text("\(Int(checkin.oldTarget).formatted()) → \(Int(applied).formatted())")
+                    Text("\(Energy.number(checkin.oldTarget)) → \(Energy.number(applied))")
                         .font(.appBody)
                         .monospacedDigit()
                         .foregroundStyle(Color.textPrimary)
@@ -105,7 +105,7 @@ private struct CheckinCard: View {
             }
         case .edited:
             if let applied = checkin.appliedTarget {
-                Text("\(Int(checkin.oldTarget).formatted()) → \(Int(applied).formatted()) ✎")
+                Text("\(Energy.number(checkin.oldTarget)) → \(Energy.number(applied)) ✎")
                     .font(.appBody)
                     .foregroundStyle(Color.seaGlass.opacity(0.85))
                     .monospacedDigit()
@@ -133,10 +133,10 @@ private struct DetailRows: View {
                 row("Trend-Δ 14T", String(format: "%+.2f kg", change))
             }
             if let avg = checkin.avgCaloriesLogged14d {
-                row("Ø geloggt 14T", "\(Int(avg.rounded())) kcal")
+                row("Ø geloggt 14T", Energy.text(avg))
             }
             if let tdee = checkin.tdeeEstimate {
-                row("TDEE-Schätzung", "\(Int(tdee.rounded())) kcal")
+                row("TDEE-Schätzung", Energy.text(tdee))
             }
             row("Wiegungen 7T", "\(checkin.weighingsCount7d)")
             row("Log-Tage 7T", "\(checkin.logDaysCount7d)")

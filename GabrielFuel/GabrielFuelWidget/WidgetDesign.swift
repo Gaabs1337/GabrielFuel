@@ -155,6 +155,8 @@ struct CalorieWidgetData {
     var carbsGoal: Double?
     var fatGoal: Double?
     var waterMl: Int
+    /// Unit of `consumed` and `goal`.
+    var energyUnit = "kcal"
 
     var remaining: Int { Int((goal - consumed).rounded()) }
     var progress: Double { goal > 0 ? consumed / goal : 0 }
@@ -177,7 +179,7 @@ struct CalorieRingCenter: View {
                 .monospacedDigit()
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
-            Text(data.remaining >= 0 ? "kcal übrig" : "kcal drüber")
+            Text(data.remaining >= 0 ? "\(data.energyUnit) übrig" : "\(data.energyUnit) drüber")
                 .font(.system(size: numberSize * 0.34, weight: .semibold, design: .rounded))
                 .foregroundStyle(data.isOver ? WidgetPalette.ember : WidgetPalette.textSecondary)
         }

@@ -60,7 +60,7 @@ private struct AdjustmentRow: View {
             switch checkin.status {
             case .applied, .edited:
                 if let applied = checkin.appliedTarget {
-                    Text("\(Int(checkin.oldTarget).formatted()) → \(Int(applied).formatted())")
+                    Text("\(Energy.number(checkin.oldTarget)) → \(Energy.number(applied))")
                         .font(.appCaption)
                         .monospacedDigit()
                         .foregroundStyle(Color.textPrimary)

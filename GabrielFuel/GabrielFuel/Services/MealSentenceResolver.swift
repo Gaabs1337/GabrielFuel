@@ -392,8 +392,8 @@ final class MealSentenceResolver {
             return (source.defaultServingIndex, count, standard.name.contains("100"))
         }
 
-        if phrase.unit == .energy, source.caloriesPer100 > 0 {
-            return grams((phrase.quantity ?? 1) / source.caloriesPer100 * 100)
+        if case .energy(let kcal) = phrase.unit, source.caloriesPer100 > 0 {
+            return grams((phrase.quantity ?? 1) * kcal / source.caloriesPer100 * 100)
         }
         // Exact weights win over everything.
         if case .measure(let perUnit) = phrase.unit {

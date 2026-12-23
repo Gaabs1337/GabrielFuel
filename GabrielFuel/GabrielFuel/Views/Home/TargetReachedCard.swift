@@ -235,7 +235,7 @@ private struct NewGoalAfterReachedSheet: View {
                         }
                         Slider(value: $rateMagnitude, in: rateRange, step: 0.05)
                             .tint(Color.seaGlass)
-                        Text("GabrielFuel passt weiterhin nur schrittweise an und begrenzt automatische Änderungen auf 150 kcal pro Check-in.")
+                        Text("GabrielFuel passt weiterhin nur schrittweise an und begrenzt automatische Änderungen auf \(Energy.text(150)) pro Check-in.")
                             .font(.appCaption)
                             .foregroundStyle(Color.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

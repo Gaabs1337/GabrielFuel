@@ -292,7 +292,7 @@ struct NewFoodItemView: View {
         func text(_ value: Double?) -> String? {
             value.map { $0 == $0.rounded() ? String(Int($0)) : String(format: "%g", $0).replacingOccurrences(of: ".", with: ",") }
         }
-        if let v = text(scanned.calories) { caloriesPer100Text = v }
+        if let v = text(scanned.calories.map { Energy.useKJ ? Energy.value($0).rounded() : $0 }) { caloriesPer100Text = v }
         if let v = text(scanned.protein) { proteinPer100Text = v }
         if let v = text(scanned.carbs) { carbsPer100Text = v }
         if let v = text(scanned.fat) { fatPer100Text = v }
@@ -330,7 +330,7 @@ struct NewFoodItemView: View {
                     HStack {
                         TextField("Kalorien pro 100 \(baseUnit)", text: $caloriesPer100Text)
                             .keyboardType(.decimalPad)
-                        Text("kcal").foregroundStyle(Color.textSecondary)
+                        Text(Energy.unit).foregroundStyle(Color.textSecondary)
                     }
                 }
                 Section("Makros pro 100 \(baseUnit) (optional)") {
@@ -379,7 +379,7 @@ struct NewFoodItemView: View {
                         guard isValid else { return }
                         let item = FoodItem(
                             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-                            caloriesPer100: parseDecimal(caloriesPer100Text) ?? 0,
+                            caloriesPer100: parseDecimal(caloriesPer100Text).map(Energy.kcal(fromInput:)) ?? 0,
                             baseUnit: baseUnit,
                             proteinPer100: parseDecimal(proteinPer100Text),
                             carbsPer100: parseDecimal(carbsPer100Text),

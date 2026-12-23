@@ -175,7 +175,7 @@ struct RecentLogRow: View {
                     .font(.appBody)
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
-                Text("\(quantityText), \(Int(entry.calories.rounded())) kcal")
+                Text("\(quantityText), \(Energy.text(entry.calories))")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
                 Text(contextText ?? timeText)
@@ -194,7 +194,7 @@ struct RecentLogRow: View {
                     rowContent
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(entry.foodName), \(quantityText), \(Int(entry.calories.rounded())) Kilokalorien")
+                .accessibilityLabel("\(entry.foodName), \(quantityText), \(Energy.spoken(entry.calories))")
                 .accessibilityHint("Menge anpassen")
             } else {
                 rowContent
@@ -268,11 +268,11 @@ struct SearchResultRow: View {
         if case .generic(let g) = result { return g.category }
         return nil
     }
-    private var kcalPer100: Int {
+    private var kcalPer100: Double {
         switch result {
-        case .generic(let g): return Int(g.kcal.rounded())
-        case .local(let f):   return Int(f.caloriesPer100.rounded())
-        case .off(let p):     return Int(p.caloriesPer100g.rounded())
+        case .generic(let g): return g.kcal
+        case .local(let f):   return f.caloriesPer100
+        case .off(let p):     return p.caloriesPer100g
         }
     }
     private var isFavorite: Bool { if case .local(let f) = result { return f.isFavorite }; return false }
@@ -282,7 +282,7 @@ struct SearchResultRow: View {
                 FoodThumbnail(foodName: result.displayName, size: 34, category: category)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(result.displayName).font(.appBody)
-                    Text("\(kcalPer100.formatted()) kcal / 100 \(result.baseUnit)")
+                    Text("\(Energy.text(kcalPer100)) / 100 \(result.baseUnit)")
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                     Text("\(result.dataInfo.label) · \(result.dataInfo.availableOffline ? "Offline" : "Online")")

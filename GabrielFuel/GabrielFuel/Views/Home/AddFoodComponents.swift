@@ -168,7 +168,7 @@ struct SheetBudgetPill: View {
         let goal = settings.first?.dailyCalorieGoal ?? 0
         let eaten = entries.reduce(0) { $0 + $1.calories }
         if goal > 0 {
-            let remaining = Int((goal - eaten).rounded())
+            let remaining = Energy.remaining(goal: goal, eaten: eaten)
             let fraction = min(eaten / goal, 1)
             HStack(spacing: 6) {
                 ZStack {
@@ -191,7 +191,7 @@ struct SheetBudgetPill: View {
             .fixedSize()
             .animation(.spring(response: 0.4, dampingFraction: 0.8), value: remaining)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(remaining >= 0 ? "Heute noch \(remaining) Kilokalorien übrig" : "Heute \(-remaining) Kilokalorien über dem Ziel")
+            .accessibilityLabel(remaining >= 0 ? "Heute noch \(remaining) \(Energy.spokenUnit) übrig" : "Heute \(-remaining) \(Energy.spokenUnit) über dem Ziel")
             .accessibilityIdentifier("addfood.budget")
         }
     }
@@ -201,7 +201,7 @@ struct SheetBudgetPill: View {
 /// multi-scan loop tight: scan → portion → toast → next scan.
 struct ScanSuccessToast: View {
     let name: String
-    let kcal: Int
+    let kcal: Double
 
     var body: some View {
         HStack(spacing: 10) {
@@ -213,7 +213,7 @@ struct ScanSuccessToast: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
-                Text("\(kcal) kcal hinzugefügt")
+                Text("\(Energy.text(kcal)) hinzugefügt")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
             }

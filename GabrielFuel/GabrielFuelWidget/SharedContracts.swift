@@ -52,6 +52,12 @@ struct FuelWidgetSnapshot: Codable, Equatable {
     var proteinGoal: Double? = nil
     var carbsGoal: Double? = nil
     var fatGoal: Double? = nil
+    // Energy stays in kcal; this only says how to show it.
+    var usesKilojoules: Bool? = nil
+
+    /// Rounded like the ring in the app, so both show the same number.
+    func shown(_ kcal: Double) -> Double { usesKilojoules == true ? (kcal.rounded() * 4.184).rounded() : kcal }
+    var energyUnit: String { usesKilojoules == true ? "kJ" : "kcal" }
 }
 
 /// Snapshot of today's Apple Health step count for the steps widget.

@@ -27,7 +27,7 @@ struct CalorieChartView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Kalorien").font(.appHeadline).foregroundStyle(Color.textPrimary)
             HStack {
-                Text("\(Int(average).formatted()) kcal Ø")
+                Text("\(Energy.text(average)) Ø")
                     .font(.appBody).foregroundStyle(Color.textSecondary)
                 Spacer()
                 Text(String(format: "Ø %.0f%% %@ Ziel", abs(deviation), deviation < 0 ? "unter" : "über"))
@@ -44,11 +44,11 @@ struct CalorieChartView: View {
                 ForEach(displayBars, id: \.date) { bar in
                     BarMark(
                         x: .value(useWeeklyBuckets ? "Woche" : "Tag", bar.date, unit: useWeeklyBuckets ? .weekOfYear : .day),
-                        y: .value("kcal", bar.calories)
+                        y: .value(Energy.unit, Energy.value(bar.calories))
                     )
                     .foregroundStyle(barColor(for: bar.calories))
                 }
-                RuleMark(y: .value("Ziel", goal))
+                RuleMark(y: .value("Ziel", Energy.value(goal)))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .foregroundStyle(Color.seaGlass)
                     .annotation(position: .top, alignment: .leading) {

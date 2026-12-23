@@ -145,16 +145,16 @@ private struct KalorienHeroTile: View {
                             // Use .formatted() so the system locale supplies the
                             // thousand separator — German devices render
                             // "1.386" instead of bare "1386".
-                            Text(Int(loggedAverage).formatted())
+                            Text(Energy.number(loggedAverage))
                                 .font(.system(size: 44, weight: .heavy, design: .rounded))
                                 .foregroundStyle(Color.textPrimary)
                                 .monospacedDigit()
-                            Text("Ø kcal")
+                            Text("Ø \(Energy.unit)")
                                 .font(.appHeadline)
                                 .foregroundStyle(Color.textSecondary)
                             Spacer(minLength: 0)
                         }
-                        Text("\(loggedDayCount)/30 Tage geloggt · Ziel \(Int(goal).formatted()) kcal")
+                        Text("\(loggedDayCount)/30 Tage geloggt · Ziel \(Energy.text(goal))")
                             .font(.appCaption)
                             .foregroundStyle(Color.textSecondary)
                             .lineLimit(1)
@@ -604,7 +604,7 @@ private struct AdaptiveTile: View {
     var body: some View {
         TileSurface(tint: .adaptive, label: "Adaptiv", minHeight: 96) {
             HStack(alignment: .firstTextBaseline, spacing: 28) {
-                statColumn(value: latestTDEE.map { Int($0).formatted() } ?? "—", label: "TDEE kcal")
+                statColumn(value: latestTDEE.map { Energy.number($0) } ?? "—", label: "TDEE \(Energy.unit)")
                 if let status = targetStatus {
                     statColumn(value: status.value, label: status.label)
                 }

@@ -981,4 +981,60 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(shareSheet.waitForExistence(timeout: 10), "share sheet with the backup did not open")
         shot(app, "51_Backup_ShareSheet")
     }
+
+    /// "Kilojoule anzeigen" once changed only some screens. Walks through the app
+    /// with it on: no kcal may be left anywhere.
+    func test_kilojoules_showOnEveryScreen() throws {
+        let app = launchAppOnHome()
+
+        func expectOnlyKJ(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
+            shot(app, "60_kJ_\(screen)")
+            let left = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'kcal' OR label CONTAINS 'Kilokalorien'"))
+            XCTAssertEqual(left.allElementsBoundByIndex.map(\.label), [], "\(screen) still shows kcal", file: file, line: line)
+            let kj = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'kJ' OR label CONTAINS 'Kilojoule'"))
+            XCTAssertTrue(kj.firstMatch.exists, "\(screen) shows no kJ", file: file, line: line)
+        }
+
+        // Load Stats first: a screen that is already open has to follow too.
+        app.buttons["Stats"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["DIESE WOCHE"].waitForExistence(timeout: 15))
+        app.buttons["Mehr"].firstMatch.tap()
+        let toggle = app.switches["Kilojoule anzeigen"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 15), "kJ switch missing")
+        var attempts = 0
+        while !toggle.isHittable && attempts < 8 { app.swipeUp(); attempts += 1 }
+        centerOnScreen(toggle, in: app)
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1", "kJ switch did not turn on")
+
+        app.buttons["Stats"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Ø kJ / Tag"].waitForExistence(timeout: 10), "open Stats did not follow")
+        expectOnlyKJ("Stats")
+        app.buttons["Mahlzeiten"].firstMatch.tap()
+        expectOnlyKJ("Mahlzeiten")
+        app.buttons["Heute"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["fab.add"].waitForExistence(timeout: 10))
+        expectOnlyKJ("Home")
+
+        openAddFoodSheet(app)
+        typeSearch(app, "Banane")
+        let banane = app.buttons["Banane hinzufügen"].firstMatch
+        XCTAssertTrue(banane.waitForExistence(timeout: 10))
+        expectOnlyKJ("Suche")
+
+        // Typed numbers are kJ as well: 418 kJ is 100 kcal.
+        app.buttons["Kalorien schnell hinzufügen"].tap()
+        let field = app.textFields["quickadd.kcal"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("418")
+        expectOnlyKJ("Schnelleingabe")
+        app.buttons["Hinzufügen"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rückgängig"].waitForExistence(timeout: 5))
+        app.buttons["addfood.done"].tap()
+        XCTAssertTrue(firstElement(in: app, labelContains: "418 kJ").waitForExistence(timeout: 10),
+                      "typed 418 kJ came back as another amount")
+    }
 }

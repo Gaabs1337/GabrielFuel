@@ -79,7 +79,7 @@ struct RecipeBuilderView: View {
                                         Text(ing.foodName)
                                             .font(.appBody)
                                             .foregroundStyle(Color.textPrimary)
-                                        Text("\(ingredientAmountLabel(for: ing)) · \(Int(ing.calories.rounded())) kcal")
+                                        Text("\(ingredientAmountLabel(for: ing)) · \(Energy.text(ing.calories))")
                                             .font(.appCaption)
                                             .foregroundStyle(Color.textSecondary)
                                     }
@@ -115,7 +115,7 @@ struct RecipeBuilderView: View {
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int(totalCalories.rounded()).formatted()) kcal")
+                        Text(Energy.text(totalCalories))
                             .font(.appHeadline)
                             .foregroundStyle(Color.textPrimary)
                             .monospacedDigit()
@@ -125,7 +125,7 @@ struct RecipeBuilderView: View {
                             .font(.appBody)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
-                        Text("\(Int((totalCalories / max(servingsYield, 0.01)).rounded()).formatted()) kcal")
+                        Text(Energy.text(totalCalories / max(servingsYield, 0.01)))
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
@@ -324,9 +324,9 @@ struct RecipeIngredientPicker: View {
 
     private func subtitle(for item: FoodItem) -> String {
         if item.defaultServing.isBaseUnit {
-            return "\(Int(item.caloriesPer100.rounded()).formatted()) kcal / 100 \(item.baseUnit)"
+            return "\(Energy.text(item.caloriesPer100)) / 100 \(item.baseUnit)"
         }
-        return "\(Int(item.caloriesPerServing.rounded()).formatted()) kcal / \(item.servingUnit)"
+        return "\(Energy.text(item.caloriesPerServing)) / \(item.servingUnit)"
     }
 
     var body: some View {

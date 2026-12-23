@@ -79,7 +79,7 @@ struct TopFoodsCard: View {
 
             Spacer()
 
-            Text("\(Int(item.totalKcal.rounded()).formatted()) kcal")
+            Text(Energy.text(item.totalKcal))
                 .font(.appNumericSm)
                 .foregroundStyle(Color.textSecondary)
         }
@@ -158,7 +158,7 @@ struct MealDistributionCard: View {
                     Text("\(Int(slice.pct.rounded()))%")
                         .font(.appNumericSm)
                         .foregroundStyle(Color.textSecondary)
-                    Text("\(Int(slice.kcal.rounded()).formatted()) kcal")
+                    Text(Energy.text(slice.kcal))
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -243,7 +243,7 @@ struct WeekComparisonCard: View {
                     .foregroundStyle(Color.textSecondary)
             } else {
                 VStack(spacing: 10) {
-                    deltaRow(label: "Ø Kalorien", current: current.avgKcal, previous: previous.avgKcal, unit: "kcal", invertColors: false)
+                    deltaRow(label: "Ø Kalorien", current: Energy.value(current.avgKcal), previous: Energy.value(previous.avgKcal), unit: Energy.unit, invertColors: false)
                     deltaRow(label: "Ø Protein", current: current.avgProtein, previous: previous.avgProtein, unit: "g", invertColors: false)
                     deltaRow(label: "Ø Kohlenhydrate", current: current.avgCarbs, previous: previous.avgCarbs, unit: "g", invertColors: false)
                     deltaRow(label: "Ø Fett", current: current.avgFat, previous: previous.avgFat, unit: "g", invertColors: false)

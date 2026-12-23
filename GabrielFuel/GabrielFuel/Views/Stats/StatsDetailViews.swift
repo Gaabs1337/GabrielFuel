@@ -460,8 +460,8 @@ private struct WeeklyReviewCard: View {
                 reviewDivider
                 reviewMetric(
                     label: "GEGESSEN",
-                    value: review.averageCaloriesPerLoggedDay.map { "\(Int($0).formatted())" } ?? "—",
-                    detail: "Ziel \(Int(review.calorieTarget).formatted()) kcal"
+                    value: review.averageCaloriesPerLoggedDay.map { Energy.number($0) } ?? "—",
+                    detail: "Ziel \(Energy.text(review.calorieTarget))"
                 )
             }
 
@@ -539,7 +539,7 @@ private struct WeeklyReviewCard: View {
         guard let activity, activity.workoutCount > 0 else { return "Keine Workouts in dieser Woche erfasst" }
         let noun = activity.workoutCount == 1 ? "Workout" : "Workouts"
         let dayNoun = activity.activeDays == 1 ? "Tag" : "Tagen"
-        return "\(activity.workoutCount) \(noun) · \(Int(activity.totalKcal).formatted()) kcal an \(activity.activeDays) \(dayNoun)"
+        return "\(activity.workoutCount) \(noun) · \(Energy.text(activity.totalKcal)) an \(activity.activeDays) \(dayNoun)"
     }
 
     private func reviewMetric(label: String, value: String, detail: String) -> some View {

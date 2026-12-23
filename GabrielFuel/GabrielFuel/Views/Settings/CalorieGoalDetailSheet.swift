@@ -145,26 +145,29 @@ struct CalorieGoalDetailSheet: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
-                TextField("2000", value: Binding(
+                TextField(Energy.number(2000), value: Energy.field(Binding(
                     get: { settings.dailyCalorieGoal },
                     // Value-format fields commit on submit, so flooring here
                     // doesn't fight the user mid-typing.
                     set: {
-                        settings.dailyCalorieGoal = AdaptiveAlgorithmService.flooredManualTarget($0)
+                        settings.dailyCalorieGoal = Energy.useKJ
+                            // Whole kcal would turn a typed 8400 kJ into 8401.
+                            ? max(AdaptiveAlgorithmService.minimumCalorieTarget, $0)
+                            : AdaptiveAlgorithmService.flooredManualTarget($0)
                         WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
                     }
-                ), format: .number)
+                )), format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(minWidth: 80)
-                Text("kcal")
+                Text(Energy.unit)
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)
             }
         } header: {
             Text("Tagesziel")
         } footer: {
-            Text("Mindestens 1.200 kcal.")
+            Text("Mindestens \(Energy.text(AdaptiveAlgorithmService.minimumCalorieTarget)).")
         }
     }
 

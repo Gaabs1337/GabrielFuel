@@ -22,7 +22,7 @@ struct QuickAddView: View {
         return Double(trimmed.replacingOccurrences(of: ",", with: "."))
     }
 
-    private var parsedCalories: Double? { number(caloriesText) }
+    private var parsedCalories: Double? { number(caloriesText).map(Energy.kcal(fromInput:)) }
     private var macroInputsAreValid: Bool {
         [proteinText, carbsText, fatText].allSatisfy { text in
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -43,7 +43,7 @@ struct QuickAddView: View {
                     .font(.system(size: 48, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("quickadd.kcal")
-                Text("kcal").font(.appHeadline).foregroundStyle(Color.textSecondary)
+                Text(Energy.unit).font(.appHeadline).foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity)
             }
             Section("Makros (optional)") {

@@ -337,7 +337,7 @@ struct WeightChartView: View {
             }
 
             if kcalDayBefore > 0 {
-                Text("Am Vortag \(Int(kcalDayBefore.rounded()).formatted()) kcal gegessen")
+                Text("Am Vortag \(Energy.text(kcalDayBefore)) gegessen")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
             }

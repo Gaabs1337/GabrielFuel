@@ -106,7 +106,7 @@ struct PortionPickerCard: View {
 
     /// A centred per-100 reference pill — quiet "spec sheet" eyebrow above the controls.
     private var referencePill: some View {
-        Text("100 \(source.baseUnit) · \(Int(source.caloriesPer100.rounded())) kcal")
+        Text("100 \(source.baseUnit) · \(Energy.text(source.caloriesPer100))")
             .font(.appPill).tracking(0.8)
             .foregroundStyle(Color.textSecondary)
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -260,10 +260,10 @@ struct PortionPickerCard: View {
         let t = totals
         return VStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text("\(Int(t.kcal.rounded()).formatted())")
+                Text(Energy.number(t.kcal))
                     .font(.appNumericLg).foregroundStyle(Color.textPrimary)
                     .contentTransition(.numericText()).animation(.easeInOut(duration: 0.2), value: t.kcal)
-                Text("kcal")
+                Text(Energy.unit)
                     .font(.appHeadline).foregroundStyle(Color.textSecondary)
             }
             HStack(spacing: 8) {

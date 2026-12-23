@@ -29,8 +29,11 @@ enum MealUnit: Equatable {
     /// Household unit with its canonical serving name and a fallback weight.
     case household(String, Double)
     case piece
-    /// "500 kcal Pizza": the amount that has this much energy.
-    case energy
+    /// "500 kcal Pizza": the amount that has this much energy. Holds the kcal in
+    /// one unit, since people also say kJ.
+    case energy(Double)
+
+    var isEnergy: Bool { if case .energy = self { true } else { false } }
 }
 
 /// Splits German everyday sentences into food phrases. Pure text work: no
@@ -112,7 +115,8 @@ enum MealSentenceParser {
         add(.household("Prise", 1), "prise", "prisen")
         add(.household("Schuss", 30), "schuss")
         add(.household("Packung", 200), "packung", "packungen", "packerl", "pkg", "beutel", "sackerl")
-        add(.energy, "kcal", "kalorien", "kilokalorien")
+        add(.energy(1), "kcal", "kalorien", "kilokalorien")
+        add(.energy(1 / 4.184), "kj", "kilojoule")
         add(.piece, "stueck", "stuecke", "stk", "stueckchen", "stuecker")
         return map
     }()
@@ -369,7 +373,7 @@ enum MealSentenceParser {
             if key == "mit" {
                 guard !words.isEmpty else { continue }
                 // "Pizza mit 500 Kalorien"
-                if number(i + 1) != nil, i + 2 < keys.count, units[keys[i + 2]] == .energy { continue }
+                if number(i + 1) != nil, i + 2 < keys.count, units[keys[i + 2]]?.isEnergy == true { continue }
                 if startsAmount(i + 1) { flush(thenTopping: true) } else { words.append(tokens[i]); typed.append(tokens[i]) }
                 continue
             }
@@ -409,7 +413,7 @@ enum MealSentenceParser {
                 }
                 if let factor = isSize(key) { current.size *= factor; continue }
                 // "1000 kcal" without a food is nothing to look up.
-                if units[key] == .energy, isBreak(i + 1) { typed.removeLast(); continue }
+                if units[key]?.isEnergy == true, isBreak(i + 1) { typed.removeLast(); continue }
                 // A lone unit word is the food itself ("ein Riegel").
                 if current.unit == nil, let unit = units[key], !isBreak(i + 1) { current.unit = unit; continue }
                 words.append(tokens[i])
@@ -421,7 +425,7 @@ enum MealSentenceParser {
                 let unit = i + 1 < keys.count ? units[keys[i + 1]] : nil
                 let end = unit == nil ? i + 1 : i + 2
                 var trails = isBreak(end) || mealName(end) != nil || dayOffset(end) != nil || keys[end] == "mit"
-                if unit == .energy { trails = true }
+                if unit?.isEnergy == true { trails = true }
                 if case .measure = unit, weightsFollowFood(at: i) { trails = true }
                 if trails, current.quantity == nil || current.isArticle {
                     typed += tokens[i..<min(end, tokens.count)]

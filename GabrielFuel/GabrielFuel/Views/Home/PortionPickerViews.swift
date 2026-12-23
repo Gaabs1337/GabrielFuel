@@ -56,7 +56,7 @@ struct PortionPickerView: View {
                     PortionFoodHeader(
                         name: foodItem.name,
                         category: catalogFood?.category,
-                        per100: "100 \(source.baseUnit) = \(Int(source.caloriesPer100.rounded())) kcal",
+                        per100: "100 \(source.baseUnit) = \(Energy.text(source.caloriesPer100))",
                         alwaysShowDetails: SearchResult.local(foodItem).dataInfo.needsAttention
                     ) {
                         FoodDataInfoView(info: SearchResult.local(foodItem).dataInfo)
@@ -181,7 +181,7 @@ struct OFFPortionPickerView: View {
                     PortionFoodHeader(
                         name: product.displayName,
                         category: nil,
-                        per100: "100 \(source.baseUnit) = \(Int(source.caloriesPer100.rounded())) kcal",
+                        per100: "100 \(source.baseUnit) = \(Energy.text(source.caloriesPer100))",
                         alwaysShowDetails: SearchResult.off(product).dataInfo.needsAttention
                     ) {
                         FoodDataInfoView(info: SearchResult.off(product).dataInfo)
@@ -376,7 +376,7 @@ struct DayImpactCard: View {
     private var goal: Double { settings.first?.dailyCalorieGoal ?? 0 }
     private var eaten: Double { entries.reduce(0) { $0 + $1.calories } }
     private var after: Double { eaten + addedKcal }
-    private var remaining: Double { goal - after }
+    private var remaining: Int { Energy.remaining(goal: goal, eaten: after) }
     private var isOver: Bool { goal > 0 && after > goal * 1.05 }
 
     var body: some View {
@@ -389,11 +389,11 @@ struct DayImpactCard: View {
                         .foregroundStyle(Color.textTertiary)
                     Spacer()
                     Text(remaining >= 0
-                         ? "\(Int(remaining.rounded()).formatted()) kcal übrig"
-                         : "\(Int((-remaining).rounded()).formatted()) kcal drüber")
+                         ? "\(remaining.formatted()) \(Energy.unit) übrig"
+                         : "\((-remaining).formatted()) \(Energy.unit) drüber")
                         .font(.appNumericSm)
                         .foregroundStyle(isOver ? Color.warningRed : Color.textPrimary)
-                        .contentTransition(.numericText(value: remaining))
+                        .contentTransition(.numericText(value: Double(remaining)))
                 }
 
                 GeometryReader { geo in
@@ -429,7 +429,7 @@ struct DayImpactCard: View {
                 }
                 .frame(height: 8)
 
-                Text("\(Int(eaten.rounded()).formatted()) + \(Int(addedKcal.rounded()).formatted()) von \(Int(goal.rounded()).formatted()) kcal")
+                Text("\(Energy.number(eaten)) + \(Energy.number(addedKcal)) von \(Energy.text(goal))")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
                     .contentTransition(.numericText(value: after))
@@ -442,8 +442,8 @@ struct DayImpactCard: View {
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: addedKcal)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(remaining >= 0
-                ? "Danach noch \(Int(remaining.rounded())) Kilokalorien übrig"
-                : "Danach \(Int((-remaining).rounded())) Kilokalorien über dem Ziel")
+                ? "Danach noch \(remaining) \(Energy.spokenUnit) übrig"
+                : "Danach \(-remaining) \(Energy.spokenUnit) über dem Ziel")
             .accessibilityIdentifier("portion.dayImpact")
         }
     }
@@ -463,7 +463,7 @@ struct AddPortionButton: View {
                 Text("Hinzufügen")
                     .font(.appHeadline)
                 Spacer(minLength: 8)
-                Text("\(Int(kcal.rounded()).formatted()) kcal")
+                Text(Energy.text(kcal))
                     .font(.appNumericSm)
                     .contentTransition(.numericText(value: kcal))
                     .opacity(0.9)
@@ -488,7 +488,7 @@ struct AddPortionButton: View {
         .padding(.top, 10)
         .padding(.bottom, 6)
         .accessibilityLabel("Hinzufügen")
-        .accessibilityValue("\(Int(kcal.rounded())) Kilokalorien")
+        .accessibilityValue(Energy.spoken(kcal))
         .accessibilityIdentifier("portion.add")
     }
 }

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 import SwiftData
 @testable import GabrielFuel
@@ -384,5 +385,47 @@ final class RecipeIngredientAmountTests: XCTestCase {
         XCTAssertEqual(broken.consistentServings, 2, accuracy: 0.001)
         let edited = RecipeIngredient(foodItem: topfen(), foodName: "Topfen", servings: 1, calories: 150)
         XCTAssertEqual(edited.consistentServings, 1, "a corrected food keeps the typed amount")
+    }
+}
+
+final class EnergyUnitTests: XCTestCase {
+    private var original = false
+    override func setUp() { original = Energy.useKJ }
+    override func tearDown() { Energy.useKJ = original }
+
+    func test_textFollowsTheChosenUnit() {
+        Energy.useKJ = false
+        XCTAssertEqual(Energy.text(500), "500 kcal")
+        XCTAssertEqual(Energy.spoken(1800), "1800 Kilokalorien")
+        Energy.useKJ = true
+        XCTAssertEqual(Energy.text(100), "418 kJ")
+        XCTAssertEqual(Energy.spoken(1800), "7531 Kilojoule")
+        XCTAssertEqual(Energy.remaining(goal: 2200, eaten: 1095), 4624, "9205 − 4581, as on the ring")
+        XCTAssertEqual(Energy.kcal(fromInput: 4184), 1000, accuracy: 0.001)
+        XCTAssertTrue(UserDefaults.standard.bool(forKey: Energy.Preference.key), "Siri reads it without a view")
+    }
+
+    func test_fieldConvertsWhatIsTyped() {
+        var kcal = 123.4
+        let raw = Binding(get: { kcal }, set: { kcal = $0 })
+        Energy.useKJ = false
+        XCTAssertEqual(Energy.field(raw).wrappedValue, 123.4)
+        Energy.useKJ = true
+        let field = Energy.field(raw)
+        XCTAssertEqual(field.wrappedValue, 516)
+        field.wrappedValue = 516
+        XCTAssertEqual(kcal, 123.4, "committing an untouched field must not change the food")
+        field.wrappedValue = 8400
+        XCTAssertEqual(field.wrappedValue, 8400)
+        XCTAssertEqual(kcal, 2007.65, accuracy: 0.01)
+    }
+
+    func test_widgetShowsTheChosenUnit() throws {
+        var snapshot = FuelWidgetSnapshot(dayStart: 0, consumed: 1000, goal: 2000, protein: 0, carbs: 0, fat: 0)
+        XCTAssertEqual(snapshot.energyUnit, "kcal")
+        snapshot.usesKilojoules = true
+        let decoded = try JSONDecoder().decode(FuelWidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
+        XCTAssertEqual(decoded.energyUnit, "kJ")
+        XCTAssertEqual(decoded.shown(decoded.consumed), 4184)
     }
 }

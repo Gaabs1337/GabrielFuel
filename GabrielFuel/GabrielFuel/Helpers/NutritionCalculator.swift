@@ -1,4 +1,5 @@
-import Foundation
+import Observation
+import SwiftUI
 
 /// Pure calculation helpers. No state, no side effects — safe to call from any context.
 enum NutritionCalculator {
@@ -82,6 +83,60 @@ enum NutritionCalculator {
     static func macroPercentage(macro: Double, totalCalories: Double) -> Double {
         guard totalCalories > 0 else { return 0 }
         return (macro / totalCalories) * 100
+    }
+}
+
+/// Energy in the unit the user picked in Settings. Everything is stored and
+/// calculated in kcal; only what is shown or typed goes through here.
+///
+/// Reading it in a view body observes the choice, so every open screen follows
+/// the switch. It is kept in UserDefaults because Siri runs without any view.
+enum Energy {
+    @Observable
+    final class Preference {
+        static let key = "energyUsesKilojoules"
+        var useKJ = UserDefaults.standard.bool(forKey: key) {
+            didSet { UserDefaults.standard.set(useKJ, forKey: Self.key) }
+        }
+    }
+    private static let preference = Preference()
+
+    static var useKJ: Bool {
+        get { preference.useKJ }
+        set { if preference.useKJ != newValue { preference.useKJ = newValue } }
+    }
+
+    static var unit: String { NutritionCalculator.energyUnit(useKJ: useKJ) }
+    static var spokenUnit: String { NutritionCalculator.spokenEnergyUnit(useKJ: useKJ) }
+    /// For charts, which scale their own axis.
+    static func value(_ kcal: Double) -> Double { useKJ ? NutritionCalculator.toKilojoules(kcal) : kcal }
+    static func rounded(_ kcal: Double) -> Int { NutritionCalculator.displayEnergy(kcal, useKJ: useKJ) }
+    /// What is left of the goal, rounded like the ring on Home (each part on its
+    /// own), so no two screens differ by 1 kJ. Negative when over.
+    static func remaining(goal: Double, eaten: Double) -> Int {
+        rounded(goal.rounded()) - rounded(eaten.rounded())
+    }
+    /// "1.800"
+    static func number(_ kcal: Double) -> String { rounded(kcal).formatted() }
+    /// "1.800 kcal"
+    static func text(_ kcal: Double) -> String { "\(number(kcal)) \(unit)" }
+    /// "1800 Kilokalorien", for VoiceOver and Siri.
+    static func spoken(_ kcal: Double) -> String { "\(rounded(kcal)) \(spokenUnit)" }
+
+    /// A number the user typed in the shown unit, as kcal.
+    static func kcal(fromInput value: Double) -> Double { useKJ ? value / NutritionCalculator.toKilojoules(1) : value }
+
+    /// Lets a number field show and edit a kcal value in the chosen unit.
+    static func field(_ kcal: Binding<Double>) -> Binding<Double> {
+        guard useKJ else { return kcal }
+        return Binding(
+            get: { value(kcal.wrappedValue).rounded() },
+            set: { typed in
+                // Fields also commit untouched numbers; those must not drift.
+                guard typed != value(kcal.wrappedValue).rounded() else { return }
+                kcal.wrappedValue = self.kcal(fromInput: typed)
+            }
+        )
     }
 }
 

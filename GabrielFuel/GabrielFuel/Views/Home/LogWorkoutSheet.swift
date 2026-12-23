@@ -74,17 +74,17 @@ struct LogWorkoutSheet: View {
                     HStack {
                         Text("Geschätzt")
                         Spacer()
-                        Text("\(Int(estimatedKcal).formatted()) kcal")
+                        Text(Energy.text(estimatedKcal))
                             .foregroundStyle(Color.textSecondary)
                             .monospacedDigit()
                     }
                     Toggle("Manuell anpassen", isOn: $useManualKcal)
                     if useManualKcal {
                         HStack {
-                            TextField("kcal", value: $manualKcal, format: .number)
+                            TextField(Energy.unit, value: Energy.field($manualKcal), format: .number)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
-                            Text("kcal").foregroundStyle(Color.textSecondary)
+                            Text(Energy.unit).foregroundStyle(Color.textSecondary)
                         }
                     }
                     Text("Schätzung basiert auf MET-Tabelle und deinem Gewicht (\(String(format: "%.0f", bodyweightKg)) kg). Ungenau ±20%, sieh's als Orientierung.")

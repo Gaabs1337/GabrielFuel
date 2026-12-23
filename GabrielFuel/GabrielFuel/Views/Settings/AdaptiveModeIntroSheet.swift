@@ -47,7 +47,7 @@ struct AdaptiveModeIntroSheet: View {
                               title: "Volle Kontrolle",
                               text: "Vorschläge sind Empfehlungen — du übernimmst, editierst oder skippst sie.")
                     bulletRow(icon: "shield.fill", color: .seaGlass,
-                              title: "Maximal ±150 kcal pro Woche",
+                              title: "Maximal ±\(Energy.text(150)) pro Woche",
                               text: "Anpassungen sind sanft. Keine drastischen Sprünge.")
                     bulletRow(icon: "exclamationmark.triangle.fill", color: .warningRed,
                               title: "Daten-Schutz",

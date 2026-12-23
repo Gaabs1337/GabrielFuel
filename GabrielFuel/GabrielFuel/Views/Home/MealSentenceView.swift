@@ -257,7 +257,7 @@ struct MealSentenceView: View {
             }
             Spacer(minLength: AppSpacing.xs)
             if item.match != nil || item.isCalorieFree {
-                Text("\(Int(item.kcal.rounded()).formatted())")
+                Text(Energy.number(item.kcal))
                     .font(.appNumericSm)
                     .foregroundStyle(Color.textPrimary)
                     .contentTransition(.numericText())
@@ -275,7 +275,7 @@ struct MealSentenceView: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text("\(Int(group.items.reduce(0) { $0 + $1.kcal }.rounded()).formatted()) kcal")
+                Text(Energy.text(group.items.reduce(0) { $0 + $1.kcal }))
                     .font(.appNumericSm)
                     .foregroundStyle(Color.textSecondary)
                     .contentTransition(.numericText())
@@ -317,7 +317,7 @@ struct MealSentenceView: View {
                             }
                         }
                         Spacer(minLength: AppSpacing.xs)
-                        Text("\(Int(item.kcal.rounded()).formatted())")
+                        Text(Energy.number(item.kcal))
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textPrimary)
                             .contentTransition(.numericText())
@@ -327,7 +327,7 @@ struct MealSentenceView: View {
                 .buttonStyle(PremiumPressStyle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
-                    "\(match.displayName), \(item.amountText), \(Int(item.kcal.rounded())) Kilokalorien"
+                    "\(match.displayName), \(item.amountText), \(Energy.spoken(item.kcal))"
                         + (hint(item).map { ", \($0)" } ?? "")
                 )
                 .accessibilityHint("Menge ändern")
@@ -340,7 +340,7 @@ struct MealSentenceView: View {
                 FoodThumbnail(foodName: item.sourceText, size: 42).accessibilityHidden(true)
                 Text(item.sourceText).font(.appBody.weight(.semibold)).foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text("0 kcal, wird nicht geloggt").font(.appCaption).foregroundStyle(Color.textSecondary)
+                Text("\(Energy.text(0)), wird nicht geloggt").font(.appCaption).foregroundStyle(Color.textSecondary)
             }
             .padding(.vertical, 10)
             .accessibilityElement(children: .combine)
@@ -405,7 +405,7 @@ struct MealSentenceView: View {
                     Image(systemName: "plus").font(.system(size: 16, weight: .bold))
                     Text(loggable.count == 1 ? "Hinzufügen" : "Alle \(loggable.count) hinzufügen").font(.appButton)
                     Spacer(minLength: AppSpacing.xs)
-                    Text("\(Int(total.rounded()).formatted()) kcal")
+                    Text(Energy.text(total))
                         .font(.appNumericSm)
                         .contentTransition(.numericText(value: total))
                 }

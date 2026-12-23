@@ -113,7 +113,7 @@ final class MealSentenceParserTests: XCTestCase {
         for sentence in ["500 kcal Pizza", "Pizza 500 Kalorien", "Pizza mit 500 kcal"] {
             let p = parse(sentence)
             XCTAssertEqual(p.map(\.food), ["Pizza"], sentence)
-            XCTAssertEqual(p.first?.unit, .energy, sentence)
+            XCTAssertEqual(p.first?.unit, .energy(1), sentence)
             XCTAssertEqual(p.first?.quantity, 500, sentence)
         }
         XCTAssertEqual(foods("1000 kcal"), [])
@@ -196,6 +196,7 @@ final class MealSentenceResolverTests: XCTestCase {
 
     func test_caloriesDecideTheAmount() {
         XCTAssertEqual(resolver().resolve("500 kcal Pizza").first?.kcal ?? 0, 500, accuracy: 2)
+        XCTAssertEqual(resolver().resolve("2092 kJ Pizza").first?.kcal ?? 0, 500, accuracy: 2)
     }
 
     func test_alternativesStartWithTheSameKindOfFood() {
@@ -275,8 +276,8 @@ final class SpokenMealTests: XCTestCase {
     func test_readsBackFoodsTotalAndMeal() {
         let meal = SpokenMeal("zwei Semmeln mit Butter und ein großer Kaffee", context: context, now: noon)
         XCTAssertEqual(meal.drafts.count, 3)
-        XCTAssertEqual(meal.question, "2 Stück Weizenbrötchen, 2 Portionen Süßrahmbutter und 1½ Tassen Kaffee. Zusammen \(meal.totalKcal) Kilokalorien für Mittagessen. Eintragen?")
-        XCTAssertEqual(meal.totalKcal, 432)
+        XCTAssertEqual(meal.question, "2 Stück Weizenbrötchen, 2 Portionen Süßrahmbutter und 1½ Tassen Kaffee. Zusammen 432 Kilokalorien für Mittagessen. Eintragen?")
+        XCTAssertEqual(meal.totalKcal, 432, accuracy: 0.5)
     }
 
     func test_oneFoodHasNoTotal() {

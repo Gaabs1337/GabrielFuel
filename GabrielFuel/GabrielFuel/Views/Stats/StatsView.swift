@@ -283,7 +283,7 @@ struct StatsWeekHero: View {
                     }
                     .buttonStyle(PremiumPressStyle())
                     .disabled(day.isFuture)
-                    .accessibilityLabel("\(day.label): \(day.kcal.map { "\(Int($0)) Kilokalorien" } ?? "nichts geloggt")")
+                    .accessibilityLabel("\(day.label): \(day.kcal.map { Energy.spoken($0) } ?? "nichts geloggt")")
                     .accessibilityHint("Zeigt den Tag")
                     .accessibilityIdentifier("stats.day.\(day.label)")
                 }
@@ -291,16 +291,16 @@ struct StatsWeekHero: View {
 
             if !logged.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Int(average.rounded()).formatted())
+                    Text(Energy.number(average))
                         .font(.system(size: 34, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color.textPrimary)
                         .monospacedDigit()
-                    Text("Ø kcal / Tag")
+                    Text("Ø \(Energy.unit) / Tag")
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.textSecondary)
                     Spacer(minLength: 0)
                     if goal > 0 {
-                        let diff = Int((average - goal).rounded())
+                        let diff = Energy.rounded(average - goal)
                         Text(diff <= 0 ? "\((-diff).formatted()) unter Ziel" : "\(diff.formatted()) über Ziel")
                             .font(.appCaption.weight(.bold))
                             .foregroundStyle(diff <= 0 ? Color.seaGlass : Color.orange)
@@ -530,7 +530,7 @@ struct StatsDaySheet: View {
                 Text(MealChipPicker.emoji(meal)).font(.system(size: 16))
                 Text(meal.rawValue).font(.appHeadline).foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text("\(Int(items.reduce(0) { $0 + $1.calories }.rounded()).formatted()) kcal")
+                Text(Energy.text(items.reduce(0) { $0 + $1.calories }))
                     .font(.appNumericSm)
                     .foregroundStyle(Color.textSecondary)
             }
@@ -547,7 +547,7 @@ struct StatsDaySheet: View {
                             .foregroundStyle(Color.textTertiary)
                     }
                     Spacer()
-                    Text("\(Int(entry.calories.rounded()))")
+                    Text(Energy.number(entry.calories))
                         .font(.appNumericSm)
                         .foregroundStyle(Color.textSecondary)
                 }

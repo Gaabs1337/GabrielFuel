@@ -128,7 +128,7 @@ struct AddFoodSheet: View {
 
     struct ScanSuccess: Equatable {
         let name: String
-        let kcal: Int
+        let kcal: Double
     }
     /// Stage 10A: search-row swipe actions surface the food-management flows
     /// that used to live in the deleted Lebensmittel tab.
@@ -664,7 +664,7 @@ struct AddFoodSheet: View {
                                             Text(
                                                 "\(PortionSource.formatQuantity(recommendation.draft.servings)) "
                                                     + "\(recommendation.draft.servingLabel ?? "Portion") · "
-                                                    + "\(Int(recommendation.draft.calories.rounded())) kcal"
+                                                    + "\(Energy.text(recommendation.draft.calories))"
                                             )
                                             .font(.appPill)
                                             .foregroundStyle(Color.textTertiary)
@@ -723,11 +723,11 @@ struct AddFoodSheet: View {
     @ViewBuilder
     private var seededSuggestionCard: some View {
         if !seededSuggestion.isEmpty {
-            let kcal = Int(seededSuggestion.reduce(0) { $0 + $1.calories }.rounded())
+            let kcal = seededSuggestion.reduce(0) { $0 + $1.calories }
             HistoryInsightRow(
                 icon: "sparkles",
                 title: seededSuggestion.map(\.foodName).joined(separator: " + "),
-                subtitle: "Vorschlag · \(kcal) kcal",
+                subtitle: "Vorschlag · \(Energy.text(kcal))",
                 actionLabel: "Alle hinzufügen"
             ) {
                 let drafts = seededSuggestion
@@ -1084,7 +1084,7 @@ struct AddFoodSheet: View {
                         if isScanning {
                             // Multi-scan: stay on the scanner and confirm via toast
                             // so the next package can be scanned right away.
-                            scanSuccess = ScanSuccess(name: product.displayName, kcal: Int(loggedKcal.rounded()))
+                            scanSuccess = ScanSuccess(name: product.displayName, kcal: loggedKcal)
                             Task {
                                 try? await Task.sleep(for: .seconds(1.8))
                                 scanSuccess = nil

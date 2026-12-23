@@ -139,6 +139,11 @@ struct ContentView: View {
         // Home holds its log moment (ring pop, goal celebration) until this closes.
         .environment(\.globalAddSheetPresented, isGlobalAddPresented)
         .environment(\.homeDateRequest, $requestedHomeDate)
+        .onChange(of: settings.first?.useKilojoules ?? false, initial: true) { _, useKJ in
+            guard Energy.useKJ != useKJ else { return }
+            Energy.useKJ = useKJ
+            WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings.first)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .gfOpenStats)) { _ in
             UserDefaults.standard.removeObject(forKey: NotificationResponder.pendingOpenStatsKey)
             selectedTab = 1

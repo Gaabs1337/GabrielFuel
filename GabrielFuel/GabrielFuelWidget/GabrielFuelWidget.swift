@@ -102,8 +102,9 @@ struct GabrielFuelWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
     var entry: Provider.Entry
 
-    private var consumed: Double { entry.snapshot?.consumed ?? 0 }
-    private var goal: Double { max(entry.snapshot?.goal ?? 0, 0) }
+    private var consumed: Double { entry.snapshot.map { $0.shown($0.consumed) } ?? 0 }
+    private var unit: String { entry.snapshot?.energyUnit ?? "kcal" }
+    private var goal: Double { entry.snapshot.map { $0.shown(max($0.goal, 0)) } ?? 0 }
     private var remaining: Int { Int((goal - consumed).rounded()) }
     private var progress: Double { goal > 0 ? min(max(consumed / goal, 0), 1) : 0 }
     private var over: Bool { goal > 0 && consumed > goal }
@@ -120,7 +121,8 @@ struct GabrielFuelWidgetEntryView: View {
             consumed: consumed, goal: goal,
             protein: entry.snapshot?.protein ?? 0, carbs: entry.snapshot?.carbs ?? 0, fat: entry.snapshot?.fat ?? 0,
             proteinGoal: entry.snapshot?.proteinGoal, carbsGoal: entry.snapshot?.carbsGoal, fatGoal: entry.snapshot?.fatGoal,
-            waterMl: entry.snapshot?.waterMl ?? 0
+            waterMl: entry.snapshot?.waterMl ?? 0,
+            energyUnit: unit
         )
     }
 
@@ -191,7 +193,7 @@ struct GabrielFuelWidgetEntryView: View {
             Label("Heute", systemImage: "flame.fill")
                 .font(.system(size: 12, weight: .bold))
                 .widgetAccentable()
-            Text(goal > 0 ? "\(abs(remaining)) kcal \(remaining >= 0 ? "übrig" : "drüber")" : "Kein Ziel")
+            Text(goal > 0 ? "\(abs(remaining)) \(unit) \(remaining >= 0 ? "übrig" : "drüber")" : "Kein Ziel")
                 .font(.system(size: 15, weight: .semibold))
             Gauge(value: progress) { EmptyView() }
                 .gaugeStyle(.accessoryLinearCapacity)
@@ -202,7 +204,7 @@ struct GabrielFuelWidgetEntryView: View {
     }
 
     private var inlineView: some View {
-        Label("\(abs(remaining)) kcal \(remaining >= 0 ? "übrig" : "drüber")",
+        Label("\(abs(remaining)) \(unit) \(remaining >= 0 ? "übrig" : "drüber")",
               systemImage: "flame.fill")
     }
 }
