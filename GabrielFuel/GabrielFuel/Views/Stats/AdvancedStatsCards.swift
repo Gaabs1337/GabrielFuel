@@ -94,9 +94,9 @@ struct MacroDistributionCard: View {
 
     private var legend: some View {
         HStack(spacing: 14) {
-            legendChip(Macro.protein.label, color: Macro.protein.pair.fg)
-            legendChip(Macro.carbs.label,   color: Macro.carbs.pair.fg)
-            legendChip(Macro.fat.label,     color: Macro.fat.pair.fg)
+            legendChip(Macro.protein.label, color: Macro.protein.pair.bg)
+            legendChip(Macro.carbs.label,   color: Macro.carbs.pair.bg)
+            legendChip(Macro.fat.label,     color: Macro.fat.pair.bg)
         }
     }
 
@@ -114,19 +114,19 @@ struct MacroDistributionCard: View {
                     x: .value("Zeit", b.date, unit: resolution.calendarComponent),
                     y: .value("%", b.proteinPct)
                 )
-                .foregroundStyle(Macro.protein.pair.fg)
+                .foregroundStyle(Macro.protein.pair.bg)
 
                 BarMark(
                     x: .value("Zeit", b.date, unit: resolution.calendarComponent),
                     y: .value("%", b.carbsPct)
                 )
-                .foregroundStyle(Macro.carbs.pair.fg)
+                .foregroundStyle(Macro.carbs.pair.bg)
 
                 BarMark(
                     x: .value("Zeit", b.date, unit: resolution.calendarComponent),
                     y: .value("%", b.fatPct)
                 )
-                .foregroundStyle(Macro.fat.pair.fg)
+                .foregroundStyle(Macro.fat.pair.bg)
             }
         }
         .chartYScale(domain: 0...100)
@@ -300,14 +300,14 @@ struct GoalProgressCard: View {
 
             if let p = progress {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(String(format: "%.1f", p.current))
+                    Text(String(german: "%.1f", p.current))
                         .font(.appNumericLg)
                         .foregroundStyle(Color.textPrimary)
                     Text("kg")
                         .font(.appBody)
                         .foregroundStyle(Color.textSecondary)
                     Spacer()
-                    Text(String(format: "Ziel %.1f kg", p.target))
+                    Text(String(german: "Ziel %.1f kg", p.target))
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -324,19 +324,19 @@ struct GoalProgressCard: View {
 
                 HStack {
                     Label(
-                        p.reached ? "Ziel erreicht" : String(format: "%.0f%% geschafft", p.pct),
+                        p.reached ? "Ziel erreicht" : String(german: "%.0f%% geschafft", p.pct),
                         systemImage: p.reached ? "checkmark.circle.fill" : "figure.walk"
                     )
                         .font(.appCaption)
                         .foregroundStyle(p.reached ? Color.seaGlass : p.pct < 0 ? Color.warningRed : Color.textSecondary)
                     Spacer()
-                    Text(String(format: "Start %.1f kg", p.start))
+                    Text(String(german: "Start %.1f kg", p.start))
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
             } else {
                 Text(settings.targetWeightKg == nil
-                     ? "Kein Zielgewicht gesetzt. Aktiviere in Einstellungen → Adaptiver Modus."
+                     ? "Kein Zielgewicht gesetzt. Du kannst es unter Einstellungen → Tagesziel festlegen."
                      : "Noch nicht genug Gewichtsdaten.")
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)

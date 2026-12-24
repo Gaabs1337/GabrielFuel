@@ -135,6 +135,7 @@ struct SearchFoodView: View {
                     }
                 }
             }
+            .themedForm()
         }
     }
 }

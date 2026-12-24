@@ -313,7 +313,7 @@ private struct GewichtTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let w = current {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(String(format: "%.1f", w))
+                        Text(String(german: "%.1f", w))
                             .font(.appNumericLg)
                             .foregroundStyle(Color.textPrimary)
                         Text("kg")
@@ -323,7 +323,7 @@ private struct GewichtTile: View {
                     if arrowShown, let d = delta30d {
                         HStack(spacing: 3) {
                             Image(systemName: d < 0 ? "arrow.down" : "arrow.up")
-                            Text(String(format: "%.1f kg · 30 T", abs(d)))
+                            Text(String(german: "%.1f kg · 30 T", abs(d)))
                         }
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(arrowColor)
@@ -388,9 +388,9 @@ private struct MakrosTile: View {
                         let cW = CGFloat(t.cKcal / total) * geo.size.width
                         let fW = geo.size.width - pW - cW
                         HStack(spacing: 1) {
-                            Rectangle().fill(Macro.protein.pair.fg).frame(width: pW)
-                            Rectangle().fill(Macro.carbs.pair.fg).frame(width: cW)
-                            Rectangle().fill(Macro.fat.pair.fg).frame(width: max(0, fW))
+                            Rectangle().fill(Macro.protein.pair.bg).frame(width: pW)
+                            Rectangle().fill(Macro.carbs.pair.bg).frame(width: cW)
+                            Rectangle().fill(Macro.fat.pair.bg).frame(width: max(0, fW))
                         }
                     }
                     .frame(height: 14)

@@ -28,9 +28,9 @@ struct MacroTrendView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("Makro-Trends").font(.appHeadline).foregroundStyle(Color.textPrimary)
             HStack(spacing: 12) {
-                macroLegend(Macro.protein.label, color: Macro.protein.pair.fg)
-                macroLegend(Macro.carbs.label, color: Macro.carbs.pair.fg)
-                macroLegend(Macro.fat.label, color: Macro.fat.pair.fg)
+                macroLegend(Macro.protein.label, color: Macro.protein.pair.bg)
+                macroLegend(Macro.carbs.label, color: Macro.carbs.pair.bg)
+                macroLegend(Macro.fat.label, color: Macro.fat.pair.bg)
             }
 
             if !hasMacroData {
@@ -66,36 +66,36 @@ struct MacroTrendView: View {
                             y: .value("g", pMA[i]),
                             series: .value("Serie", "Protein")
                         )
-                        .foregroundStyle(Macro.protein.pair.fg)
+                        .foregroundStyle(Macro.protein.pair.bg)
 
                         LineMark(
                             x: .value("Tag", day.date, unit: .day),
                             y: .value("g", cMA[i]),
                             series: .value("Serie", "Kohlenhydrate")
                         )
-                        .foregroundStyle(Macro.carbs.pair.fg)
+                        .foregroundStyle(Macro.carbs.pair.bg)
 
                         LineMark(
                             x: .value("Tag", day.date, unit: .day),
                             y: .value("g", fMA[i]),
                             series: .value("Serie", "Fett")
                         )
-                        .foregroundStyle(Macro.fat.pair.fg)
+                        .foregroundStyle(Macro.fat.pair.bg)
                     }
                     if let pg = proteinGoal {
                         RuleMark(y: .value("Protein-Ziel", pg))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                            .foregroundStyle(Macro.protein.pair.fg.opacity(0.5))
+                            .foregroundStyle(Macro.protein.pair.bg.opacity(0.5))
                     }
                     if let cg = carbsGoal {
                         RuleMark(y: .value("Carbs-Ziel", cg))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                            .foregroundStyle(Macro.carbs.pair.fg.opacity(0.5))
+                            .foregroundStyle(Macro.carbs.pair.bg.opacity(0.5))
                     }
                     if let fg = fatGoal {
                         RuleMark(y: .value("Fett-Ziel", fg))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
-                            .foregroundStyle(Macro.fat.pair.fg.opacity(0.5))
+                            .foregroundStyle(Macro.fat.pair.bg.opacity(0.5))
                     }
                     if let d = selectedDate {
                         RuleMark(x: .value("Tag", d, unit: .day))

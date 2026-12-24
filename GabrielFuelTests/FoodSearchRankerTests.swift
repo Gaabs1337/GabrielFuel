@@ -579,6 +579,26 @@ final class ProactiveComboSuggestionTests: XCTestCase {
         XCTAssertEqual(result?.count, 7)
     }
 
+    @MainActor
+    func test_savedMealListingAFoodTwice_isNotSuggestedAgain() throws {
+        let container = try ModelContainer(
+            for: FoodItem.self, LogEntry.self, Recipe.self, RecipeIngredient.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let oats = FoodItem(name: "Haferflocken", caloriesPer100: 370)
+        let milk = FoodItem(name: "Milch", caloriesPer100: 64)
+        let recipe = Recipe(name: "Frühstück")
+        [oats, milk].forEach(context.insert)
+        context.insert(recipe)
+        recipe.ingredients = [oats, milk, milk].map { RecipeIngredient(foodItem: $0, foodName: $0.name, calories: 100) }
+        try context.save()
+
+        let ids = [oats.id, milk.id].sorted { $0.uuidString < $1.uuidString }
+        let suggestion = combo(.breakfast, count: 5, ids: ids)
+        XCTAssertEqual(RecipeSuggestionService.excludingExistingRecipes([suggestion], recipes: [recipe]), [])
+    }
+
     func test_suggestion_returns_nil_when_slot_already_filled() {
         let c = combo(.breakfast, count: 5)
         let result = RecipeSuggestionService.suggestion(

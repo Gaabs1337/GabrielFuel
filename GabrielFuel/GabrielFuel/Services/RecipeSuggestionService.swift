@@ -94,7 +94,9 @@ enum RecipeSuggestionService {
                 let mealCounts = stat.meals.reduce(into: [MealType: Int]()) { acc, m in
                     acc[m, default: 0] += 1
                 }
-                let typicalMeal = mealCounts.max(by: { $0.value < $1.value })?.key
+                let typicalMeal = mealCounts.max(by: {
+                    ($0.value, $1.key.rawValue) < ($1.value, $0.key.rawValue)
+                })?.key
                 return SuggestedCombo(
                     id: UUID(),
                     foodItemIds: stat.ids,
@@ -104,7 +106,8 @@ enum RecipeSuggestionService {
                     typicalMeal: typicalMeal
                 )
             }
-            .sorted { $0.count > $1.count }
+            // Ties need a fixed order, or the suggestions reshuffle on every redraw.
+            .sorted { ($0.count, $0.lastSeen, $1.fingerprint) > ($1.count, $1.lastSeen, $0.fingerprint) }
     }
 
     /// Drops combos that the user has already saved as a recipe — we match on
@@ -112,7 +115,8 @@ enum RecipeSuggestionService {
     /// is the success state; suggesting it again would be noise.
     static func excludingExistingRecipes(_ combos: [SuggestedCombo], recipes: [Recipe]) -> [SuggestedCombo] {
         let existingSets: Set<String> = Set(recipes.compactMap { recipe in
-            let ids = recipe.ingredients.compactMap { $0.foodItem?.id }
+            // A set: a meal may list the same food twice, combos never do.
+            let ids = Set(recipe.ingredients.compactMap { $0.foodItem?.id })
             guard ids.count >= 2 else { return nil }
             return ids.sorted { $0.uuidString < $1.uuidString }.map(\.uuidString).joined(separator: "|")
         })

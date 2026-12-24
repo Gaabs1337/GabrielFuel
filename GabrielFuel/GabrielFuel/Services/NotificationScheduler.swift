@@ -134,7 +134,7 @@ enum WeeklyRecap {
         let formattedAverage = NutritionCalculator.formatGroupedCalories(average, useKJ: useKJ)
         parts.append("Ø \(formattedAverage)")
         if let rate = TrendWeightCalculator.robustRate(weighings: weighings, endingAt: now) {
-            parts.append(String(format: "Trend %@%.1f kg/Woche", rate.kgPerWeek > 0 ? "+" : "", rate.kgPerWeek))
+            parts.append(String(german: "Trend %@%.1f kg/Woche", rate.kgPerWeek > 0 ? "+" : "", rate.kgPerWeek))
         }
 
         let title: String

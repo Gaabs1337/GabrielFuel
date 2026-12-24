@@ -96,7 +96,7 @@ private struct ConsistencyBentoCard: View {
                         .stroke(color, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .animation(.easeInOut(duration: 0.5), value: consistency)
-                    Text(String(format: "%.0f%%", consistency))
+                    Text(String(german: "%.0f%%", consistency))
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(color)
                         .contentTransition(.numericText())
@@ -194,7 +194,7 @@ private struct BestDayBentoCard: View {
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                     if goal > 0 {
-                        Text(String(format: "%+.0f%%", deviation))
+                        Text(String(german: "%+.0f%%", deviation))
                             .font(.appCaption.weight(.semibold))
                             .foregroundStyle(Color.seaGlass)
                     }

@@ -139,6 +139,7 @@ struct RecipeListView: View {
                 }
             }
         }
+        .themedForm()
     }
 
     /// The top-level Mahlzeiten tab already owns the page scroll. Rendering a
@@ -196,11 +197,10 @@ struct RecipeListView: View {
                     .padding(.horizontal, 32)
                 Button(action: { showBuilder = true }) {
                     Label("Erste Mahlzeit anlegen", systemImage: "plus")
-                        .font(.appHeadline)
-                        .padding(.horizontal)
+                        .primaryCTAStyle()
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.seaGlass)
+                .buttonStyle(PremiumPressStyle())
+                .padding(.horizontal, 32)
                 .padding(.top, 8)
             }
             .frame(maxHeight: .infinity)

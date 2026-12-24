@@ -30,7 +30,7 @@ struct CalorieChartView: View {
                 Text("\(Energy.text(average)) Ø")
                     .font(.appBody).foregroundStyle(Color.textSecondary)
                 Spacer()
-                Text(String(format: "Ø %.0f%% %@ Ziel", abs(deviation), deviation < 0 ? "unter" : "über"))
+                Text(String(german: "Ø %.0f%% %@ Ziel", abs(deviation), deviation < 0 ? "unter" : "über"))
                     .font(.appCaption)
                     .foregroundStyle(abs(deviation) > 10 ? Color.warningRed : Color.textSecondary)
             }
@@ -92,7 +92,7 @@ struct CalorieChartView: View {
     private func barColor(for kcal: Double) -> Color {
         if kcal == 0 { return Color.themeBorder }
         if kcal > goal { return Color.warningRed }
-        return Macro.carbs.pair.fg
+        return StatsTint.kalorien.base
     }
 }
 

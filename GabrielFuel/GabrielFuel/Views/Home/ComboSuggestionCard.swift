@@ -34,7 +34,7 @@ struct ComboSuggestionCard: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
-                Text("\(combo.foodNames.joined(separator: " · ")) · \(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))")
+                Text("\(combo.foodNames.joined(separator: " · ")) · \(NutritionCalculator.formatGroupedCalories(totalCalories, useKJ: useKJ))")
                     .font(.appCaption)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(2)
@@ -56,7 +56,7 @@ struct ComboSuggestionCard: View {
                 Button(action: onSelect) {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.onAccent)
                         .frame(width: 30, height: 30)
                         .background(Color.seaGlass, in: Circle())
                         .minimumTapArea(visualSize: 30)

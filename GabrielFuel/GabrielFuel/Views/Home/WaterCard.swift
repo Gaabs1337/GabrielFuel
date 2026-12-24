@@ -26,9 +26,9 @@ struct WaterCard: View {
         HStack(spacing: 12) {
             Image(systemName: "drop.fill")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.blue)
+                .foregroundStyle(Color.water)
                 .frame(width: 36, height: 36)
-                .background(Circle().fill(Color.blue.opacity(0.12)))
+                .background(Circle().fill(Color.water.opacity(0.12)))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 6) {
@@ -41,7 +41,7 @@ struct WaterCard: View {
                         .monospacedDigit()
                 }
                 ProgressView(value: progress)
-                    .tint(.blue)
+                    .tint(Color.water)
             }
 
             Button {
@@ -49,9 +49,9 @@ struct WaterCard: View {
             } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Color.water)
                     .frame(width: 32, height: 32)
-                    .background(Color.blue.opacity(0.12))
+                    .background(Color.water.opacity(0.12))
                     .clipShape(Circle())
                     .minimumTapArea(visualSize: 32)
             }

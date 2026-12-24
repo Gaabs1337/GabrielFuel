@@ -75,6 +75,7 @@ struct PortionPickerView: View {
                 }
                 .padding(16)
             }
+            .background(Color.bgPrimary)
             .navigationTitle("Portion")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -200,6 +201,7 @@ struct OFFPortionPickerView: View {
                 }
                 .padding(16)
             }
+            .background(Color.bgPrimary)
             .navigationTitle("Portion")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -309,7 +311,7 @@ struct PortionFoodHeader<Details: View>: View {
                             .overlay(Circle().strokeBorder(Color.themeBorder.opacity(0.35), lineWidth: 0.5))
                         Image(systemName: "pencil")
                             .font(.system(size: 9, weight: .heavy))
-                            .foregroundStyle(Color.bgPrimary)
+                            .foregroundStyle(Color.onAccent)
                             .frame(width: 20, height: 20)
                             .background(Circle().fill(Color.seaGlass))
                             .offset(x: -2, y: -2)
@@ -468,17 +470,10 @@ struct AddPortionButton: View {
                     .contentTransition(.numericText(value: kcal))
                     .opacity(0.9)
             }
-            .foregroundStyle(Color.bgPrimary)
+            .foregroundStyle(Color.onAccent)
             .padding(.horizontal, 20)
             .frame(height: 56)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [Color.seaGlass, Color.seaGlass.opacity(0.82)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
-                    .shadow(color: Color.seaGlass.opacity(isEnabled ? 0.45 : 0), radius: 14, y: 6)
-            )
+            .tintedGlassAction(Color.seaGlass)
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(PremiumPressStyle())

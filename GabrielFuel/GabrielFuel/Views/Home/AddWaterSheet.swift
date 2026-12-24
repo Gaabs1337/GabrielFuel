@@ -48,7 +48,7 @@ struct AddWaterSheet: View {
                         Text("\(todayTotal) ml")
                             .font(.appHeadline)
                             .monospacedDigit()
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(Color.water)
                             .contentTransition(.numericText())
                     }
                 }
@@ -69,9 +69,9 @@ struct AddWaterSheet: View {
                     }
                     Button(action: { add(amount: customMl) }) {
                         Text("\(customMl) ml hinzufügen")
-                            .frame(maxWidth: .infinity)
+                            .primaryCTAStyle()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PremiumPressStyle())
                 }
 
                 if todaysEntries.isEmpty {
@@ -98,6 +98,7 @@ struct AddWaterSheet: View {
                     }
                 }
             }
+            .themedForm()
             .navigationTitle("Wasser")
             .navigationBarTitleDisplayMode(.inline)
             .animation(.default, value: todayTotal)
@@ -126,17 +127,18 @@ struct AddWaterSheet: View {
                 Text(label).font(.appCaption).foregroundStyle(Color.textTertiary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .foregroundStyle(Color.textPrimary)
+            .padding(.vertical, 10)
+            .background(Color.water.opacity(0.12), in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
         }
-        .buttonStyle(.bordered)
-        .tint(.blue)
+        .buttonStyle(PremiumPressStyle())
     }
 
     private func entryRow(_ entry: WaterEntry) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "drop.fill")
                 .font(.appBody)
-                .foregroundStyle(.blue)
+                .foregroundStyle(Color.water)
             Text("\(entry.amountMl) ml")
                 .font(.appHeadline)
                 .monospacedDigit()

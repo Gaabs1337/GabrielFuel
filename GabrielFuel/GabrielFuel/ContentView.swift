@@ -59,7 +59,7 @@ struct ContentView: View {
     /// below, NOT here: mutating the model during body evaluation re-triggered view
     /// updates and could race the singleton insert.
     private var shouldShowOnboarding: Bool {
-        forceOnboardingForUITests || (entries.isEmpty && !currentSettings.hasSeenOnboarding)
+        (forceOnboardingForUITests || entries.isEmpty) && !currentSettings.hasSeenOnboarding
     }
 
     var body: some View {

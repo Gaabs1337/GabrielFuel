@@ -79,6 +79,7 @@ struct MealChipPicker: View {
                             .minimumScaleFactor(0.75)
                     }
                     .foregroundStyle(selected ? Color.textPrimary : Color.textSecondary)
+                    .padding(.horizontal, selected ? 5 : 0)
                     .frame(maxWidth: .infinity, minHeight: 38)
                     .background {
                         if selected {
@@ -113,7 +114,7 @@ struct UndoAddToast: View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark")
                 .font(.system(size: 13, weight: .heavy))
-                .foregroundStyle(Color.bgPrimary)
+                .foregroundStyle(Color.onAccent)
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(Color.seaGlass))
                 .shadow(color: Color.seaGlass.opacity(0.6), radius: 6)

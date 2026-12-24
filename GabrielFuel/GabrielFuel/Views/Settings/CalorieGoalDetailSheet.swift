@@ -16,6 +16,10 @@ struct CalorieGoalDetailSheet: View {
     @State private var showIntroSheet = false
     @State private var introContinueRequested = false
     @State private var showAdjustmentHistory = false
+    /// The field reports every keystroke. Applying the minimum right away turned a
+    /// half-deleted number into 1200, so the goal is only set once typing is done.
+    @State private var typedGoal: Double?
+    @FocusState private var goalFocused: Bool
 
     init(settings: UserSettings) {
         self.settings = settings
@@ -79,6 +83,7 @@ struct CalorieGoalDetailSheet: View {
                     Picker("Modus", selection: Binding(
                         get: { settings.adaptiveModeEnabled ? "adaptive" : "static" },
                         set: { newValue in
+                            commitTypedGoal()
                             if newValue == "adaptive" {
                                 // If goal already configured (user just toggled off and back on),
                                 // re-enable without forcing them through onboarding again.
@@ -106,7 +111,7 @@ struct CalorieGoalDetailSheet: View {
                     staticSection
                 }
             }
-            .tint(Color.seaGlass)
+            .themedForm()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .decimalKeyboardDoneButton()
@@ -131,6 +136,7 @@ struct CalorieGoalDetailSheet: View {
                     AdaptiveOnboardingTier2View(settings: settings)
                 }
             }
+            .onDisappear(perform: commitTypedGoal)
             .sheet(isPresented: $showAdjustmentHistory) {
                 AllAdjustmentsView()
             }
@@ -146,20 +152,15 @@ struct CalorieGoalDetailSheet: View {
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
                 TextField(Energy.number(2000), value: Energy.field(Binding(
-                    get: { settings.dailyCalorieGoal },
-                    // Value-format fields commit on submit, so flooring here
-                    // doesn't fight the user mid-typing.
-                    set: {
-                        settings.dailyCalorieGoal = Energy.useKJ
-                            // Whole kcal would turn a typed 8400 kJ into 8401.
-                            ? max(AdaptiveAlgorithmService.minimumCalorieTarget, $0)
-                            : AdaptiveAlgorithmService.flooredManualTarget($0)
-                        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
-                    }
+                    get: { typedGoal ?? settings.dailyCalorieGoal },
+                    set: { typedGoal = $0 }
                 )), format: .number)
+                .focused($goalFocused)
+                .onChange(of: goalFocused) { _, focused in if !focused { commitTypedGoal() } }
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(minWidth: 80)
+                .accessibilityIdentifier("goal.kcal")
                 Text(Energy.unit)
                     .font(.appBody)
                     .foregroundStyle(Color.textSecondary)
@@ -176,8 +177,8 @@ struct CalorieGoalDetailSheet: View {
         Section {
             row("Aktuelles Ziel", NutritionCalculator.formatGroupedCalories(settings.dailyCalorieGoal, useKJ: settings.useKilojoules))
             row("Modus", settings.goalMode?.displayName ?? "—")
-            row("Rate", String(format: "%.2f kg/Woche", settings.weeklyRateKg ?? 0))
-            row("Zielgewicht", settings.targetWeightKg.map { String(format: "%.1f kg", $0) } ?? "—")
+            row("Rate", String(german: "%.2f kg/Woche", settings.weeklyRateKg ?? 0))
+            row("Zielgewicht", settings.targetWeightKg.map { String(german: "%.1f kg", $0) } ?? "—")
             HStack {
                 Text("TDEE-Quelle")
                     .font(.appHeadline)
@@ -231,7 +232,19 @@ struct CalorieGoalDetailSheet: View {
         return "vor \(days) Tagen"
     }
 
+    private func commitTypedGoal() {
+        guard let typed = typedGoal else { return }
+        typedGoal = nil
+        settings.dailyCalorieGoal = Energy.useKJ
+            // Whole kcal would turn a typed 8400 kJ into 8401.
+            ? max(AdaptiveAlgorithmService.minimumCalorieTarget, typed)
+            : AdaptiveAlgorithmService.flooredManualTarget(typed)
+        WidgetSnapshotWriter.refreshToday(context: modelContext, settings: settings)
+    }
+
     private func reactivateAdaptive() {
+        // Switching back to "Statisch" restores this; without it an older goal returned.
+        settings.lastStaticGoal = settings.dailyCalorieGoal
         settings.adaptiveModeEnabled = true
         if let tdee = checkins.first(where: { $0.tdeeEstimate != nil })?.tdeeEstimate ?? settings.initialTDEE,
            let rate = settings.weeklyRateKg {

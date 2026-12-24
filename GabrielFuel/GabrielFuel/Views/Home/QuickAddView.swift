@@ -80,7 +80,7 @@ struct QuickAddView: View {
                         .foregroundStyle(Color.warningRed)
                 }
             }
-            Button("Hinzufügen") {
+            Button {
                 guard let kcal = parsedCalories, kcal > 0, macroInputsAreValid else { return }
                 // The name field is optional and pre-filled with "Quick-Add"; a user
                 // who clears it would otherwise log a blank-titled row on Home.
@@ -109,15 +109,18 @@ struct QuickAddView: View {
                 let gen = UIImpactFeedbackGenerator(style: .medium)
                 gen.impactOccurred()
                 onDone()
+            } label: {
+                Text("Hinzufügen").primaryCTAStyle()
             }
+            .buttonStyle(PremiumPressStyle())
+            .opacity(canSubmit ? 1 : 0.45)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
             // Mirror the action's `kcal > 0` guard exactly, so a non-positive value
             // (e.g. a pasted "-50") disables the button instead of a dead no-op tap.
             .disabled(!canSubmit)
-            // Match the app accent — inside this Form the button fell back to the
-            // system tint and rendered orange, the only off-brand button in the app.
-            .tint(Color.seaGlass)
-            .foregroundStyle(canSubmit ? Color.seaGlass : Color.textTertiary)
         }
+        .themedForm()
         .decimalKeyboardDoneButton()
     }
 }

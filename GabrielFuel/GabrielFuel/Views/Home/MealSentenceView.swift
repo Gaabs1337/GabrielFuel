@@ -440,6 +440,7 @@ private struct MealSentencePortionSheet: View {
                     .premiumCard()
                     .padding(AppSpacing.md)
             }
+            .background(Color.bgPrimary)
             .navigationTitle(match.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

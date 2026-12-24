@@ -16,6 +16,11 @@ struct AdaptiveOnboardingTier1View: View {
 
     init(settings: UserSettings) {
         self.settings = settings
+        // Start from the current plan instead of always proposing -0,5 kg.
+        _mode = State(initialValue: settings.goalMode ?? .cut)
+        _rate = State(initialValue: settings.weeklyRateKg ?? -0.5)
+        _hasTargetWeight = State(initialValue: settings.targetWeightKg != nil)
+        _targetWeight = State(initialValue: settings.targetWeightKg ?? 75)
         let cutoff = Calendar.current.date(
             byAdding: .day,
             value: -30,
@@ -74,7 +79,7 @@ struct AdaptiveOnboardingTier1View: View {
                 if mode != .maintain {
                     Section("Rate") {
                         HStack {
-                            Text(String(format: "%.2f kg/Woche", rate))
+                            Text(String(german: "%.2f kg/Woche", rate))
                                 .font(.appNumericSm)
                                 .foregroundStyle(Color.textPrimary)
                             Spacer()
@@ -98,6 +103,7 @@ struct AdaptiveOnboardingTier1View: View {
                     }
                 }
             }
+            .themedForm()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .decimalKeyboardDoneButton()
@@ -139,11 +145,13 @@ struct AdaptiveOnboardingTier1View: View {
             )
         }
 
+        // Restarting the setup while adaptive is on must not replace the
+        // user's own goal with the adaptive one.
+        if !settings.adaptiveModeEnabled { settings.lastStaticGoal = settings.dailyCalorieGoal }
         settings.adaptiveModeEnabled = true
         settings.goalMode = mode
         settings.weeklyRateKg = mode == .maintain ? 0 : rate
         settings.targetWeightKg = (mode != .maintain && hasTargetWeight && targetWeight >= 30 && targetWeight <= 300) ? targetWeight : nil
-        settings.lastStaticGoal = settings.dailyCalorieGoal
         settings.initialTDEE = tdee
         settings.tdeeSource = .userData
         settings.tdeeLastRecalibratedAt = Date()

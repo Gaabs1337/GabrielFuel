@@ -94,7 +94,7 @@ struct WeightTrackingCard: View {
                             showAddWeightSheet = true
                         } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(String(format: "%.1f", weight))
+                                Text(String(german: "%.1f", weight))
                                     .heroNumberFont(size: 38)
                                     .foregroundStyle(Color.textPrimary)
                                     .contentTransition(.numericText())
@@ -106,7 +106,7 @@ struct WeightTrackingCard: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Aktuelles Gewicht: \(String(format: "%.1f", weight)) kg. Tippen für freie Eingabe.")
+                        .accessibilityLabel("Aktuelles Gewicht: \(String(german: "%.1f", weight)) kg. Tippen für freie Eingabe.")
 
                         if let trend = trend7dKg {
                             trendPill(trend)
@@ -191,7 +191,7 @@ struct WeightTrackingCard: View {
         }
         return HStack(spacing: 4) {
             Text(arrow).font(.appPill)
-            Text(String(format: "%.1f kg/Wo", abs(kg)))
+            Text(String(german: "%.1f kg/Wo", abs(kg)))
                 .font(.appCaption)
         }
         .foregroundStyle(color)
@@ -282,7 +282,7 @@ struct WeightTrackingCard: View {
 
     private func goalBar(_ progress: WeightCardMetrics.GoalProgress, target: Double) -> some View {
         HStack(spacing: 10) {
-            Text(String(format: "Ziel %.1f kg", target))
+            Text(String(german: "Ziel %.1f kg", target))
                 .font(.appCaption)
                 .foregroundStyle(Color.textSecondary)
                 .fixedSize()
@@ -294,7 +294,7 @@ struct WeightTrackingCard: View {
                 }
             }
             .frame(height: 6)
-            Text(String(format: "noch %+.1f kg", progress.remainingKg))
+            Text(String(german: "noch %+.1f kg", progress.remainingKg))
                 .font(.appCaption)
                 .foregroundStyle(Color.seaGlass)
                 .fixedSize()

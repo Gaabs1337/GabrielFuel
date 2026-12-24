@@ -192,7 +192,7 @@ extension PortionSource {
         if abs(v - 2.0 / 3.0) < tol { return "2/3" }
         if abs(v - 0.75) < tol { return "3/4" }
         if v == floor(v) { return "\(Int(v))" }
-        return String(format: "%g", v)
+        return String(german: "%g", v)
     }
 
     /// Unicode vulgar-fraction glyph for a wheel fraction (⅛ ¼ ⅓ ½ ⅔ ¾), or `nil` for whole

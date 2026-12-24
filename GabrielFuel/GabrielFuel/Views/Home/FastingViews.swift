@@ -275,6 +275,7 @@ struct FastingSheet: View {
                 .padding(16)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomButton }
+            .background(Color.bgPrimary)
             .navigationTitle("Intervallfasten")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -469,9 +470,9 @@ struct FastingSheet: View {
     private var statsCard: some View {
         HStack(spacing: 0) {
             stat(value: "\(store.streak())", label: "Serie 🔥")
-            stat(value: store.averageHours.map { String(format: "%.1f h", $0) } ?? "–", label: "Ø Dauer")
+            stat(value: store.averageHours.map { String(german: "%.1f h", $0) } ?? "–", label: "Ø Dauer")
             stat(value: store.goalRate.map { "\(Int(($0 * 100).rounded())) %" } ?? "–", label: "Ziel erreicht")
-            stat(value: store.longestHours.map { String(format: "%.1f h", $0) } ?? "–", label: "Längstes")
+            stat(value: store.longestHours.map { String(german: "%.1f h", $0) } ?? "–", label: "Längstes")
         }
         .padding(.vertical, 14)
         .premiumCard()

@@ -138,7 +138,7 @@ struct WeeklyCheckinCardV2: View {
                 .fill(Color.bgSecondary)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
+                        .strokeBorder(Color.hairline, lineWidth: 0.5)
                 )
         )
         .sheet(isPresented: $showEditSheet) {
@@ -154,7 +154,7 @@ struct WeeklyCheckinCardV2: View {
                 .font(.appPill)
                 .tracking(0.9)
                 .foregroundStyle(Color.textTertiary)
-            Text(String(format: "%+.2f kg/W", value))
+            Text(String(german: "%+.2f kg/W", value))
                 .font(.appNumericSm)
                 .foregroundStyle(Color.textPrimary)
         }
@@ -202,7 +202,7 @@ struct WeeklyCheckinCardV2: View {
                 : "Trend läuft aktuell gegen dein Ziel — vorsichtige Korrektur empfohlen."
         case .adherenceGap:
             let gap = abs(suggestion.dataSnapshot.adherenceGap7d ?? 0)
-            let gapText = NutritionCalculator.formatCalories(gap, useKJ: settings.useKilojoules)
+            let gapText = NutritionCalculator.formatGroupedCalories(gap, useKJ: settings.useKilojoules)
             let under = (suggestion.dataSnapshot.adherenceGap7d ?? 0) < 0
             let intake = "Du hast im Schnitt \(gapText) \(under ? "unter" : "über") deinem Ziel gegessen"
             // Only claim a causal effect when the observed trend actually deviates in the matching direction.

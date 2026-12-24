@@ -32,7 +32,7 @@ struct TargetReachedCard: View {
                         .tracking(1.4)
                         .foregroundStyle(Color.seaGlass)
                     if let target = settings.targetWeightKg {
-                        Text(String(format: "%.1f kg", target))
+                        Text(String(german: "%.1f kg", target))
                             .font(.appHero)
                             .foregroundStyle(Color.textPrimary)
                     }

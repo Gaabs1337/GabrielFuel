@@ -51,7 +51,7 @@ struct AddWeightSheet: View {
                 Form {
                     Section("Gewicht") {
                         HStack {
-                            TextField("0.0", text: $weightText)
+                            TextField("0,0", text: $weightText)
                                 .keyboardType(.decimalPad)
                                 .font(.system(size: 42, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color.textPrimary)
@@ -84,6 +84,7 @@ struct AddWeightSheet: View {
                     }
                 }
             }
+            .themedForm()
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("")
             .decimalKeyboardDoneButton()
@@ -103,7 +104,7 @@ struct AddWeightSheet: View {
                 guard !didPrefill else { return }
                 didPrefill = true
                 if let editing {
-                    weightText = String(format: "%.1f", editing.weight)
+                    weightText = String(german: "%.1f", editing.weight)
                     note = editing.note ?? ""
                     date = editing.date
                 }

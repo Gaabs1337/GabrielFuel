@@ -975,6 +975,7 @@ struct AddFoodSheet: View {
                     }
                 }
             }
+            .background(Color.bgPrimary)
             .navigationTitle("Essen loggen")
             .navigationBarTitleDisplayMode(.inline)
             // Switching modes closes the scanner; leaving the scanner abandons any

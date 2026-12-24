@@ -166,7 +166,7 @@ struct PortionPickerCard: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(Color.bgTertiary.opacity(0.5))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5))
+                            .strokeBorder(Color.hairline, lineWidth: 0.5))
                 )
             }
         }
@@ -356,10 +356,10 @@ struct PortionPickerCard: View {
 
     private static func formatAmountString(_ v: Double) -> String {
         if v == floor(v) { return String(Int(v)) }
-        return String(format: "%g", (v * 1000).rounded() / 1000)  // ≤3 decimals keeps "1/3" tidy as 0.333
+        return String(german: "%g", (v * 1000).rounded() / 1000)  // ≤3 decimals keeps "1/3" tidy as 0.333
     }
     private func formatAmount(_ v: Double) -> String { Self.formatAmountString(v) }
-    private func formatGrams(_ v: Double) -> String { v == floor(v) ? String(Int(v)) : String(format: "%.1f", v) }
+    private func formatGrams(_ v: Double) -> String { v == floor(v) ? String(Int(v)) : String(german: "%.1f", v) }
 }
 
 /// A YAZIO-style composing wheel: 2–3 vertical drums whose centred picks **sum** to an exact
@@ -504,7 +504,7 @@ private struct WheelPicker: View {
     private static func label(_ v: Double) -> String {
         if let glyph = PortionSource.fractionGlyph(v) { return glyph }
         if v == v.rounded() { return String(Int(v)) }
-        return String(format: "%g", v)
+        return String(german: "%g", v)
     }
 
     // MARK: Chrome
@@ -539,7 +539,7 @@ private struct WheelPicker: View {
 
     /// Recessed dark well the drums sit in (inner shadow gives physical depth).
     private var innerWell: some View {
-        let wellFill = Color(UIColor.adaptive(light: "E4E4EA", dark: "0A0A0A"))
+        let wellFill = Color(UIColor.adaptive(light: "E8E5DE", dark: "0A0A0A"))
         return RoundedRectangle(cornerRadius: 18, style: .continuous)
             .fill(wellFill.shadow(.inner(color: .black.opacity(0.45), radius: 6, y: 1)))
     }
@@ -550,7 +550,7 @@ private struct WheelPicker: View {
             .fill(Color.primary.opacity(0.025))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+                    .strokeBorder(Color.hairline, lineWidth: 0.5)
             )
     }
 }

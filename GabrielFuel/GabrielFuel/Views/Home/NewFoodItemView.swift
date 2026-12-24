@@ -367,7 +367,8 @@ struct NewFoodItemView: View {
                     defaultNamedIndex: $defaultNamedIndex
                 )
             }
-            .navigationTitle("Neues Lebensmittel")
+            .themedForm()
+            .navigationTitle("Lebensmittel")
             .navigationBarTitleDisplayMode(.inline)
             .decimalKeyboardDoneButton()
             .toolbar {

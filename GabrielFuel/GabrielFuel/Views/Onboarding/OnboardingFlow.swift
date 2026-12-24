@@ -69,6 +69,7 @@ struct OnboardingFlow: View {
                     goalPage.tag(5)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                .padding(.top, 20)
                 .indexViewStyle(.page(backgroundDisplayMode: .never))
 
                 // Bottom navigation
@@ -365,7 +366,7 @@ struct OnboardingFlow: View {
                     }
                     if goalMode != .maintain {
                         HStack {
-                            Text(String(format: "%.2f kg/Woche", weeklyRate))
+                            Text(String(german: "%.2f kg/Woche", weeklyRate))
                                 .font(.appNumericSm)
                                 .foregroundStyle(Color.textPrimary)
                             Spacer()
@@ -454,6 +455,7 @@ struct OnboardingFlow: View {
                 Text(text).font(.appBody).foregroundStyle(Color.textSecondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func nextOrComplete() {

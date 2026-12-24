@@ -162,7 +162,7 @@ struct MacroSplitBar: View {
                 }
             }
             .frame(height: 7)
-            .background(Capsule().fill(Color.white.opacity(0.05)))
+            .background(Capsule().fill(Color.bgTertiary))
             HStack(spacing: 12) {
                 label("P", protein, Macro.protein.pair.bg)
                 label("K", carbs, Macro.carbs.pair.bg)
@@ -217,16 +217,7 @@ struct MealsEmptyHero: View {
             }
             Button(action: onCreate) {
                 Label("Erste Mahlzeit anlegen", systemImage: "plus")
-                    .font(.appBody.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(LinearGradient(colors: [Color.seaGlass, Color.seaGlass.opacity(0.78)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    )
-                    .shadow(color: Color.seaGlass.opacity(0.35), radius: 12, y: 4)
+                    .primaryCTAStyle()
             }
             .buttonStyle(PremiumPressStyle())
             .accessibilityIdentifier("meals.createFirst")
@@ -243,7 +234,7 @@ struct MealsEmptyHero: View {
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .strokeBorder(Color.hairline, lineWidth: 0.5)
                 }
         )
     }

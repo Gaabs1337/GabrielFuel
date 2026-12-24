@@ -118,7 +118,7 @@ final class ServingMathTests: XCTestCase {
         XCTAssertEqual(PortionSource.formatQuantity(1), "1")
         XCTAssertEqual(PortionSource.formatQuantity(2), "2")
         XCTAssertEqual(PortionSource.formatQuantity(100), "100")
-        XCTAssertEqual(PortionSource.formatQuantity(1.5), "1.5")
+        XCTAssertEqual(PortionSource.formatQuantity(1.5), "1,5")
     }
 
     func test_closestIndex_picksNearest() {
@@ -392,6 +392,11 @@ final class EnergyUnitTests: XCTestCase {
     private var original = false
     override func setUp() { original = Energy.useKJ }
     override func tearDown() { Energy.useKJ = original }
+
+    func test_decimalsUseAComma() {
+        XCTAssertEqual(String(german: "%.1f kg", 82.4), "82,4 kg")
+        XCTAssertEqual(String(german: "%+.2f kg/W", -0.5), "-0,50 kg/W")
+    }
 
     func test_textFollowsTheChosenUnit() {
         Energy.useKJ = false

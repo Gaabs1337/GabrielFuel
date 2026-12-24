@@ -21,6 +21,19 @@ struct AdaptiveOnboardingTier2View: View {
     @State private var hasTargetWeight: Bool = false
     @State private var targetWeight: Double = 75
 
+    /// Starts from what the first setup already asked; saving would otherwise
+    /// replace those answers with the defaults above.
+    init(settings: UserSettings) {
+        self.settings = settings
+        _sex = State(initialValue: settings.sex ?? .male)
+        _birthYear = State(initialValue: settings.birthYear ?? 1990)
+        _heightCm = State(initialValue: settings.heightCm ?? 175)
+        _mode = State(initialValue: settings.goalMode ?? .cut)
+        _rate = State(initialValue: settings.weeklyRateKg ?? -0.5)
+        _hasTargetWeight = State(initialValue: settings.targetWeightKg != nil)
+        _targetWeight = State(initialValue: settings.targetWeightKg ?? 75)
+    }
+
     private var currentYear: Int { Calendar.current.component(.year, from: Date()) }
 
     var body: some View {
@@ -33,6 +46,7 @@ struct AdaptiveOnboardingTier2View: View {
                 default: EmptyView()
                 }
             }
+            .themedForm()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -101,7 +115,7 @@ struct AdaptiveOnboardingTier2View: View {
                 }
                 .buttonStyle(.plain)
                 Stepper(value: $birthYear, in: 1900...(currentYear - 14)) {
-                    Text("Geburtsjahr: \(birthYear)")
+                    Text("Geburtsjahr: \(String(birthYear))")
                         .font(.appHeadline)
                         .monospacedDigit()
                 }
@@ -208,7 +222,7 @@ struct AdaptiveOnboardingTier2View: View {
             if mode != .maintain {
                 Section("Rate") {
                     HStack {
-                        Text(String(format: "%.2f kg/Woche", rate))
+                        Text(String(german: "%.2f kg/Woche", rate))
                             .font(.appNumericSm)
                             .foregroundStyle(Color.textPrimary)
                     }
@@ -264,6 +278,7 @@ struct AdaptiveOnboardingTier2View: View {
 
     private func activate() async {
         let age = MifflinStJeor.ageInYears(birthYear: birthYear)
+        let heightCm = min(max(heightCm, 100), 250)
 
         // Determine the highest-tier TDEE we can compute
         let basal = await healthKitService.basalEnergy14d()
@@ -295,16 +310,17 @@ struct AdaptiveOnboardingTier2View: View {
         }
 
         await MainActor.run {
-            let safeHeight = min(max(heightCm, 100), 250)
             let effectiveRate = mode == .maintain ? 0 : rate
+            // Restarting the setup while adaptive is on must not replace the
+            // user's own goal with the adaptive one.
+            if !settings.adaptiveModeEnabled { settings.lastStaticGoal = settings.dailyCalorieGoal }
             settings.adaptiveModeEnabled = true
             settings.sex = sex
             settings.birthYear = birthYear
-            settings.heightCm = safeHeight
+            settings.heightCm = heightCm
             settings.goalMode = mode
             settings.weeklyRateKg = effectiveRate
             settings.targetWeightKg = (mode != .maintain && hasTargetWeight && targetWeight >= 30 && targetWeight <= 300) ? targetWeight : nil
-            settings.lastStaticGoal = settings.dailyCalorieGoal
             settings.initialTDEE = tdee
             settings.tdeeSource = tdeeSource
             settings.tdeeLastRecalibratedAt = Date()

@@ -33,12 +33,12 @@ struct LogRecipeSheet: View {
     /// Human-readable explanation of the recipe yield, formatted in clean German.
     private var yieldExplanation: String {
         if recipe.servingsYield <= 1.05 {
-            return "Die Mahlzeit ergibt eine Portion — wenn du alles isst, gib 1.0 ein. Bei der Hälfte: 0.5."
+            return "Die Mahlzeit ergibt eine Portion — wenn du alles isst, gib 1,0 ein. Bei der Hälfte: 0,5."
         }
         let yieldStr = recipe.servingsYield.truncatingRemainder(dividingBy: 1) == 0
             ? "\(Int(recipe.servingsYield))"
-            : String(format: "%.1f", recipe.servingsYield)
-        return "Die Mahlzeit ergibt \(yieldStr) Portionen. Eine 1.0-Portion entspricht einem dieser Anteile — bei zwei Portionen tippe 2.0."
+            : String(german: "%.1f", recipe.servingsYield)
+        return "Die Mahlzeit ergibt \(yieldStr) Portionen. Eine 1,0-Portion entspricht einem dieser Anteile — bei zwei Portionen tippe 2,0."
     }
 
     var body: some View {
@@ -64,7 +64,7 @@ struct LogRecipeSheet: View {
                                 .font(.appBody)
                                 .foregroundStyle(Color.textPrimary)
                             Spacer()
-                            Text(String(format: "%.1f", portion))
+                            Text(String(german: "%.1f", portion))
                                 .font(.appNumericSm)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -114,7 +114,8 @@ struct LogRecipeSheet: View {
                     }
                 }
             }
-            .navigationTitle("Mahlzeit loggen")
+            .themedForm()
+            .navigationTitle("Mahlzeit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -157,7 +158,7 @@ struct LogRecipeSheet: View {
                 .font(.appBody)
                 .foregroundStyle(Color.textSecondary)
             Spacer()
-            Text(String(format: "%.1f g", value))
+            Text(String(german: "%.1f g", value))
                 .font(.appNumericSm)
                 .foregroundStyle(Color.textSecondary)
                 .monospacedDigit()

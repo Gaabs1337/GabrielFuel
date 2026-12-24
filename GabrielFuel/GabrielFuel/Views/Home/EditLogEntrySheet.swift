@@ -169,7 +169,8 @@ struct EditLogEntrySheet: View {
                     }
                 }
             }
-            .navigationTitle("Eintrag bearbeiten")
+            .themedForm()
+            .navigationTitle("Eintrag")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -219,10 +220,10 @@ struct EditLogEntrySheet: View {
     private func macroRow(_ macro: Macro, value: Double?) -> some View {
         if let v = value {
             HStack {
-                Circle().fill(macro.pair.fg).frame(width: 8, height: 8)
+                Circle().fill(macro.pair.bg).frame(width: 8, height: 8)
                 Text(macro.label).foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text(String(format: "%.1f g", v)).font(.appNumericSm).foregroundStyle(Color.textSecondary)
+                Text(String(german: "%.1f g", v)).font(.appNumericSm).foregroundStyle(Color.textSecondary)
             }
         }
     }

@@ -87,12 +87,13 @@ struct LogWorkoutSheet: View {
                             Text(Energy.unit).foregroundStyle(Color.textSecondary)
                         }
                     }
-                    Text("Schätzung basiert auf MET-Tabelle und deinem Gewicht (\(String(format: "%.0f", bodyweightKg)) kg). Ungenau ±20%, sieh's als Orientierung.")
+                    Text("Schätzung basiert auf MET-Tabelle und deinem Gewicht (\(String(german: "%.0f", bodyweightKg)) kg). Ungenau ±20%, sieh's als Orientierung.")
                         .font(.appCaption)
                         .foregroundStyle(Color.textTertiary)
                 }
             }
-            .navigationTitle("Workout erfassen")
+            .themedForm()
+            .navigationTitle("Workout")
             .navigationBarTitleDisplayMode(.inline)
             .decimalKeyboardDoneButton()
             .toolbar {

@@ -126,7 +126,7 @@ struct WeightChartView: View {
             // Weight display
             VStack(spacing: 3) {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    Text(String(format: "%.1f", entry.weight))
+                    Text(String(german: "%.1f", entry.weight))
                         .font(.system(size: 44, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(Color.textPrimary)
@@ -192,9 +192,12 @@ struct WeightChartView: View {
                 .foregroundStyle(Color.textPrimary)
                 .interpolationMethod(.catmullRom)
 
+                // Without an explicit base the area runs down to 0 kg, far below the
+                // visible axis, and painted over the cards underneath.
                 AreaMark(
                     x: .value("Datum", entry.date, unit: .day),
-                    y: .value("kg", entry.weight)
+                    yStart: .value("Basis", yDomain.lowerBound),
+                    yEnd: .value("kg", entry.weight)
                 )
                 .foregroundStyle(
                     LinearGradient(
@@ -304,7 +307,7 @@ struct WeightChartView: View {
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(String(format: "%.1f", entry.weight))
+                        Text(String(german: "%.1f", entry.weight))
                             .font(.system(size: 30, weight: .heavy, design: .rounded))
                             .foregroundStyle(Color.textPrimary)
                             .contentTransition(.numericText(value: entry.weight))
@@ -327,12 +330,12 @@ struct WeightChartView: View {
                 if let change {
                     detailChip(
                         icon: change <= 0 ? "arrow.down.right" : "arrow.up.right",
-                        text: String(format: "%@%.1f kg seit letzter Wiegung", change > 0 ? "+" : "", change),
+                        text: String(german: "%@%.1f kg seit letzter Wiegung", change > 0 ? "+" : "", change),
                         tint: abs(change) < 0.05 ? Color.textSecondary : (change < 0 ? Color.seaGlass : Color.orange)
                     )
                 }
                 if let trend {
-                    detailChip(icon: "waveform.path", text: String(format: "Trend %.1f", trend), tint: Color.seaGlass)
+                    detailChip(icon: "waveform.path", text: String(german: "Trend %.1f", trend), tint: Color.seaGlass)
                 }
             }
 
@@ -428,7 +431,7 @@ struct WeightChartView: View {
         } else {
             color = Color.warningRed
         }
-        return Text(String(format: "%+.1f kg", d))
+        return Text(String(german: "%+.1f kg", d))
             .font(.appCaption.weight(.semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 10)

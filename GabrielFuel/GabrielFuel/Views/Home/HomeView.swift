@@ -106,7 +106,7 @@ struct EmptyDayPrompt: View {
                 Spacer(minLength: 0)
                 Image(systemName: "plus")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.onAccent)
                     .frame(width: 32, height: 32)
                     .background(Color.seaGlass, in: Circle())
             }
@@ -117,7 +117,7 @@ struct EmptyDayPrompt: View {
                     .fill(Color.bgSecondary)
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
+                            .strokeBorder(Color.hairline, lineWidth: 0.5)
                     )
             )
             .contentShape(Rectangle())
@@ -789,7 +789,7 @@ struct HomeView: View {
         guard !filledSlotsOnSelectedDay().contains(mealType) else { return nil }
         let source = yesterdaySlotEntries(for: mealType)
         guard let first = source.first else { return nil }
-        let kcal = NutritionCalculator.formatCalories(
+        let kcal = NutritionCalculator.formatGroupedCalories(
             NutritionCalculator.totalCalories(from: source),
             useKJ: currentSettings.useKilojoules
         )
@@ -1267,6 +1267,8 @@ struct HomeView: View {
                     .frame(height: 0)
                     .background(Color.bgPrimary.opacity(0.94), ignoresSafeAreaEdges: .top)
             }
+            // Without this the system white/black showed as a strip at the bottom edge.
+            .background(Color.bgPrimary.ignoresSafeArea())
             .navigationTitle("")
             .toolbar(.hidden, for: .navigationBar)
             // Day swiping must coexist with the meal-row buttons inside this

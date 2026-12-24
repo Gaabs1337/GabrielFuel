@@ -53,6 +53,8 @@ extension Color {
     static let warningRed    = Color(UIColor.adaptive(light: "D93B4B", dark: "F26B7A"))
     /// WCAG AA destructive action red on both light and dark surfaces.
     static let destructive   = Color(UIColor.adaptive(light: "C8231A", dark: "FF453A"))
+    /// Water, same blue as on the widget.
+    static let water         = Color(UIColor.adaptive(light: "1B7FD1", dark: "5AB8FF"))
     /// Adaptive hairline for card/chip outlines: faint white edge on dark surfaces,
     /// warm faint dark edge on light ones.
     static let hairline      = Color(UIColor { $0.userInterfaceStyle == .dark
@@ -434,6 +436,13 @@ extension View {
                     )
                     .shadow(color: tint.opacity(0.22), radius: 8, x: 0, y: 3)
             )
+    }
+
+    /// Puts a Form or List on the app's page colour instead of the system grey.
+    func themedForm() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.bgPrimary)
+            .tint(Color.seaGlass)
     }
 
     /// Soft edge transition under floating Liquid Glass bars on iOS 26+.

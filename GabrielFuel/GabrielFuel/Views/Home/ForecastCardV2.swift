@@ -228,12 +228,12 @@ struct ForecastCardV2: View {
     }
 
     private func formatWeight(_ kg: Double) -> String {
-        String(format: "%.1f kg", kg)
+        String(german: "%.1f kg", kg)
     }
 
     private func formatRate(_ kg: Double) -> String {
         let sign = kg >= 0 ? "+" : ""
-        return "\(sign)\(String(format: "%.2f", kg)) kg"
+        return "\(sign)\(String(german: "%.2f", kg)) kg"
     }
 
     // Audit fix I-5: cache the ETA formatter so we don't rebuild it on every render

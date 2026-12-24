@@ -137,7 +137,7 @@ struct MealDistributionCard: View {
             HStack(spacing: 1) {
                 ForEach(Array(slices.enumerated()), id: \.offset) { _, slice in
                     Rectangle()
-                        .fill(slice.meal.pair.fg)
+                        .fill(slice.meal.pair.bg)
                         .frame(width: max(0, geo.size.width * (slice.pct / 100)))
                 }
             }
@@ -150,7 +150,7 @@ struct MealDistributionCard: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(slices.enumerated()), id: \.offset) { _, slice in
                 HStack(spacing: 8) {
-                    Circle().fill(slice.meal.pair.fg).frame(width: 8, height: 8)
+                    Circle().fill(slice.meal.pair.bg).frame(width: 8, height: 8)
                     Text(slice.meal.rawValue)
                         .font(.appCaption)
                         .foregroundStyle(Color.textPrimary)
@@ -280,7 +280,7 @@ struct WeekComparisonCard: View {
                 Image(systemName: symbol)
                     .font(.appCaption.weight(.bold))
                 if let pct, significant {
-                    Text(String(format: "%+.0f%%", pct))
+                    Text(String(german: "%+.0f%%", pct))
                         .font(.appCaption.monospacedDigit())
                 }
             }
@@ -292,7 +292,7 @@ struct WeekComparisonCard: View {
     private func formatValue(_ v: Double) -> String {
         // Days-logged is shown as an integer; macros & kcal as integers too (no
         // sub-gram precision adds value at this aggregation level).
-        return "\(Int(v.rounded()))"
+        return Int(v.rounded()).formatted()
     }
 }
 

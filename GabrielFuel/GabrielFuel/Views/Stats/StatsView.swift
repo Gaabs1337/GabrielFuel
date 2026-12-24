@@ -122,7 +122,7 @@ struct StatsHeroInsight: Equatable {
            (cal.dateComponents([.day], from: cal.startOfDay(for: last.date), to: cal.startOfDay(for: Date())).day ?? 99) <= 7,
            let change = TrendWeightCalculator.trendChange(overDays: 7, in: trend),
            abs(change) >= 0.1 {
-            let formatted = String(format: "%+.1f kg", change).replacingOccurrences(of: ".", with: ",")
+            let formatted = String(german: "%+.1f kg", change).replacingOccurrences(of: ".", with: ",")
             return StatsHeroInsight(
                 icon: "chart.line.uptrend.xyaxis",
                 headline: "Trendgewicht \(formatted)",
@@ -464,7 +464,7 @@ struct StatsDaySheet: View {
                     if let weight = weights.last {
                         HStack(spacing: 10) {
                             Text("⚖️").font(.system(size: 20))
-                            Text(String(format: "%.1f kg gewogen", weight.weight))
+                            Text(String(german: "%.1f kg gewogen", weight.weight))
                                 .font(.appBody.weight(.semibold))
                                 .foregroundStyle(Color.textPrimary)
                             Spacer()
@@ -499,11 +499,7 @@ struct StatsDaySheet: View {
                     NotificationCenter.default.post(name: .gfOpenDay, object: target)
                 } label: {
                     Label("Im Tagebuch öffnen", systemImage: "book.pages")
-                        .font(.appHeadline)
-                        .foregroundStyle(Color.bgPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.seaGlass))
-                        .shadow(color: Color.seaGlass.opacity(0.4), radius: 12, y: 5)
+                        .primaryCTAStyle()
                 }
                 .buttonStyle(PremiumPressStyle())
                 .padding(.horizontal, 16)
@@ -511,6 +507,7 @@ struct StatsDaySheet: View {
                 .background(Color.bgPrimary, ignoresSafeAreaEdges: .bottom)
                 .accessibilityIdentifier("statsDay.openDiary")
             }
+            .background(Color.bgPrimary)
             .navigationTitle(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -174,6 +174,7 @@ struct FoodHistoryView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .themedForm()
         }
     }
 }

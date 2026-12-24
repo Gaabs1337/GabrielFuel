@@ -127,10 +127,10 @@ private struct DetailRows: View {
         VStack(alignment: .leading, spacing: 4) {
             row("Grund", reasonText(checkin.reasonCode))
             if let trend = checkin.trendWeight {
-                row("Trend-Gewicht", String(format: "%.2f kg", trend))
+                row("Trend-Gewicht", String(german: "%.2f kg", trend))
             }
             if let change = checkin.trendChange14d {
-                row("Trend-Δ 14T", String(format: "%+.2f kg", change))
+                row("Trend-Δ 14T", String(german: "%+.2f kg", change))
             }
             if let avg = checkin.avgCaloriesLogged14d {
                 row("Ø geloggt 14T", Energy.text(avg))

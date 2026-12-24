@@ -154,6 +154,7 @@ struct FoodItemDetailView: View {
                     }
                 }
             }
+            .themedForm()
             .navigationTitle("Bearbeiten")
             .navigationBarTitleDisplayMode(.inline)
             .decimalKeyboardDoneButton()

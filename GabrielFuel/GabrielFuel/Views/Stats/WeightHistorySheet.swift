@@ -32,6 +32,7 @@ struct WeightHistorySheet: View {
                     historyList
                 }
             }
+            .themedForm()
             .navigationTitle("Gewichtsverlauf")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -50,7 +51,7 @@ struct WeightHistorySheet: View {
                 Button("Löschen", role: .destructive) { performDelete(entry) }
                 Button("Abbrechen", role: .cancel) { pendingDelete = nil }
             } message: { entry in
-                Text("\(String(format: "%.1f", entry.weight)) kg vom \(entry.date.formatted(.dateTime.day().month(.wide).year())) wird entfernt.")
+                Text("\(String(german: "%.1f", entry.weight)) kg vom \(entry.date.formatted(.dateTime.day().month(.wide).year())) wird entfernt.")
             }
         }
     }
@@ -82,7 +83,7 @@ struct WeightHistorySheet: View {
                 .foregroundStyle(Color.seaGlass)
                 .font(.appHeadline)
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(format: "%.1f kg", entry.weight))
+                Text(String(german: "%.1f kg", entry.weight))
                     .font(.appHeadline)
                     .foregroundStyle(Color.textPrimary)
                     .monospacedDigit()
@@ -132,6 +133,7 @@ struct WeightHistorySheet: View {
         // foreground import from re-creating the row the user just removed.
         DismissedHealthWeights().dismiss(weight: entry.weight, on: entry.date)
         modelContext.delete(entry)
+        try? modelContext.save()
         pendingDelete = nil
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         if wasSynced {

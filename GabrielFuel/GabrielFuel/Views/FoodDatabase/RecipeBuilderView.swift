@@ -52,7 +52,7 @@ struct RecipeBuilderView: View {
                                 .font(.appBody)
                                 .foregroundStyle(Color.textPrimary)
                             Spacer()
-                            Text(String(format: "%.1f Portionen", servingsYield))
+                            Text(String(german: "%.1f Portionen", servingsYield))
                                 .font(.appNumericSm)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -132,7 +132,8 @@ struct RecipeBuilderView: View {
                     }
                 }
             }
-            .navigationTitle(existingRecipe == nil ? "Mahlzeit erstellen" : "Mahlzeit bearbeiten")
+            .themedForm()
+            .navigationTitle("Mahlzeit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -376,6 +377,7 @@ struct RecipeIngredientPicker: View {
                     }
                 }
             }
+            .themedForm()
             .navigationTitle(selectedFoodItem == nil ? "Zutat wählen" : "Menge")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -407,7 +409,7 @@ private struct RecipeIngredientPortionSheet: View {
                 },
                 onChangeFood: nil
             )
-            .navigationTitle("Menge bearbeiten")
+            .navigationTitle("Menge")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

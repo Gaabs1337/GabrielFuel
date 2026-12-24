@@ -295,7 +295,7 @@ struct MealSlotView: View {
                     Spacer(minLength: 8)
 
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(NutritionCalculator.formatCalories(totalCalories, useKJ: useKJ))
+                        Text(NutritionCalculator.formatGroupedCalories(totalCalories, useKJ: useKJ))
                             .font(.appNumericSm)
                             .foregroundStyle(entries.isEmpty ? Color.textTertiary : Color.textPrimary)
                             .contentTransition(.numericText(value: totalCalories))
@@ -428,7 +428,7 @@ struct LogEntryRow: View {
 
             Spacer()
 
-            Text(NutritionCalculator.formatCalories(entry.calories, useKJ: useKJ))
+            Text(NutritionCalculator.formatGroupedCalories(entry.calories, useKJ: useKJ))
                 .font(.appNumericSm)
                 .foregroundStyle(Color.textSecondary)
                 .contentTransition(.numericText())
@@ -440,7 +440,7 @@ struct LogEntryRow: View {
     /// "2 Stück" / "73 g" / "1,5 Portion" — no pluralization (colloquial German).
     private func portionDescription(_ entry: LogEntry) -> String {
         let qty = entry.servings
-        let qtyStr = qty == floor(qty) ? String(Int(qty)) : String(format: "%g", qty)
+        let qtyStr = qty == floor(qty) ? String(Int(qty)) : String(german: "%g", qty)
         return "\(qtyStr) \(entry.servingLabel ?? "Portion")"
     }
 }

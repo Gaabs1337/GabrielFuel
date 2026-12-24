@@ -33,6 +33,7 @@ struct EditTargetSheet: View {
                         .foregroundStyle(Color.textSecondary)
                 }
             }
+            .themedForm()
             .navigationTitle("Ziel anpassen")
             .navigationBarTitleDisplayMode(.inline)
             .decimalKeyboardDoneButton()

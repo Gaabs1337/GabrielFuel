@@ -386,7 +386,7 @@ private struct AdaptiveDetailView: View {
     }
 
     var body: some View {
-        DetailScaffold(title: "Adaptive", tint: .adaptive, timeRange: range) {
+        DetailScaffold(title: "Adaptiv", tint: .adaptive, timeRange: range) {
             let r = range.wrappedValue
             if currentSettings.adaptiveModeEnabled {
                 WeeklyReviewCard(
@@ -576,6 +576,6 @@ private struct WeeklyReviewCard: View {
     }
 
     private func formatRate(_ rate: Double) -> String {
-        String(format: "%+.2f kg/W", rate)
+        String(german: "%+.2f kg/W", rate)
     }
 }

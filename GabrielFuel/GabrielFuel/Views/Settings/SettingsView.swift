@@ -104,7 +104,7 @@ struct SettingsView: View {
                                 Text("Wasserziel")
                                     .font(.appHeadline)
                                     .foregroundStyle(Color.textPrimary)
-                                Text(String(format: "%.2f L", Double(currentSettings.dailyWaterGoalMl) / 1000.0)
+                                Text(String(german: "%.2f L", Double(currentSettings.dailyWaterGoalMl) / 1000.0)
                                     .replacingOccurrences(of: ".", with: ","))
                                     .font(.appCaption)
                                     .foregroundStyle(Color.textTertiary)

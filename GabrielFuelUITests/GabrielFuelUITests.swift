@@ -446,11 +446,11 @@ final class GabrielFuelUITests: XCTestCase {
         // press(0.1) ≈ real finger tap — see test_todayEntry_opensEditSheet.
         banana.press(forDuration: 0.1)
 
-        XCTAssertTrue(app.staticTexts["Eintrag bearbeiten"].waitForExistence(timeout: 10),
+        XCTAssertTrue(app.staticTexts["Eintrag"].waitForExistence(timeout: 10),
                       "Tapping a historical entry did not open its edit sheet")
         let quantity = app.otherElements["portion.quantity"]
         XCTAssertTrue(quantity.waitForExistence(timeout: 10), "Stored portion control missing")
-        XCTAssertEqual(quantity.value as? String, "1.25", "Stored amount was not restored")
+        XCTAssertEqual(quantity.value as? String, "1,25", "Stored amount was not restored")
         // The reuse button sits below the macro sections — Form rows are lazy,
         // so scroll the sheet before asserting it exists.
         let reuse = app.buttons["Heute mit dieser Menge loggen"]
@@ -475,7 +475,7 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10), "today's Haferflocken row missing")
         centerOnScreen(row, in: app)
         row.tap()
-        XCTAssertTrue(app.staticTexts["Eintrag bearbeiten"].waitForExistence(timeout: 8),
+        XCTAssertTrue(app.staticTexts["Eintrag"].waitForExistence(timeout: 8),
                       "row tap did not open the edit sheet")
         shot(app, "17_Edit_sheet_from_row")
     }
@@ -516,7 +516,7 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "short left swipe did not reveal Löschen")
         shot(app, "18_Row_swipe_delete")
         row.tap()
-        XCTAssertFalse(app.staticTexts["Eintrag bearbeiten"].waitForExistence(timeout: 2),
+        XCTAssertFalse(app.staticTexts["Eintrag"].waitForExistence(timeout: 2),
                        "tapping an open row should only close it")
         XCTAssertTrue(delete.waitForNonExistence(timeout: 3), "tap did not close the open row")
 
@@ -896,7 +896,7 @@ final class GabrielFuelUITests: XCTestCase {
                       "No deterministic meal suggestion available")
         suggestion.tap()
 
-        let builderTitle = app.staticTexts["Mahlzeit erstellen"]
+        let builderTitle = app.navigationBars["Mahlzeit"]
         XCTAssertTrue(builderTitle.waitForExistence(timeout: 10),
                       "Recipe builder did not open")
         let name = app.textFields["z.B. Mein Frühstück"]
@@ -982,6 +982,35 @@ final class GabrielFuelUITests: XCTestCase {
         shot(app, "51_Backup_ShareSheet")
     }
 
+    /// Trying adaptive mode and going back has to bring the user's own goal back,
+    /// not one from an earlier round.
+    func test_staticGoal_survivesSwitchingToAdaptiveAndBack() throws {
+        let app = launchAppOnHome()
+        app.buttons["Mehr"].firstMatch.tap()
+        let goal = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kalorienziel'")).firstMatch
+        XCTAssertTrue(goal.waitForExistence(timeout: 15))
+        goal.tap()
+        let fixed = app.buttons["Statisch"], adaptive = app.buttons["Adaptiv"]
+        XCTAssertTrue(fixed.waitForExistence(timeout: 10))
+        fixed.tap()
+        let field = app.textFields["goal.kcal"]
+        func number() -> String { (field.value as? String ?? "").filter(\.isNumber) }
+        for typed in ["2500", "2700"] {
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            // At the right edge, so the cursor is behind the last digit.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + typed)
+            // The keyboard's button; the one in the navigation bar closes the sheet.
+            app.toolbars.buttons["Fertig"].tap()
+            XCTAssertEqual(number(), typed, "typed goal was changed")
+            adaptive.tap()
+            XCTAssertTrue(app.staticTexts["Aktuelles Ziel"].waitForExistence(timeout: 5))
+            fixed.tap()
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            XCTAssertEqual(number(), typed, "own goal lost")
+        }
+    }
+
     /// "Kilojoule anzeigen" once changed only some screens. Walks through the app
     /// with it on: no kcal may be left anywhere.
     func test_kilojoules_showOnEveryScreen() throws {
@@ -1037,4 +1066,151 @@ final class GabrielFuelUITests: XCTestCase {
         XCTAssertTrue(firstElement(in: app, labelContains: "418 kJ").waitForExistence(timeout: 10),
                       "typed 418 kJ came back as another amount")
     }
+}
+
+/// Photographs every screen and sheet in light and dark, for design reviews.
+/// Each step that cannot be reached fails on its own without ending the tour.
+final class VisualTourTests: XCTestCase {
+    private var app = XCUIApplication()
+    private var suffix = ""
+
+    override func setUpWithError() throws { continueAfterFailure = true }
+
+    private func launch(dark: Bool, argument: String = "-uiTestReset") {
+        app = XCUIApplication()
+        suffix = dark ? "dark" : "light"
+        app.launchArguments = [argument, "-appAppearance", suffix]
+        app.launch()
+    }
+
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: app.screenshot())
+        a.name = "tour_\(name)_\(suffix)"
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func element(_ prefix: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR identifier == %@", prefix, prefix)).firstMatch
+    }
+
+    @discardableResult
+    private func tap(_ prefix: String, line: UInt = #line) -> Bool {
+        let e = element(prefix)
+        // Rows further down only exist once they were scrolled near.
+        for _ in 0..<8 where !e.waitForExistence(timeout: 2) { app.swipeUp() }
+        guard e.exists else { XCTFail("\(prefix) not found", line: line); return false }
+        for _ in 0..<8 where !e.isHittable { app.swipeUp(velocity: .slow) }
+        e.tap()
+        return true
+    }
+
+    private func settle() { Thread.sleep(forTimeInterval: 1.0) }
+
+    private func tourSettings(dark: Bool) {
+        launch(dark: dark)
+        tap("Mehr"); settle(); shot("settings")
+        if tap("Kalorienziel") {
+            settle(); shot("goal")
+            tap("Fertig"); settle()
+        }
+        app.swipeUp(); settle(); shot("settings2")
+        // The row's label starts with its icon, so it is found by its text.
+        let reminders = app.staticTexts["Erinnerungen"].firstMatch
+        XCTAssertTrue(reminders.waitForExistence(timeout: 5))
+        reminders.tap(); settle(); shot("notifications")
+        app.buttons["BackButton"].tap(); settle()
+        app.swipeUp(); settle(); shot("settings3")
+    }
+
+    private func tourStats(dark: Bool) {
+        launch(dark: dark)
+        for name in ["Kalorien", "Gewicht", "Makros", "Am häufigsten", "Adhärenz", "Adaptiv"] {
+            tap("Stats"); settle()
+            if name == "Kalorien" { shot("stats") }
+            guard tap("\(name),") else { continue }
+            settle(); shot("stats_\(name)")
+            app.swipeUp(); settle(); shot("stats_\(name)2")
+            if name == "Gewicht" {
+                app.swipeDown(); app.swipeDown()
+                tap("Gewichtsverlauf bearbeiten"); settle(); shot("weightHistory"); tap("Fertig"); settle()
+                tap("Gewicht eintragen"); settle(); shot("addWeight"); tap("Abbrechen"); settle()
+            }
+            app.buttons["BackButton"].tap(); settle()
+        }
+    }
+
+    private func tourHome(dark: Bool) {
+        launch(dark: dark)
+        XCTAssertTrue(app.buttons["fab.add"].waitForExistence(timeout: 30)); settle()
+        shot("home"); app.swipeUp(); settle(); shot("home2"); app.swipeUp(); settle(); shot("home3")
+        tap("Wasser hinzufügen"); settle(); shot("water"); tap("Fertig"); settle()
+        tap("Mahlzeiten"); settle(); shot("meals")
+        tap("Neue Mahlzeit anlegen"); settle(); shot("recipeBuilder"); tap("Abbrechen"); settle()
+        tap("Heute"); settle()
+        app.buttons["fab.add"].tap(); settle(); shot("add")
+        tap("Kalorien schnell hinzufügen"); settle(); shot("quickAdd")
+        tap("Lebensmittel suchen"); settle()
+        let field = app.textFields["addfood.search"]
+        if field.waitForExistence(timeout: 5) {
+            field.tap(); field.typeText("qxqzz")
+            tap("search.notFound.manual"); settle(); shot("newFood")
+            app.swipeUp(); settle(); shot("newFood2")
+        }
+    }
+
+    /// Everything that opens from an entry, a card or a search hit.
+    private func tourSheets(dark: Bool) {
+        launch(dark: dark)
+        tap("entry.Frühstück.Haferflocken"); settle(); shot("editEntry")
+        tap("Abbrechen"); settle()
+        tap("fasting.start"); settle()
+        app.descendants(matching: .any)["fasting.card"].firstMatch.tap(); settle(); shot("fasting")
+        tap("Fertig"); settle()
+        app.buttons["fab.add"].tap(); settle()
+        tap("Mahlzeit in einem Satz beschreiben"); settle(); shot("sentence")
+        tap("Gespeicherte Mahlzeit"); settle(); shot("addMeals")
+        tap("Lebensmittel suchen"); settle()
+        let field = app.textFields["addfood.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap(); field.typeText("Banane")
+        let hit = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'search.result.'")).firstMatch
+        XCTAssertTrue(hit.waitForExistence(timeout: 10)); shot("searchResults")
+        hit.tap(); settle(); shot("portion")
+        // Last, because the workout form asks for Apple Health access.
+        app.terminate(); launch(dark: dark)
+        XCTAssertTrue(app.buttons["fab.add"].waitForExistence(timeout: 30))
+        app.swipeUp(); app.swipeUp()
+        app.staticTexts["Apple Health nicht verbunden"].firstMatch.tap(); settle(); shot("workouts")
+        tap("Manuell erfassen"); settle(); shot("logWorkout")
+    }
+
+    private func tourOnboarding(dark: Bool) {
+        launch(dark: dark, argument: "-uiTestFreshInstall")
+        for page in 1...6 {
+            XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 30)); settle()
+            shot("onboarding\(page)")
+            if page < 6 { app.buttons["onboarding.next"].tap() }
+        }
+        app.buttons["onboarding.next"].tap(); settle(); shot("emptyHome")
+        tap("Stats"); settle(); shot("emptyStats")
+        tap("Mahlzeiten"); settle(); shot("emptyMeals")
+        tap("Mehr"); settle()
+        tap("Tägliches Kalorienziel"); settle(); shot("goalStatic")
+        tap("Adaptiv"); settle(); shot("adaptiveIntro")
+        tap("Weiter zum Setup"); settle(); shot("adaptiveSetup1")
+        tap("Weiter"); settle(); shot("adaptiveSetup2")
+        tap("Ohne Apple Health"); settle(); shot("adaptiveSetup3")
+    }
+
+    func test_settings_light() { tourSettings(dark: false) }
+    func test_settings_dark() { tourSettings(dark: true) }
+    func test_stats_light() { tourStats(dark: false) }
+    func test_stats_dark() { tourStats(dark: true) }
+    func test_home_light() { tourHome(dark: false) }
+    func test_home_dark() { tourHome(dark: true) }
+    func test_sheets_light() { tourSheets(dark: false) }
+    func test_sheets_dark() { tourSheets(dark: true) }
+    func test_onboarding_light() { tourOnboarding(dark: false) }
+    func test_onboarding_dark() { tourOnboarding(dark: true) }
 }

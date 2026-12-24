@@ -69,6 +69,7 @@ struct AdaptiveModeIntroSheet: View {
                 }
                 .padding()
             }
+            .background(Color.bgPrimary)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

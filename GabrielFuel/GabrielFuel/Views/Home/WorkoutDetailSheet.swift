@@ -24,7 +24,7 @@ struct WorkoutDetailSheet: View {
             List {
                 Section {
                     HStack {
-                        Text("Total verbrannt")
+                        Text("Insgesamt verbrannt")
                         Spacer()
                         Text(Energy.text(summary.totalKcal))
                             .font(.appHeadline)
@@ -64,6 +64,7 @@ struct WorkoutDetailSheet: View {
                     }
                 }
             }
+            .themedForm()
             .navigationTitle("Heute trainiert")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -144,7 +145,7 @@ struct WorkoutDetailSheet: View {
     @ViewBuilder
     private func statusGlyph(_ used: Bool) -> some View {
         if used {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.seaGlass)
         } else {
             Image(systemName: "circle.slash").foregroundStyle(Color.textTertiary)
         }

@@ -69,11 +69,6 @@ enum NutritionCalculator {
         useKJ ? "Kilojoule" : "Kilokalorien"
     }
 
-    /// Returns a localised display string in the user's preferred energy unit.
-    static func formatCalories(_ value: Double, useKJ: Bool) -> String {
-        "\(displayEnergy(value, useKJ: useKJ)) \(energyUnit(useKJ: useKJ))"
-    }
-
     /// Returns a grouped localised display string (e.g. "1.800 kcal" / "7.531 kJ").
     static func formatGroupedCalories(_ value: Double, useKJ: Bool) -> String {
         "\(displayEnergy(value, useKJ: useKJ).formatted()) \(energyUnit(useKJ: useKJ))"
@@ -83,6 +78,14 @@ enum NutritionCalculator {
     static func macroPercentage(macro: Double, totalCalories: Double) -> Double {
         guard totalCalories > 0 else { return 0 }
         return (macro / totalCalories) * 100
+    }
+}
+
+extension String {
+    /// `String(format:)` with a decimal comma ("82,4 kg"). The app is German; the
+    /// plain version always prints a point.
+    init(german format: String, _ arguments: CVarArg...) {
+        self.init(format: format, locale: Locale(identifier: "de_DE"), arguments: arguments)
     }
 }
 
@@ -153,6 +156,6 @@ enum MicroSummaryLine {
 
     static func format(_ v: Double) -> String {
         if v == v.rounded() { return "\(Int(v))g" }
-        return String(format: "%.1fg", v).replacingOccurrences(of: ".", with: ",")
+        return String(german: "%.1fg", v)
     }
 }
