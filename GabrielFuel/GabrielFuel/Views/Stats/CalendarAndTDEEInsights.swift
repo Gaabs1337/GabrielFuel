@@ -244,9 +244,12 @@ struct TDEEHistoryCard: View {
         .chartYScale(domain: yDomain)
         .frame(height: 160)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .weekOfYear, count: max(1, points.count / 6))) {
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
-            }
+            YearAwareAxis(
+                from: points.first?.date ?? Date(),
+                to: points.last?.date ?? Date(),
+                stride: .weekOfYear,
+                count: max(1, points.count / 6)
+            ).marks()
         }
     }
 

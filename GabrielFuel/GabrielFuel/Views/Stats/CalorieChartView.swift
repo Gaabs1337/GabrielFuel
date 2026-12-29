@@ -23,6 +23,16 @@ struct CalorieChartView: View {
         useWeeklyBuckets ? CalorieBar.weeklyBuckets(from: stats) : stats.map { CalorieBar(date: $0.date, calories: $0.calories) }
     }
 
+    private var xAxis: YearAwareAxis {
+        let bars = displayBars
+        return YearAwareAxis(
+            from: bars.first?.date ?? Date(),
+            to: bars.last?.date ?? Date(),
+            stride: useWeeklyBuckets ? .weekOfYear : .day,
+            count: useWeeklyBuckets ? max(1, bars.count / 6) : (stats.count > 14 ? 7 : 1)
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Kalorien").font(.appHeadline).foregroundStyle(Color.textPrimary)
@@ -56,15 +66,7 @@ struct CalorieChartView: View {
                     }
             }
             .chartXAxis {
-                if useWeeklyBuckets {
-                    AxisMarks(values: .stride(by: .weekOfYear, count: max(1, displayBars.count / 6))) {
-                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
-                    }
-                } else {
-                    AxisMarks(values: .stride(by: .day, count: stats.count > 14 ? 7 : 1)) {
-                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
-                    }
-                }
+                xAxis.marks()
             }
             .chartOverlay { proxy in
                 // Daily bars open that day; weekly buckets stay a summary.

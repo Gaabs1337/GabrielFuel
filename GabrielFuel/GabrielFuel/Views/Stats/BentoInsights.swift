@@ -190,7 +190,7 @@ private struct BestDayBentoCard: View {
                     .foregroundStyle(Color.textTertiary)
 
                 HStack(spacing: 4) {
-                    Text(DateHelper.shortFormatted(day.date))
+                    Text(DateHelper.shortDay(day.date))
                         .font(.appCaption)
                         .foregroundStyle(Color.textSecondary)
                     if goal > 0 {

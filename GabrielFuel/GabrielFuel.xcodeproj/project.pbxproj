@@ -130,6 +130,7 @@
 		AAA330AAAAAAAAAAAAAAAAAAAAA /* IncompleteDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB330BBBBBBBBBBBBBBBBBBBBB /* IncompleteDays.swift */; };
 		AAA331AAAAAAAAAAAAAAAAAAAAA /* NutritionLabelScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB331BBBBBBBBBBBBBBBBBBBBB /* NutritionLabelScanner.swift */; };
 		AAA332AAAAAAAAAAAAAAAAAAAAA /* IncompleteDaysAndLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */; };
+		AAA7E1AAAAAAAAAAAAAAAAAAAAA /* DateYearLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB7E1BBBBBBBBBBBBBBBBBBBBB /* DateYearLabelTests.swift */; };
 		AC753FE8EE8442F481CB2FED /* AddFoodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377CECE58B4D4B16997EBC79 /* AddFoodSheet.swift */; };
 		AD153D1681C241391A985325 /* FoodSearchRankerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBAB7A17EDBC2B48E622F73E /* FoodSearchRankerTests.swift */; };
 		DC43E7EF6198D5CC52EAA3AA /* MealSentenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B29DA30C1DFE25CFE773B56 /* MealSentenceTests.swift */; };
@@ -338,6 +339,7 @@
 		BBB330BBBBBBBBBBBBBBBBBBBBB /* IncompleteDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncompleteDays.swift; sourceTree = "<group>"; };
 		BBB331BBBBBBBBBBBBBBBBBBBBB /* NutritionLabelScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionLabelScanner.swift; sourceTree = "<group>"; };
 		BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IncompleteDaysAndLabelTests.swift; sourceTree = "<group>"; };
+		BBB7E1BBBBBBBBBBBBBBBBBBBBB /* DateYearLabelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DateYearLabelTests.swift; sourceTree = "<group>"; };
 		C0FFEE02D17A001F71984832 /* WeightHistorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightHistorySheet.swift; sourceTree = "<group>"; };
 		C2A1B2C3D4E5F6A7B8C9D0E1 /* PaletteTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaletteTests.swift; sourceTree = "<group>"; };
 		C8B8ECD76029F4115CEB781F /* AppShortcuts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
@@ -595,6 +597,7 @@
 				BBB073BBBBBBBBBBBBBBBBBB /* ServingMathTests.swift */,
 				BBB212BBBBBBBBBBBBBBBBBB /* EntryStoreTests.swift */,
 				BBB332BBBBBBBBBBBBBBBBBBBBB /* IncompleteDaysAndLabelTests.swift */,
+				BBB7E1BBBBBBBBBBBBBBBBBBBBB /* DateYearLabelTests.swift */,
 				BBB301BBBBBBBBBBBBBBBBBB /* AuditFixRegressionTests.swift */,
 				BBB202BBBBBBBBBBBBBBBBBB /* WorkoutAuthorizationTests.swift */,
 				BBB200BBBBBBBBBBBBBBBBBB /* WeightCardMetricsTests.swift */,
@@ -938,6 +941,7 @@
 				AAA073AAAAAAAAAAAAAAAAAA /* ServingMathTests.swift in Sources */,
 				AAA212AAAAAAAAAAAAAAAAAA /* EntryStoreTests.swift in Sources */,
 				AAA332AAAAAAAAAAAAAAAAAAAAA /* IncompleteDaysAndLabelTests.swift in Sources */,
+				AAA7E1AAAAAAAAAAAAAAAAAAAAA /* DateYearLabelTests.swift in Sources */,
 				AAA301AAAAAAAAAAAAAAAAAA /* AuditFixRegressionTests.swift in Sources */,
 				AAA202AAAAAAAAAAAAAAAAAA /* WorkoutAuthorizationTests.swift in Sources */,
 				AAA200AAAAAAAAAAAAAAAAAA /* WeightCardMetricsTests.swift in Sources */,

@@ -14,6 +14,22 @@ struct MacroTrendView: View {
     private var carbsMA: [Double] { viewModel.movingAverage(values: stats.map(\.carbs)) }
     private var fatMA: [Double] { viewModel.movingAverage(values: stats.map(\.fat)) }
 
+    /// Roughly four to seven labels per range; months once days get too dense.
+    private var xAxis: some AxisContent {
+        let days = stats.count
+        let monthly = days > 30
+        return YearAwareAxis(
+            from: stats.first?.date ?? Date(),
+            to: stats.last?.date ?? Date(),
+            stride: monthly ? .month : .day,
+            count: monthly ? (days > 180 ? 2 : 1) : (days > 14 ? 7 : 1)
+        ).marks(
+            format: monthly ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated),
+            centered: monthly ? nil : true,
+            gridLines: true
+        )
+    }
+
     private var selectedStats: DailyStats? {
         guard let d = selectedDate else { return nil }
         return stats.first { Calendar.current.isDate($0.date, inSameDayAs: d) }
@@ -41,7 +57,7 @@ struct MacroTrendView: View {
             } else {
                 if let sel = selectedStats {
                     HStack(spacing: 16) {
-                        Text(DateHelper.shortFormatted(sel.date))
+                        Text(DateHelper.shortDay(sel.date))
                             .font(.appCaption).foregroundStyle(Color.textSecondary)
                         Text("P: \(Int(sel.protein))g")
                             .font(.appCaption).foregroundStyle(Macro.protein.pair.fg)
@@ -103,6 +119,7 @@ struct MacroTrendView: View {
                             .lineStyle(StrokeStyle(lineWidth: 1))
                     }
                 }
+                .chartXAxis { xAxis }
                 .chartXSelection(value: $selectedDate)
                 .chartYAxisLabel("Gramm")
                 .frame(height: 200)

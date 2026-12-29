@@ -52,6 +52,22 @@ enum DateHelper {
         shortFormatter.string(from: date)
     }
 
+    /// Like `shortFormatted`, plus the year when it is not the current one: "28. Dez. 2025".
+    static func shortDay(_ date: Date, now: Date = Date()) -> String {
+        let text = shortFormatter.string(from: date)
+        return isSameYear(date, now) ? text : "\(text) \(Calendar.current.component(.year, from: date))"
+    }
+
+    /// Weekday, day and month, plus the year when it is not the current one.
+    static func fullDay(_ date: Date, now: Date = Date()) -> String {
+        let style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        return date.formatted(isSameYear(date, now) ? style : style.year())
+    }
+
+    static func isSameYear(_ a: Date, _ b: Date) -> Bool {
+        Calendar.current.isDate(a, equalTo: b, toGranularity: .year)
+    }
+
     static func addDays(_ days: Int, to date: Date) -> Date {
         Calendar.current.date(byAdding: .day, value: days, to: date) ?? date
     }

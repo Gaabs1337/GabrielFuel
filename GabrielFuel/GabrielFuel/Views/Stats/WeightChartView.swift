@@ -247,9 +247,12 @@ struct WeightChartView: View {
         }
         .chartYScale(domain: yDomain)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: axisStride)) {
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
-            }
+            YearAwareAxis(
+                from: sorted.first?.date ?? Date(),
+                to: sorted.last?.date ?? Date(),
+                stride: .day,
+                count: axisStride
+            ).marks(centered: nil)
         }
         .chartYAxisLabel("kg", position: .trailing)
         .chartOverlay { proxy in
@@ -303,7 +306,7 @@ struct WeightChartView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    Text(DateHelper.fullDay(entry.date))
                         .font(.appCaption.weight(.semibold))
                         .foregroundStyle(Color.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {

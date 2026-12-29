@@ -141,9 +141,12 @@ struct MacroDistributionCard: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: resolution.calendarComponent, count: 1)) { _ in
-                AxisValueLabel(format: resolution.dateFormat, centered: true)
-            }
+            YearAwareAxis(
+                from: buckets.first?.date ?? Date(),
+                to: buckets.last?.date ?? Date(),
+                stride: resolution.calendarComponent,
+                count: 1
+            ).marks(format: resolution.dateFormat)
         }
         .frame(height: 180)
     }

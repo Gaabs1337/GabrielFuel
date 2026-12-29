@@ -508,7 +508,7 @@ struct StatsDaySheet: View {
                 .accessibilityIdentifier("statsDay.openDiary")
             }
             .background(Color.bgPrimary)
-            .navigationTitle(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            .navigationTitle(DateHelper.fullDay(date))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
